@@ -7,6 +7,7 @@
     "dev": "tsx watch src/app.ts",
     "build": "tsc",
     "start": "node dist/app.js",
+    "docker:publish": "docker build --platform linux/amd64 -t pankajlabs/laurdo-server:v2 . && docker push pankajlabs/laurdo-server:v2",
     "test": "vitest run",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
