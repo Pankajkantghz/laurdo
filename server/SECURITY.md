@@ -1,0 +1,14 @@
+# Security and deployment
+
+Authentication uses an HttpOnly, SameSite=Lax session cookie (Secure and host-only in production). The API requires a matching CSRF token header for state-changing requests, including login and registration; the token is obtained from a no-store endpoint and a separate HttpOnly cookie. CORS permits credentials only for configured origins. The frontend and API must be same-site for the Lax cookie to work. The API does not expose file uploads or accept user HTML. React renders text as text; do not add HTML rendering without a maintained sanitizer. Prisma's query API is used for database access. Input schemas strip unknown object keys; keep ownership checks and explicit schemas on new routes.
+
+The API applies security headers, a 100 KB JSON limit, a 600-request-per-15-minute IP limit and a 20-attempt-per-15-minute IP limit for login and registration. These limits are per server process and reset on restart. For multiple instances, use a shared rate-limit store or trusted edge limiter. Configure Express proxy trust only for your actual reverse proxy; otherwise forwarded client IPs must not be trusted. Monitor throttling and tune limits for shared networks.
+
+New passwords use Argon2id. Existing bcrypt hashes are upgraded at successful login when the password is at most 72 UTF-8 bytes. Longer legacy passwords cannot be safely upgraded automatically because bcrypt ignores bytes beyond that limit; those accounts need a future password-reset flow. The signed JWT is held in a session cookie and expires according to JWT_EXPIRES_IN. Logout revokes the presented token and clears the cookie; it does not revoke other sessions. Existing localStorage tokens are removed and users must sign in again.
+
+Production deployment requirements:
+
+- Set `NODE_ENV=production`, a random `JWT_SECRET` of at least 32 bytes, and an explicit comma-separated `CORS_ORIGINS` allowlist. Keep secrets in a secret manager or protected environment variables; do not commit `.env` files.
+- Serve the frontend and API over HTTPS. The API's restrictive CSP applies to API responses only. Configure an appropriate CSP and security headers on the frontend's web server as well, based on its deployed asset and API origins.
+- Use a dedicated PostgreSQL account with only the permissions the application needs, encrypted connections where traffic crosses an untrusted network, and tested backups and restore procedures. Do not use development Docker database credentials in production.
+- Scan dependencies regularly with `pnpm audit --prod` in both `server` and `client`. On 2026-11-29, the server audit reported GHSA-7589-6fvf-x4pw in `effect` 3.20.0, a transitive dependency of Prisma's configuration tooling. Upgrade Prisma when a compatible release resolves it, or assess and test a dependency override. The client production audit reported no known vulnerabilities at that time.
