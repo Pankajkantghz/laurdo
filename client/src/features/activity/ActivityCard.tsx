@@ -1,0 +1,37 @@
+import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
+import { activityLabel, type ActivityType } from "../../lib/activity-types";
+import { ShareActivity } from "../../components/common/ShareActivity";
+import { Dumbbell, Pencil, Trash2 } from "lucide-react";
+import { Avatar } from "../auth/Avatar";
+import { useApi } from "../../lib/api-context";
+import { prettyDate } from "../../lib/api";
+
+type Exercise = { exerciseName?: string; exercise?: { name: string } | null; sets: number; reps: number; weight: number };
+export type ActivityEntry = { id: string; date: string; title: string; kind: "workout" | "run"; activityType?: ActivityType; exercises?: Exercise[]; distanceKm?: number; durationSeconds?: number; comments?: string | null };
+const pace = (distance: number, duration: number) => {
+  if (distance <= 0) return "—";
+  const seconds = Math.round(duration / distance);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+};
+export const ActivityCard = ({ entry, busy, edit, remove }: { entry: ActivityEntry; busy: boolean; edit: () => void; remove: () => void }) => {
+  const { user } = useApi();
+  const exercises = entry.exercises ?? [];
+  const stats = (entry.kind === "workout" && (!entry.activityType || entry.activityType === "GYM")) ? [
+    ...(entry.durationSeconds == null ? [] : [{ label: "Time", value: `${Math.floor(entry.durationSeconds / 60)}m ${entry.durationSeconds % 60}s` }]),
+    { label: "Exercises", value: exercises.length },
+    { label: "Sets", value: exercises.reduce((sum, item) => sum + item.sets, 0) },
+    { label: "Volume", value: `${exercises.reduce((sum, item) => sum + item.sets * item.reps * Number(item.weight), 0).toLocaleString(undefined, { maximumFractionDigits: 1 })} kg` },
+  ] : [
+    { label: "Distance", value: `${Number(entry.distanceKm ?? 0).toFixed(2)} km` },
+    { label: "Time", value: `${Math.floor((entry.durationSeconds ?? 0) / 60)}m ${Math.round((entry.durationSeconds ?? 0) % 60)}s` },
+    { label: "Pace", value: `${pace(entry.distanceKm ?? 0, entry.durationSeconds ?? 0)} /km` },
+  ];
+  const displayStats = entry.kind === "run" || entry.activityType === "RUN" ? stats : stats.filter((stat) => stat.label !== "Pace" && !(entry.activityType === "YOGA" && stat.label === "Distance"));
+  return <article className="training-feed-card">
+    <header className="training-feed-author"><Avatar id={user?.avatarId} /><div><strong>{user?.name ?? "Your activity"}</strong><p>{prettyDate(entry.date)} · {new Date(entry.date).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</p></div><span className="training-feed-kind"><ActivityTypeIcon type={entry.activityType ?? (entry.kind === "run" ? "RUN" : "GYM")} size={15} />{entry.kind === "run" ? "Run" : activityLabel(entry.activityType)}</span></header>
+    <h2>{entry.title}</h2>{entry.comments && <p className="training-feed-notes">{entry.comments}</p>}
+    <dl className="training-feed-stats">{displayStats.map((stat) => <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}</dl>
+    {entry.kind === "workout" && exercises.length > 0 && <div className="training-feed-exercises"><div className="training-feed-exercise-heading"><span>Exercise</span><span>Sets × reps · Weight</span></div>{exercises.slice(0, 3).map((exercise, index) => <div className="training-feed-exercise" key={index}><span className="training-feed-exercise-icon"><Dumbbell size={16} /></span><strong>{exercise.exerciseName ?? exercise.exercise?.name ?? "Custom exercise"}</strong><span>{exercise.sets} × {exercise.reps}<small>{Number(exercise.weight)} kg</small></span></div>)}{exercises.length > 3 && <details className="training-feed-more"><summary>Show {exercises.length - 3} more exercises</summary>{exercises.slice(3).map((exercise, index) => <div className="training-feed-exercise" key={index}><span className="training-feed-exercise-icon"><Dumbbell size={16} /></span><strong>{exercise.exerciseName ?? exercise.exercise?.name ?? "Custom exercise"}</strong><span>{exercise.sets} × {exercise.reps}<small>{Number(exercise.weight)} kg</small></span></div>)}</details>}</div>}
+    <footer className="training-feed-actions"><span>Completed session</span><ShareActivity title={entry.title} disabled={busy} text={[`${user?.name ?? "My"} · ${entry.title}`, `${prettyDate(entry.date)}`, ...displayStats.map((stat) => `${stat.label}: ${stat.value}`), ...exercises.map((exercise) => `${exercise.exerciseName ?? exercise.exercise?.name ?? "Custom exercise"}: ${exercise.sets} × ${exercise.reps} · ${Number(exercise.weight)} kg`), "Logged with Laurdo"].join("\n")} /><button type="button" disabled={busy} onClick={edit} aria-label={`Edit ${entry.title}`}><Pencil size={15} />Edit</button><button type="button" disabled={busy} className="training-feed-delete" onClick={remove} aria-label={`Delete ${entry.title}`}><Trash2 size={15} />Delete</button></footer>
+  </article>;
+};
