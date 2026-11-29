@@ -13,6 +13,25 @@ export interface ListExercisesParams {
   scope?: "all" | "global" | "custom";
 }
 
+export interface CreateCustomExerciseInput {
+  name: string;
+  description?: string;
+}
+
+export const createCustomExercise = async (
+  userId: string,
+  input: CreateCustomExerciseInput,
+) =>
+  prisma.exercise.create({
+    data: {
+      userId,
+      name: input.name.trim(),
+      description: input.description?.trim() || null,
+      category: "OTHER",
+      movementFocus: "OTHER",
+    },
+  });
+
 export const listExercises = async (params: ListExercisesParams) => {
   const { userId, q, category, movementFocus, scope = "all" } = params;
 
