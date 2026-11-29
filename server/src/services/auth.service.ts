@@ -2,6 +2,7 @@ import { config } from "../config";
 import type { AvatarId } from "../constants/avatars";
 import { prisma } from "../loaders/prisma.js";
 import bcrypt from "bcryptjs";
+import argon2 from "argon2";
 import jwt, { JwtPayload, SignOptions } from "jsonwebtoken";
 
 export class AuthError extends Error {
@@ -31,7 +32,7 @@ export const registerUser = async (input: {
     throw new AuthError(409, "Email already registered");
   }
 
-  const passwordHash = await bcrypt.hash(input.password, 12);
+  const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id });
   const user = await prisma.user.create({
     data: {
       email,
@@ -44,6 +45,14 @@ export const registerUser = async (input: {
       email: true,
       name: true,
       avatarId: true,
+      heightCm: true,
+      weightKg: true,
+      targetWeightKg: true,
+      goalStartWeightKg: true,
+      weightGoalDate: true,
+      age: true,
+      nutritionSex: true,
+      activityLevel: true,
       createdAt: true,
     },
   });
@@ -56,8 +65,16 @@ export const loginUser = async (input: { email: string; password: string }) => {
   const email = input.email.trim().toLowerCase();
   const user = await prisma.user.findUnique({ where: { email } });
 
-  if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) {
+  const legacy = user?.passwordHash.startsWith("$2") ?? false;
+  const valid = user ? (legacy ? await bcrypt.compare(input.password, user.passwordHash) : await argon2.verify(user.passwordHash, input.password)) : false;
+  if (!user || !valid) {
     throw new AuthError(401, "Invalid email or password");
+  }
+
+  // bcrypt ignores bytes after 72; don't silently migrate an ambiguous password.
+  if (legacy && Buffer.byteLength(input.password, "utf8") <= 72) {
+    const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id });
+    await prisma.user.updateMany({ where: { id: user.id, passwordHash: user.passwordHash }, data: { passwordHash } });
   }
 
   const token = signToken(user.id);
@@ -67,6 +84,14 @@ export const loginUser = async (input: { email: string; password: string }) => {
       email: user.email,
       name: user.name,
       avatarId: user.avatarId,
+      heightCm: user.heightCm,
+      weightKg: user.weightKg,
+      targetWeightKg: user.targetWeightKg,
+      goalStartWeightKg: user.goalStartWeightKg,
+      weightGoalDate: user.weightGoalDate,
+      age: user.age,
+      nutritionSex: user.nutritionSex,
+      activityLevel: user.activityLevel,
       createdAt: user.createdAt,
     },
     token,
@@ -76,7 +101,7 @@ export const loginUser = async (input: { email: string; password: string }) => {
 export const authenticateToken = async (token: string) => {
   let decoded: JwtPayload;
   try {
-    decoded = jwt.verify(token, config.jwtSecret) as JwtPayload;
+    decoded = jwt.verify(token, config.jwtSecret, { algorithms: ["HS256"] }) as JwtPayload;
   } catch (error) {
     if (error instanceof jwt.JsonWebTokenError) {
       throw new AuthError(401, "Invalid or expired token");
