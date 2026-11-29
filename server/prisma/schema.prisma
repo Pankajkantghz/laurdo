@@ -20,10 +20,27 @@ enum AvatarId {
   AVATAR_10
 }
 
+enum ActivityType {
+  GYM
+  RUN
+  CYCLING
+  WALK
+  SWIMMING
+  HIKING
+  ROWING
+  YOGA
+  OTHER
+}
+
 enum WorkoutStatus {
   PENDING
   COMPLETED
   CANCELLED
+}
+
+enum HabitFrequency {
+  DAILY
+  WEEKLY
 }
 
 enum MuscleCategory {
@@ -54,11 +71,24 @@ model User {
   passwordHash String     @map("password_hash")
   name         String
   avatarId     AvatarId   @default(AVATAR_01) @map("avatar_id")
+  age          Int?
+  nutritionSex String?    @map("nutrition_sex")
+  activityLevel String?   @map("activity_level")
+  dailyStepGoal Int? @map("daily_step_goal")
+  targetWeightKg Float?  @map("target_weight_kg")
+  goalStartWeightKg Float? @map("goal_start_weight_kg")
+  weightGoalDate DateTime? @map("weight_goal_date") @db.Date
+  heightCm     Float?     @map("height_cm")
+  weightKg     Float?     @map("weight_kg")
   createdAt    DateTime   @default(now()) @map("created_at")
+  appVisits AppVisit[]
+  activityDays UserActivityDay[]
+  workoutTemplates WorkoutTemplate[]
   workouts     Workout[]
   exercises    Exercise[]
   dailyLogs    DailyLog[]
   runs         Run[]
+  habits       Habit[]
 
   @@map("users")
 }
@@ -93,6 +123,9 @@ model Workout {
   title            String
   scheduledAt      DateTime          @map("scheduled_at")
   status           WorkoutStatus     @default(PENDING)
+  activityType ActivityType @default(GYM) @map("activity_type")
+  distanceKm Float? @map("distance_km")
+  durationSeconds  Int? @map("duration_seconds")
   comments         String?
   createdAt        DateTime          @default(now()) @map("created_at")
   updatedAt        DateTime          @updatedAt @map("updated_at")
@@ -104,18 +137,18 @@ model Workout {
 }
 
 model WorkoutExercise {
-  id          String   @id @default(uuid())
-  workoutId   String   @map("workout_id")
-  exerciseId  String?  @map("exercise_id")
-  exerciseName String  @map("exercise_name")
-  sets        Int
-  reps        Int
-  weight      Decimal  @db.Decimal(6, 2)
-  restSeconds Int?     @map("rest_seconds")
-  sortOrder   Int      @default(0) @map("sort_order")
-  isCompleted Boolean  @default(false) @map("is_completed")
-  workout     Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
-  exercise    Exercise? @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+  id           String    @id @default(uuid())
+  workoutId    String    @map("workout_id")
+  exerciseId   String?   @map("exercise_id")
+  exerciseName String    @map("exercise_name")
+  sets         Int
+  reps         Int
+  weight       Decimal   @db.Decimal(6, 2)
+  restSeconds  Int?      @map("rest_seconds")
+  sortOrder    Int       @default(0) @map("sort_order")
+  isCompleted  Boolean   @default(false) @map("is_completed")
+  workout      Workout   @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise     Exercise? @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
 
   @@index([workoutId, sortOrder])
   @@index([exerciseId])
@@ -131,6 +164,7 @@ model DailyLog {
   carbs    Decimal  @default(0) @db.Decimal(6, 2)
   fat      Decimal  @default(0) @db.Decimal(6, 2)
   fibre    Decimal  @default(0) @db.Decimal(6, 2)
+  steps    Int      @default(0)
   waterMl  Int      @default(0) @map("water_ml")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -151,4 +185,74 @@ model Run {
 
   @@index([userId, ranAt])
   @@map("runs")
+}
+
+model Habit {
+  id          String            @id @default(uuid())
+  userId      String            @map("user_id")
+  name        String
+  description String?
+  frequency   HabitFrequency
+  daysOfWeek  Int[]             @default([]) @map("days_of_week")
+  isActive    Boolean           @default(true) @map("is_active")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  completions HabitCompletion[]
+
+  @@unique([userId, name])
+  @@index([userId, isActive])
+  @@map("habits")
+}
+
+model HabitCompletion {
+  id        String   @id @default(uuid())
+  habitId   String   @map("habit_id")
+  date      DateTime @db.Date
+  createdAt DateTime @default(now()) @map("created_at")
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@index([date])
+  @@map("habit_completions")
+}
+
+model WorkoutTemplate {
+  activityType ActivityType @default(GYM) @map("activity_type")
+  id String @id @default(uuid())
+  userId String @map("user_id")
+  title String
+  exercises Json
+  comments String @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@map("workout_templates")
+}
+
+model PublishedProgram {
+  id String @id @default(uuid())
+  archived Boolean @default(false)
+  content Json
+  published Boolean @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@map("published_programs")
+}
+
+model AppVisit {
+  id String @id
+  userId String? @map("user_id")
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  createdAt DateTime @default(now()) @map("created_at")
+  @@index([createdAt])
+  @@map("app_visits")
+}
+
+model UserActivityDay {
+  userId String @map("user_id")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  date DateTime @db.Date
+  @@id([userId, date])
+  @@index([date])
+  @@map("user_activity_days")
 }
