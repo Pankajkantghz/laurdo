@@ -1,6 +1,13 @@
 import { Router } from "express";
 import { z } from "zod";
-import { listExercises } from "../../services/exercise.service.js";
+import { createCustomExercise, listExercises } from "../../services/exercise.service.js";
+import { isAuth } from "../middlewares/isAuth.js";
+import { getAuthenticatedUserId } from "../utils/request.js";
+
+const createCustomExerciseSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(500).optional(),
+});
 
 const listExercisesQuerySchema = z.object({
   q: z.string().trim().max(120).optional(),
@@ -32,7 +39,28 @@ const listExercisesQuerySchema = z.object({
 });
 
 export default (app: Router) => {
-  app.get("/exercises", async (req, res, next) => {
+  app.post("/exercises", isAuth, async (req, res, next) => {
+    try {
+      const userId = getAuthenticatedUserId(req, res);
+      if (!userId) return;
+
+      const parsed = createCustomExerciseSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          message: "Validation failed",
+          errors: z.treeifyError(parsed.error),
+        });
+        return;
+      }
+
+      const exercise = await createCustomExercise(userId, parsed.data);
+      res.status(201).json({ data: exercise });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/exercises", isAuth, async (req, res, next) => {
     try {
       const query = listExercisesQuerySchema.parse(req.query);
       const exercises = await listExercises({
