@@ -1,13 +1,21 @@
+import admin from "./routes/admin.route";
 import { Router } from "express";
 import auth from "./routes/auth.route";
 import exercises from "./routes/exercise.route";
 import workouts from "./routes/workout.route";
+import reports from "./routes/report.route";
+import habits from "./routes/habit.route";
+import runs from "./routes/run.route";
 
 export default () => {
   const api = Router();
   auth(api);
   exercises(api);
   workouts(api);
+  reports(api);
+  habits(api);
+  runs(api);
+  admin(api);
 
   return api;
 };
