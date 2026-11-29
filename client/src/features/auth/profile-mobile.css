@@ -256,8 +256,9 @@
   .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"] .profile-mobile-progress,
   .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"] .profile-consistency,
   .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"] .profile-detail-grid { display: none; }
+  .profile-page.profile-reference-mobile[data-mobile-tab="activities"] .profile-detail-grid { padding-top: 0; }
   .profile-page.profile-reference-mobile[data-mobile-tab="activities"] .profile-recent { display: block; }
-  .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"] .profile-mobile-nutrition { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"] .profile-mobile-nutrition { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 0; }
 }
 
 @media (max-width: 767px) {
