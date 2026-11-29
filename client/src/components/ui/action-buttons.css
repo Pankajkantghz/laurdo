@@ -1,0 +1,33 @@
+/* Refined rectangular geometry for form and workflow actions only. */
+:is(.dialog-panel form, .program-day-actions, .nutrition-log-footer, .nutrition-target-actions, .activity-share-actions) .button:not(.button-ghost):not(.button-icon),
+.workouts-page .workout-create-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.5;
+  box-shadow: none;
+}
+:is(.dialog-panel form, .program-day-actions, .nutrition-log-footer, .nutrition-target-actions, .activity-share-actions) .button:not(.button-ghost):not(.button-icon) > svg,
+.workouts-page .workout-create-button > svg { width: 16px; height: 16px; flex-shrink: 0; }
+:is(.dialog-panel form, .program-day-actions, .nutrition-log-footer, .nutrition-target-actions) .button-outline:not(.button-icon) {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--fg);
+}
+:is(.dialog-panel form, .program-day-actions, .nutrition-log-footer, .nutrition-target-actions) .button-outline:not(.button-icon):hover { background: var(--soft); }
+:is(.dialog-panel form, .program-day-actions, .nutrition-log-footer, .nutrition-target-actions) .button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  :is(.dialog-panel form, .program-day-actions, .nutrition-log-footer, .nutrition-target-actions, .activity-share-actions) .button:not(.button-ghost):not(.button-icon),
+  .workouts-page .workout-create-button { min-height: 44px; }
+  .profile-page.profile-reference-mobile .profile-edit-control .profile-edit-button,
+  .profile-reference-mobile .profile-reference-insights { border-radius: 10px; }
+}
