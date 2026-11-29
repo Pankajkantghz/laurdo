@@ -1,0 +1,29 @@
+.insights-weight-goal > .weight-goal { padding: 30px; }
+.insights-weight-goal .goal-tracker-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.insights-weight-goal .goal-tracker-header h2 { margin: 0; font-size: 18px; line-height: 26px; }
+.insights-weight-goal .goal-tracker-subtitle { margin: 8px 0 0; font-size: 12px; line-height: 20px; color: var(--subtle); }
+.insights-weight-goal .goal-tracker-target > strong { display: flex; align-items: baseline; gap: 7px; margin: 10px 0; }
+.insights-weight-goal .goal-tracker-weights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.insights-weight-goal .goal-tracker-weights dt { font-size: 11px; line-height: 18px; color: var(--subtle); }
+.insights-weight-goal .goal-tracker-weights dd { display: flex; align-items: baseline; gap: 5px; margin: 8px 0 0; font-size: 22px; line-height: 28px; }
+.insights-weight-goal .goal-tracker-weights dd small { font-size: 11px; font-weight: 400; color: var(--subtle); }
+.insights-weight-goal .goal-tracker-timeline > div:first-child { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.insights-weight-goal .goal-tracker-timeline h3 { margin: 0; font-size: 12px; }
+.insights-weight-goal .goal-tracker-timeline > div:first-child > span { font-size: 10px; color: var(--subtle); }
+.insights-weight-goal .goal-timeline-markers { display: flex; justify-content: space-between; margin-top: 10px; font-size: 10px; color: var(--subtle); }
+.insights-weight-goal .goal-tracker-date { display: flex; justify-content: space-between; gap: 24px; }
+.insights-weight-goal .goal-tracker-date > div { display: flex; flex-direction: column; gap: 8px; }
+.insights-weight-goal .goal-tracker-date > div:last-child { text-align: right; }
+@media (min-width: 768px) {
+  .insights-weight-goal > .goal-tracker { gap: 30px 48px; }
+  .insights-weight-goal .goal-tracker-main { gap: 32px; padding: 12px 24px 12px 0; }
+  .insights-weight-goal .goal-tracker-date { border-top: 1px solid var(--soft); padding-top: 22px; }
+}
+@media (max-width: 767px) {
+  .insights-weight-goal > .weight-goal { padding: 22px; }
+  .insights-weight-goal .goal-tracker-header { gap: 12px; }
+  .insights-weight-goal .goal-tracker-header h2 { font-size: 16px; }
+  .insights-weight-goal .goal-tracker-weights { gap: 12px; margin-block: 22px; }
+  .insights-weight-goal .goal-tracker-timeline { padding-block: 20px; }
+  .insights-weight-goal .goal-tracker-date { padding-top: 20px; }
+}
