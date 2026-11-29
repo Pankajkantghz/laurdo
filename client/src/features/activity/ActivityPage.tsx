@@ -1,0 +1,75 @@
+import { notify } from "../../lib/notifications";
+import { useDataRevision } from "../../lib/data-sync";
+import { activityTypes, type ActivityType } from "../../lib/activity-types";
+import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
+import { SortControl } from "../../components/common/SortControl";
+import { ActivityTable } from "./ActivityTable";
+import { Dialog } from "../../components/ui/dialog";
+import { usePagination } from "../../lib/use-pagination";
+import { Pagination } from "../../components/common/Pagination";
+import { ActivityCard, type ActivityEntry as Entry } from "./ActivityCard";
+import { LogEditor } from "./LogEditor";
+import { useCallback, useEffect, useState } from "react";
+import { Layers3, Search } from "lucide-react";
+import { useApi } from "../../lib/api-context";
+import { prettyDate } from "../../lib/api";
+import { Feedback } from "../../components/common/Feedback";
+
+
+
+export const ActivityPage = () => {
+  const { api } = useApi();
+  const dataRevision = useDataRevision();
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [viewing, setViewing] = useState<Entry | null>(null);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [editing, setEditing] = useState<Entry | null>(null);
+  const [revision, setRevision] = useState(0);
+  const refresh = useCallback(() => setRevision((value) => value + 1), []);
+  const [filter, setFilter] = useState("all");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async (throwOnError = false) => {
+    setLoading(true); setError(null);
+      try {
+        const [workouts, report] = await Promise.all([
+          api.request<{ data: { id: string; title: string; scheduledAt: string; activityType?: ActivityType; distanceKm?: number | null; comments?: string | null; durationSeconds?: number | null; workoutExercises: { exerciseName?: string; exercise?: { name: string } | null; sets: number; reps: number; weight: number }[] }[] }>("/workouts?status=COMPLETED"),
+          api.request<{ data: { runSummary: { entries: { source?: string; id: string; ranAt: string; distanceKm: number; durationSeconds: number }[] } } }>("/reports/progress"),
+        ]);
+        const activities: Entry[] = [
+          ...workouts.data.map((workout): Entry => ({ id: workout.id, date: workout.scheduledAt, title: workout.title, kind: "workout", activityType: workout.activityType, distanceKm: workout.distanceKm ?? undefined, exercises: workout.workoutExercises, comments: workout.comments, durationSeconds: workout.durationSeconds ?? undefined })),
+          ...report.data.runSummary.entries.filter((run) => run.source !== "WORKOUT").map((run): Entry => ({ id: run.id, date: run.ranAt, title: "Running", kind: "run", distanceKm: Number(run.distanceKm), durationSeconds: run.durationSeconds })),
+        ];
+        setEntries(activities.sort((a, b) => b.date.localeCompare(a.date)));
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not load activity log");
+        if (throwOnError) throw err;
+      } finally { setLoading(false); }
+  }, [api]);
+  useEffect(() => { void load(); }, [load, revision, dataRevision]);
+  const remove = async (entry: Entry) => {
+    if (!window.confirm(`Delete ${entry.title} from ${prettyDate(entry.date)}? This cannot be undone.`)) return;
+    setLoading(true); setError(null);
+    try {
+      await api.request(`/${entry.kind === "run" ? "runs" : "workouts"}/${entry.id}`, { method: "DELETE" });
+      notify.success("Activity deleted.");
+      refresh();
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not delete log"); setLoading(false); }
+  };
+  const filtered = entries.filter((entry) => (filter === "all" || (entry.activityType ?? (entry.kind === "run" ? "RUN" : "GYM")) === filter) && entry.title.toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => sort === "duration" ? (b.durationSeconds ?? -1) - (a.durationSeconds ?? -1) : sort === "distance" ? (b.distanceKm ?? -1) - (a.distanceKm ?? -1) : sort === "title" ? a.title.localeCompare(b.title) : sort === "oldest" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
+  const pagination = usePagination(filtered, 7, `${filter}:${sort}:${query}`, () => load(true));
+  const visible = pagination.items;
+  return <div className="activity-log-page hevy-activity-page">
+    <header className="activity-log-heading"><div><h1>Activities</h1><p>Your gym sessions, runs, rides, walks, and more.</p></div></header>
+    <div className="activity-log-toolbar"><div className="activity-log-filters activity-pill-navigation" aria-label="Filter activity">{[{ id: "all", label: "All" }, ...activityTypes].map((item) => <button key={item.id} type="button" aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.id === "all" ? <Layers3 size={14} aria-hidden="true" /> : <ActivityTypeIcon type={item.id} size={14} />}{item.label}<span>{entries.filter((entry) => item.id === "all" || (entry.activityType ?? (entry.kind === "run" ? "RUN" : "GYM")) === item.id).length}</span></button>)}</div><div className="activity-log-toolbar-end"><SortControl value={sort} onChange={setSort} label="Sort activities" options={[{ id: "newest", label: "Newest first" }, { id: "oldest", label: "Oldest first" }, { id: "title", label: "Name A–Z" }, { id: "duration", label: "Longest duration" }, { id: "distance", label: "Longest distance" }]} /></div></div>
+
+    <div className="activity-history-search-row"><label className="activity-history-search"><Search size={17} aria-hidden="true" /><input type="search" aria-label="Search activities" placeholder="Search activities" value={query} onChange={event => setQuery(event.target.value)} /></label><span>{filtered.length} {filtered.length === 1 ? "activity" : "activities"}</span></div>
+    <Feedback error={error} loading={loading && !pagination.pageLoading} />
+    {visible.length > 0 && <ActivityTable entries={visible} busy={loading} sort={sort} changeSort={setSort} view={setViewing} edit={setEditing} remove={(entry) => void remove(entry)} />}
+    {!loading && !error && !visible.length && <div className="activity-log-empty"><span>{filter === "all" ? <Layers3 size={28} /> : <ActivityTypeIcon type={filter} size={28} />}</span><h2>{query.trim() ? "No matching activities" : filter === "all" ? "Your training story starts here" : `No ${activityTypes.find((item) => item.id === filter)?.label.toLowerCase() ?? "matching"} activities yet`}</h2><p>{query.trim() ? "Try another activity name." : filter === "all" ? "Your completed sessions will appear here." : `Your completed ${activityTypes.find((item) => item.id === filter)?.label.toLowerCase() ?? "activity"} sessions will appear here.`}{!query.trim() && " Log a session in Workouts to get started."}</p></div>}
+    <Pagination {...pagination} label="activities" disabled={loading} />
+    <Dialog open={Boolean(viewing)} onOpenChange={(open) => { if (!open) setViewing(null); }} title="Activity details">{viewing && <ActivityCard entry={viewing} busy={loading} edit={() => { setEditing(viewing); setViewing(null); }} remove={() => { void remove(viewing); setViewing(null); }} />}</Dialog>
+    {editing && <LogEditor entry={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); refresh(); }} />}
+  </div>;
+};
