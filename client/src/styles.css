@@ -3995,14 +3995,18 @@ body,#root {
   display: grid;
   place-items: center;
   width: 100%;
+  min-height: 0;
   aspect-ratio: 1;
   padding: 5px;
 }
 .profile-editor-dialog .profile-avatar-choice .anime-avatar {
   position: absolute;
-  inset: 5px;
-  width: calc(100% - 10px);
-  height: calc(100% - 10px);
+  top: 50%;
+  left: 50%;
+  width: min(calc(100% - 10px), 64px);
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
 }
 .profile-editor-dialog .profile-editor-hint.mt-3 {
   margin: 12px 0 0;
@@ -4021,6 +4025,7 @@ body,#root {
     margin: -14px -14px 0;
     padding: 14px;
     background: var(--soft);
+    border-radius: 18px 18px 0 0;
   }
   .profile-editor-dialog .profile-editor-preview > .anime-avatar { width: 48px; height: 48px; }
   .profile-editor-dialog .profile-avatar-section .anime-avatar-picker { gap: 5px; }
