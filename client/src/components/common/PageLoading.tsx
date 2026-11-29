@@ -1,0 +1,1 @@
+export const PageLoading = ({ label = "content" }: { label?: string }) => <div className="page-loading-state" role="status" aria-live="polite"><span className="page-loading-spinner" /><p>Loading {label}…</p><div className="page-loading-skeleton" aria-hidden="true"><span /><span /><span /></div></div>;
