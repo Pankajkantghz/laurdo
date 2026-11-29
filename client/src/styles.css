@@ -3980,6 +3980,45 @@ body,#root {
   font-size: 12px;
   display: block;
 }
+.profile-editor-dialog .profile-editor-fields {
+  gap: 20px;
+}
+.profile-editor-dialog .profile-editor-preview {
+  padding-bottom: 18px;
+}
+.profile-editor-dialog .profile-avatar-section .anime-avatar-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.profile-editor-dialog .profile-avatar-choice {
+  display: grid;
+  place-items: center;
+  padding: 5px;
+}
+.profile-editor-dialog .profile-avatar-choice .anime-avatar {
+  max-width: 64px;
+}
+.profile-editor-dialog .profile-editor-hint.mt-3 {
+  margin: 12px 0 0;
+}
+@media (max-width: 767px) {
+  .profile-editor-dialog { padding: 18px; }
+  .profile-editor-dialog .profile-editor-fields { padding: 14px; gap: 18px; }
+  .profile-editor-dialog .profile-editor-preview {
+    position: sticky;
+    top: -18px;
+    z-index: 2;
+    margin: -14px -14px 0;
+    padding: 14px;
+    background: var(--soft);
+  }
+  .profile-editor-dialog .profile-editor-preview > .anime-avatar { width: 48px; height: 48px; }
+  .profile-editor-dialog .profile-avatar-section .anime-avatar-picker { gap: 5px; }
+  .profile-editor-dialog .profile-measurement-fields { gap: 10px; }
+  .profile-editor-dialog .profile-editor-actions { gap: 8px; }
+  .profile-editor-dialog .profile-editor-actions button { flex: 1; min-width: 0; }
+}
 .profile-body-measurements {
   gap: 28px;
   margin-top: 20px;
