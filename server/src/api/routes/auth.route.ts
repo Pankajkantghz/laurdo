@@ -10,11 +10,14 @@ import {
 import { isAuth } from "../middlewares/isAuth";
 import { AVATAR_IDS } from "../../constants/avatars";
 import { handleAuthError } from "../../utils/handleAuthError";
+import { updateProfile, getProfile } from "../../services/profile.service.js";
+import { clearSessionCookie, setSessionCookie } from "../middlewares/session";
 
 const registerSchema = z.object({
-  email: z.email(),
+  email: z.email().max(254),
   password: z
     .string()
+    .max(128)
     .min(6, "Password must be at least 6 characters")
     .regex(/[A-Z]/, "At least one uppercase letter required")
     .regex(/[a-z]/, "At least one lowercase letter required")
@@ -25,8 +28,8 @@ const registerSchema = z.object({
 });
 
 const loginSchema = z.object({
-  email: z.email(),
-  password: z.string().min(1),
+  email: z.email().max(254),
+  password: z.string().min(1).max(1024),
 });
 
 const route = Router();
@@ -34,48 +37,63 @@ export const authRouter = route;
 
 export default (app: Router) => {
   app.use("/auth", route);
+  route.get("/me", isAuth, async (req, res, next) => {
+    try {
+      const userId = req.auth?.userId;
+      if (!userId) { res.status(401).json({ message: "Unauthorized" }); return; }
+      res.json({ data: await getProfile(userId) });
+    } catch (error) { next(error); }
+  });
 
-route.post(
-  "/register",
-  validate(registerSchema),
-  async (req, res, next) => {
+  route.patch("/me", isAuth, async (req, res, next) => {
+    try {
+      const userId = req.auth?.userId;
+      if (!userId) { res.status(401).json({ message: "Unauthorized" }); return; }
+      const input = z.object({ name: z.string().trim().min(1).max(100), avatarId: z.enum(AVATAR_IDS), age: z.number().int().min(1).max(120).nullable().optional(), nutritionSex: z.enum(["MALE", "FEMALE"]).nullable().optional(), activityLevel: z.enum(["INACTIVE", "LOW_ACTIVE", "ACTIVE", "VERY_ACTIVE"]).nullable().optional(), targetWeightKg: z.number().min(20).max(400).nullable().optional(), heightCm: z.number().min(50).max(260).nullable().optional(), weightKg: z.number().min(20).max(400).nullable().optional() }).parse(req.body);
+      res.json({ data: await updateProfile(userId, input) });
+    } catch (error) { next(error); }
+  });
+
+  route.post("/register", validate(registerSchema), async (req, res, next) => {
     try {
       const result = await registerUser(req.body);
-      res.status(201).json({ data: result });
+      setSessionCookie(res, result.token);
+      res.status(201).json({ data: { user: result.user } });
     } catch (error) {
       handleAuthError(error, res, next);
     }
-  },
-);
+  });
 
-route.post(
-  "/login",
-  validate(loginSchema),
-  async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const result = await loginUser(req.body);
-      res.status(200).json({ data: result });
-    } catch (error) {
-      handleAuthError(error, res, next);
-    }
-  },
-);
-
-route.post(
-  "/logout",
-  isAuth,
-  async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      if (!req.auth) {
-        res.status(401).json({ message: "Unauthorized" });
-        return;
+  route.post(
+    "/login",
+    validate(loginSchema),
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const result = await loginUser(req.body);
+        setSessionCookie(res, result.token);
+        res.status(200).json({ data: { user: result.user } });
+      } catch (error) {
+        handleAuthError(error, res, next);
       }
+    },
+  );
 
-      await logoutToken(req.auth.jti, req.auth.exp);
-      res.status(200).json({ message: "Logged out" });
-    } catch (error) {
-      next(error);
-    }
-  },
-);
+  route.post(
+    "/logout",
+    isAuth,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        if (!req.auth) {
+          res.status(401).json({ message: "Unauthorized" });
+          return;
+        }
+
+        await logoutToken(req.auth.jti, req.auth.exp);
+        clearSessionCookie(res);
+        res.status(200).json({ message: "Logged out" });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
 };
