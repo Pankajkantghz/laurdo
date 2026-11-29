@@ -1,6 +1,5 @@
-import { StreakBadge } from "../../components/common/StreakBadge";
 import { localDateKey } from "../../lib/dates";
-import { Check } from "lucide-react";
+import { Check, Flame } from "lucide-react";
 import type { TrainingEntry } from "./TrainingTracker";
 
 export const MobileHomeSummary = ({ entries, onView }: { entries: TrainingEntry[]; onView: () => void }) => {
@@ -23,5 +22,5 @@ export const MobileHomeSummary = ({ entries, onView }: { entries: TrainingEntry[
     const key = localDateKey(date);
     return { key, day: date.getDate(), active: weekly.some((entry) => localDateKey(entry.date) === key), today: key === localDateKey(today) };
   });
-  return <section className="mobile-home-week"><header><div className="mobile-week-heading"><span className="mobile-streak-total"><StreakBadge value={streak} /></span><h2>Weekly streak</h2></div><button type="button" onClick={onView}>Training log</button></header><div className="mobile-home-weekdays" aria-label="Activity this week">{days.map((day, index) => <div key={day.key}><span>{["M", "T", "W", "T", "F", "S", "S"][index]}</span><span className={`${day.active ? "is-active" : ""} ${day.today ? "is-today" : ""}`} aria-label={`${day.key}: ${day.active ? "activity completed" : "no activity"}`}>{day.active ? <Check size={14} /> : day.day}</span></div>)}</div></section>;
+  return <section className="mobile-home-week"><header><div className="mobile-week-heading"><Flame size={22} aria-hidden="true" /><h2>Weekly streak</h2><span className="mobile-week-count">{streak} {streak === 1 ? "week" : "weeks"}</span></div><button type="button" onClick={onView}>Training log</button></header><div className="mobile-home-weekdays" aria-label="Activity this week">{days.map((day, index) => <div key={day.key}><span>{["M", "T", "W", "T", "F", "S", "S"][index]}</span><span className={`${day.active ? "is-active" : ""} ${day.today ? "is-today" : ""}`} aria-label={`${day.key}: ${day.active ? "activity completed" : "no activity"}`}>{day.active ? <Check size={14} /> : day.day}</span></div>)}</div></section>;
 };
