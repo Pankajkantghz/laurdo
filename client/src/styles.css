@@ -18661,3 +18661,20 @@ html {
     line-height: 1.65;
   }
 }
+
+@media (max-width: 767px) {
+  .strava-home-grid .home-daily-movement .mobile-week-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .strava-home-grid .home-daily-movement .mobile-week-heading h2 {
+    padding-top: 5px;
+  }
+  .strava-home-grid .home-daily-movement .mobile-week-heading .mobile-streak-total {
+    padding: 0;
+  }
+  .strava-home-grid .home-daily-movement .mobile-home-weekdays {
+    margin-top: 14px;
+  }
+}
