@@ -1,8 +1,23 @@
 import { prisma } from "../loaders/prisma";
+import { utcDateKey } from "../utils/date.js";
+import { WorkoutError } from "./workout-error.js";
+
+const validateCompletionDate = (status: string | undefined, scheduledAt: Date) => {
+  if (status === "COMPLETED" && utcDateKey(scheduledAt) > utcDateKey(new Date())) {
+    throw new WorkoutError("Future workouts cannot be completed. Choose today or an earlier date.");
+  }
+};
+
+
+const validateActivity = (type: string, status: string, distance: number | null | undefined, duration: number | null | undefined) => {
+  if (status !== "COMPLETED" || type === "GYM") return;
+  if (!duration) throw new WorkoutError("Enter a duration for this activity.");
+  if (["RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING"].includes(type) && !distance) throw new WorkoutError("Enter a distance for this activity.");
+};
 
 export interface WorkoutExerciseInput {
-  exerciseId?: string;
-  name?: string;
+  isCompleted?: boolean;
+  exerciseId: string;
   sets: number;
   reps: number;
   weight: number;
@@ -11,9 +26,13 @@ export interface WorkoutExerciseInput {
 }
 
 export interface CreateWorkoutInput {
+  status?: "PENDING" | "COMPLETED" | "CANCELLED";
   userId: string;
   title: string;
   scheduledAt: Date;
+  activityType?: "GYM" | "RUN" | "CYCLING" | "WALK" | "SWIMMING" | "HIKING" | "ROWING" | "YOGA" | "OTHER";
+  distanceKm?: number | null;
+  durationSeconds?: number | null;
   comments?: string | null;
   exercises: WorkoutExerciseInput[];
 }
@@ -22,6 +41,9 @@ export interface UpdateWorkoutInput {
   title?: string;
   scheduledAt?: Date;
   status?: "PENDING" | "COMPLETED" | "CANCELLED";
+  activityType?: "GYM" | "RUN" | "CYCLING" | "WALK" | "SWIMMING" | "HIKING" | "ROWING" | "YOGA" | "OTHER";
+  distanceKm?: number | null;
+  durationSeconds?: number | null;
   comments?: string | null;
   exercises?: WorkoutExerciseInput[];
 }
@@ -32,9 +54,7 @@ const resolveWorkoutExercises = async (
 ) => {
   const exerciseIds = [
     ...new Set(
-      exercises.flatMap((exercise) =>
-        exercise.exerciseId ? [exercise.exerciseId] : [],
-      ),
+      exercises.map((exercise) => exercise.exerciseId),
     ),
   ];
 
@@ -55,15 +75,14 @@ const resolveWorkoutExercises = async (
   );
 
   return exercises.map((exercise, index) => ({
-    exerciseId: exercise.exerciseId ?? null,
-    exerciseName: exercise.exerciseId
-      ? namesById.get(exercise.exerciseId)!
-      : exercise.name!,
+    exerciseId: exercise.exerciseId,
+    exerciseName: namesById.get(exercise.exerciseId)!,
     sets: exercise.sets,
     reps: exercise.reps,
     weight: exercise.weight,
     restSeconds: exercise.restSeconds,
     sortOrder: exercise.sortOrder ?? index,
+    isCompleted: exercise.isCompleted ?? false,
   }));
 };
 
@@ -75,6 +94,8 @@ const workoutDetails = {
 };
 
 export const createWorkout = async (input: CreateWorkoutInput) => {
+  validateCompletionDate(input.status, input.scheduledAt);
+  validateActivity(input.activityType ?? "GYM", input.status ?? "PENDING", input.distanceKm, input.durationSeconds);
   const exercises = await resolveWorkoutExercises(input.userId, input.exercises);
   if (!exercises) return null;
 
@@ -82,7 +103,11 @@ export const createWorkout = async (input: CreateWorkoutInput) => {
     data: {
       userId: input.userId,
       title: input.title,
+      status: input.status,
       scheduledAt: input.scheduledAt,
+      activityType: input.activityType,
+      distanceKm: input.distanceKm,
+      durationSeconds: input.durationSeconds,
       comments: input.comments,
       workoutExercises: { create: exercises },
     },
@@ -90,9 +115,12 @@ export const createWorkout = async (input: CreateWorkoutInput) => {
   });
 };
 
-export const getWorkoutsForUser = async (userId: string) => {
+export const getWorkoutsForUser = async (
+  userId: string,
+  status: "PENDING" | "COMPLETED" | "CANCELLED" = "PENDING",
+) => {
   return prisma.workout.findMany({
-    where: { userId, status: "PENDING" },
+    where: { userId, status },
     orderBy: { scheduledAt: "asc" },
     include: workoutDetails,
   });
@@ -119,17 +147,28 @@ export const updateWorkoutForUser = async (
   return prisma.$transaction(async (tx) => {
     const existing = await tx.workout.findFirst({
       where: { id: workoutId, userId },
-      select: { id: true },
+      select: { id: true, status: true, scheduledAt: true, activityType: true, distanceKm: true, durationSeconds: true },
     });
     if (!existing) return { kind: "not_found" as const };
+    validateCompletionDate(input.status ?? existing.status, input.scheduledAt ?? existing.scheduledAt);
+    validateActivity(input.activityType ?? existing.activityType, input.status ?? existing.status, input.distanceKm === undefined ? existing.distanceKm : input.distanceKm, input.durationSeconds === undefined ? existing.durationSeconds : input.durationSeconds);
 
     const updateData = {
       title: input.title,
       scheduledAt: input.scheduledAt,
       status: input.status,
+      activityType: input.activityType,
+      distanceKm: input.distanceKm,
+      durationSeconds: input.durationSeconds,
       comments: input.comments,
     };
     await tx.workout.update({ where: { id: workoutId }, data: updateData });
+    // Preserve compatibility with older run records linked by their UUID.
+    await tx.run.updateMany({ where: { id: workoutId, userId }, data: {
+      ...(input.distanceKm != null ? { distanceKm: input.distanceKm } : {}),
+      ...(input.durationSeconds != null ? { durationSeconds: input.durationSeconds } : {}),
+      ...(input.scheduledAt ? { ranAt: input.scheduledAt } : {}),
+    } });
 
     if (exercises !== undefined) {
       await tx.workoutExercise.deleteMany({ where: { workoutId } });
@@ -148,9 +187,8 @@ export const updateWorkoutForUser = async (
   });
 };
 
-export const deleteWorkoutForUser = async (userId: string, workoutId: string) => {
-  const result = await prisma.workout.deleteMany({
-    where: { id: workoutId, userId },
-  });
+export const deleteWorkoutForUser = (userId: string, workoutId: string) => prisma.$transaction(async (tx) => {
+  const result = await tx.workout.deleteMany({ where: { id: workoutId, userId } });
+  if (result.count) await tx.run.deleteMany({ where: { id: workoutId, userId } });
   return result.count > 0;
-};
+});
