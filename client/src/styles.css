@@ -18706,14 +18706,15 @@ html {
   .strava-home-grid .home-daily-movement .steps-card-total,
   .strava-home-grid .home-daily-movement .steps-card-progress,
   .strava-home-grid .home-daily-movement .steps-card-no-goal { display: none; }
-  .strava-home-grid .home-daily-movement .steps-mobile-reference { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; }
+  .strava-home-grid .home-daily-movement .steps-mobile-reference { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
   .steps-mobile-details p { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
   .steps-mobile-details p strong { font-size: 38px; line-height: 1.1; letter-spacing: -.04em; }
   .steps-mobile-details p span { color: var(--subtle); font-size: 18px; font-weight: 600; }
   .steps-mobile-details small { display: block; margin-top: 5px; color: var(--subtle); font-size: 12px; }
   .steps-mobile-details button { min-height: 36px; margin-top: 14px; padding: 6px 14px; color: var(--accent); border: 1px solid var(--accent); border-radius: 9px; font-size: 12px; font-weight: 600; }
   .steps-mobile-details button:disabled { opacity: .5; }
-  .steps-mobile-ring { flex: none; width: 100px; height: 100px; border-radius: 50%; display: grid; place-items: center; padding: 9px; }
+  .steps-mobile-ring { position: relative; flex: none; width: clamp(90px, 28vw, 112px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; padding: 9px; }
+  .steps-mobile-ring.is-empty::before { content: ""; position: absolute; top: 0; left: 50%; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); transform: translateX(-50%); }
   .steps-mobile-ring span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--surface); font-size: 19px; font-weight: 700; }
 }
 
