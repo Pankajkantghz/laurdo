@@ -1,0 +1,102 @@
+import { notify } from "../../lib/notifications";
+import { usePagination } from "../../lib/use-pagination";
+import { Pagination } from "../../components/common/Pagination";
+import { useEffect, useId, useRef, useState } from "react";
+import type { ExerciseOption } from "./WorkoutForm";
+import { useApi } from "../../lib/api-context";
+
+export const ExercisePicker = ({ exercises, value, onChange }: {
+  exercises: ExerciseOption[];
+  value: string;
+  onChange: (id: string) => void;
+}) => {
+  const { api } = useApi();
+  const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [customExercises, setCustomExercises] = useState<ExerciseOption[]>([]);
+  const options = [...exercises, ...customExercises];
+  const selectedName = options.find((exercise) => exercise.id === value)?.name ?? "";
+  const [query, setQuery] = useState(selectedName);
+  const [creating, setCreating] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { if (value) setQuery(selectedName); }, [selectedName, value]);
+  useEffect(() => {
+    inputRef.current?.setCustomValidity(value ? "" : "Select a result or add this as a custom exercise.");
+  }, [value]);
+
+  const pagination = usePagination(options.filter((exercise) => exercise.name.toLowerCase().includes(query.trim().toLowerCase())), 10, query);
+  const exactMatch = options.find((exercise) =>
+    exercise.name.toLowerCase() === query.trim().toLowerCase(),
+  );
+  const createCustom = async () => {
+    setCreating(true);
+    setError(null);
+    try {
+      const result = await api.request<{ data: ExerciseOption }>("/exercises", {
+        method: "POST",
+        body: JSON.stringify({ name: query.trim() }),
+      });
+      setCustomExercises((items) => [...items, result.data]);
+      setQuery(result.data.name);
+      setExpanded(false);
+      onChange(result.data.id);
+      notify.success("Custom exercise added.");
+      inputRef.current?.setCustomValidity("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not add custom exercise");
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  return <div className="field col-span-2 lg:col-span-1" onBlur={(event) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setExpanded(false);
+  }}>
+    <label className="label" htmlFor={id}>Exercise</label>
+    <input
+      ref={inputRef}
+      id={id}
+      className="input"
+      aria-expanded={expanded}
+      aria-controls={`${id}-options`}
+      onFocus={() => setExpanded(true)}
+      placeholder="Search exercises…"
+      value={query}
+      required
+      maxLength={120}
+      disabled={creating}
+      autoComplete="off"
+      onChange={(event) => {
+        const name = event.target.value;
+        setQuery(name);
+        setExpanded(true);
+        setError(null);
+        const match = options.find((exercise) => exercise.name.toLowerCase() === name.trim().toLowerCase());
+        onChange(match?.id ?? "");
+        event.target.setCustomValidity(match ? "" : "Select a result or add this as a custom exercise.");
+      }}
+    />
+    {expanded && <div id={`${id}-options`} className="exercise-search-results mt-2 max-h-52 overflow-y-auto rounded-xl border border-black/10">
+      {pagination.items.map((exercise) => <button
+        type="button" key={exercise.id}
+        className="block min-h-12 w-full border-b border-black/[.06] px-3 py-3 text-left text-sm hover:bg-black/5"
+        onClick={() => {
+          setQuery(exercise.name);
+          onChange(exercise.id);
+          inputRef.current?.setCustomValidity("");
+          setExpanded(false);
+        }}
+      >{exercise.name}</button>)}
+      {!options.some((exercise) => exercise.name.toLowerCase().includes(query.trim().toLowerCase())) && <p className="p-3 text-xs text-muted">No matching exercise. Add your own below.</p>}
+      <Pagination {...pagination} label="exercises" disabled={creating} />
+    </div>}
+    {query.trim() && !exactMatch && <button
+      type="button"
+      disabled={creating}
+      onClick={() => void createCustom()}
+      className="mt-2 text-left text-[11px] font-semibold text-[#526b18] disabled:opacity-50"
+    >{creating ? "Adding…" : `+ Add “${query.trim()}” as custom (Other)`}</button>}
+    {error && <p role="alert" className="mt-1 text-[11px] text-red-600">{error}</p>}
+  </div>;
+};
