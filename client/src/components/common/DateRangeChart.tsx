@@ -1,0 +1,32 @@
+import { localDateKey } from "../../lib/dates";
+import { useState } from "react";
+import { BarChart } from "./BarChart";
+import { TrendChart } from "./TrendChart";
+import { chartRanges, rangeStart } from "../../lib/chart-range";
+import { todayKey } from "../../lib/api";
+
+type Point = { date: string; label: string; value: number };
+export const DateRangeChart = ({ points, label, unit, until = todayKey(), bars = false }: { points: Point[]; label: string; unit: string; until?: string; bars?: boolean }) => {
+  const [range, setRange] = useState("1M");
+  const end = until.slice(0, 10);
+  const datedPoints = points.map(point => ({ ...point, date: localDateKey(point.date) }));
+  const from = range === "ALL" ? (datedPoints.map(point => point.date.slice(0, 10)).sort()[0] ?? end) : rangeStart(end, range);
+  const visible = datedPoints.filter(point => point.date.slice(0, 10) <= end && point.date.slice(0, 10) >= from).sort((a, b) => a.date.localeCompare(b.date));
+  const barPoints = [];
+  if (bars) {
+    const monthly = range === "1Y" || range === "5Y" || range === "ALL";
+    const totals = new Map<string, number>();
+    for (const point of visible) {
+      const key = point.date.slice(0, monthly ? 7 : 10);
+      totals.set(key, (totals.get(key) ?? 0) + point.value);
+    }
+    const cursor = new Date(`${from}T00:00:00Z`);
+    if (monthly) cursor.setUTCDate(1);
+    while (cursor.toISOString().slice(0, 10) <= end) {
+      const key = cursor.toISOString().slice(0, monthly ? 7 : 10);
+      barPoints.push({ date: monthly ? undefined : key, label: cursor.toLocaleDateString(undefined, monthly ? { month: "short", year: "numeric", timeZone: "UTC" } : { month: "short", day: "numeric", timeZone: "UTC" }), value: totals.get(key) ?? 0 });
+      if (monthly) cursor.setUTCMonth(cursor.getUTCMonth() + 1); else cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
+  }
+  return <div><div className="nutrition-chart-ranges" role="group" aria-label={`${label} time range`}>{chartRanges.map(value => <button type="button" key={value} aria-pressed={range === value} onClick={() => setRange(value)}>{value === "ALL" ? "All" : value}</button>)}</div>{bars ? <BarChart key={range + until} points={barPoints} label={label} unit={unit} /> : <TrendChart domain={[from, end]} key={range + until} points={visible} label={label} unit={unit} />}</div>;
+};
