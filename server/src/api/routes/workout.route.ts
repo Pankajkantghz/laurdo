@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { z } from "zod";
 
+import { prisma } from "../../loaders/prisma.js";
 import { isAuth } from "../middlewares/isAuth";
 import {
   createWorkout,
@@ -9,21 +10,27 @@ import {
   getWorkoutsForUser,
   updateWorkoutForUser,
 } from "../../services/workout.service";
+import { getAuthenticatedUserId } from "../utils/request.js";
 
 const workoutExerciseSchema = z.object({
   exerciseId: z.string().uuid(),
-  sets: z.number().int().min(1),
-  reps: z.number().int().min(1),
+  sets: z.number().int().min(1).max(10000),
+  reps: z.number().int().min(1).max(100000),
   weight: z.coerce.number().min(0).max(9999.99),
   restSeconds: z.number().int().min(0).nullable().optional(),
   sortOrder: z.number().int().min(0).optional(),
+  isCompleted: z.boolean().optional(),
 });
 
 const createWorkoutSchema = z.object({
+  status: z.enum(["PENDING", "COMPLETED", "CANCELLED"]).default("PENDING"),
   title: z.string().trim().min(1).max(200),
   scheduledAt: z.coerce.date(),
+  activityType: z.enum(["GYM", "RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING", "YOGA", "OTHER"]).optional(),
+  distanceKm: z.number().positive().max(9999.99).nullable().optional(),
+  durationSeconds: z.number().int().min(1).max(86400).nullable().optional(),
   comments: z.string().trim().max(2000).nullable().optional(),
-  exercises: z.array(workoutExerciseSchema).default([]),
+  exercises: z.array(workoutExerciseSchema).max(100).default([]),
 });
 
 const updateWorkoutSchema = z
@@ -31,22 +38,13 @@ const updateWorkoutSchema = z
     title: z.string().trim().min(1).max(200),
     scheduledAt: z.coerce.date(),
     status: z.enum(["PENDING", "COMPLETED", "CANCELLED"]),
-    comments: z.string().trim().max(2000).nullable(),
-    exercises: z.array(workoutExerciseSchema),
+    activityType: z.enum(["GYM", "RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING", "YOGA", "OTHER"]).optional(),
+  distanceKm: z.number().positive().max(9999.99).nullable().optional(),
+  durationSeconds: z.number().int().min(1).max(86400).nullable().optional(),
+  comments: z.string().trim().max(2000).nullable(),
+    exercises: z.array(workoutExerciseSchema).max(100),
   })
   .partial();
-
-const getAuthenticatedUserId = (
-  req: Request,
-  res: Response,
-): string | null => {
-  const userId = req.user?.id ?? req.auth?.userId;
-  if (!userId) {
-    res.status(401).json({ message: "Unauthorized" });
-    return null;
-  }
-  return userId;
-};
 
 const getWorkoutId = (req: Request, res: Response): string | null => {
   const id = req.params.id;
@@ -60,6 +58,34 @@ const getWorkoutId = (req: Request, res: Response): string | null => {
 export default (app: Router) => {
   const route = Router();
   app.use("/workouts", route);
+
+  const templateSchema = z.object({ activityType: z.enum(["GYM", "RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING", "YOGA", "OTHER"]).default("GYM"), title: z.string().trim().min(1).max(200), comments: z.string().max(2000).default(""), exercises: z.array(workoutExerciseSchema).max(100) }).refine(value => value.activityType !== "GYM" || value.exercises.length > 0, "Add at least one exercise");
+  route.get("/templates", isAuth, async (req, res, next) => {
+    try {
+      const userId = getAuthenticatedUserId(req, res); if (!userId) return;
+      res.json({ data: await prisma.workoutTemplate.findMany({ where: { userId }, orderBy: { createdAt: "desc" } }) });
+    } catch (error) { next(error); }
+  });
+  route.post("/templates", isAuth, async (req, res, next) => {
+    try {
+      const userId = getAuthenticatedUserId(req, res); if (!userId) return;
+      const parsed = templateSchema.safeParse(req.body);
+      if (!parsed.success) { res.status(400).json({ message: "Add a routine name and exercises for gym routines", errors: z.treeifyError(parsed.error) }); return; }
+      const ids = [...new Set(parsed.data.exercises.map(item => item.exerciseId))];
+      const available = await prisma.exercise.count({ where: { id: { in: ids }, OR: [{ userId }, { userId: null }] } });
+      if (available !== ids.length) { res.status(400).json({ message: "One or more exercises are unavailable" }); return; }
+      res.status(201).json({ data: await prisma.workoutTemplate.create({ data: { userId, ...parsed.data, exercises: parsed.data.exercises.map(item => ({ ...item, isCompleted: false })) } }) });
+    } catch (error) { next(error); }
+  });
+  route.delete("/templates/:id", isAuth, async (req, res, next) => {
+    try {
+      const userId = getAuthenticatedUserId(req, res); if (!userId) return;
+      const id = getWorkoutId(req, res); if (!id) return;
+      const result = await prisma.workoutTemplate.deleteMany({ where: { id, userId } });
+      if (!result.count) { res.status(404).json({ message: "Saved workout not found" }); return; }
+      res.status(204).send();
+    } catch (error) { next(error); }
+  });
 
   route.post(
     "/",
@@ -101,7 +127,9 @@ export default (app: Router) => {
         const userId = getAuthenticatedUserId(req, res);
         if (!userId) return;
 
-        const workouts = await getWorkoutsForUser(userId);
+        const status = z.enum(["PENDING", "COMPLETED", "CANCELLED"])
+          .default("PENDING").parse(req.query.status);
+        const workouts = await getWorkoutsForUser(userId, status);
         res.json({ data: workouts });
       } catch (error) {
         next(error);
