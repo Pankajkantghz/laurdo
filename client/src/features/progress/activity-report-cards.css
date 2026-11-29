@@ -1,0 +1,33 @@
+.all-progress-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.all-progress-cards > .card { min-width: 0; margin: 0; }
+@media (min-width: 1024px) {
+  .all-progress-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+}
+
+.gym-progress-cards { grid-column: 1 / -1; width: 100%; min-width: 0; }
+.gym-progress-cards .strength-muscles > div:last-child { display: flex; flex-direction: column; justify-content: flex-start; gap: 24px; }
+.gym-progress-cards .strength-muscles > div:last-child > div { margin-top: 0; }
+@media (min-width: 1024px) {
+  .all-progress-cards.gym-progress-cards { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
+  .gym-progress-cards > .strength-pr,
+  .gym-progress-cards > .strength-muscles { width: 100%; min-width: 0; grid-column: auto; }
+}
+
+.gym-progress-cards .strength-muscles > div:last-child { display: block; }
+.muscle-column-chart { display: flex; align-items: flex-end; justify-content: space-around; gap: 16px; padding-top: 16px; }
+.muscle-column { display: flex; flex: 1; min-width: 0; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.muscle-column > strong { font-size: 18px; line-height: 24px; font-weight: 550; }
+.muscle-column > strong > small { display: block; font-size: 10px; font-weight: 400; color: var(--subtle); }
+.muscle-column-track { display: flex; align-items: flex-end; width: 100%; max-width: 44px; height: 200px; border-radius: 5px; background: var(--soft); overflow: hidden; }
+.muscle-column-track > div { width: 100%; background: var(--accent); border-radius: 5px 5px 0 0; }
+.muscle-column > span { font-size: 12px; font-weight: 500; }
+.muscle-column > small { font-size: 9px; color: var(--subtle); }
+
+.gym-progress-cards .strength-muscles { display: flex; flex-direction: column; }
+.gym-progress-cards .strength-muscles > div:last-child { display: flex; flex: 1; min-height: 300px; flex-direction: column; }
+.gym-progress-cards .muscle-column-chart { flex: 1; align-items: stretch; min-height: 280px; padding-top: 12px; }
+.gym-progress-cards .muscle-column { align-self: stretch; }
+.gym-progress-cards .muscle-column-track { flex: 1; height: auto; min-height: 180px; max-width: 54px; }
+@media (max-width: 767px) {
+  .gym-progress-cards .strength-muscles > div:last-child { min-height: 320px; }
+}
