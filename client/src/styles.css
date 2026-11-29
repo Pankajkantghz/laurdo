@@ -18645,3 +18645,19 @@ html {
 .auth-header-nav .auth-nav-register { background: var(--accent); color: white; }
 .auth-header-nav .auth-nav-register:hover, .auth-header-nav .auth-nav-register.auth-nav-active { background: var(--accent); color: white; filter: brightness(.92); }
 @media (max-width: 480px) { .auth-header-nav { gap: 2px; } .auth-header-nav button { padding-inline: 9px; font-size: 12px; } }
+
+@media (max-width: 767px) {
+  .nutrition-target-dialog .nutrition-target-actions {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+    padding-top: 16px;
+  }
+  .nutrition-target-dialog .nutrition-target-actions .button {
+    width: 100%;
+    min-height: 44px;
+  }
+  .nutrition-target-dialog .nutrition-estimate-panel p {
+    line-height: 1.65;
+  }
+}
