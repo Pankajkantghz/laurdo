@@ -32,13 +32,13 @@ export const LogEditor = ({ entry, onClose, onSaved }: {
       try {
         if (entry.kind === "workout") {
           const [result, exercises] = await Promise.all([
-            api.request<{ data: Omit<WorkoutInput, "exercises"> & { workoutExercises: { exerciseId: string | null; sets: number; reps: number; weight: number | string; restSeconds?: number | null; isCompleted?: boolean }[] } }>(`/workouts/${entry.id}`),
+            api.request<{ data: Omit<WorkoutInput, "exercises"> & { workoutExercises: { exerciseId: string | null; sets: number; reps: number; weight: number | string | null; isBodyweight?: boolean; restSeconds?: number | null; isCompleted?: boolean }[] } }>(`/workouts/${entry.id}`),
             api.request<{ data: ExerciseOption[] }>("/exercises"),
           ]);
           if (!active) return;
           const workout = result.data;
           if (workout.workoutExercises.some((item) => !item.exerciseId)) throw new Error("This workout contains a deleted exercise. Edit it from Workouts to replace that exercise first.");
-          setInitial({ activityType: workout.activityType, distanceKm: workout.distanceKm, durationSeconds: workout.durationSeconds, title: workout.title, scheduledAt: workout.scheduledAt, comments: workout.comments ?? "", status: workout.status, exercises: workout.workoutExercises.map((item) => ({ ...item, exerciseId: item.exerciseId!, weight: Number(item.weight), restSeconds: item.restSeconds ?? undefined })) });
+          setInitial({ activityType: workout.activityType, distanceKm: workout.distanceKm, durationSeconds: workout.durationSeconds, title: workout.title, scheduledAt: workout.scheduledAt, comments: workout.comments ?? "", status: workout.status, exercises: workout.workoutExercises.map((item) => ({ ...item, exerciseId: item.exerciseId!, weight: item.weight == null ? null : Number(item.weight), isBodyweight: item.isBodyweight ?? false, restSeconds: item.restSeconds ?? undefined })) });
           setCatalog(exercises.data);
         } else {
           const result = await api.request<{ data: { runSummary: { entries: Run[] } } }>("/reports/progress");

@@ -34,7 +34,7 @@ export const ActivityPage = () => {
     setLoading(true); setError(null);
       try {
         const [workouts, report] = await Promise.all([
-          api.request<{ data: { id: string; title: string; scheduledAt: string; activityType?: ActivityType; distanceKm?: number | null; comments?: string | null; durationSeconds?: number | null; workoutExercises: { exerciseName?: string; exercise?: { name: string } | null; sets: number; reps: number; weight: number }[] }[] }>("/workouts?status=COMPLETED"),
+          api.request<{ data: { id: string; title: string; scheduledAt: string; activityType?: ActivityType; distanceKm?: number | null; comments?: string | null; durationSeconds?: number | null; workoutExercises: { exerciseName?: string; exercise?: { name: string } | null; sets: number; reps: number; weight: number | null; isBodyweight?: boolean }[] }[] }>("/workouts?status=COMPLETED"),
           api.request<{ data: { runSummary: { entries: { source?: string; id: string; ranAt: string; distanceKm: number; durationSeconds: number }[] } } }>("/reports/progress"),
         ]);
         const activities: Entry[] = [

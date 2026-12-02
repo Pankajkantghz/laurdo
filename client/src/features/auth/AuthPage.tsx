@@ -1,8 +1,9 @@
+import { RunningIcon } from "../../components/common/RunningIcon";
 import { notify } from "../../lib/notifications";
 import { Footer } from "../../components/common/Footer";
 import { useState, type FormEvent } from "react";
 import {
-  Eye, EyeOff, Check, Dumbbell, Footprints, TrendingUp,
+  Eye, EyeOff, Check, Dumbbell, TrendingUp,
   KeyRound,
   Mail,
 } from "lucide-react";
@@ -61,7 +62,7 @@ export const AuthPage = ({ mode, onModeChange, onHome, onAuthenticated }: { mode
   return <div className="auth-shell">
     <header className="auth-header site-topbar"><div className="site-topbar-inner app-container"><button type="button" className="nav-wordmark" onClick={onHome} aria-label="Laurdo home">laurdo</button><nav className="auth-header-nav" aria-label="Account navigation">{onHome && <button type="button" className="auth-home-link" onClick={onHome}>Home</button>}<button type="button" className={mode === "login" ? "auth-nav-active" : ""} aria-current={mode === "login" ? "page" : undefined} onClick={() => { onModeChange("login"); setError(null); }}>Sign in</button><button type="button" className={`auth-nav-register ${mode === "register" ? "auth-nav-active" : ""}`} aria-current={mode === "register" ? "page" : undefined} onClick={() => { onModeChange("register"); setError(null); }}>Create account</button></nav></div></header>
     <main className="auth-layout">
-    <section className="auth-story"><div><p className="auth-story-kicker">YOUR PERSONAL TRAINING JOURNAL</p><h1>Train with intent.<br /><span>Grow every day.</span></h1><p>Bring your workouts, runs, and nutrition together. See the progress that comes from showing up.</p><div className="auth-feature-list">{[{ icon: Dumbbell, text: "Make every session count", detail: "Plan workouts and record each set." }, { icon: Footprints, text: "Find your running rhythm", detail: "Keep your distance, time, and pace together." }, { icon: TrendingUp, text: "See how far you’ve come", detail: "Follow your strength and weekly consistency." }].map(({ icon: Icon, text, detail }) => <div key={text}><span className="auth-feature-icon"><Icon size={20} /></span><span><strong>{text}</strong><small>{detail}</small></span></div>)}</div></div></section>
+    <section className="auth-story"><div><p className="auth-story-kicker">YOUR PERSONAL TRAINING JOURNAL</p><h1>Train with intent.<br /><span>Grow every day.</span></h1><p>Bring your workouts, runs, and nutrition together. See the progress that comes from showing up.</p><div className="auth-feature-list">{[{ icon: Dumbbell, text: "Make every session count", detail: "Plan workouts and record each set." }, { icon: RunningIcon, text: "Find your running rhythm", detail: "Keep your distance, time, and pace together." }, { icon: TrendingUp, text: "See how far you’ve come", detail: "Follow your strength and weekly consistency." }].map(({ icon: Icon, text, detail }) => <div key={text}><span className="auth-feature-icon"><Icon size={20} /></span><span><strong>{text}</strong><small>{detail}</small></span></div>)}</div></div></section>
     <section className="auth-form-section"><div className="auth-form-wrap">
       <div className="mb-7"><p className="eyebrow">{mode === "login" ? "YOUR TRAINING JOURNAL" : "JOIN LAURDO"}</p><h2 className="mt-3 text-3xl font-bold tracking-tight">{mode === "login" ? "Welcome back." : "Start your journey."}</h2><p className="mt-3 text-sm leading-6 text-muted">{mode === "login" ? "Sign in to your training journal." : "Create your account and start tracking your first session."}</p></div>
 

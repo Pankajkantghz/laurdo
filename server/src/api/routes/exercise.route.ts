@@ -7,6 +7,8 @@ import { getAuthenticatedUserId } from "../utils/request.js";
 const createCustomExerciseSchema = z.object({
   name: z.string().trim().min(1).max(120),
   description: z.string().trim().max(500).optional(),
+  category: z.enum(["CHEST", "SHOULDER", "BACK", "LEG", "BICEPS", "TRICEPS", "GLUTES", "ABS", "FOREARMS", "CARDIO", "FLEXIBILITY", "OTHER"]).optional(),
+  movementFocus: z.enum(["BENCH_PRESS", "DEADLIFT", "BACK_SQUAT", "SNATCH", "CLEAN_AND_JERK", "OTHER"]).optional(),
 });
 
 const listExercisesQuerySchema = z.object({
@@ -17,7 +19,7 @@ const listExercisesQuerySchema = z.object({
       "SHOULDER",
       "BACK",
       "LEG",
-      "BICEPS_TRICEPS",
+      "BICEPS_TRICEPS", "BICEPS", "TRICEPS", "GLUTES",
       "ABS",
       "FOREARMS",
       "CARDIO",

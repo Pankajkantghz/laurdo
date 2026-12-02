@@ -1,3 +1,4 @@
+import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { notify } from "../../lib/notifications";
 import { useEffect, useMemo, useState } from "react";
 import { Bookmark, CalendarPlus, ChevronDown, Plus, Trash2 } from "lucide-react";
@@ -144,7 +145,7 @@ export const SavedWorkouts = ({
               <Button variant="ghost" size="icon" className="saved-routine-delete" title="Remove saved routine" aria-label={`Remove ${template.title}`} disabled={Boolean(removing)} onClick={() => void remove(template)}><Trash2 size={17} /></Button>
             </div>
             {(template.exercises.length > 0 || template.comments?.trim()) && <details className="saved-routine-preview"><summary>{template.exercises.length ? "Exercises & notes" : "Session plan"}<ChevronDown size={14} aria-hidden="true" /></summary>
-              {template.exercises.length > 0 && <ol>{template.exercises.map((item, index) => <li key={index}><span className="saved-exercise-number">{String(index + 1).padStart(2, "0")}</span><div><strong>{exercises.find(exercise => exercise.id === item.exerciseId)?.name ?? "Unavailable exercise"}</strong><p>{item.sets} sets × {item.reps} reps · {Number(item.weight)} kg{item.restSeconds ? ` · ${item.restSeconds}s rest` : ""}</p></div></li>)}</ol>}
+              {template.exercises.length > 0 && <ol>{template.exercises.map((item, index) => <li key={index}><span className="saved-exercise-number">{String(index + 1).padStart(2, "0")}</span><div><strong>{exercises.find(exercise => exercise.id === item.exerciseId)?.name ?? "Unavailable exercise"}</strong><p>{item.sets} sets × {item.reps} reps · {exerciseWeightLabel(item)}{item.restSeconds ? ` · ${item.restSeconds}s rest` : ""}</p></div></li>)}</ol>}
               {template.comments?.trim() && <div className="saved-routine-notes"><h4>Session notes</h4><p>{template.comments}</p></div>}
             </details>}
           </CardContent>

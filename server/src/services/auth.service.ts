@@ -4,6 +4,7 @@ import { prisma } from "../loaders/prisma.js";
 import bcrypt from "bcryptjs";
 import argon2 from "argon2";
 import jwt, { JwtPayload, SignOptions } from "jsonwebtoken";
+import { randomUUID } from "node:crypto";
 
 export class AuthError extends Error {
   constructor(
@@ -15,7 +16,7 @@ export class AuthError extends Error {
 }
 
 const signToken = (userId: string): string => {
-  const jti = crypto.randomUUID();
+  const jti = randomUUID();
   return jwt.sign({ sub: userId, jti }, config.jwtSecret, {
     expiresIn: config.jwtExpiresIn as SignOptions["expiresIn"],
   });
@@ -49,9 +50,9 @@ export const registerUser = async (input: {
       weightKg: true,
       targetWeightKg: true,
       goalStartWeightKg: true,
-      weightGoalDate: true,
+      weightGoalDate: true, goalDurationDays: true, goalStartedAt: true,
       age: true,
-      nutritionSex: true,
+      nutritionGoal: true, nutritionSex: true,
       activityLevel: true,
       createdAt: true,
     },
@@ -88,9 +89,9 @@ export const loginUser = async (input: { email: string; password: string }) => {
       weightKg: user.weightKg,
       targetWeightKg: user.targetWeightKg,
       goalStartWeightKg: user.goalStartWeightKg,
-      weightGoalDate: user.weightGoalDate,
+      weightGoalDate: user.weightGoalDate, goalDurationDays: user.goalDurationDays, goalStartedAt: user.goalStartedAt,
       age: user.age,
-      nutritionSex: user.nutritionSex,
+      nutritionGoal: user.nutritionGoal, nutritionSex: user.nutritionSex,
       activityLevel: user.activityLevel,
       createdAt: user.createdAt,
     },

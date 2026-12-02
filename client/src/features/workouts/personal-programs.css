@@ -1,0 +1,25 @@
+.personal-programs { margin-bottom: 32px; display: grid; gap: 20px; }
+.personal-programs > header,.personal-program-card > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.personal-programs h2 { font-size: 18px; font-weight: 600; }
+.personal-programs header p { display: flex; align-items: center; gap: 5px; margin-top: 5px; color: var(--subtle); font-size: 11px; }
+.personal-program-empty { padding: 24px; background: var(--surface); border-radius: 12px; color: var(--subtle); font-size: 13px; line-height: 1.7; }
+.personal-program-card { padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.personal-program-card h3 { font-size: 16px; font-weight: 600; }
+.personal-program-card > p { font-size: 12px; color: var(--subtle); margin-top: 12px; white-space: pre-wrap; }
+.personal-program-card > ol { margin-top: 20px; display: grid; gap: 12px; }
+.personal-program-card > ol > li { display: flex; align-items: flex-start; gap: 14px; padding-top: 16px; border-top: 1px solid var(--line); }
+.personal-day-number { color: var(--accent); font-size: 13px; padding-top: 3px; }
+.personal-program-card > ol > li > div { flex: 1; min-width: 0; }
+.personal-program-card strong { font-size: 13px; }
+.personal-program-card small { display: block; margin-top: 4px; font-size: 11px; color: var(--subtle); }
+.personal-program-card details { font-size: 12px; margin-top: 10px; color: var(--subtle); }
+.personal-program-card details summary { cursor: pointer; }
+.personal-program-card details ul { margin: 10px 0; display: grid; gap: 8px; }
+.personal-program-form { display: grid; gap: 20px; }
+.personal-program-form > p { font-size: 12px; line-height: 1.7; color: var(--subtle); }
+.personal-routine-select { display: flex; gap: 12px; align-items: flex-end; }
+.personal-routine-select > :first-child { flex: 1; }
+.personal-program-edit-days { display: grid; gap: 12px; }
+.personal-program-edit-days li { display: flex; gap: 8px; align-items: flex-end; }
+.personal-program-edit-days li > :first-child { flex: 1; }
+@media (max-width: 600px) { .personal-program-card { padding: 16px; } .personal-program-edit-days li { flex-wrap: wrap; } }

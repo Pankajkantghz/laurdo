@@ -1,3 +1,5 @@
+import { buildExerciseAnalytics } from "./exercise-analytics.js";
+import { GLOBAL_EXERCISES, catalogExercise } from "../../constants/exercise-catalog.js";
 import {
   MovementFocus,
   MuscleCategory,
@@ -13,9 +15,18 @@ const movementFoci: { key: MovementFocus; label: string }[] = [
 ];
 
 const muscleGroups: { key: MuscleCategory; label: string }[] = [
-  { key: "LEG", label: "Legs" },
   { key: "CHEST", label: "Chest" },
   { key: "BACK", label: "Back" },
+  { key: "SHOULDER", label: "Shoulders" },
+  { key: "BICEPS", label: "Biceps" },
+  { key: "TRICEPS", label: "Triceps" },
+  { key: "FOREARMS", label: "Forearms" },
+  { key: "ABS", label: "Abs" },
+  { key: "LEG", label: "Legs" },
+  { key: "GLUTES", label: "Glutes" },
+  { key: "CARDIO", label: "Cardio" },
+  { key: "FLEXIBILITY", label: "Flexibility" },
+  { key: "OTHER", label: "Other / unclassified" },
 ];
 
 type WorkoutRow = {
@@ -24,7 +35,10 @@ type WorkoutRow = {
   workoutExercises: {
     sets: number;
     reps: number;
+    exerciseName?: string;
+    exerciseId?: string | null;
     weight: unknown;
+    isBodyweight?: boolean;
     exercise: {
       category: MuscleCategory;
       movementFocus: MovementFocus | null;
@@ -35,6 +49,7 @@ type WorkoutRow = {
 const toNumber = (value: unknown): number => Number(value ?? 0);
 
 export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
+  const matchedNames = new Map<MovementFocus, Set<string>>();
   const overallWorkoutTotals = {
     totalWorkouts: workouts.length,
     totalSets: 0,
@@ -117,10 +132,10 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
       overallWorkoutTotals.totalSets += sets;
       overallWorkoutTotals.totalReps += reps;
       overallWorkoutTotals.totalVolume += volume;
-      if (!item.exercise) continue;
-
-      const focus = item.exercise.movementFocus;
+      const known = item.exerciseName ? catalogExercise(item.exerciseName) : undefined;
+      const focus = item.exercise?.movementFocus && item.exercise.movementFocus !== "OTHER" ? item.exercise.movementFocus : known?.movementFocus;
       if (focus && movementStats[focus]) {
+        if (item.exerciseName) { const names = matchedNames.get(focus) ?? new Set<string>(); names.add(item.exerciseName); matchedNames.set(focus, names); }
         const stats = movementStats[focus];
         const current = focusByWorkout.get(focus) ?? {
           maxWeight: 0,
@@ -139,7 +154,9 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
         stats.totalReps += reps;
       }
 
-      const category = item.exercise.category;
+      const storedCategory = item.exercise?.category;
+      const category = !storedCategory || storedCategory === "OTHER" || storedCategory === "BICEPS_TRICEPS" || (storedCategory === "LEG" && known?.category === "GLUTES")
+        ? known?.category ?? "OTHER" : storedCategory;
       if (muscleStats[category]) {
         const stats = muscleStats[category];
         stats.totalVolume += volume;
@@ -150,7 +167,7 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
     }
     for (const [focus, stats] of focusByWorkout) {
       movementStats[focus].sessionsCount += 1;
-      movementStats[focus].progression.push({
+      if (stats.maxWeight > 0) movementStats[focus].progression.push({
         workoutId: workout.id,
         date: utcDateKey(workout.scheduledAt),
         ...stats,
@@ -162,13 +179,14 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
 
   return {
     overallWorkoutTotals,
+    exerciseAnalytics: buildExerciseAnalytics(workouts),
     movementFocusAnalytics: Object.fromEntries(
       movementFoci.map(({ key, label }) => [
         key,
-        { label, ...movementStats[key] },
+        { label, ...movementStats[key], matchedExercises: [...(matchedNames.get(key) ?? [])].sort(), supportedExercises: GLOBAL_EXERCISES.filter(exercise => exercise.movementFocus === key).map(exercise => exercise.name) },
       ]),
     ),
-    muscleVolume: muscleGroups.map(({ key, label }) => ({
+    muscleVolume: muscleGroups.filter(({ key }) => !["CARDIO", "FLEXIBILITY", "OTHER"].includes(key) || muscleStats[key].totalSets > 0).map(({ key, label }) => ({
       category: key,
       label,
       totalVolume: muscleStats[key].totalVolume,

@@ -1,3 +1,4 @@
+import { catalogExercise } from "../constants/exercise-catalog.js";
 import {
   MovementFocus,
   MuscleCategory,
@@ -16,6 +17,8 @@ export interface ListExercisesParams {
 export interface CreateCustomExerciseInput {
   name: string;
   description?: string;
+  category?: MuscleCategory;
+  movementFocus?: MovementFocus;
 }
 
 export const createCustomExercise = async (
@@ -27,8 +30,8 @@ export const createCustomExercise = async (
       userId,
       name: input.name.trim(),
       description: input.description?.trim() || null,
-      category: "OTHER",
-      movementFocus: "OTHER",
+      category: input.category ?? catalogExercise(input.name)?.category ?? "OTHER",
+      movementFocus: input.movementFocus ?? catalogExercise(input.name)?.movementFocus ?? "OTHER",
     },
   });
 

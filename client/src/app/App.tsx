@@ -29,7 +29,6 @@ import { LandingPage } from "../features/landing/LandingPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { ActivityPage } from "../features/activity/ActivityPage";
 import { ProgressPage } from "../features/progress/ProgressPage";
-import { RunsPage } from "../features/runs/RunsPage";
 import { WorkoutsPage } from "../features/workouts/WorkoutsPage";
 import { ApiProvider, useApi } from "../lib/api-context";
 
@@ -52,7 +51,7 @@ const pagePaths: Record<PageId, string> = {
   progress: "/insights",
   nutrition: "/nutrition",
   profile: "/profile",
-  runs: "/runs",
+  runs: "/insights/runs",
 };
 
 const Shell = () => {
@@ -61,7 +60,8 @@ const Shell = () => {
   useSystemTheme();
   useToday();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
@@ -72,17 +72,24 @@ const Shell = () => {
       return (
         <AuthPage
           mode={pathname === "/login" ? "login" : "register"}
-          onModeChange={(mode) => navigate(`/${mode}`)}
+          onModeChange={(mode) => navigate(`/${mode}`, { state: location.state })}
           onHome={() => navigate("/")}
-          onAuthenticated={() => navigate("/", { replace: true })}
+          onAuthenticated={() => {
+            const from: unknown = location.state?.from;
+            navigate(typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/", { replace: true });
+          }}
         />
       );
-    if (pathname !== "/") return <Navigate to="/login" replace />;
+    if (pathname !== "/") return <Navigate to="/login" replace state={{ from: pathname + location.search + location.hash }} />;
     return <LandingPage onAuth={(mode) => navigate(`/${mode}`)} />;
   }
 
   const closeMobile = (id: PageId) => {
     navigate(pagePaths[id]);
+  };
+  const openLog = () => {
+    setAddLogRequested(true);
+    closeMobile("workouts");
   };
 
   return (
@@ -95,7 +102,7 @@ const Shell = () => {
             </NavLink>
             <nav className="desktop-topnav" aria-label="Main navigation">
               {navigation.map(({ id, label }) => (
-                <NavLink key={id} to={pagePaths[id]} end>
+                <NavLink key={id} to={pagePaths[id]} end={id !== "progress" && id !== "workouts"}>
                   {label}
                 </NavLink>
               ))}
@@ -111,14 +118,14 @@ const Shell = () => {
           <Routes>
             <Route
               path="/"
-              element={<DashboardPage navigate={closeMobile} />}
+              element={<DashboardPage navigate={closeMobile} onLogActivity={openLog} />}
             />
             <Route
               path="/profile"
               element={<ProfilePage navigate={closeMobile} />}
             />
             <Route
-              path="/workouts"
+              path="/workouts/:sport?/:view?"
               element={
                 <WorkoutsPage
                   openLogRequest={addLogRequested}
@@ -134,9 +141,10 @@ const Shell = () => {
                 </Suspense>
               }
             />
-            <Route path="/runs" element={<RunsPage />} />
+            <Route path="/runs" element={<Navigate to="/insights/runs" replace />} />
             <Route path="/activities" element={<ActivityPage />} />
             <Route path="/insights" element={<ProgressPage />} />
+            <Route path="/insights/:section" element={<ProgressPage />} />
             <Route path="/nutrition" element={<NutritionPage />} />
             <Route
               path="/activity"
@@ -159,10 +167,7 @@ const Shell = () => {
               type="button"
               className="mobile-nav-add"
               aria-label="Add activity log"
-              onClick={() => {
-                setAddLogRequested(true);
-                closeMobile("workouts");
-              }}
+              onClick={openLog}
             >
               <span className="mobile-nav-add-icon">
                 <Plus size={26} strokeWidth={2} aria-hidden="true" />
@@ -173,7 +178,7 @@ const Shell = () => {
             <NavLink
               key={id}
               to={pagePaths[id]}
-              end
+              end={id !== "progress" && id !== "workouts"}
               aria-label={label}
               className={({ isActive }) =>
                 isActive ? "mobile-nav-active" : ""

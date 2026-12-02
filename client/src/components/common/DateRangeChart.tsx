@@ -6,11 +6,11 @@ import { chartRanges, rangeStart } from "../../lib/chart-range";
 import { todayKey } from "../../lib/api";
 
 type Point = { date: string; label: string; value: number };
-export const DateRangeChart = ({ points, label, unit, until = todayKey(), bars = false }: { points: Point[]; label: string; unit: string; until?: string; bars?: boolean }) => {
+export const DateRangeChart = ({ points, label, unit, until = todayKey(), bars = false, emptyTitle, emptyDescription }: { points: Point[]; label: string; unit: string; until?: string; bars?: boolean; emptyTitle?: string; emptyDescription?: string }) => {
   const [range, setRange] = useState("1M");
   const end = until.slice(0, 10);
   const datedPoints = points.map(point => ({ ...point, date: localDateKey(point.date) }));
-  const from = range === "ALL" ? (datedPoints.map(point => point.date.slice(0, 10)).sort()[0] ?? end) : rangeStart(end, range);
+  const from = range === "ALL" ? (datedPoints.map(point => point.date.slice(0, 10)).sort()[0] ?? rangeStart(end, "1M")) : rangeStart(end, range);
   const visible = datedPoints.filter(point => point.date.slice(0, 10) <= end && point.date.slice(0, 10) >= from).sort((a, b) => a.date.localeCompare(b.date));
   const barPoints = [];
   if (bars) {
@@ -28,5 +28,5 @@ export const DateRangeChart = ({ points, label, unit, until = todayKey(), bars =
       if (monthly) cursor.setUTCMonth(cursor.getUTCMonth() + 1); else cursor.setUTCDate(cursor.getUTCDate() + 1);
     }
   }
-  return <div><div className="nutrition-chart-ranges" role="group" aria-label={`${label} time range`}>{chartRanges.map(value => <button type="button" key={value} aria-pressed={range === value} onClick={() => setRange(value)}>{value === "ALL" ? "All" : value}</button>)}</div>{bars ? <BarChart key={range + until} points={barPoints} label={label} unit={unit} /> : <TrendChart domain={[from, end]} key={range + until} points={visible} label={label} unit={unit} />}</div>;
+  return <div><div className="nutrition-chart-ranges" role="group" aria-label={`${label} time range`}>{chartRanges.map(value => <button type="button" key={value} aria-pressed={range === value} onClick={() => setRange(value)}>{value === "ALL" ? "All" : value}</button>)}</div>{bars ? <BarChart key={range + until} points={barPoints} label={label} unit={unit} /> : <TrendChart emptyTitle={emptyTitle} emptyDescription={emptyDescription} domain={[from, end]} key={range + until} points={visible} label={label} unit={unit} />}</div>;
 };

@@ -18408,8 +18408,10 @@ html {
     margin: 0;
   }
   .nutrition-standalone-page .nutrition-workspace .nutrition-log {
-    flex-direction: column;
-    display: flex;
+    align-self: start;
+    height: auto;
+    min-height: 0;
+    display: block;
   }
   .nutrition-standalone-page .nutrition-log>.card-header {
     padding: 24px 24px 16px;
@@ -18427,7 +18429,7 @@ html {
     display: flex;
   }
   .nutrition-standalone-page .nutrition-log-footer {
-    margin-top: auto;
+    margin-top: 20px;
     padding-top: 20px;
   }
   .nutrition-standalone-page .nutrition-workspace .weight-goal.goal-tracker {
@@ -18808,5 +18810,23 @@ html {
   }
   .strava-home-grid .training-tracker .tracker-tabs {
     margin-top: 16px;
+  }
+}
+
+/* Use the same subtle card outline as the rest of the app. */
+.strava-home-grid .home-profile-column > .card,
+.strava-home-grid .home-insight-column > .card,
+.strava-home-grid .home-feed-column .home-session-card,
+.strava-home-grid .record-actions > button,
+.strava-home-grid .home-upcoming .next-workout-preview,
+.workout-programs .program-library-card,
+.workout-programs .personal-program-card,
+.workout-program-detail .program-guidance,
+.workout-program-detail .program-session {
+  border: 1px solid var(--line);
+}
+@media (min-width: 768px) {
+  .strava-home-grid .home-daily-movement > .home-step-card {
+    border: 1px solid var(--line);
   }
 }

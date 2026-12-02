@@ -31,3 +31,103 @@
 @media (max-width: 767px) {
   .gym-progress-cards .strength-muscles > div:last-child { min-height: 320px; }
 }
+
+/* Additional muscle groups stay readable instead of shrinking to zero width. */
+.gym-progress-cards .muscle-column-chart { overflow-x: auto; justify-content: flex-start; }
+.gym-progress-cards .muscle-column { min-width: 64px; }
+
+.gym-progress-cards .muscle-chart-vertical-list { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 20px; min-height: 0; overflow: visible; }
+.gym-progress-cards .muscle-chart-vertical-list .muscle-column { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 8px auto; flex: 0 0 auto; min-width: 0; gap: 8px 12px; text-align: left; align-items: center; }
+.gym-progress-cards .muscle-chart-vertical-list .muscle-column > span { grid-column: 1; grid-row: 1; }
+.gym-progress-cards .muscle-chart-vertical-list .muscle-column > strong { grid-column: 2; grid-row: 1; display: flex; align-items: baseline; gap: 4px; font-size: 14px; line-height: 20px; }
+.gym-progress-cards .muscle-chart-vertical-list .muscle-column > strong > small { display: inline; }
+.gym-progress-cards .muscle-chart-vertical-list .muscle-column-track { grid-column: 1 / -1; grid-row: 2; display: block; width: 100%; max-width: none; height: 8px; min-height: 0; flex: none; border-radius: 4px; }
+.gym-progress-cards .muscle-chart-vertical-list .muscle-column-track > div { height: 100%; border-radius: 4px; }
+.gym-progress-cards .muscle-chart-vertical-list .muscle-column > small { grid-column: 1 / -1; grid-row: 3; font-size: 10px; }
+
+.gym-progress-cards .strength-pr > div:last-child { display: flex; flex-direction: column; gap: 20px; }
+.gym-progress-cards .strength-pr .lift-selector { margin: 0; gap: 6px; flex-wrap: wrap; }
+.gym-progress-cards .strength-pr .pr-highlight { margin: 0; padding: 4px 0; align-items: center; }
+.gym-progress-cards .strength-pr .pr-highlight-label { margin-bottom: 10px; }
+.gym-progress-cards .strength-pr .nutrition-chart-ranges { margin: 0 0 20px; }
+.gym-progress-cards .strength-pr .trend-chart > svg { min-height: 220px; max-height: 300px; }
+.pr-exercise-guide { padding: 14px 16px; border-radius: 8px; background: var(--soft); }
+.pr-exercise-guide summary { cursor: pointer; font-size: 12px; font-weight: 500; }
+.pr-exercise-guide > div { display: grid; gap: 10px; margin-top: 14px; }
+.pr-exercise-guide p { font-size: 11px; line-height: 1.8; color: var(--subtle); overflow-wrap: anywhere; }
+.pr-exercise-guide strong { color: var(--fg); font-weight: 500; }
+@media (max-width: 767px) {
+ .gym-progress-cards .strength-pr > div:last-child { gap: 16px; }
+ .gym-progress-cards .strength-pr .trend-chart > svg { min-height: 180px; }
+}
+.pr-tracking-note { font-size: 11px; line-height: 1.7; color: var(--subtle); margin: 0; }
+.insight-tracked-exercise { display: inline-flex; align-items: center; border: 0; border-radius: 7px; overflow: visible; }
+.progress-page .lift-selector .insight-tracked-exercise > button:first-child { padding: 7px 10px; min-height: 36px; font-size: 11px; }
+.insight-tracked-exercise:has(> button.selected) { background: var(--accent-soft); color: var(--accent); }
+.insight-tracked-exercise:has(> button.selected) .insight-exercise-menu > summary { color: var(--accent); }
+.lift-selector .insight-add-exercise { display: inline-flex; align-items: center; gap: 6px; }
+.insight-exercise-search { display: flex; align-items: center; gap: 10px; padding: 11px; border: 1px solid var(--line); border-radius: 8px; }
+.insight-exercise-search input { background: transparent; width: 100%; outline: none; font-size: 13px; }
+.insight-used-only { display: flex; align-items: center; gap: 8px; margin: 16px 0; font-size: 12px; color: var(--subtle); }
+.insight-exercise-options { display: grid; gap: 4px; max-height: 340px; overflow-y: auto; }
+.insight-exercise-options > button { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: 7px; text-align: left; }
+.insight-exercise-options > button:hover { background: var(--soft); }
+.insight-exercise-options strong { display: block; font-size: 12px; font-weight: 500; }
+.insight-exercise-options small { display: block; font-size: 10px; color: var(--subtle); margin-top: 4px; }
+
+.insight-tracked-exercise { overflow: visible; }
+.insight-exercise-menu { position: relative; }
+.insight-exercise-menu > summary { display: grid; place-items: center; min-width: 34px; min-height: 36px; padding: 7px; color: var(--subtle); cursor: pointer; list-style: none; border-radius: 0 7px 7px 0; }
+.insight-exercise-menu > summary::-webkit-details-marker { display: none; }
+.insight-exercise-menu > summary:hover { background: var(--soft); color: var(--fg); }
+.insight-exercise-menu > div { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 200px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: 0 8px 24px #0002; }
+.insight-exercise-menu > div > button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px; border-radius: 5px; color: var(--fg); font-size: 11px; text-align: left; }
+.insight-exercise-menu > div > button:hover { background: var(--soft); }
+.insight-exercise-menu p { margin: 4px 10px 6px; font-size: 10px; line-height: 1.5; color: var(--subtle); }
+
+/* Match card heights while keeping the content compact and top aligned. */
+.all-progress-cards.gym-progress-cards { align-items: stretch; }
+.gym-progress-cards > .strength-pr,
+.gym-progress-cards > .strength-muscles { align-self: stretch; height: auto; }
+.gym-progress-cards .strength-pr > .card-content { flex: none; gap: 16px; padding-bottom: 24px; }
+.gym-progress-cards .strength-pr .trend-chart { flex: none; justify-content: flex-start; margin: 0; max-width: none; padding-top: 0; }
+.gym-progress-cards .strength-pr .nutrition-chart-ranges { margin: 0 0 12px; }
+.gym-progress-cards .strength-pr .pr-highlight { padding: 0; }
+.gym-progress-cards .strength-pr .pr-highlight-label { margin-bottom: 6px; }
+.pr-training-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; border-top: 1px solid var(--line); padding-top: 16px; }
+.pr-training-totals p { margin: 0; font-size: 11px; color: var(--subtle); }
+.pr-training-totals strong { display: block; margin-top: 6px; font-size: 14px; }
+.pr-exercise-guide p { margin: 0; }
+
+/* Balance the nine-group list against the records chart without unused height. */
+.gym-progress-cards .strength-muscles > .card-content { flex: none; min-height: 0; padding-bottom: 24px; }
+.gym-progress-cards .muscle-chart-vertical-list { flex: none; gap: 12px; min-height: 0; padding-top: 4px; }
+.gym-progress-cards .muscle-chart-vertical-list .muscle-column { gap: 6px 12px; }
+.gym-progress-cards .strength-pr > .card-content { flex: 1; }
+.gym-progress-cards .strength-pr > .card-content > .pr-exercise-guide { margin-top: auto; }
+
+.pr-metric-toggle { display: flex; gap: 4px; align-self: flex-start; padding: 3px; background: var(--soft); border-radius: 7px; }
+.pr-metric-toggle button { padding: 7px 12px; font-size: 11px; color: var(--subtle); border-radius: 5px; }
+.pr-metric-toggle button[aria-pressed="true"] { background: var(--surface); color: var(--fg); }
+
+.gym-progress-cards .strength-pr > .card-content { gap: 20px; }
+.gym-progress-cards .strength-pr .pr-chart-instructions { padding: 12px 14px; border-radius: 8px; background: var(--soft); font-size: 12px; line-height: 1.7; color: var(--subtle); }
+.gym-progress-cards .strength-pr .pr-training-totals { margin-top: auto; padding-top: 18px; }
+.gym-progress-cards .strength-pr > .card-content > div:has(> .nutrition-chart-ranges) { display: flex; flex: 1; flex-direction: column; gap: 8px; }
+.gym-progress-cards .strength-pr .trend-chart { flex: 1; justify-content: center; }
+@media (max-width: 767px) {
+ .gym-progress-cards .strength-pr > .card-content { gap: 16px; }
+}
+
+/* A balanced footer with an equal column for each training total. */
+.gym-progress-cards .strength-pr .pr-training-totals { margin-top: auto; padding: 18px 0 0; gap: 0; border-top: 1px solid var(--line); }
+.gym-progress-cards .strength-pr .pr-training-totals > div { padding: 4px 20px; min-width: 0; }
+.gym-progress-cards .strength-pr .pr-training-totals > div:first-child { padding-left: 0; }
+.gym-progress-cards .strength-pr .pr-training-totals > div + div { border-left: 1px solid var(--line); }
+.gym-progress-cards .strength-pr .pr-training-totals p { font-size: 11px; line-height: 18px; }
+.gym-progress-cards .strength-pr .pr-training-totals strong { margin-top: 6px; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.025em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.gym-progress-cards .strength-pr > .card-content { padding-bottom: 24px; }
+@media (max-width: 767px) {
+ .gym-progress-cards .strength-pr .pr-training-totals > div { padding-inline: 12px; }
+ .gym-progress-cards .strength-pr .pr-training-totals strong { font-size: 19px; }
+}

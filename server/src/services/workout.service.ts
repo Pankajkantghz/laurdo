@@ -1,10 +1,9 @@
 import { prisma } from "../loaders/prisma";
-import { utcDateKey } from "../utils/date.js";
 import { WorkoutError } from "./workout-error.js";
 
 const validateCompletionDate = (status: string | undefined, scheduledAt: Date) => {
-  if (status === "COMPLETED" && utcDateKey(scheduledAt) > utcDateKey(new Date())) {
-    throw new WorkoutError("Future workouts cannot be completed. Choose today or an earlier date.");
+  if (status === "COMPLETED" && scheduledAt.getTime() > Date.now()) {
+    throw new WorkoutError("Future workouts cannot be completed. Choose the current time or an earlier date and time, or save as Scheduled.");
   }
 };
 
@@ -20,7 +19,8 @@ export interface WorkoutExerciseInput {
   exerciseId: string;
   sets: number;
   reps: number;
-  weight: number;
+  weight?: number | null;
+  isBodyweight?: boolean;
   restSeconds?: number | null;
   sortOrder?: number;
 }
@@ -79,7 +79,8 @@ const resolveWorkoutExercises = async (
     exerciseName: namesById.get(exercise.exerciseId)!,
     sets: exercise.sets,
     reps: exercise.reps,
-    weight: exercise.weight,
+    weight: exercise.isBodyweight || !exercise.weight ? null : exercise.weight,
+    isBodyweight: exercise.isBodyweight ?? false,
     restSeconds: exercise.restSeconds,
     sortOrder: exercise.sortOrder ?? index,
     isCompleted: exercise.isCompleted ?? false,

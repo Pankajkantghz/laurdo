@@ -1,12 +1,12 @@
 import { prisma } from "../loaders/prisma.js";
 import type { AvatarId } from "../constants/avatars.js";
 
-type ProfileInput = { name: string; avatarId: AvatarId; heightCm?: number | null; weightKg?: number | null; targetWeightKg?: number | null; age?: number | null; nutritionSex?: string | null; activityLevel?: string | null };
+type ProfileInput = { nutritionGoal?: string | null; goalDurationDays?: number; name: string; avatarId: AvatarId; heightCm?: number | null; weightKg?: number | null; targetWeightKg?: number | null; age?: number | null; nutritionSex?: string | null; activityLevel?: string | null };
 
-const ninetyDaysFromToday = () => {
+const goalDateFromToday = (days: number) => {
   const now = new Date();
   const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  end.setUTCDate(end.getUTCDate() + 90);
+  end.setUTCDate(end.getUTCDate() + days);
   return end;
 };
 
@@ -14,19 +14,20 @@ export const updateProfile = (userId: string, input: ProfileInput) => prisma.$tr
   const current = await tx.user.findUniqueOrThrow({ where: { id: userId } });
   const nextWeight = input.weightKg === undefined ? current.weightKg : input.weightKg;
   const nextTarget = input.targetWeightKg === undefined ? current.targetWeightKg : input.targetWeightKg;
-  const changed = nextTarget !== current.targetWeightKg;
+  const duration = input.goalDurationDays ?? current.goalDurationDays;
+  const changed = nextTarget !== current.targetWeightKg || (Boolean(nextTarget) && duration !== current.goalDurationDays);
   return tx.user.update({
     where: { id: userId },
     data: {
       ...input,
-      ...(changed ? { goalStartWeightKg: nextTarget ? nextWeight : null, weightGoalDate: nextTarget ? ninetyDaysFromToday() : null } : {}),
+      ...(changed ? { goalStartWeightKg: nextTarget ? nextWeight : null, goalStartedAt: nextTarget ? goalDateFromToday(0) : null, weightGoalDate: nextTarget ? goalDateFromToday(duration) : null } : {}),
       ...(!changed && nextTarget && current.goalStartWeightKg === null && nextWeight ? { goalStartWeightKg: nextWeight } : {}),
     },
-    select: { id: true, name: true, email: true, avatarId: true, heightCm: true, weightKg: true, targetWeightKg: true, goalStartWeightKg: true, weightGoalDate: true, age: true, nutritionSex: true, activityLevel: true },
+    select: { id: true, name: true, email: true, avatarId: true, heightCm: true, weightKg: true, targetWeightKg: true, goalStartWeightKg: true, weightGoalDate: true, goalStartedAt: true, goalDurationDays: true, age: true, nutritionGoal: true, nutritionSex: true, activityLevel: true },
   });
 });
 
 export const getProfile = (userId: string) => prisma.user.findUniqueOrThrow({
   where: { id: userId },
-  select: { id: true, name: true, email: true, avatarId: true, heightCm: true, weightKg: true, targetWeightKg: true, goalStartWeightKg: true, weightGoalDate: true, age: true, nutritionSex: true, activityLevel: true },
+  select: { id: true, name: true, email: true, avatarId: true, heightCm: true, weightKg: true, targetWeightKg: true, goalStartWeightKg: true, weightGoalDate: true, goalStartedAt: true, goalDurationDays: true, age: true, nutritionGoal: true, nutritionSex: true, activityLevel: true },
 });

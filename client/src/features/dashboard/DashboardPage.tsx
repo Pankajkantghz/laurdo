@@ -12,11 +12,11 @@ import { Button } from "../../components/ui/button";
 import { useApi } from "../../lib/api-context";
 import { prettyDate } from "../../lib/api";
 
-type Props = { navigate: (page: "workouts" | "runs" | "activity" | "progress" | "nutrition") => void };
+type Props = { navigate: (page: "workouts" | "runs" | "activity" | "progress" | "nutrition") => void; onLogActivity: () => void };
 type Progress = { weeklyTrainingVolume?: { totalSets: number; from: string; to: string }; overallWorkoutTotals?: { totalWorkouts: number; totalSets: number; totalVolume: number }; runSummary?: { runsCount: number; totalDistanceKm: number; entries: { source?: string; id: string; ranAt: string; distanceKm: number; durationSeconds: number }[] }; habitSummary?: { completedToday: number; totalHabits: number }; dailyNutrition?: { calories: number; protein: number; waterMl: number }; movementFocusAnalytics?: Record<string, { label: string; progression: { workoutId: string; date: string; totalVolume: number; maxWeight: number }[] }>; };
-type Workout = { activityType?: string; distanceKm?: number | null; durationSeconds?: number | null; id: string; title: string; scheduledAt: string; status: string; workoutExercises?: { exerciseName: string; sets: number; reps: number; weight?: number | string }[] };
+type Workout = { activityType?: string; distanceKm?: number | null; durationSeconds?: number | null; id: string; title: string; scheduledAt: string; status: string; workoutExercises?: { exerciseName: string; sets: number; reps: number; weight?: number | string | null; isBodyweight?: boolean }[] };
 
-export const DashboardPage = ({ navigate }: Props) => {
+export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
   const { api, user } = useApi();
   const leftColumn = useRef<HTMLElement>(null);
   const rightColumn = useRef<HTMLElement>(null);
@@ -70,7 +70,7 @@ export const DashboardPage = ({ navigate }: Props) => {
     <section className="home-feed-column">
       <Feedback error={error} loading={loading} />
       <div className="feed-heading"><h2>Quick actions</h2><button onClick={() => navigate("activity")}>View all<ArrowUpRight size={14} aria-hidden="true" /></button></div>
-    <div className="record-actions"><button onClick={() => navigate("workouts")}><span><strong>Log strength</strong><small>Plan your session</small></span><Plus size={20} /></button><button onClick={() => navigate("workouts")}><span><strong>Log activity</strong><small>Run, ride, walk, and more</small></span><Plus size={20} /></button></div>
+    <div className="record-actions"><button onClick={onLogActivity}><span><strong>Log strength</strong><small>Plan your session</small></span><Plus size={20} /></button><button onClick={onLogActivity}><span><strong>Log activity</strong><small>Run, ride, walk, and more</small></span><Plus size={20} /></button></div>
       <ActivityFeed reload={() => load(true)} entries={trainingEntries} onViewAll={() => navigate("activity")} />
     </section>
     <aside ref={rightColumn} className="home-insight-column">
@@ -82,7 +82,7 @@ export const DashboardPage = ({ navigate }: Props) => {
         {nextWorkout ? <div className="next-workout-preview"><p className="text-xs text-muted">{prettyDate(nextWorkout.scheduledAt)}</p><h3>{nextWorkout.title}</h3><p className="text-xs text-muted">{nextWorkout.workoutExercises?.length ?? 0} exercises · {nextWorkout.workoutExercises?.reduce((sum, item) => sum + item.sets, 0) ?? 0} sets</p><div className="mt-4 space-y-2">{nextWorkout.workoutExercises?.slice(0, 3).map((item, index) => <div key={index} className="flex gap-2 text-xs"><span className="text-muted">{String(index + 1).padStart(2, "0")}</span><span className="min-w-0 flex-1 truncate">{item.exerciseName}</span><span className="text-muted">{item.sets} × {item.reps}</span></div>)}</div></div> : <div className="py-4"><CalendarDays size={24} className="text-muted" /><h3 className="mt-3 font-semibold">A fresh start awaits.</h3><p className="mt-2 text-xs leading-5 text-muted">Choose a few movements and make a plan for your next session.</p></div>}
         <Button className="mt-4 w-full justify-center" onClick={() => navigate("workouts")}>{nextWorkout ? "Open workouts" : "Plan your first workout"}</Button>
       </CardContent></Card>
-      <Card className="home-running-summary"><CardHeader><CardTitle>Running summary</CardTitle></CardHeader><CardContent><div className="flex items-end justify-between gap-3"><strong className="text-3xl font-bold tracking-tight">{(progress?.runSummary?.totalDistanceKm ?? 0).toFixed(1)}<small className="ml-1 text-sm font-normal text-muted">km</small></strong><span className="text-xs text-muted">{progress?.runSummary?.runsCount ?? 0} runs</span></div><button className="scorecard-link mt-5" onClick={() => navigate("workouts")}>View your runs</button></CardContent></Card>
+      <Card className="home-running-summary"><CardHeader><CardTitle>Running summary</CardTitle></CardHeader><CardContent><div className="flex items-end justify-between gap-3"><strong className="text-3xl font-bold tracking-tight">{(progress?.runSummary?.totalDistanceKm ?? 0).toFixed(1)}<small className="ml-1 text-sm font-normal text-muted">km</small></strong><span className="text-xs text-muted">{progress?.runSummary?.runsCount ?? 0} runs</span></div><button className="scorecard-link mt-5" onClick={() => navigate("runs")}>View your runs</button></CardContent></Card>
 <div className="home-daily-movement"><MobileHomeSummary entries={trainingEntries} onView={() => navigate("activity")} /><DailySteps compact className="home-step-card" /></div>
     </aside>
   </div>;

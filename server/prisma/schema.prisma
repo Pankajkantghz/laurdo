@@ -49,6 +49,9 @@ enum MuscleCategory {
   BACK
   LEG
   BICEPS_TRICEPS
+  BICEPS
+  TRICEPS
+  GLUTES
   ABS
   FOREARMS
   CARDIO
@@ -66,17 +69,21 @@ enum MovementFocus {
 }
 
 model User {
+  personalPrograms PersonalProgram[]
   id           String     @id @default(uuid())
   email        String     @unique
   passwordHash String     @map("password_hash")
   name         String
   avatarId     AvatarId   @default(AVATAR_01) @map("avatar_id")
   age          Int?
+  nutritionGoal String? @map("nutrition_goal")
   nutritionSex String?    @map("nutrition_sex")
   activityLevel String?   @map("activity_level")
   dailyStepGoal Int? @map("daily_step_goal")
   targetWeightKg Float?  @map("target_weight_kg")
   goalStartWeightKg Float? @map("goal_start_weight_kg")
+  goalDurationDays Int @default(90) @map("goal_duration_days")
+  goalStartedAt DateTime? @db.Date @map("goal_started_at")
   weightGoalDate DateTime? @map("weight_goal_date") @db.Date
   heightCm     Float?     @map("height_cm")
   weightKg     Float?     @map("weight_kg")
@@ -143,7 +150,8 @@ model WorkoutExercise {
   exerciseName String    @map("exercise_name")
   sets         Int
   reps         Int
-  weight       Decimal   @db.Decimal(6, 2)
+  weight       Decimal?  @db.Decimal(6, 2)
+  isBodyweight Boolean @default(false) @map("is_bodyweight")
   restSeconds  Int?      @map("rest_seconds")
   sortOrder    Int       @default(0) @map("sort_order")
   isCompleted  Boolean   @default(false) @map("is_completed")
@@ -255,4 +263,17 @@ model UserActivityDay {
   @@id([userId, date])
   @@index([date])
   @@map("user_activity_days")
+}
+
+model PersonalProgram {
+  id String @id @default(uuid())
+  userId String @map("user_id")
+  title String
+  description String @default("")
+  days Json
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@map("personal_programs")
 }

@@ -1,0 +1,10 @@
+import { useState } from "react";
+import { Search, Plus } from "lucide-react";
+import { Dialog } from "../../components/ui/dialog";
+export type InsightExercise = { id: string; name: string; sessionsCount?: number };
+export const InsightExercisePicker = ({ exercises, selected, loading, error, onChoose, onClose }: { exercises: InsightExercise[]; selected: string[]; loading: boolean; error: string; onChoose: (exercise: InsightExercise) => void; onClose: () => void }) => {
+  const [query, setQuery] = useState("");
+  const [usedOnly, setUsedOnly] = useState(false);
+  const visible = exercises.filter(item => item.name.toLowerCase().includes(query.trim().toLowerCase()) && (!usedOnly || item.sessionsCount));
+  return <Dialog open onOpenChange={open => { if (!open) onClose(); }} title="Track an exercise" description="Choose any library or custom exercise. Its weight history will appear separately from the main lift groups."><div className="insight-exercise-search"><Search size={16} /><input autoFocus aria-label="Search exercises to track" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search exercises" /></div><label className="insight-used-only"><input type="checkbox" checked={usedOnly} onChange={event => setUsedOnly(event.target.checked)} />Only exercises I’ve logged</label>{loading && <p role="status" className="text-xs text-muted">Loading the exercise library…</p>}{error && <p role="alert" className="text-xs text-muted">{error}</p>}<div className="insight-exercise-options">{visible.map(item => <button type="button" key={item.id} onClick={() => onChoose(item)}><span><strong>{item.name}</strong><small>{item.sessionsCount ? `${item.sessionsCount} ${item.sessionsCount === 1 ? "session" : "sessions"} logged` : "No sessions yet"}</small></span>{selected.includes(item.id) ? <small>View</small> : <Plus size={16} />}</button>)}{!loading && !visible.length && <p className="text-xs leading-5 text-muted">No matching exercises. You can add a custom exercise when logging a workout, then track it here.</p>}</div></Dialog>;
+};

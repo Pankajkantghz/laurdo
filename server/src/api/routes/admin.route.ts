@@ -22,6 +22,16 @@ export default (app: Router) => {
   router.use(isAuth);
   router.get("/access", async (req, res, next) => { try { res.json({ data: { isAdmin: await isAdminUser(req.auth!.userId) } }); } catch (error) { next(error); } });
   router.use(async (req, res, next) => { try { if (!await isAdminUser(req.auth!.userId)) { res.status(403).json({ message: "Administrator access required" }); return; } next(); } catch (error) { next(error); } });
+  router.post("/exercises", async (req, res, next) => { try {
+    const input = z.object({ name: z.string().trim().min(1).max(120), description: z.string().trim().max(500).optional(), category: z.enum(["CHEST", "SHOULDER", "BACK", "LEG", "BICEPS", "TRICEPS", "GLUTES", "ABS", "FOREARMS", "CARDIO", "FLEXIBILITY", "OTHER"]) }).parse(req.body);
+    const exercise = await prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(73182026)`;
+      const existing = await tx.exercise.findFirst({ where: { userId: null, name: { equals: input.name, mode: "insensitive" } }, select: { id: true } });
+      return existing ? null : tx.exercise.create({ data: { userId: null, name: input.name, description: input.description || null, category: input.category } });
+    });
+    if (!exercise) { res.status(409).json({ message: "A shared exercise with this name already exists." }); return; }
+    res.status(201).json({ data: exercise });
+  } catch (error) { next(error); } });
   router.get("/analytics", async (_req, res, next) => { try { res.json({ data: await adminAnalytics() }); } catch (error) { next(error); } });
   router.get("/analytics/activity", async (req, res, next) => { try {
     const range = z.enum(["week", "month", "year", "all"]).parse(req.query.range ?? "month");

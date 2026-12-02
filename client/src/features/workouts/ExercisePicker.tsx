@@ -17,6 +17,7 @@ export const ExercisePicker = ({ exercises, value, onChange }: {
   const options = [...exercises, ...customExercises];
   const selectedName = options.find((exercise) => exercise.id === value)?.name ?? "";
   const [query, setQuery] = useState(selectedName);
+  const [customCategory, setCustomCategory] = useState("AUTO");
   const [creating, setCreating] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +36,7 @@ export const ExercisePicker = ({ exercises, value, onChange }: {
     try {
       const result = await api.request<{ data: ExerciseOption }>("/exercises", {
         method: "POST",
-        body: JSON.stringify({ name: query.trim() }),
+        body: JSON.stringify({ name: query.trim(), ...(customCategory === "AUTO" ? {} : { category: customCategory }) }),
       });
       setCustomExercises((items) => [...items, result.data]);
       setQuery(result.data.name);
@@ -91,12 +92,12 @@ export const ExercisePicker = ({ exercises, value, onChange }: {
       {!options.some((exercise) => exercise.name.toLowerCase().includes(query.trim().toLowerCase())) && <p className="p-3 text-xs text-muted">No matching exercise. Add your own below.</p>}
       <Pagination {...pagination} label="exercises" disabled={creating} />
     </div>}
-    {query.trim() && !exactMatch && <button
+    {query.trim() && !exactMatch && <div className="mt-3 space-y-2"><label className="block text-[11px] text-muted" htmlFor={`${id}-category`}>Muscle group for custom exercise</label><select id={`${id}-category`} className="input w-full text-xs" value={customCategory} disabled={creating} onChange={event => setCustomCategory(event.target.value)}>{[{ value: "AUTO", label: "Use catalog match, otherwise Other" }, { value: "CHEST", label: "Chest" }, { value: "SHOULDER", label: "Shoulders" }, { value: "BACK", label: "Back" }, { value: "LEG", label: "Legs" }, { value: "BICEPS", label: "Biceps" }, { value: "TRICEPS", label: "Triceps" }, { value: "GLUTES", label: "Glutes" }, { value: "ABS", label: "Abs" }, { value: "FOREARMS", label: "Forearms" }, { value: "CARDIO", label: "Cardio" }, { value: "FLEXIBILITY", label: "Flexibility" }, { value: "OTHER", label: "Other" }].map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select><button
       type="button"
       disabled={creating}
       onClick={() => void createCustom()}
       className="mt-2 text-left text-[11px] font-semibold text-[#526b18] disabled:opacity-50"
-    >{creating ? "Adding…" : `+ Add “${query.trim()}” as custom (Other)`}</button>}
+    >{creating ? "Adding…" : `+ Add “${query.trim()}” as custom`}</button></div>}
     {error && <p role="alert" className="mt-1 text-[11px] text-red-600">{error}</p>}
   </div>;
 };

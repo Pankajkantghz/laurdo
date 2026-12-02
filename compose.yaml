@@ -16,6 +16,9 @@ services:
       - laurdo-network
 
   backendapi:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
     image: pankajlabs/laurdo-server:v2
     ports:
       - "5513:3000"

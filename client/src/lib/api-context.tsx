@@ -3,7 +3,7 @@ import { useDataRevision } from "./data-sync";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ApiClient, type ApiError } from "./api";
 
-type User = { id: string; email: string; name: string; avatarId?: string; heightCm?: number | null; weightKg?: number | null; targetWeightKg?: number | null; goalStartWeightKg?: number | null; weightGoalDate?: string | null; age?: number | null; nutritionSex?: string | null; activityLevel?: string | null };
+type User = { id: string; email: string; name: string; avatarId?: string; heightCm?: number | null; weightKg?: number | null; targetWeightKg?: number | null; goalStartWeightKg?: number | null; weightGoalDate?: string | null; goalDurationDays?: number; goalStartedAt?: string | null; age?: number | null; nutritionGoal?: string | null; nutritionSex?: string | null; activityLevel?: string | null };
 type ApiContextValue = { api: ApiClient; user: User | null; sessionLoading: boolean; baseUrl: string; setBaseUrl: (url: string) => void; setSession: (user: User) => void; logout: () => Promise<void> };
 const ApiContext = createContext<ApiContextValue | null>(null);
 const STORAGE_URL = "laurdo.api.url";

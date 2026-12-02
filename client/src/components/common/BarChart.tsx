@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 
 type Point = { date?: string; label: string; value: number };
-export const BarChart = ({ points, label, unit, onSelect, selectedIndex: controlledIndex, renderDetail, detailOnClickOnly = false }: { points: Point[]; label: string; unit: string; onSelect?: (index: number) => void; selectedIndex?: number | null; renderDetail?: (index: number) => ReactNode; detailOnClickOnly?: boolean }) => {
+export const BarChart = ({ points, label, unit, onSelect, selectedIndex: controlledIndex, renderDetail, detailOnClickOnly = false, height = 250 }: { points: Point[]; label: string; unit: string; onSelect?: (index: number) => void; selectedIndex?: number | null; renderDetail?: (index: number) => ReactNode; detailOnClickOnly?: boolean; height?: number }) => {
   const [active, setActive] = useState<number | null>(null);
   const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
   const pointKeys = points.map((point) => point.label).join("|");
@@ -9,7 +9,7 @@ export const BarChart = ({ points, label, unit, onSelect, selectedIndex: control
   const selectedIndex = controlledIndex === undefined ? points.findIndex((point) => point.label === selectedLabel) : controlledIndex ?? -1;
   const highlighted = active ?? (selectedIndex >= 0 ? selectedIndex : null);
   const detailIndex = detailOnClickOnly ? (selectedIndex >= 0 ? selectedIndex : null) : highlighted;
-  const width = 640, height = 250, left = 55, right = 16, top = 28, bottom = 48;
+  const width = 640, left = 55, right = 16, top = 28, bottom = 48;
   const max = Math.max(1, ...points.map((point) => point.value)) * 1.1;
   const plotWidth = width - left - right;
   const slot = plotWidth / Math.max(points.length, 1);

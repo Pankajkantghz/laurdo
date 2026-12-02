@@ -1,3 +1,4 @@
+import { RunningIcon } from "../../components/common/RunningIcon";
 import { notify } from "../../lib/notifications";
 import { LogEditor } from "../activity/LogEditor";
 import { useDataRevision } from "../../lib/data-sync";
@@ -10,7 +11,7 @@ import { RunCard, formatRunTime, type Run } from "./RunCard";
 import { WeeklyDistance } from "./WeeklyDistance";
 import { TrendChart } from "../../components/common/TrendChart";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Footprints, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Feedback } from "../../components/common/Feedback";
 import { Field } from "../../components/common/Field";
 import { Button } from "../../components/ui/button";
@@ -102,7 +103,7 @@ export const RunsPage = ({ historyOnly = false, until }: { historyOnly?: boolean
     <div className="running-history-heading"><h2 className="text-xl font-bold tracking-tight">Run history</h2>{visible.length > 0 && <SortControl value={sort} onChange={setSort} label="Sort runs" options={[{ id: "recent", label: "Newest first" }, { id: "oldest", label: "Oldest first" }, { id: "distance", label: "Longest distance" }, { id: "duration", label: "Longest duration" }, { id: "pace", label: "Fastest pace" }]} />}</div>
     <div className="running-feed">{pagination.items.map((run) => <RunCard key={run.id} run={run} longest={Number(run.distanceKm) === longestRun} busy={loading} edit={() => editRun(run)} remove={() => void deleteRun(run)} />)}</div>
     <Pagination {...pagination} label="runs" disabled={loading} />
-    {!loading && !error && !visible.length && <Card className="running-empty-card"><CardContent className="running-empty-content"><span className="running-empty-icon"><Footprints size={26} /></span><h3 className="mt-3 font-semibold">{historyOnly ? "No runs recorded" : "Make your first mark."}</h3><p className="mt-2 text-sm text-muted">{historyOnly ? "New running activities are logged from Workouts." : "No runs in this period. Log one or choose a wider date range."}</p>{!historyOnly && <Button className="mt-5" onClick={startNew}><Plus size={16} />Log a run</Button>}</CardContent></Card>}
+    {!loading && !error && !visible.length && <Card className="running-empty-card"><CardContent className="running-empty-content"><span className="running-empty-icon"><RunningIcon size={26} /></span><h3 className="mt-3 font-semibold">{historyOnly ? "No runs recorded" : "Make your first mark."}</h3><p className="mt-2 text-sm text-muted">{historyOnly ? "New running activities are logged from Workouts." : "No runs in this period. Log one or choose a wider date range."}</p>{!historyOnly && <Button className="mt-5" onClick={startNew}><Plus size={16} />Log a run</Button>}</CardContent></Card>}
     {workoutEditing && <LogEditor entry={{ id: workoutEditing, kind: "workout" }} onClose={() => setWorkoutEditing(null)} onSaved={() => { setWorkoutEditing(null); void load(); }} />}
     <Dialog className="run-editor-dialog" open={open} onOpenChange={setOpen} title={editing ? "Edit run" : "Log a run"} description="Add distance and duration. Pace is calculated for you.">
       <form className="run-editor-form" onSubmit={submit}>
