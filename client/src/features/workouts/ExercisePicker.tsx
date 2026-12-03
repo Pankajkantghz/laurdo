@@ -2,6 +2,7 @@ import { notify } from "../../lib/notifications";
 import { usePagination } from "../../lib/use-pagination";
 import { Pagination } from "../../components/common/Pagination";
 import { useEffect, useId, useRef, useState } from "react";
+import { Input } from "../../components/ui/input";
 import type { ExerciseOption } from "./WorkoutForm";
 import { useApi } from "../../lib/api-context";
 
@@ -51,14 +52,14 @@ export const ExercisePicker = ({ exercises, value, onChange }: {
     }
   };
 
-  return <div className="field col-span-2 lg:col-span-1" onBlur={(event) => {
+  return <div className="field grid min-w-0 gap-1.5" onBlur={(event) => {
     if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setExpanded(false);
   }}>
-    <label className="label" htmlFor={id}>Exercise</label>
-    <input
+    <label className="label mb-0 block" htmlFor={id}>Exercise</label>
+    <Input
       ref={inputRef}
       id={id}
-      className="input"
+      className="block w-full min-w-0"
       aria-expanded={expanded}
       aria-controls={`${id}-options`}
       onFocus={() => setExpanded(true)}
@@ -78,10 +79,10 @@ export const ExercisePicker = ({ exercises, value, onChange }: {
         event.target.setCustomValidity(match ? "" : "Select a result or add this as a custom exercise.");
       }}
     />
-    {expanded && <div id={`${id}-options`} className="exercise-search-results mt-2 max-h-52 overflow-y-auto rounded-xl border border-black/10">
+    {expanded && <div id={`${id}-options`} className="exercise-search-results mt-2 max-h-52 overflow-y-auto rounded-xl border border-line">
       {pagination.items.map((exercise) => <button
         type="button" key={exercise.id}
-        className="block min-h-12 w-full border-b border-black/[.06] px-3 py-3 text-left text-sm hover:bg-black/5"
+        className="block min-h-12 w-full border-b border-line px-3 py-3 text-left text-sm hover:bg-black/5"
         onClick={() => {
           setQuery(exercise.name);
           onChange(exercise.id);
