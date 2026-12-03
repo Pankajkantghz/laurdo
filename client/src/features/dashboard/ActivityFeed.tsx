@@ -297,7 +297,7 @@ export const ActivityFeed = ({
               <Pagination {...pagination} label="activities" />
             </div>
           ) : (
-            <div className="flex flex-col items-center rounded-xl border border-line bg-surface px-5 py-9 text-center">
+            <div className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-line bg-surface px-5 py-9 text-center lg:min-h-[max(360px,calc(100dvh-300px))]">
               <span className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-soft text-muted">
                 <ClipboardList size={25} />
               </span>
