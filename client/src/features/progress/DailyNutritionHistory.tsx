@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { BarChart } from "../../components/common/BarChart";
 import { Card, CardHeader, CardTitle, CardContent } from "../../components/ui/card";
-import { prettyDate } from "../../lib/api";
+import { prettyDate, todayKey } from "../../lib/api";
 import { useApi } from "../../lib/api-context";
 import type { Nutrition } from "./NutritionSection";
 
@@ -10,6 +10,7 @@ const formatAmount = (amount: number) => amount.toLocaleString(undefined, { maxi
 
 export const DailyNutritionHistory = ({ entries, selectedDate, chartHeight }: Props) => {
   const { api } = useApi();
+  const chartUntil = todayKey();
   const [range, setRange] = useState("1M");
   const [history, setHistory] = useState<Nutrition[]>(entries);
   const [historyLoading, setHistoryLoading] = useState(true);
@@ -17,12 +18,12 @@ export const DailyNutritionHistory = ({ entries, selectedDate, chartHeight }: Pr
   useEffect(() => {
     let cancelled = false;
     setHistoryLoading(true); setHistoryError(null); setPickedDate(null);
-    api.request<{ data: { entries: Nutrition[] } }>(`/reports/nutrition/history?date=${encodeURIComponent(selectedDate)}&range=${range}`)
+    api.request<{ data: { entries: Nutrition[] } }>(`/reports/nutrition/history?date=${encodeURIComponent(chartUntil)}&range=${range}`)
       .then(result => { if (!cancelled) setHistory(result.data.entries); })
       .catch(error => { if (!cancelled) setHistoryError(error instanceof Error ? error.message : "Could not load history"); })
       .finally(() => { if (!cancelled) setHistoryLoading(false); });
     return () => { cancelled = true; };
-  }, [api, selectedDate, range, entries]);
+  }, [api, chartUntil, range, entries]);
   const [pickedDate, setPickedDate] = useState<string | null>(null);
   useEffect(() => { setPickedDate(null); }, [selectedDate]);
   const monthly = range === "1Y" || range === "5Y" || (range === "ALL" && history.length > 90);
@@ -38,8 +39,8 @@ export const DailyNutritionHistory = ({ entries, selectedDate, chartHeight }: Pr
   const chartLabel = (date: string) => monthly ? new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString(undefined, { month: "short", year: "numeric", timeZone: "UTC" }) : prettyDate(date);
   const picked = chartEntries.find((entry) => entry.date.slice(0, 10) === pickedDate);
   return <>
-    <Card className="nutrition-history-chart-card"><CardHeader><CardTitle>Calories by date</CardTitle><p className="text-xs text-muted">Choose a bar to see nutrition details.</p></CardHeader><CardContent><section className="daily-history-chart"><div className="nutrition-chart-ranges" role="group" aria-label="Chart time range">{["1W", "1M", "1Y", "5Y", "ALL"].map(value => <button type="button" key={value} aria-pressed={range === value} onClick={() => setRange(value)}>{value === "ALL" ? "All" : value}</button>)}</div><p className="text-xs text-muted">{monthly ? "Monthly daily averages" : "Daily calorie totals"}</p>{historyLoading ? <p role="status" className="text-xs text-muted">Loading history…</p> : historyError ? <p role="alert" className="text-xs text-muted">{historyError}</p> : <BarChart height={chartHeight} key={range + selectedDate} points={chartEntries.map((entry) => ({ date: monthly ? undefined : entry.date, label: chartLabel(entry.date), value: entry.calories }))} label={monthly ? "Monthly average daily calories" : "Daily calories by date"} unit="kcal" detailOnClickOnly onSelect={(index) => setPickedDate(chartEntries[index].date.slice(0, 10))} selectedIndex={picked ? chartEntries.findIndex((entry) => entry.date.slice(0, 10) === pickedDate) : null} renderDetail={(index) => { const day = chartEntries[index]; return <><div className="calorie-point-heading"><strong>{chartLabel(day.date)}</strong><span>{formatAmount(day.calories)} kcal</span></div><p className="calorie-point-macros">P {formatAmount(day.protein)}g · C {formatAmount(day.carbs)}g<br />F {formatAmount(day.fat)}g · Fi {formatAmount(day.fibre)}g · W {formatAmount(day.waterMl)}ml</p></>; }} />}
-    <p className="calorie-chart-key">P = Protein · C = Carbs · F = Fat · Fi = Fibre · W = Water</p>
+    <Card className="nutrition-history-chart-card flex h-full min-h-0 flex-col rounded-[14px] border-line bg-surface shadow-none"><CardHeader className="px-6 pt-6 pb-4 max-md:px-5 max-md:pt-5"><CardTitle>Calories by date</CardTitle><p className="text-xs text-muted">Choose a bar to see nutrition details.</p></CardHeader><CardContent className="flex flex-1 flex-col px-6 pt-0 pb-5 max-md:px-5 max-md:pb-5"><section className="daily-history-chart m-0 flex flex-1 flex-col border-0 p-0"><div className="mb-3 flex gap-1.5" role="group" aria-label="Chart time range">{["1W", "1M", "1Y", "5Y", "ALL"].map(value => <button className="min-h-9 flex-1 rounded-lg text-xs text-muted hover:text-moss aria-pressed:bg-surface aria-pressed:font-semibold aria-pressed:text-moss" type="button" key={value} aria-pressed={range === value} onClick={() => setRange(value)}>{value === "ALL" ? "All" : value}</button>)}</div><p className="mb-4 mt-2 text-xs leading-relaxed text-muted">{monthly ? "Monthly daily averages" : "Daily calorie totals"}</p>{historyLoading ? <p role="status" className="text-xs text-muted">Loading history…</p> : historyError ? <p role="alert" className="text-xs text-muted">{historyError}</p> : <BarChart height={chartHeight} key={range + chartUntil} points={chartEntries.map((entry) => ({ date: monthly ? undefined : entry.date, label: chartLabel(entry.date), value: entry.calories }))} label={monthly ? "Monthly average daily calories" : "Daily calories by date"} unit="kcal" detailOnClickOnly onSelect={(index) => setPickedDate(chartEntries[index].date.slice(0, 10))} selectedIndex={picked ? chartEntries.findIndex((entry) => entry.date.slice(0, 10) === pickedDate) : null} renderDetail={(index) => { const day = chartEntries[index]; return <><div className="flex justify-between gap-2.5 text-[11px]"><strong className="font-semibold">{chartLabel(day.date)}</strong><span className="whitespace-nowrap text-moss">{formatAmount(day.calories)} kcal</span></div><p className="mt-2 text-[11px] leading-[1.8] tabular-nums text-muted">P {formatAmount(day.protein)}g · C {formatAmount(day.carbs)}g<br />F {formatAmount(day.fat)}g · Fi {formatAmount(day.fibre)}g · W {formatAmount(day.waterMl)}ml</p></>; }} />}
+    <p className="mt-3 text-[10px] leading-[1.8] text-muted">P = Protein · C = Carbs · F = Fat · Fi = Fibre · W = Water</p>
     </section>
   </CardContent></Card></>;
 };

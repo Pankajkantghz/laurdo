@@ -1,19 +1,15 @@
 import { useReportDate } from "../../lib/date-context";
 import { notify } from "../../lib/notifications";
-import { CalendarDays } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { NutritionSection, nutrientFields, type Nutrition } from "./NutritionSection";
 import { Feedback } from "../../components/common/Feedback";
-import { Field } from "../../components/common/Field";
-import { Button } from "../../components/ui/button";
 import { useApi } from "../../lib/api-context";
-import { todayKey } from "../../lib/api";
 
 type NutritionReport = { dailyNutrition: Nutrition; nutritionHistory: { from: string; to: string; days: number; totals: Record<string, number>; averages: Record<string, number>; entries: Nutrition[] } };
 export const NutritionPage = () => {
   const { api } = useApi();
-  const [dirty, setDirty] = useState(false);
-  const [date, setDate] = useReportDate(dirty);
+  const [, setDirty] = useState(false);
+  const [date, setDate] = useReportDate();
   const [report, setReport] = useState<NutritionReport | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -41,5 +37,11 @@ export const NutritionPage = () => {
     } catch (err) { setError(err instanceof Error ? err.message : "Could not save nutrition"); }
     finally { setLoading(false); }
   };
-  return <div className="progress-page nutrition-standalone-page"><header className="progress-heading"><div><h1>Nutrition</h1><p>Your daily intake and targets, at a glance.</p></div><div className="progress-date-bar"><Field label="Date" type="date" value={date} onChange={(event) => { if (event.target.value) selectDate(event.target.value); }} /><Button variant="outline" onClick={() => selectDate(todayKey())}><CalendarDays size={15} aria-hidden="true" />Today</Button></div></header><Feedback error={error} loading={loading} />{report && <NutritionSection intake={report.dailyNutrition} history={report.nutritionHistory} date={date} draft={draft} loading={loading} updateField={(key, value) => { setDirty(true); setDraft(current => ({ ...current, [key]: value })); }} save={save} selectDate={selectDate} />}</div>;
+  return <main className="grid min-w-0 gap-6">
+    <header className="mb-0">
+      <div><h1 className="text-[30px] font-bold leading-[1.2] tracking-[-.045em]">Nutrition</h1><p className="mt-2 text-[13px] text-muted">Your daily intake and targets, at a glance.</p></div>
+    </header>
+    <Feedback error={error} loading={loading} />
+    {report && <NutritionSection intake={report.dailyNutrition} history={report.nutritionHistory} date={date} draft={draft} loading={loading} updateField={(key, value) => { setDirty(true); setDraft(current => ({ ...current, [key]: value })); }} save={save} selectDate={selectDate} />}
+  </main>;
 };
