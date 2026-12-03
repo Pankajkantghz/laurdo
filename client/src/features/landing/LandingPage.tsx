@@ -79,7 +79,7 @@ export function LandingPage({
               Sign in
             </button>
             <button
-              className="inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-[7px] bg-accent px-4.5 py-3 text-[13px] font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2.75"
+              className="inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-[7px] bg-[#fc4c02] px-4.5 py-3 text-[13px] font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2.75"
               onClick={() => onAuth("register")}
             >
               Create account
@@ -106,7 +106,7 @@ export function LandingPage({
             </p>
             <div className="mt-8 flex items-center gap-7 max-[480px]:flex-col max-[480px]:items-start max-[480px]:gap-5">
               <button
-                className="inline-flex items-center justify-center gap-5 rounded-[7px] bg-accent px-5.5 py-4.25 text-sm font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
+                className="inline-flex items-center justify-center gap-5 rounded-[7px] bg-[#fc4c02] px-5.5 py-4.25 text-sm font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
                 onClick={() => onAuth("register")}
               >
                 Create account
@@ -312,7 +312,7 @@ export function LandingPage({
               </p>
             </div>
             <button
-              className="inline-flex items-center justify-center gap-5 rounded-[7px] bg-accent px-5.5 py-4.25 text-sm font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
+              className="inline-flex items-center justify-center gap-5 rounded-[7px] bg-[#fc4c02] px-5.5 py-4.25 text-sm font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
               onClick={() => onAuth("register")}
             >
               Create account

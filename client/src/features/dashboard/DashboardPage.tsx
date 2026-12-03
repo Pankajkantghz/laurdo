@@ -82,7 +82,7 @@ export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
       <Feedback error={error} loading={loading} />
       <HomeSectionHeader title="Quick actions" onViewAll={() => navigate("activity")} className="max-md:hidden" />
     <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 max-md:hidden"><button className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-3.75 text-left md:p-5" onClick={onLogActivity}><span className="flex-1"><strong className="block text-[13px]">Log strength</strong><small className="mt-1 block text-[10px] text-muted">Plan your session</small></span><Plus size={20} className="shrink-0 text-moss" /></button><button className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-3.75 text-left md:p-5" onClick={onLogActivity}><span className="flex-1"><strong className="block text-[13px]">Log activity</strong><small className="mt-1 block text-[10px] text-muted">Run, ride, walk, and more</small></span><Plus size={20} className="shrink-0 text-moss" /></button></div>
-      <ActivityFeed reload={() => load(true)} entries={trainingEntries} onViewAll={() => navigate("activity")} />
+      <ActivityFeed reload={() => load(true)} entries={trainingEntries} onViewAll={() => navigate("activity")} onLogActivity={onLogActivity} />
     </section>
     <aside ref={rightColumn} style={{ "--dashboard-sticky-top": `${rightTop}px` } as React.CSSProperties} className="col-start-3 row-start-2 flex min-w-0 flex-col gap-5.5 lg:sticky lg:top-(--dashboard-sticky-top) lg:self-start max-lg:w-full lg:max-[1199px]:col-start-1 lg:max-[1199px]:row-start-3 md:max-lg:col-start-2 md:max-lg:row-start-2 max-md:hidden">
 

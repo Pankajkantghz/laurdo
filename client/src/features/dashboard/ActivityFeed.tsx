@@ -78,10 +78,12 @@ const timeLabel = (date: string) =>
 export const ActivityFeed = ({
   entries,
   onViewAll,
+  onLogActivity,
   reload,
 }: {
   entries: TrainingEntry[];
   onViewAll: () => void;
+  onLogActivity: () => void;
   reload: () => Promise<void>;
 }) => {
   const { api, user } = useApi();
@@ -301,6 +303,7 @@ export const ActivityFeed = ({
               </span>
               <h3 className="text-sm font-semibold">No activities yet</h3>
               <p className="mt-2.5 max-w-70 text-xs leading-relaxed text-muted">Your completed sessions will appear here.</p>
+              <Button className="mt-5" onClick={onLogActivity}>Log an activity</Button>
             </div>
           )}
         </CardContent>
