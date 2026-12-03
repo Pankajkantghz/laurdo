@@ -1,38 +1,46 @@
 import { useDataRevision } from "../../lib/data-sync";
 import { DailySteps } from "../runs/DailySteps";
-import { MobileHomeSummary } from "./MobileHomeSummary";
 import { TrainingTracker, type TrainingEntry } from "./TrainingTracker";
 import { ProfileButton } from "../auth/ProfileButton";
 import { ActivityFeed } from "./ActivityFeed";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { CalendarDays, Dumbbell, Plus, Flame, ArrowUpRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { CalendarDays, Dumbbell, Plus, Flame } from "lucide-react";
+import { HomeSectionHeader } from "./HomeSectionHeader";
+import { MobileHomeSummary } from "./MobileHomeSummary";
 import { Feedback } from "../../components/common/Feedback";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
 import { useApi } from "../../lib/api-context";
 import { prettyDate } from "../../lib/api";
+import { useNavigate as useRouterNavigate } from "react-router-dom";
 
 type Props = { navigate: (page: "workouts" | "runs" | "activity" | "progress" | "nutrition") => void; onLogActivity: () => void };
 type Progress = { weeklyTrainingVolume?: { totalSets: number; from: string; to: string }; overallWorkoutTotals?: { totalWorkouts: number; totalSets: number; totalVolume: number }; runSummary?: { runsCount: number; totalDistanceKm: number; entries: { source?: string; id: string; ranAt: string; distanceKm: number; durationSeconds: number }[] }; habitSummary?: { completedToday: number; totalHabits: number }; dailyNutrition?: { calories: number; protein: number; waterMl: number }; movementFocusAnalytics?: Record<string, { label: string; progression: { workoutId: string; date: string; totalVolume: number; maxWeight: number }[] }>; };
 type Workout = { activityType?: string; distanceKm?: number | null; durationSeconds?: number | null; id: string; title: string; scheduledAt: string; status: string; workoutExercises?: { exerciseName: string; sets: number; reps: number; weight?: number | string | null; isBodyweight?: boolean }[] };
 
-export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
-  const { api, user } = useApi();
-  const leftColumn = useRef<HTMLElement>(null);
-  const rightColumn = useRef<HTMLElement>(null);
+// Keep short columns below the header; let taller columns scroll until their bottom is visible.
+const useStickyColumnTop = (ref: RefObject<HTMLElement | null>) => {
+  const [top, setTop] = useState(84);
   useEffect(() => {
-    const update = () => {
-      const navbar = document.querySelector(".site-topbar")?.getBoundingClientRect().height ?? 64;
-      for (const column of [leftColumn.current, rightColumn.current]) {
-        if (column) column.style.setProperty("--home-sticky-top", `${Math.min(navbar + 20, window.innerHeight - column.getBoundingClientRect().height - 24)}px`);
-      }
-    };
+    const element = ref.current;
+    if (!element) return;
+    const update = () => setTop(Math.min(84, window.innerHeight - element.offsetHeight - 16));
     const observer = new ResizeObserver(update);
-    for (const column of [leftColumn.current, rightColumn.current]) if (column) observer.observe(column);
+    observer.observe(element);
     window.addEventListener("resize", update);
     update();
     return () => { observer.disconnect(); window.removeEventListener("resize", update); };
-  }, []);
+  }, [ref]);
+  return top;
+};
+
+export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
+  const leftColumn = useRef<HTMLElement>(null);
+  const rightColumn = useRef<HTMLElement>(null);
+  const leftTop = useStickyColumnTop(leftColumn);
+  const rightTop = useStickyColumnTop(rightColumn);
+  const { api, user } = useApi();
+  const navigateTo = useRouterNavigate();
   const dataRevision = useDataRevision();
   const [progress, setProgress] = useState<Progress | null>(null);
   const [completed, setCompleted] = useState<Workout[]>([]);
@@ -44,7 +52,7 @@ export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
       try {
         const [report, plans, history] = await Promise.all([
           api.request<{ data: Progress }>("/reports/progress"),
-          api.request<{ data: Workout[] }>("/workouts"),
+          api.request<{ data: Workout[] }>("/workouts?status=PENDING"),
           api.request<{ data: Workout[] }>("/workouts?status=COMPLETED"),
         ]);
         setProgress(report.data); setWorkouts(plans.data); setCompleted(history.data);
@@ -53,37 +61,40 @@ export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
   }, [api]);
   useEffect(() => { void load(); }, [load, dataRevision]);
 
-  const nextWorkout = workouts.find((workout) => new Date(workout.scheduledAt) >= new Date()) ?? workouts[0];
+  const now = Date.now();
+  const scheduledWorkouts = workouts.filter((workout) => workout.status === "PENDING").sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
+  const nextWorkout = scheduledWorkouts.find((workout) => new Date(workout.scheduledAt).getTime() >= now) ?? scheduledWorkouts.at(-1);
   const trainingEntries: TrainingEntry[] = [
     ...completed.map((workout): TrainingEntry => ({ recordKind: "workout", id: workout.id, date: workout.scheduledAt, kind: workout.activityType === "RUN" ? "run" : "workout", activityType: workout.activityType, title: workout.title, distanceKm: workout.distanceKm ?? 0, durationSeconds: workout.durationSeconds ?? undefined, exerciseCount: workout.workoutExercises?.length ?? 0, exercises: workout.workoutExercises, sets: workout.workoutExercises?.reduce((sum, item) => sum + item.sets, 0) ?? 0 })),
     ...(progress?.runSummary?.entries ?? []).filter((run) => run.source !== "WORKOUT").map((run): TrainingEntry => ({ recordKind: "run", id: run.id, date: run.ranAt, kind: "run", title: "Running", distanceKm: Number(run.distanceKm), durationSeconds: run.durationSeconds, sets: 0 })),
   ];
   const firstName = user?.name?.split(" ")[0] ?? "athlete";
-  return <div className="strava-home-grid">
-    <div className="home-welcome"><div><p>{new Date().toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric" })}</p><h1>Make today count, {firstName}.</h1></div></div>
-    <aside ref={leftColumn} className="home-profile-column">
-      <Card className="athlete-profile-card"><CardContent><div className="profile-card-avatar"><ProfileButton /></div><h1>{user?.name ?? "Athlete"}</h1><div className="profile-totals"><div><small>Workouts</small><strong>{progress?.overallWorkoutTotals?.totalWorkouts ?? "—"}</strong></div><div><small>Runs</small><strong>{progress?.runSummary?.runsCount ?? "—"}</strong></div><div><small>Distance</small><strong>{(progress?.runSummary?.totalDistanceKm ?? 0).toFixed(1)}<em>km</em></strong></div></div><button className="scorecard-link" onClick={() => navigate("activity")}>Your training log</button></CardContent></Card>
+  return <div className="-mt-2.5 max-md:mt-0 grid w-full grid-cols-[minmax(210px,1fr)_minmax(0,1.7fr)_minmax(210px,1fr)] items-start gap-6 xl:max-[1399px]:gap-5 lg:max-[1279px]:gap-4.5 max-[380px]:gap-4 xl:grid-cols-[minmax(230px,1fr)_minmax(0,2fr)_minmax(230px,1fr)] min-[1400px]:grid-cols-[250px_minmax(0,1fr)_270px] lg:max-[1199px]:grid-cols-[minmax(220px,1fr)_minmax(0,2fr)] lg:max-[1199px]:[&>*:nth-child(4)]:col-span-full lg:max-[1199px]:[&>*:nth-child(4)]:grid lg:max-[1199px]:[&>*:nth-child(4)]:grid-cols-2 lg:max-[1199px]:[&>*:nth-child(4)]:items-start md:max-lg:!grid md:max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:max-lg:[&>*:nth-child(2)]:col-start-1 md:max-lg:[&>*:nth-child(2)]:row-start-2 md:max-lg:[&>*:nth-child(3)]:col-span-full md:max-lg:[&>*:nth-child(3)]:row-start-3 md:max-lg:[&>*:nth-child(4)]:col-start-2 md:max-lg:[&>*:nth-child(4)]:row-start-2 min-[1200px]:!grid-cols-[294px_minmax(0,1fr)_294px] max-lg:flex max-lg:flex-col max-lg:gap-5 max-lg:pt-0 max-md:gap-5 xl:max-[1399px]:-mt-1.5">
+    <div className="col-span-full mb-1 flex items-center justify-between gap-3 max-md:hidden"><div><p className="text-xs text-muted">{new Date().toLocaleDateString("en", { weekday: "long", month: "long", day: "numeric" })}</p><h1 className="mt-1.75 text-[clamp(24px,3vw,32px)] font-semibold tracking-[-.035em] max-[380px]:text-[25px]">Your training, your progress, {firstName}.</h1></div></div>
+    <aside ref={leftColumn} style={{ "--dashboard-sticky-top": `${leftTop}px` } as React.CSSProperties} className="col-start-1 row-start-2 flex min-w-0 flex-col gap-5.5 lg:sticky lg:top-(--dashboard-sticky-top) lg:self-start max-lg:w-full max-md:contents">
+      <Card className="mt-5.5 rounded-lg text-center lg:mt-0 max-lg:hidden"><CardContent><div className="mt-3 mb-3.5 flex justify-center [&>button]:h-16.5 [&>button]:w-16.5 [&>button]:border-4 [&>button]:border-surface [&>button]:text-[23px] lg:[&>button]:h-14 lg:[&>button]:w-14"><ProfileButton /></div><h1 className="mb-1.5 text-xl font-bold">{user?.name ?? "Athlete"}</h1><div className="my-5.5 grid grid-cols-3"><div><small className="block text-[10px] text-muted">Workouts</small><strong className="mt-1.25 block text-[19px] font-semibold">{progress?.overallWorkoutTotals?.totalWorkouts ?? "—"}</strong></div><div><small className="block text-[10px] text-muted">Runs</small><strong className="mt-1.25 block text-[19px] font-semibold">{progress?.runSummary?.runsCount ?? "—"}</strong></div><div><small className="block text-[10px] text-muted">Distance</small><strong className="mt-1.25 block text-[19px] font-semibold">{(progress?.runSummary?.totalDistanceKm ?? 0).toFixed(1)}<em className="ml-0.75 text-[10px] not-italic">km</em></strong></div></div><button className="flex min-h-11 w-full items-center justify-center gap-2 pt-2 text-xs font-medium text-moss" onClick={() => navigate("activity")}>Your training log</button></CardContent></Card>
 
-    <TrainingTracker entries={trainingEntries} navigate={navigate} />
+    <div className="hidden w-full rounded-xl border border-line bg-surface max-md:order-first max-md:block max-md:!px-4 max-md:!py-5"><MobileHomeSummary entries={trainingEntries} onView={() => navigate("activity")} /><div className="mt-5 border-t border-line pt-5"><DailySteps compact /></div></div>
+    <div className="max-md:hidden"><TrainingTracker entries={trainingEntries} navigate={navigate} /></div>
 
     </aside>
-    <section className="home-feed-column">
+    <section className="col-span-1 col-start-2 row-start-2 min-w-0 max-[1199px]:lg:col-start-2 max-[1199px]:lg:row-start-2 md:max-lg:col-span-full md:max-lg:col-start-1 md:max-lg:row-start-3 max-md:contents lg:pt-2.5">
       <Feedback error={error} loading={loading} />
-      <div className="feed-heading"><h2>Quick actions</h2><button onClick={() => navigate("activity")}>View all<ArrowUpRight size={14} aria-hidden="true" /></button></div>
-    <div className="record-actions"><button onClick={onLogActivity}><span><strong>Log strength</strong><small>Plan your session</small></span><Plus size={20} /></button><button onClick={onLogActivity}><span><strong>Log activity</strong><small>Run, ride, walk, and more</small></span><Plus size={20} /></button></div>
+      <HomeSectionHeader title="Quick actions" onViewAll={() => navigate("activity")} className="max-md:hidden" />
+    <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 max-md:hidden"><button className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-3.75 text-left md:p-5" onClick={onLogActivity}><span className="flex-1"><strong className="block text-[13px]">Log strength</strong><small className="mt-1 block text-[10px] text-muted">Plan your session</small></span><Plus size={20} className="shrink-0 text-moss" /></button><button className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-3.75 text-left md:p-5" onClick={onLogActivity}><span className="flex-1"><strong className="block text-[13px]">Log activity</strong><small className="mt-1 block text-[10px] text-muted">Run, ride, walk, and more</small></span><Plus size={20} className="shrink-0 text-moss" /></button></div>
       <ActivityFeed reload={() => load(true)} entries={trainingEntries} onViewAll={() => navigate("activity")} />
     </section>
-    <aside ref={rightColumn} className="home-insight-column">
+    <aside ref={rightColumn} style={{ "--dashboard-sticky-top": `${rightTop}px` } as React.CSSProperties} className="col-start-3 row-start-2 flex min-w-0 flex-col gap-5.5 lg:sticky lg:top-(--dashboard-sticky-top) lg:self-start max-lg:w-full lg:max-[1199px]:col-start-1 lg:max-[1199px]:row-start-3 md:max-lg:col-start-2 md:max-lg:row-start-2 max-md:hidden">
 
-    <Card className="home-nutrition">    <CardHeader><CardTitle>Today’s nutrition</CardTitle></CardHeader>
-    <div className="daily-health-summary"><div><span className="daily-icon"><Flame size={19} /></span><strong>{progress?.dailyNutrition?.calories ?? "—"}</strong><small>kcal logged today</small></div><div><span className="daily-icon"><Dumbbell size={19} /></span><strong>{progress?.dailyNutrition?.protein ?? "—"}<em>g</em></strong><small>protein today</small></div><button onClick={() => navigate("nutrition")}><span>Food & nutrition</span><strong>View daily log</strong></button></div></Card>
+    <Card className="max-md:order-1 overflow-hidden">    <CardHeader><CardTitle>Today’s nutrition</CardTitle></CardHeader>
+    <div className="grid grid-cols-2 overflow-hidden rounded-b-lg bg-surface"><div className="flex flex-col items-center p-5"><span className="mb-2.5 grid size-9.5 place-items-center rounded-full bg-accent-soft text-moss"><Flame size={19} /></span><strong className="text-[29px] font-bold tracking-tight">{progress?.dailyNutrition?.calories ?? "—"}</strong><small className="mt-1 text-[11px] text-muted">kcal logged today</small></div><div className="flex flex-col items-center p-5"><span className="mb-2.5 grid size-9.5 place-items-center rounded-full bg-[#38966a]/20 text-[#58b887]"><Dumbbell size={19} /></span><strong className="text-[29px] font-bold tracking-tight">{progress?.dailyNutrition?.protein ?? "—"}<em className="ml-0.75 text-sm not-italic text-muted">g</em></strong><small className="mt-1 text-[11px] text-muted">protein today</small></div><button className="col-span-full flex items-center justify-end px-5 pb-5 pt-4 text-xs" onClick={() => navigate("nutrition")}><strong className="font-medium text-moss">View daily log</strong></button></div></Card>
 
-      <Card className="home-upcoming"><CardHeader><div className="eyebrow">On your calendar</div><CardTitle>Up next</CardTitle></CardHeader><CardContent>
-        {nextWorkout ? <div className="next-workout-preview"><p className="text-xs text-muted">{prettyDate(nextWorkout.scheduledAt)}</p><h3>{nextWorkout.title}</h3><p className="text-xs text-muted">{nextWorkout.workoutExercises?.length ?? 0} exercises · {nextWorkout.workoutExercises?.reduce((sum, item) => sum + item.sets, 0) ?? 0} sets</p><div className="mt-4 space-y-2">{nextWorkout.workoutExercises?.slice(0, 3).map((item, index) => <div key={index} className="flex gap-2 text-xs"><span className="text-muted">{String(index + 1).padStart(2, "0")}</span><span className="min-w-0 flex-1 truncate">{item.exerciseName}</span><span className="text-muted">{item.sets} × {item.reps}</span></div>)}</div></div> : <div className="py-4"><CalendarDays size={24} className="text-muted" /><h3 className="mt-3 font-semibold">A fresh start awaits.</h3><p className="mt-2 text-xs leading-5 text-muted">Choose a few movements and make a plan for your next session.</p></div>}
-        <Button className="mt-4 w-full justify-center" onClick={() => navigate("workouts")}>{nextWorkout ? "Open workouts" : "Plan your first workout"}</Button>
+      <Card className="max-md:order-4"><CardHeader><div className="text-xs text-muted">On your calendar</div><CardTitle>Up next</CardTitle></CardHeader><CardContent>
+        {nextWorkout ? <div className="rounded-xl border border-line bg-soft p-4"><p className="text-xs text-muted">{prettyDate(nextWorkout.scheduledAt)}</p><h3 className="my-2 text-[17px] font-bold tracking-tight">{nextWorkout.title}</h3><p className="text-xs text-muted">{nextWorkout.workoutExercises?.length ?? 0} exercises · {nextWorkout.workoutExercises?.reduce((sum, item) => sum + item.sets, 0) ?? 0} sets</p><div className="mt-4 space-y-2">{nextWorkout.workoutExercises?.slice(0, 3).map((item, index) => <div key={index} className="flex gap-2 text-xs"><span className="text-muted">{String(index + 1).padStart(2, "0")}</span><span className="min-w-0 flex-1 truncate">{item.exerciseName}</span><span className="text-muted">{item.sets} × {item.reps}</span></div>)}</div></div> : <div className="py-4"><CalendarDays size={24} className="text-muted" /><h3 className="mt-3 font-semibold">A fresh start awaits.</h3><p className="mt-2 text-xs leading-5 text-muted">Choose a few movements and make a plan for your next session.</p></div>}
+        <Button className="mt-4 w-full justify-center" onClick={() => nextWorkout ? navigateTo("/workouts/all/scheduled") : navigate("workouts")}>{nextWorkout ? "View schedule" : "Plan your first workout"}</Button>
       </CardContent></Card>
-      <Card className="home-running-summary"><CardHeader><CardTitle>Running summary</CardTitle></CardHeader><CardContent><div className="flex items-end justify-between gap-3"><strong className="text-3xl font-bold tracking-tight">{(progress?.runSummary?.totalDistanceKm ?? 0).toFixed(1)}<small className="ml-1 text-sm font-normal text-muted">km</small></strong><span className="text-xs text-muted">{progress?.runSummary?.runsCount ?? 0} runs</span></div><button className="scorecard-link mt-5" onClick={() => navigate("runs")}>View your runs</button></CardContent></Card>
-<div className="home-daily-movement"><MobileHomeSummary entries={trainingEntries} onView={() => navigate("activity")} /><DailySteps compact className="home-step-card" /></div>
+      <Card className="max-md:hidden"><CardHeader><CardTitle>Running summary</CardTitle></CardHeader><CardContent><div className="flex items-end justify-between gap-3"><strong className="text-3xl font-bold tracking-tight">{(progress?.runSummary?.totalDistanceKm ?? 0).toFixed(1)}<small className="ml-1 text-sm font-normal text-muted">km</small></strong><span className="text-xs text-muted">{progress?.runSummary?.runsCount ?? 0} runs</span></div><button className="mt-5 flex min-h-11 w-full items-center gap-2 pt-2 text-left text-xs font-medium text-moss" onClick={() => navigate("runs")}>View your runs</button></CardContent></Card>
+    <div className="flex w-full min-w-0 flex-col gap-5.5 rounded-[14px] border border-line bg-surface p-5"><DailySteps compact className="w-full" /></div>
     </aside>
   </div>;
 };

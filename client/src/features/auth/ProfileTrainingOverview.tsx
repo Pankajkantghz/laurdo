@@ -1,9 +1,10 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { activityTypes } from "../../lib/activity-types";
+import { TrendChart } from "../../components/common/TrendChart";
 import { localDateKey } from "../../lib/dates";
 
-type Entry = { date: string; activityType: string; distanceKm?: number | null; durationSeconds?: number | null };
+type Entry = { date: string; activityType: string; distanceKm?: number | null; durationSeconds?: number | null; exercises?: { sets: number }[] };
 const dateAt = (key: string) => new Date(`${key}T12:00:00`);
 const formatDay = (key: string) => dateAt(key).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 export const profileWeek = (key: string) => {
@@ -12,7 +13,6 @@ export const profileWeek = (key: string) => {
   return localDateKey(date);
 };
 export const ProfileTrainingOverview = ({ entries, date, loading, onInsights }: { entries: Entry[]; date: string; loading: boolean; onInsights: () => void }) => {
-  const id = useId().replaceAll(":", "");
   const [sport, setSport] = useState("all");
   const [selected, setSelected] = useState(11);
   const filtered = entries.filter(entry => sport === "all" || entry.activityType === sport);
@@ -22,29 +22,19 @@ export const ProfileTrainingOverview = ({ entries, date, loading, onInsights }: 
     const end = new Date(start); end.setDate(end.getDate() + 6);
     const from = localDateKey(start), to = localDateKey(end);
     const records = filtered.filter(entry => { const day = localDateKey(entry.date); return day >= from && day <= to; });
-    return { from, to, count: records.length, distance: records.reduce((sum, entry) => sum + Number(entry.distanceKm ?? 0), 0), seconds: records.reduce((sum, entry) => sum + (entry.durationSeconds ?? 0), 0), recordedDurations: records.filter(entry => entry.durationSeconds != null).length };
+    return { from, to, count: records.length, distance: records.reduce((sum, entry) => sum + Number(entry.distanceKm ?? 0), 0), seconds: records.reduce((sum, entry) => sum + (entry.durationSeconds ?? 0), 0), recordedDistances: records.filter(entry => entry.distanceKm != null).length, sets: records.reduce((sum, entry) => sum + (entry.exercises ?? []).reduce((total, exercise) => total + exercise.sets, 0), 0), recordedDurations: records.filter(entry => entry.durationSeconds != null).length };
   });
   const current = weeks[selected];
   const distanceSport = ["RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING"].includes(sport);
   const unit = distanceSport ? "km" : "sessions";
   const value = (week: typeof current) => distanceSport ? week.distance : week.count;
-  const max = Math.max(2, Math.ceil(Math.max(...weeks.map(value)) / 2) * 2);
-  const left = 10, right = 302, top = 18, bottom = 158;
-  const x = (index: number) => left + index / 11 * (right - left);
-  const y = (amount: number) => bottom - amount / max * (bottom - top);
-  const path = weeks.map((week, index) => `${index ? "L" : "M"}${x(index)},${y(value(week))}`).join(" ");
   const minutes = Math.round(current.seconds / 60);
-  return <section className="profile-reference-chart" aria-label="Weekly training progress">
-    <div className="profile-reference-sports activity-pill-navigation" role="group" aria-label="Filter weekly progress">{[{ id: "all", label: "All sports" }, ...activityTypes].map(type => <button key={type.id} type="button" aria-pressed={sport === type.id} onClick={() => { setSport(type.id); setSelected(11); }}><ActivityTypeIcon type={type.id === "all" ? "ALL" : type.id} size={17} />{type.label}</button>)}</div>
-    <h2>{formatDay(current.from)} – {formatDay(current.to)}<span>{current.from.slice(0, 4)}</span></h2>
-    <dl className="profile-reference-week-stats"><div><dt>Sessions</dt><dd>{loading ? "—" : current.count}</dd></div><div><dt>Duration</dt><dd>{loading || !current.recordedDurations ? "—" : minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`}</dd></div><div><dt>Distance</dt><dd>{loading || !current.count || !current.distance ? "—" : current.distance.toFixed(1)}<small>km</small></dd></div></dl>
-    <p className="profile-reference-chart-caption">Past 12 weeks · {distanceSport ? "Distance" : "Completed sessions"}</p>
-    <svg viewBox="0 0 360 192" role="group" aria-label={`Weekly ${unit}; select a point to view that week`}>
-      <defs><linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--accent)" stopOpacity=".28" /><stop offset="100%" stopColor="var(--accent)" stopOpacity="0" /></linearGradient></defs>
-      {[0, .5, 1].map(tick => <g key={tick}><line x1={left} x2={right} y1={y(max * tick)} y2={y(max * tick)} stroke="var(--line)" /><text x={right + 12} y={y(max * tick) + 4} fill="var(--subtle)" fontSize="10">{max * tick} {unit === "km" ? "km" : ""}</text></g>)}
-      {!loading && <><path d={`${path}L${right},${bottom}L${left},${bottom}Z`} fill={`url(#${id}-fill)`} /><path d={path} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinejoin="round" /><line x1={x(selected)} x2={x(selected)} y1={top} y2={bottom} stroke="var(--fg)" opacity=".65" />{weeks.map((week, index) => <g key={week.from} role="button" tabIndex={0} aria-pressed={selected === index} aria-label={`${formatDay(week.from)}: ${value(week).toFixed(distanceSport ? 1 : 0)} ${unit}`} onClick={() => setSelected(index)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelected(index); } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); setSelected(previous => Math.max(0, Math.min(11, previous + (event.key === "ArrowRight" ? 1 : -1)))); } }}><rect x={x(index) - 12} y={top - 8} width="24" height={bottom - top + 16} fill="transparent" />{selected === index && <circle cx={x(index)} cy={y(value(week))} r="10" fill="var(--accent)" opacity=".2" />}<circle cx={x(index)} cy={y(value(week))} r={selected === index ? 4 : 3} fill={selected === index ? "var(--accent)" : "var(--surface)"} stroke="var(--accent)" strokeWidth="2" pointerEvents="none" /></g>)}</>}
-      {[0, 5, 11].map(index => <text key={index} x={x(index)} y="180" textAnchor={index === 0 ? "start" : index === 11 ? "end" : "middle"} fill="var(--subtle)" fontSize="10">{formatDay(weeks[index].from)}</text>)}
-    </svg>
-    <button type="button" className="profile-reference-insights" onClick={onInsights}>See more of your progress</button>
+  return <section className="profile-reference-chart mb-4 min-w-0 rounded-2xl border border-line bg-surface p-4.5 max-md:!border max-md:!border-line md:mb-0 md:h-full md:p-6" aria-label="Weekly training progress">
+    <div className="profile-reference-sports flex flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain py-0.5 *:inline-flex *:shrink-0 *:items-center *:justify-center *:gap-2 *:min-h-10.5 *:!rounded-lg *:border *:border-line *:bg-transparent *:px-3 *:py-2.25 *:text-xs *:font-normal *:leading-normal *:text-muted *:hover:bg-soft *:hover:text-ink *:aria-pressed:border-moss *:aria-pressed:bg-accent-soft *:aria-pressed:font-medium *:aria-pressed:text-moss *:aria-pressed:hover:bg-accent-soft *:aria-pressed:hover:text-moss *:focus-visible:outline-2 *:focus-visible:outline-offset-[-3px] *:focus-visible:outline-moss *:[&>svg]:block *:[&>svg]:size-5 *:[&>svg]:shrink-0 *:[&>svg]:text-inherit max-md:*:min-h-10 max-md:*:!rounded-md max-md:*:[&>svg]:size-4.5" role="group" aria-label="Filter weekly progress">{[{ id: "all", label: "All sports" }, ...activityTypes].map(type => <button key={type.id} type="button" aria-pressed={sport === type.id} onClick={() => { setSport(type.id); setSelected(11); }}><ActivityTypeIcon type={type.id === "all" ? "ALL" : type.id} size={17} />{type.label}</button>)}</div>
+    <h2 className="my-5 flex flex-wrap items-baseline gap-1.5 text-lg leading-[1.4] font-semibold tracking-tight md:my-4.5 md:text-[21px]">{formatDay(current.from)} – {formatDay(current.to)}<span className="text-[11px] font-normal text-subtle md:text-xs">{current.from.slice(0, 4)}</span></h2>
+    <dl className={`profile-reference-week-stats grid ${sport === "YOGA" || sport === "OTHER" ? "grid-cols-2" : "grid-cols-3"} gap-2.5 md:gap-4.5`}><div><dt className="text-[10px] text-subtle md:text-[11px]">Sessions</dt><dd className="mt-1 text-xl leading-[1.4] font-medium tracking-tight md:text-2xl">{loading ? "—" : current.count}</dd></div><div><dt className="text-[10px] text-subtle md:text-[11px]">Duration</dt><dd className="mt-1 text-xl leading-[1.4] font-medium tracking-tight md:text-2xl">{loading || !current.recordedDurations ? "—" : minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`}</dd></div>{sport !== "YOGA" && sport !== "OTHER" && <div><dt className="text-[10px] text-subtle md:text-[11px]">{sport === "GYM" ? "Sets" : "Distance"}</dt><dd className="mt-1 text-xl leading-[1.4] font-medium tracking-tight md:text-2xl">{sport === "GYM" ? (loading ? "—" : current.sets) : <>{loading || !current.recordedDistances ? "—" : current.distance.toFixed(1)}<small className="ml-1 text-[10px] font-normal text-subtle">km</small></>}</dd></div>}</dl>
+    <p className="profile-reference-chart-caption my-5 mt-5 mb-2 text-[11px] text-subtle md:mt-4">Past 12 weeks · {distanceSport ? "Distance" : "Completed sessions"}</p>
+    <TrendChart points={weeks.map(week => ({ date: week.from, label: `${formatDay(week.from)} – ${formatDay(week.to)}`, value: value(week) }))} label={`Weekly ${unit}`} unit={unit} onSelect={setSelected} />
+    <button type="button" className="profile-reference-insights mt-4 block min-h-11 w-full rounded-[10px] border border-line px-3 py-2.5 text-xs font-medium hover:bg-soft max-md:rounded-[10px] md:mt-3 md:min-h-9.5 md:rounded-lg md:px-3" onClick={onInsights}>See more of your progress</button>
   </section>;
 };

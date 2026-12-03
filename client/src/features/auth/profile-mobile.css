@@ -4,7 +4,7 @@
   .profile-reference-mobile[data-mobile-tab="progress"] .profile-reference-chart { display: block; }
   .profile-reference-mobile .profile-reference-chart { padding: 18px; border-radius: 16px; background: var(--surface); margin-bottom: 16px; min-width: 0; }
   .profile-reference-sports { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
-  .profile-reference-sports > button { display: inline-flex; flex-shrink: 0; align-items: center; gap: 7px; min-height: 38px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 24px; font-size: 11px; color: var(--subtle); }
+  .profile-reference-sports > button { display: inline-flex; flex-shrink: 0; align-items: center; gap: 7px; min-height: 38px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 11px; color: var(--subtle); }
   .profile-reference-sports > button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
   .profile-reference-chart h2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin: 20px 0 16px; font-size: 18px; line-height: 1.4; font-weight: 600; letter-spacing: -.025em; }
   .profile-reference-chart h2 > span { font-size: 11px; font-weight: 400; color: var(--subtle); }
@@ -167,7 +167,9 @@
   .profile-page.profile-reference-mobile .profile-edit-control {
     position: static;
     grid-column: 1 / -1;
-    display: block;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
     margin: 18px 0 0;
   }
   .profile-page.profile-reference-mobile .profile-edit-control .profile-edit-button {
@@ -188,6 +190,10 @@
   }
   .profile-page.profile-reference-mobile .profile-edit-control .profile-edit-button:hover { background: var(--soft); }
   .profile-page.profile-reference-mobile .profile-edit-control .profile-edit-button > svg { width: 15px; height: 15px; }
+  .profile-page.profile-reference-mobile .profile-edit-control .profile-header-logout {
+    min-height: 44px;
+    border: 0;
+  }
 }
 @media (max-width: 767px) {
   .profile-page.profile-reference-mobile .profile-header-streak {
@@ -201,7 +207,7 @@
   }
   .profile-header-streak > svg { color: var(--accent); flex-shrink: 0; }
   .profile-header-streak > strong { font-weight: 600; }
-  .profile-header-streak > span { color: var(--subtle); }
+  .profile-header-streak > span { color: var(--accent); }
   .profile-page.profile-reference-mobile .profile-body-measurements { margin-top: 16px; }
 }
 
