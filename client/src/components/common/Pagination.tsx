@@ -15,8 +15,8 @@ export const Pagination = ({ page, totalPages, total, setPage, label = "items", 
     return () => observer.disconnect();
   }, [page, hasMore, disabled, pageLoading, pageError, setPage]);
   if (!total || (!hasMore && !pageLoading && !pageError)) return null;
-  return <div ref={sentinel} className="infinite-scroll-sentinel" aria-busy={pageLoading}>
-    {pageLoading && <div className="infinite-scroll-loading" role="status"><LoaderCircle className="pagination-spinner" size={20} /><span>Loading more {label}…</span></div>}
-    {pageError && <div className="infinite-scroll-error"><p role="alert">{pageError}</p><button type="button" disabled={pageLoading || disabled} onClick={() => setPage(page + 1)}>Try again</button></div>}
+  return <div ref={sentinel} className="mt-3 min-h-0.5 w-full" aria-busy={pageLoading}>
+    {pageLoading && <div className="flex items-center justify-center gap-2.5 px-3 py-6 text-xs text-muted" role="status"><LoaderCircle className="animate-[spin_.8s_linear_infinite] motion-reduce:animate-none" size={20} /><span>Loading more {label}…</span></div>}
+    {pageError && <div className="p-4 text-center text-xs text-muted"><p role="alert">{pageError}</p><button className="mt-2 min-h-11 text-moss underline underline-offset-[3px] disabled:cursor-not-allowed disabled:opacity-50" type="button" disabled={pageLoading || disabled} onClick={() => setPage(page + 1)}>Try again</button></div>}
   </div>;
 };

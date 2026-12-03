@@ -8,6 +8,7 @@ const recent = new Map<string, number>();
 const emit = () => listeners.forEach(listener => listener());
 const push = (kind: Notice["kind"], message?: string | null) => {
   if (!message?.trim()) return;
+  if (kind === "success" && typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches) return;
   const key = `${kind}:${message}`;
   const now = Date.now();
   if (now - (recent.get(key) ?? 0) < 2500) return;

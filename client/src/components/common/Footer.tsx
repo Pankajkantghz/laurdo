@@ -1,8 +1,8 @@
-export const Footer = () => (
-  <footer className="site-footer">
-    <div className="site-footer-inner app-container">
-      <div><span className="site-footer-wordmark">laurdo</span><p>Workouts, running, and nutrition.<br />Together in one place.</p></div>
-      <p className="site-footer-copyright">© {new Date().getFullYear()} Laurdo. All rights reserved.</p>
+export const Footer = ({ className = "" }: { className?: string }) => (
+  <footer className={`shrink-0 border-t border-line bg-surface py-7 text-xs text-muted max-md:hidden max-lg:py-6 ${className}`}>
+    <div className="mx-auto flex w-full min-w-0 max-w-full min-[1400px]:max-w-7xl items-end justify-between gap-6 px-6 min-[1400px]:px-7 lg:max-[1279px]:px-5 max-lg:flex-col max-lg:items-start max-lg:gap-3">
+      <div><span className="text-2xl font-extrabold tracking-[-.075em] text-[#fc6b38]">laurdo</span><p className="mt-2 leading-[1.7]">Workouts, running, and nutrition.<br />Together in one place.</p></div>
+      <p className="text-right max-lg:text-left">© {new Date().getFullYear()} Laurdo. All rights reserved.</p>
     </div>
   </footer>
 );

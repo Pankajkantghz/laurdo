@@ -1,4 +1,0 @@
-.app-page .app-streak-badge { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 30px; color: var(--accent); line-height: 1; vertical-align: middle; }
-.app-page .app-streak-badge > svg { width: 24px; height: 24px; flex-shrink: 0; }
-.app-page .app-streak-badge > strong { font-size: 18px; font-weight: 550; line-height: 21px; color: inherit; margin: 0; }
-.app-page .app-streak-badge > small { font-size: 9px; font-weight: 400; line-height: 13px; color: inherit; margin: 0; }

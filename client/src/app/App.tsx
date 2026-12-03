@@ -36,7 +36,7 @@ const AdminPage = lazy(() => import("../features/admin/AdminPage"));
 
 const navigation = [
   { id: "overview", label: "Home", icon: House },
-  { id: "workouts", label: "Workouts", icon: Dumbbell },
+  { id: "workouts", label: "Training", icon: Dumbbell },
   { id: "activity", label: "Activities", icon: ListChecks },
   { id: "progress", label: "Insights", icon: ChartNoAxesColumnIncreasing },
   { id: "nutrition", label: "Nutrition", icon: UtensilsCrossed },
@@ -66,7 +66,7 @@ const Shell = () => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
   const [addLogRequested, setAddLogRequested] = useState(false);
-  if (sessionLoading) return <p role="status" className="app-container">Loading…</p>;
+  if (sessionLoading) return <p role="status" className="mx-auto w-full max-w-7xl px-6 max-md:px-4 max-[359px]:px-3">Loading…</p>;
   if (!user) {
     if (pathname === "/login" || pathname === "/register")
       return (
@@ -93,28 +93,33 @@ const Shell = () => {
   };
 
   return (
-    <div className="app-shell min-h-screen bg-paper text-ink">
+    <div className="flex min-h-dvh flex-col bg-paper pb-[calc(88px+env(safe-area-inset-bottom))] text-ink lg:pb-0">
       <main className="min-w-0 flex-1">
-        <header className="site-topbar">
-          <div className="site-topbar-inner app-container">
-            <NavLink className="nav-wordmark" to="/">
+        <header className="sticky top-0 z-30 border-b border-line bg-surface">
+          <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-7 xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 max-[1279px]:px-5 max-lg:h-14.5 max-lg:px-6 max-md:px-4 max-[359px]:px-3 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+            <NavLink className="inline-flex shrink-0 items-center text-[28px] leading-none font-extrabold tracking-[-.07em] text-[#fc4c02] no-underline max-lg:text-[26px] max-md:text-[28px] max-[360px]:text-2xl" to="/">
               laurdo
             </NavLink>
-            <nav className="desktop-topnav" aria-label="Main navigation">
+            <nav className="hidden h-full items-stretch gap-1 lg:flex" aria-label="Main navigation">
               {navigation.map(({ id, label }) => (
-                <NavLink key={id} to={pagePaths[id]} end={id !== "progress" && id !== "workouts"}>
+                <NavLink
+                  key={id}
+                  to={pagePaths[id]}
+                  end={id !== "progress" && id !== "workouts"}
+                  className="inline-flex items-center justify-center border-b-2 border-transparent px-3 text-sm text-muted no-underline transition-colors hover:text-ink aria-[current=page]:border-accent aria-[current=page]:font-medium aria-[current=page]:text-ink"
+                >
                   {label}
                 </NavLink>
               ))}
             </nav>
-            <div className="topbar-actions">
-              <div className="topbar-profile">
-                <ProfileButton onNavigate={() => closeMobile("profile")} />
+            <div className="ml-auto flex items-center justify-self-end gap-2.5 max-lg:gap-2 max-[360px]:gap-1">
+              <div className="flex items-center gap-1.25 text-muted">
+                <ProfileButton className="size-8.5 text-xs" onNavigate={() => closeMobile("profile")} />
               </div>
             </div>
           </div>
         </header>
-        <div className="app-container app-page">
+        <div className="app-page mx-auto w-full min-w-0 max-w-7xl px-7 pt-7 pb-8 *:min-w-0 *:max-w-full xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 xl:max-[1399px]:pt-6 max-[1279px]:px-5 max-lg:px-6 max-lg:pt-6 max-md:px-4 max-md:pt-5 max-md:pb-6 max-[359px]:px-3">
           <Routes>
             <Route
               path="/"
@@ -159,20 +164,20 @@ const Shell = () => {
         </div>
       </main>
       <Footer />
-      <nav className="mobile-bottom-nav lg:hidden" aria-label="Main navigation">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(78px+env(safe-area-inset-bottom))] grid-cols-5 items-center border-t border-line bg-surface px-1 pt-0 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_22px_#00000009] lg:hidden" aria-label="Main navigation">
         {navigation.map(({ id, label, icon: Icon }) =>
           id === "activity" ? (
             <button
               key="add-log"
               type="button"
-              className="mobile-nav-add"
+              className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[14px] px-0.5 py-0.5 text-ink active:opacity-80"
               aria-label="Add activity log"
               onClick={openLog}
             >
-              <span className="mobile-nav-add-icon">
-                <Plus size={26} strokeWidth={2} aria-hidden="true" />
+              <span className="grid size-9 place-items-center rounded-[12px] bg-[#ff805f] text-white">
+                <Plus size={22} strokeWidth={2} aria-hidden="true" />
               </span>
-              <span className="mobile-nav-label">Log</span>
+              <span className="text-[10px] leading-[1.4] font-medium">Log</span>
             </button>
           ) : (
             <NavLink
@@ -181,13 +186,17 @@ const Shell = () => {
               end={id !== "progress" && id !== "workouts"}
               aria-label={label}
               className={({ isActive }) =>
-                isActive ? "mobile-nav-active" : ""
+                `flex min-h-14 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-[14px] px-0.5 py-0.5 text-[12px] no-underline active:bg-soft max-md:min-w-0 ${isActive ? "text-accent" : "text-muted"}`
               }
             >
-              <span className="mobile-nav-icon">
-                <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              <span className="mobile-nav-label">{label}</span>
+              {({ isActive }) => (
+                <>
+                  <span className="grid h-7 w-11 max-w-full place-items-center rounded-xl transition-colors duration-150">
+                    <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  <span className={`text-[10px] leading-[1.4] ${isActive ? "font-semibold" : "font-medium"}`}>{id === "workouts" ? "Workouts" : label}</span>
+                </>
+              )}
             </NavLink>
           ),
         )}

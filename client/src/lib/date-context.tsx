@@ -1,13 +1,22 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { localDateKey } from "./dates";
 
-const DateContext = createContext(localDateKey());
+type DateContextValue = { today: string; reportDate: string; setReportDate: (date: string) => void };
+const DateContext = createContext<DateContextValue>({ today: localDateKey(), reportDate: localDateKey(), setReportDate: () => {} });
 export const DateProvider = ({ children }: { children: ReactNode }) => {
   const [today, setToday] = useState(localDateKey);
+  const [reportDate, setReportDate] = useState(today);
+  const previousToday = useRef(today);
   useEffect(() => {
     let midnightTimer: number;
     const check = () => {
-      setToday(localDateKey());
+      const nextToday = localDateKey();
+      setToday(nextToday);
+      if (previousToday.current !== nextToday) {
+        const oldToday = previousToday.current;
+        previousToday.current = nextToday;
+        setReportDate(current => current === oldToday ? nextToday : current);
+      }
       window.clearTimeout(midnightTimer);
       const now = new Date();
       const next = new Date(now); next.setHours(24, 0, 0, 0);
@@ -20,20 +29,12 @@ export const DateProvider = ({ children }: { children: ReactNode }) => {
     document.addEventListener("visibilitychange", visible);
     return () => { window.clearTimeout(midnightTimer); window.clearInterval(fallback); window.removeEventListener("focus", check); document.removeEventListener("visibilitychange", visible); };
   }, []);
-  return <DateContext.Provider value={today}>{children}</DateContext.Provider>;
+  return <DateContext.Provider value={{ today, reportDate, setReportDate }}>{children}</DateContext.Provider>;
 };
-export const useToday = () => useContext(DateContext);
+export const useToday = () => useContext(DateContext).today;
 
-/** Follow today across midnight, but keep explicitly selected historical dates. */
-export const useReportDate = (preserveDraft = false) => {
-  const today = useToday();
-  const previous = useRef(today);
-  const [date, setDate] = useState(today);
-  useEffect(() => {
-    if (previous.current === today) return;
-    const oldToday = previous.current;
-    previous.current = today;
-    if (!preserveDraft) setDate(current => current === oldToday ? today : current);
-  }, [today, preserveDraft]);
-  return [date, setDate] as const;
+/** Share the selected report date between date-aware pages and follow today until a past date is chosen. */
+export const useReportDate = () => {
+  const { reportDate, setReportDate } = useContext(DateContext);
+  return [reportDate, setReportDate] as const;
 };

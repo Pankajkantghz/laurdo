@@ -1,9 +1,9 @@
-import { X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
-export const Dialog = ({ open, onOpenChange, title, description, children, className = "" }: {
-  open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; children: ReactNode; className?: string;
+export const Dialog = ({ open, onOpenChange, title, description, children, className = "", mobileCloseLabel = "Back" }: {
+  open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; children: ReactNode; className?: string; mobileCloseLabel?: "Back" | "Done";
 }) => {
   const titleId = useId();
   const descriptionId = useId();
@@ -13,8 +13,8 @@ export const Dialog = ({ open, onOpenChange, title, description, children, class
   useEffect(() => {
     if (!open) return;
     const previousFocus = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const wasBodyScrollLocked = document.body.classList.contains("overflow-hidden");
+    document.body.classList.add("overflow-hidden");
     panelRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") { event.preventDefault(); closeRef.current(false); }
@@ -34,14 +34,23 @@ export const Dialog = ({ open, onOpenChange, title, description, children, class
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previousOverflow;
+      if (!wasBodyScrollLocked) document.body.classList.remove("overflow-hidden");
       if (previousFocus?.isConnected) previousFocus.focus();
     };
   }, [open]);
   if (!open) return null;
-  return createPortal(<div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onOpenChange(false); }}>
-    <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} className={`dialog-panel ${className}`}>
-      <div className="dialog-heading relative min-h-11 pr-14"><div><h2 id={titleId} className="text-xl font-semibold tracking-tight">{title}</h2>{description && <p id={descriptionId} className="mt-1 text-sm text-muted">{description}</p>}</div><button type="button" className="absolute right-0 top-0 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted hover:bg-black/5" onClick={() => onOpenChange(false)} aria-label="Close"><X size={18} /></button></div>
+  return createPortal(<div className="fixed inset-0 z-[60] grid place-items-center bg-[#05080fa6] p-5 backdrop-blur-[8px] max-md:items-end max-md:p-0" onMouseDown={(event) => { if (event.target === event.currentTarget) onOpenChange(false); }}>
+    <div ref={panelRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} aria-describedby={description ? descriptionId : undefined} className={`relative max-h-[calc(100dvh-48px)] w-[min(640px,calc(100vw-40px))] overflow-y-auto overscroll-contain rounded-3xl border border-line bg-surface p-6 outline-none [scrollbar-gutter:stable] max-md:!h-dvh max-md:!max-h-dvh max-md:!w-full max-md:!max-w-full max-md:!rounded-none max-md:!border-0 max-md:!px-5 max-md:!pt-[calc(20px+env(safe-area-inset-top))] max-md:!pb-[calc(24px+env(safe-area-inset-bottom))] max-md:scrollbar-gutter-auto max-md:[&_.field_input:not([type=checkbox]):not([type=radio])]:!min-h-12 max-md:[&_.field_input:not([type=checkbox]):not([type=radio])]:!rounded-lg max-md:[&_.field_input:not([type=checkbox]):not([type=radio])]:!border max-md:[&_.field_input:not([type=checkbox]):not([type=radio])]:!border-line max-md:[&_.field_input:not([type=checkbox]):not([type=radio])]:!bg-surface max-md:[&_.themed-select-trigger]:!min-h-12 max-md:[&_.themed-select-trigger]:!rounded-lg max-md:[&_.field_textarea]:!rounded-lg max-md:[&_.field_textarea]:!border max-md:[&_.field_textarea]:!border-line max-md:[&_.field_textarea]:!bg-surface md:p-7 [&_form]:min-w-0 [&_input[type=date]]:max-w-full [&_input[type=datetime-local]]:max-w-full ${className}`}>
+      <div className="relative isolate min-h-11 pr-14 max-md:pr-0">
+        <div className="hidden items-center gap-4 max-md:flex">
+          <button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg text-ink hover:bg-soft" onClick={() => onOpenChange(false)} aria-label="Back"><ArrowLeft size={21} aria-hidden="true" /></button>
+          <h2 id={titleId} className="min-w-0 flex-1 text-lg font-semibold leading-tight">{title}</h2>
+          {mobileCloseLabel === "Done" && <button type="button" className="grid min-h-11 min-w-14 place-items-center rounded-lg px-2 text-sm font-semibold text-moss" onClick={() => onOpenChange(false)}>Done</button>}
+        </div>
+        {description && <p id={descriptionId} className="mt-2 hidden text-sm leading-relaxed text-muted max-md:block">{description}</p>}
+        <div className="min-w-0 max-md:hidden"><h2 id={`${titleId}-desktop`} className="pt-1.5 text-xl leading-[1.35] font-semibold tracking-tight wrap-anywhere">{title}</h2>{description && <p className="mt-1 text-sm text-muted">{description}</p>}</div>
+        <button type="button" className="absolute top-0 right-0 grid size-11 shrink-0 place-items-center rounded-full bg-soft text-muted hover:bg-black/5 max-md:hidden" onClick={() => onOpenChange(false)} aria-label="Close"><X size={18} /></button>
+      </div>
       <div className="mt-6">{children}</div>
     </div>
   </div>, document.body);
