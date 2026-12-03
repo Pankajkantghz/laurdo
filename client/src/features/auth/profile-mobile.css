@@ -1,43 +1,204 @@
-.profile-header-panel { display: contents; }
-.profile-mobile-progress, .profile-header-streak, .profile-reference-streak { display: none; }
+.profile-header-panel {
+  display: contents;
+}
+.profile-mobile-progress,
+.profile-header-streak,
+.profile-reference-streak {
+  display: none;
+}
 @media (max-width: 767px) {
-  .profile-reference-mobile[data-mobile-tab="progress"] .profile-reference-chart { display: block; }
-  .profile-reference-mobile .profile-reference-chart { padding: 18px; border-radius: 16px; background: var(--surface); margin-bottom: 16px; min-width: 0; }
-  .profile-reference-sports { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
-  .profile-reference-sports > button { display: inline-flex; flex-shrink: 0; align-items: center; gap: 7px; min-height: 38px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 11px; color: var(--subtle); }
-  .profile-reference-sports > button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
-  .profile-reference-chart h2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin: 20px 0 16px; font-size: 18px; line-height: 1.4; font-weight: 600; letter-spacing: -.025em; }
-  .profile-reference-chart h2 > span { font-size: 11px; font-weight: 400; color: var(--subtle); }
-  .profile-reference-week-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
-  .profile-reference-week-stats dt { font-size: 10px; color: var(--subtle); }
-  .profile-reference-week-stats dd { font-size: 20px; line-height: 1.4; margin-top: 5px; font-weight: 550; letter-spacing: -.025em; }
-  .profile-reference-week-stats dd small { margin-left: 3px; font-size: 10px; color: var(--subtle); font-weight: 400; }
-  .profile-reference-chart-caption { margin: 20px 0 10px; color: var(--subtle); font-size: 11px; }
-  .profile-reference-chart > svg { display: block; width: 100%; overflow: visible; }
-  .profile-reference-chart svg g[role="button"] { cursor: pointer; outline: none; }
-  .profile-reference-chart svg g[role="button"]:focus-visible > circle:last-child { stroke: var(--fg); stroke-width: 3; }
-  .profile-reference-insights { display: block; width: 100%; min-height: 44px; margin-top: 16px; padding: 10px 12px; font-size: 12px; font-weight: 550; border: 1px solid var(--line); border-radius: 24px; }
-  .profile-reference-insights:hover { background: var(--soft); }
-  .profile-reference-mobile .profile-consistency { padding: 18px; border: 0; border-radius: 16px; background: var(--surface); }
+  .profile-reference-mobile[data-mobile-tab="progress"]
+    .profile-reference-chart {
+    display: block;
+  }
+  .profile-reference-mobile .profile-reference-chart {
+    padding: 18px;
+    border-radius: 16px;
+    background: var(--surface);
+    margin-bottom: 16px;
+    min-width: 0;
+  }
+  .profile-reference-sports {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0;
+  }
+  .profile-reference-sports > button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--subtle);
+  }
+  .profile-reference-sports > button[aria-pressed="true"] {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .profile-reference-chart h2 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: baseline;
+    margin: 20px 0 16px;
+    font-size: 18px;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .profile-reference-chart h2 > span {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--subtle);
+  }
+  .profile-reference-week-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .profile-reference-week-stats dt {
+    font-size: 10px;
+    color: var(--subtle);
+  }
+  .profile-reference-week-stats dd {
+    font-size: 20px;
+    line-height: 1.4;
+    margin-top: 5px;
+    font-weight: 550;
+    letter-spacing: -0.025em;
+  }
+  .profile-reference-week-stats dd small {
+    margin-left: 3px;
+    font-size: 10px;
+    color: var(--subtle);
+    font-weight: 400;
+  }
+  .profile-reference-chart-caption {
+    margin: 20px 0 10px;
+    color: var(--subtle);
+    font-size: 11px;
+  }
+  .profile-reference-chart > svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .profile-reference-chart svg g[role="button"] {
+    cursor: pointer;
+    outline: none;
+  }
+  .profile-reference-chart
+    svg
+    g[role="button"]:focus-visible
+    > circle:last-child {
+    stroke: var(--fg);
+    stroke-width: 3;
+  }
+  .profile-reference-insights {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 16px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 550;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+  }
+  .profile-reference-insights:hover {
+    background: var(--soft);
+  }
+  .profile-reference-mobile .profile-consistency {
+    padding: 18px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--surface);
+  }
   .profile-reference-mobile .profile-consistency .eyebrow,
-  .profile-reference-mobile .profile-desktop-rhythm-title { display: none; }
-  .profile-reference-mobile .profile-mobile-streak-title { display: inline; }
-  .profile-reference-mobile .profile-consistency .profile-section-heading { margin-bottom: 18px; }
-  .profile-reference-mobile .profile-consistency .profile-section-heading h2 { font-size: 16px; }
-  .profile-reference-mobile .profile-rhythm { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); align-items: center; gap: 24px; }
-  .profile-reference-mobile .profile-rhythm-count { display: none; }
-  .profile-reference-mobile .profile-reference-streak { display: grid; justify-items: center; align-content: center; color: var(--accent); gap: 3px; }
-  .profile-reference-mobile .profile-consistency .profile-reference-streak strong { font-size: 28px; font-weight: 650; line-height: 1.2; }
-  .profile-reference-streak > span { font-size: 12px; font-weight: 500; }
-  .profile-reference-mobile .profile-calendar { gap: 7px; }
-  .profile-reference-mobile .profile-calendar > button { color: transparent; aspect-ratio: 1; border-radius: 50%; padding: 0; background: var(--soft); min-width: 0; }
-  .profile-reference-mobile .profile-calendar > button.is-active { background: var(--fg); color: transparent; }
+  .profile-reference-mobile .profile-desktop-rhythm-title {
+    display: none;
+  }
+  .profile-reference-mobile .profile-mobile-streak-title {
+    display: inline;
+  }
+  .profile-reference-mobile .profile-consistency .profile-section-heading {
+    margin-bottom: 18px;
+  }
+  .profile-reference-mobile .profile-consistency .profile-section-heading h2 {
+    font-size: 16px;
+  }
+  .profile-reference-mobile .profile-rhythm {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 24px;
+  }
+  .profile-reference-mobile .profile-rhythm-count {
+    display: none;
+  }
+  .profile-reference-mobile .profile-reference-streak {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    color: var(--accent);
+    gap: 3px;
+  }
+  .profile-reference-mobile
+    .profile-consistency
+    .profile-reference-streak
+    strong {
+    font-size: 28px;
+    font-weight: 650;
+    line-height: 1.2;
+  }
+  .profile-reference-streak > span {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .profile-reference-mobile .profile-calendar {
+    gap: 7px;
+  }
+  .profile-reference-mobile .profile-calendar > button {
+    color: transparent;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    padding: 0;
+    background: var(--soft);
+    min-width: 0;
+  }
+  .profile-reference-mobile .profile-calendar > button.is-active {
+    background: var(--fg);
+    color: transparent;
+  }
   .profile-reference-mobile .profile-calendar > button:hover,
-  .profile-reference-mobile .profile-calendar > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .profile-reference-mobile .profile-calendar-caption { font-size: 10px; line-height: 1.5; margin-top: 16px; }
-  .profile-reference-mobile .profile-detail-grid { padding-top: 16px; }
-  .profile-reference-mobile .profile-stats { padding: 18px; background: var(--surface); border: 0; border-radius: 16px; }
-  .profile-reference-mobile .profile-recent { padding: 18px; background: var(--surface); border-radius: 16px; }
+  .profile-reference-mobile .profile-calendar > button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .profile-reference-mobile .profile-calendar-caption {
+    font-size: 10px;
+    line-height: 1.5;
+    margin-top: 16px;
+  }
+  .profile-reference-mobile .profile-detail-grid {
+    padding-top: 16px;
+  }
+  .profile-reference-mobile .profile-stats {
+    padding: 18px;
+    background: var(--surface);
+    border: 0;
+    border-radius: 16px;
+  }
+  .profile-reference-mobile .profile-recent {
+    padding: 18px;
+    background: var(--surface);
+    border-radius: 16px;
+  }
 }
 
 @media (max-width: 767px) {
@@ -66,9 +227,19 @@
     background: transparent;
     font-size: 11px;
   }
-  .profile-page.profile-reference-mobile .profile-mobile-tabs > button > svg { width: 21px; height: 21px; }
-  .profile-page.profile-reference-mobile .profile-mobile-tabs > button[aria-pressed="true"] { color: var(--fg); font-weight: 600; }
-  .profile-page.profile-reference-mobile .profile-mobile-tabs > button[aria-pressed="true"]::after {
+  .profile-page.profile-reference-mobile .profile-mobile-tabs > button > svg {
+    width: 21px;
+    height: 21px;
+  }
+  .profile-page.profile-reference-mobile
+    .profile-mobile-tabs
+    > button[aria-pressed="true"] {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .profile-page.profile-reference-mobile
+    .profile-mobile-tabs
+    > button[aria-pressed="true"]::after {
     content: "";
     display: block;
     position: absolute;
@@ -102,7 +273,9 @@
     border: 0;
     border-radius: 0;
   }
-  .profile-page.profile-reference-mobile .profile-identity .profile-hero-avatar {
+  .profile-page.profile-reference-mobile
+    .profile-identity
+    .profile-hero-avatar {
     grid-column: 1;
     grid-row: 1 / 5;
     align-self: center;
@@ -125,7 +298,7 @@
     margin: 0;
     font-size: 23px;
     line-height: 1.3;
-    letter-spacing: -.025em;
+    letter-spacing: -0.025em;
   }
   .profile-page.profile-reference-mobile .profile-identity > .profile-email {
     display: block;
@@ -162,8 +335,16 @@
     padding: 0;
     min-width: 0;
   }
-  .profile-page.profile-reference-mobile .profile-body-measurements .app-icon-label { font-size: 10px; }
-  .profile-page.profile-reference-mobile .profile-body-measurements strong { margin: 0; font-size: 13px; font-weight: 550; }
+  .profile-page.profile-reference-mobile
+    .profile-body-measurements
+    .app-icon-label {
+    font-size: 10px;
+  }
+  .profile-page.profile-reference-mobile .profile-body-measurements strong {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 550;
+  }
   .profile-page.profile-reference-mobile .profile-edit-control {
     position: static;
     grid-column: 1 / -1;
@@ -172,7 +353,9 @@
     gap: 10px;
     margin: 18px 0 0;
   }
-  .profile-page.profile-reference-mobile .profile-edit-control .profile-edit-button {
+  .profile-page.profile-reference-mobile
+    .profile-edit-control
+    .profile-edit-button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -188,9 +371,21 @@
     font-size: 12px;
     font-weight: 550;
   }
-  .profile-page.profile-reference-mobile .profile-edit-control .profile-edit-button:hover { background: var(--soft); }
-  .profile-page.profile-reference-mobile .profile-edit-control .profile-edit-button > svg { width: 15px; height: 15px; }
-  .profile-page.profile-reference-mobile .profile-edit-control .profile-header-logout {
+  .profile-page.profile-reference-mobile
+    .profile-edit-control
+    .profile-edit-button:hover {
+    background: var(--soft);
+  }
+  .profile-page.profile-reference-mobile
+    .profile-edit-control
+    .profile-edit-button
+    > svg {
+    width: 15px;
+    height: 15px;
+  }
+  .profile-page.profile-reference-mobile
+    .profile-edit-control
+    .profile-header-logout {
     min-height: 44px;
     border: 0;
   }
@@ -205,10 +400,19 @@
     font-size: 13px;
     line-height: 1.5;
   }
-  .profile-header-streak > svg { color: var(--accent); flex-shrink: 0; }
-  .profile-header-streak > strong { font-weight: 600; }
-  .profile-header-streak > span { color: var(--accent); }
-  .profile-page.profile-reference-mobile .profile-body-measurements { margin-top: 16px; }
+  .profile-header-streak > svg {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .profile-header-streak > strong {
+    font-weight: 600;
+  }
+  .profile-header-streak > span {
+    color: var(--accent);
+  }
+  .profile-page.profile-reference-mobile .profile-body-measurements {
+    margin-top: 16px;
+  }
 }
 
 @media (max-width: 767px) {
@@ -225,8 +429,12 @@
 
 /* Reference palette is isolated to Profile. */
 @media (max-width: 767px) {
-  .app-container.app-page:has(> .profile-reference-mobile) { background: var(--canvas); }
-  .app-page > .profile-page.profile-reference-mobile { background: var(--canvas); }
+  .app-container.app-page:has(> .profile-reference-mobile) {
+    background: var(--canvas);
+  }
+  .app-page > .profile-page.profile-reference-mobile {
+    background: var(--canvas);
+  }
   .profile-page.profile-reference-mobile .profile-header-panel {
     display: block;
     background: var(--surface);
@@ -234,53 +442,136 @@
     padding: 20px var(--page-gutter) 0;
     max-width: none;
   }
-  .profile-page.profile-reference-mobile .profile-header-panel .profile-identity { background: transparent; }
-  .profile-page.profile-reference-mobile .profile-header-panel .profile-mobile-tabs { margin-bottom: 0; }
+  .profile-page.profile-reference-mobile
+    .profile-header-panel
+    .profile-identity {
+    background: transparent;
+  }
+  .profile-page.profile-reference-mobile
+    .profile-header-panel
+    .profile-mobile-tabs {
+    margin-bottom: 0;
+  }
   .profile-reference-mobile .profile-reference-chart,
   .profile-reference-mobile .profile-consistency,
   .profile-reference-mobile .profile-stats,
-  .profile-reference-mobile .profile-recent { border: 0; border-radius: 16px; }
+  .profile-reference-mobile .profile-recent {
+    border: 0;
+    border-radius: 16px;
+  }
 }
 
 @media (max-width: 767px) {
-  .profile-page.profile-reference-mobile[data-mobile-tab="progress"] .profile-mobile-progress { display: block; }
-  .profile-page.profile-reference-mobile .profile-header-streak { display: flex; }
-  .profile-page.profile-reference-mobile .profile-consistency .profile-rhythm-count { display: none; }
-  .profile-page.profile-reference-mobile .profile-consistency .profile-reference-streak { display: grid; }
-  .profile-page.profile-reference-mobile .profile-consistency h2 { font-size: 16px; }
+  .profile-page.profile-reference-mobile[data-mobile-tab="progress"]
+    .profile-mobile-progress {
+    display: block;
+  }
+  .profile-page.profile-reference-mobile .profile-header-streak {
+    display: flex;
+  }
+  .profile-page.profile-reference-mobile
+    .profile-consistency
+    .profile-rhythm-count {
+    display: none;
+  }
+  .profile-page.profile-reference-mobile
+    .profile-consistency
+    .profile-reference-streak {
+    display: grid;
+  }
+  .profile-page.profile-reference-mobile .profile-consistency h2 {
+    font-size: 16px;
+  }
 }
-
 
 /* Three distinct mobile profile sections share the same persistent header. */
 @media (max-width: 767px) {
-  .profile-page.profile-reference-mobile .profile-mobile-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .profile-page.profile-reference-mobile[data-mobile-tab="progress"] .profile-recent,
-  .profile-page.profile-reference-mobile:not([data-mobile-tab="nutrition"]) .profile-mobile-nutrition,
-  .profile-page.profile-reference-mobile[data-mobile-tab="activities"] .profile-mobile-progress,
-  .profile-page.profile-reference-mobile[data-mobile-tab="activities"] .profile-consistency,
-  .profile-page.profile-reference-mobile[data-mobile-tab="activities"] .profile-stats,
-  .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"] .profile-mobile-progress,
-  .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"] .profile-consistency,
-  .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"] .profile-detail-grid { display: none; }
-  .profile-page.profile-reference-mobile[data-mobile-tab="activities"] .profile-detail-grid { padding-top: 0; }
-  .profile-page.profile-reference-mobile[data-mobile-tab="activities"] .profile-recent { display: block; }
-  .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"] .profile-mobile-nutrition { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 0; }
+  .profile-page.profile-reference-mobile .profile-mobile-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .profile-page.profile-reference-mobile[data-mobile-tab="progress"]
+    .profile-recent,
+  .profile-page.profile-reference-mobile:not([data-mobile-tab="nutrition"])
+    .profile-mobile-nutrition,
+  .profile-page.profile-reference-mobile[data-mobile-tab="activities"]
+    .profile-mobile-progress,
+  .profile-page.profile-reference-mobile[data-mobile-tab="activities"]
+    .profile-consistency,
+  .profile-page.profile-reference-mobile[data-mobile-tab="activities"]
+    .profile-stats,
+  .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"]
+    .profile-mobile-progress,
+  .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"]
+    .profile-consistency,
+  .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"]
+    .profile-detail-grid {
+    display: none;
+  }
+  .profile-page.profile-reference-mobile[data-mobile-tab="activities"]
+    .profile-detail-grid {
+    padding-top: 0;
+  }
+  .profile-page.profile-reference-mobile[data-mobile-tab="activities"]
+    .profile-recent {
+    display: block;
+  }
+  .profile-page.profile-reference-mobile[data-mobile-tab="nutrition"]
+    .profile-mobile-nutrition {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 0;
+  }
 }
 
 @media (max-width: 767px) {
-  .profile-page.profile-reference-mobile .profile-identity > .eyebrow { display: none; }
+  .profile-page.profile-reference-mobile .profile-identity > .eyebrow {
+    display: none;
+  }
 }
 
 @media (max-width: 767px) {
-  .profile-page.profile-reference-mobile .profile-rhythm { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; }
-  .profile-page.profile-reference-mobile .profile-consistency .profile-reference-streak { grid-column: 2; grid-row: 1; justify-self: end; min-width: 64px; }
-  .profile-page.profile-reference-mobile .profile-rhythm > .profile-calendar { grid-column: 1; grid-row: 1; width: 100%; }
+  .profile-page.profile-reference-mobile .profile-rhythm {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+  }
+  .profile-page.profile-reference-mobile
+    .profile-consistency
+    .profile-reference-streak {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    min-width: 64px;
+  }
+  .profile-page.profile-reference-mobile .profile-rhythm > .profile-calendar {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+  }
 }
 
 @media (max-width: 767px) {
-  .profile-page.profile-reference-mobile .profile-identity { position: relative; }
-  .profile-page.profile-reference-mobile .profile-header-streak { position: absolute; top: 12px; right: 0; display: flex; justify-content: center; width: 42px; margin: 0; padding: 0; }
+  .profile-page.profile-reference-mobile .profile-identity {
+    position: relative;
+  }
+  .profile-page.profile-reference-mobile .profile-header-streak {
+    position: absolute;
+    top: 12px;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    width: 42px;
+    margin: 0;
+    padding: 0;
+  }
   .profile-page.profile-reference-mobile .profile-identity > h1,
   .profile-page.profile-reference-mobile .profile-identity > .profile-email,
-  .profile-page.profile-reference-mobile .profile-identity > .profile-mobile-count { padding-right: 48px; overflow-wrap: anywhere; }
+  .profile-page.profile-reference-mobile
+    .profile-identity
+    > .profile-mobile-count {
+    padding-right: 48px;
+    overflow-wrap: anywhere;
+  }
 }
