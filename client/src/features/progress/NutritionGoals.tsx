@@ -42,6 +42,13 @@ export const NutritionGoals = ({ intake }: { intake: Record<Nutrient, number> })
   const suggested = estimate?.suggested;
   const suggestionNote = estimate?.note ?? "";
   const adjusted = estimate?.adjusted ?? false;
+  const missingProfileFields = [
+    !user?.heightCm && "height",
+    !user?.weightKg && "weight",
+    (!user?.age || user.age < 19) && "age (19 or older)",
+    !user?.nutritionSex && "sex used for calculation",
+    !user?.activityLevel && "typical activity level",
+  ].filter(Boolean).join(", ");
   const storageKey = `laurdo.nutrition-goals.${user?.id ?? "guest"}`;
   const [customGoals, setCustomGoals] = useState<Goals | null>(() => {
     try { return localStorage.getItem(storageKey) === null ? null : readGoals(storageKey); } catch { return null; }
@@ -56,16 +63,17 @@ export const NutritionGoals = ({ intake }: { intake: Record<Nutrient, number> })
   const [error, setError] = useState<string | null>(null);
   const recalculate = useCallback(async (fill = false, showDialog = false) => {
     const request = ++estimateRequest.current;
-    setCalculating(true); setEstimateError(null); setEstimate(null);
+    if (showDialog) { manuallyEdited.current = false; setError(null); setOpen(true); }
+    setCalculating(true); setEstimateError(null);
     try {
       const result = await api.request<{ data: NutritionSuggestion }>("/auth/me/nutrition-suggestion");
       if (request !== estimateRequest.current) return;
       setEstimate(result.data);
-      if (fill && result.data.suggested) {
+      if (fill && result.data.suggested && (!showDialog || !manuallyEdited.current)) {
         manuallyEdited.current = true;
         const values = result.data.suggested;
         setDraft(Object.fromEntries(fields.map(({ key }) => [key, String(values[key])])));
-        setError(null); if (showDialog) setOpen(true);
+        setError(null);
         notify.info("Suggestions recalculated from your saved profile. Review and save to apply.");
       }
     } catch (err) { if (request === estimateRequest.current) setEstimateError(err instanceof Error ? err.message : "Could not calculate targets. Try again."); }
@@ -142,7 +150,7 @@ export const NutritionGoals = ({ intake }: { intake: Record<Nutrient, number> })
       </div>
       <details className="mt-5 border-t border-line pt-4 max-md:mt-3 max-md:pt-2"><summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold before:order-2 before:text-lg before:font-normal before:text-muted before:content-['+'] open:before:content-['−'] [&::-webkit-details-marker]:hidden">Suggested daily targets<span className="ml-auto text-[11px] font-normal text-muted">Based on your profile</span></summary><div className="pt-4">{calculating && <p role="status">Recalculating suggestions…</p>}{estimateError && <p role="alert">{estimateError} <button type="button" className="underline" onClick={() => void recalculate()}>Try again</button></p>}
         <div className="flex items-center justify-between gap-4 max-md:flex-col max-md:items-start"><div><h3 className="text-sm font-semibold">Suggested for you</h3><p className="mt-1.25 text-xs leading-relaxed text-muted">{suggested ? adjusted ? "Starting targets for your personal weight goal. Review before applying." : "Daily maintenance estimates from your measurements and activity level." : "Complete your profile to get personalised daily estimates."}</p></div>{suggested ? <Button variant="outline" size="sm" disabled={calculating} onClick={() => void recalculate(true, true)}>Review suggestions</Button> : <ProfileButton showLabel />}</div>
-        {suggested ? <><div className="grid grid-cols-3 gap-4 py-5 max-sm:grid-cols-2 md:grid-cols-6">{fields.map((field) => <div key={field.key}><span className="text-[11px] text-muted">{field.label}</span><strong className="mt-2 block text-xl font-semibold tracking-[-.03em]">{suggested[field.key].toLocaleString()} <small className="text-[11px] font-normal text-muted">{field.unit}</small></strong></div>)}</div><p className="text-[11px] leading-[1.7] text-muted">{suggestionNote} Review and edit before saving. <a className="underline" href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noreferrer">About energy estimates</a></p></> : <p className="text-[11px] leading-[1.7] text-muted">Required: height, weight, age (19+), sex for calculation, and typical activity level. You can also set targets manually.</p>}
+        {suggested ? <><div className="grid grid-cols-3 gap-4 py-5 max-sm:grid-cols-2 md:grid-cols-6">{fields.map((field) => <div key={field.key}><span className="text-[11px] text-muted">{field.label}</span><strong className="mt-2 block text-xl font-semibold tracking-[-.03em]">{suggested[field.key].toLocaleString()} <small className="text-[11px] font-normal text-muted">{field.unit}</small></strong></div>)}</div><p className="text-[11px] leading-[1.7] text-muted">{suggestionNote} Review and edit before saving. <a className="underline" href="https://pubmed.ncbi.nlm.nih.gov/2305711/" target="_blank" rel="noreferrer">About energy estimates</a></p></> : !calculating && !estimateError && <p className="mt-3 text-[11px] leading-[1.7] text-muted">{missingProfileFields ? `Add or update in your profile: ${missingProfileFields}.` : suggestionNote || "Complete your profile to calculate suggestions."} You can also set targets manually.</p>}
       </div></details>
     </CardContent>
     <Dialog open={open} onOpenChange={setOpen} title="Your daily targets" description="Suggestions fill automatically from your saved profile. Edit any value to suit your needs, then save. Leave a field blank to remove its target.">

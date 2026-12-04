@@ -150,7 +150,7 @@ export const ActivityFeed = ({
   );
   return (
     <>
-      <Card className="border-0 bg-transparent shadow-none max-md:order-6">
+      <Card className="w-full min-w-0 border-0 bg-transparent shadow-none max-md:order-6">
         <HomeSectionHeader title="Recent activity" onViewAll={onViewAll} />
         <CardContent className="p-0 max-md:!p-0">
           <Feedback error={actionError} />
