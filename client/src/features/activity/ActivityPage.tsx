@@ -34,7 +34,7 @@ export const ActivityPage = () => {
     setLoading(true); setError(null);
       try {
         const [workouts, report] = await Promise.all([
-          api.request<{ data: { id: string; title: string; scheduledAt: string; activityType?: ActivityType; distanceKm?: number | null; comments?: string | null; durationSeconds?: number | null; workoutExercises: { exerciseName?: string; exercise?: { name: string } | null; sets: number; reps: number; weight: number | null; isBodyweight?: boolean }[] }[] }>("/workouts?status=COMPLETED"),
+          api.request<{ data: { id: string; title: string; scheduledAt: string; activityType?: ActivityType; distanceKm?: number | null; comments?: string | null; durationSeconds?: number | null; workoutExercises: { exerciseName?: string; exercise?: { name: string } | null; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight: number | null; isBodyweight?: boolean }[] }[] }>("/workouts?status=COMPLETED"),
           api.request<{ data: { runSummary: { entries: { source?: string; id: string; ranAt: string; distanceKm: number; durationSeconds: number }[] } } }>("/reports/progress"),
         ]);
         const activities: Entry[] = [
@@ -70,6 +70,27 @@ export const ActivityPage = () => {
     {!loading && !error && !visible.length && <div className="flex flex-col items-center rounded-2xl border border-line bg-surface px-5 py-11 text-center md:px-6 md:py-16"><span className="grid size-16 place-items-center rounded-full bg-accent-soft text-moss">{filter === "all" ? <Layers3 size={28} /> : <ActivityTypeIcon type={filter} size={28} />}</span><h2 className="mt-6 text-lg font-semibold">{query.trim() ? "No matching activities" : filter === "all" ? "Your training story starts here" : `No ${activityTypes.find((item) => item.id === filter)?.label.toLowerCase() ?? "matching"} activities yet`}</h2><p className="mt-2.5 max-w-82.5 text-[13px] leading-[1.7] text-subtle">{query.trim() ? "Try another activity name." : filter === "all" ? "Your completed sessions will appear here." : `Your completed ${activityTypes.find((item) => item.id === filter)?.label.toLowerCase() ?? "activity"} sessions will appear here.`}{!query.trim() && " Log a session in Workouts to get started."}</p></div>}
     <Pagination {...pagination} label="activities" disabled={loading} />
     <Dialog open={Boolean(viewing)} onOpenChange={(open) => { if (!open) setViewing(null); }} title="Activity details">{viewing && <ActivityCard entry={viewing} busy={loading} edit={() => { setEditing(viewing); setViewing(null); }} remove={() => { void remove(viewing); setViewing(null); }} />}</Dialog>
-    {editing && <LogEditor entry={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); refresh(); }} />}
+    {editing && <LogEditor entry={editing} onClose={() => setEditing(null)} onSaved={(workout) => {
+      setEditing(null);
+      refresh();
+      if (workout) setViewing({
+        id: workout.id,
+        date: workout.scheduledAt,
+        title: workout.title,
+        kind: workout.activityType === "RUN" ? "run" : "workout",
+        activityType: (workout.activityType ?? "GYM") as ActivityType,
+        distanceKm: Number(workout.distanceKm ?? 0),
+        durationSeconds: workout.durationSeconds ?? undefined,
+        comments: workout.comments,
+        exercises: workout.workoutExercises.map((item) => ({
+          exerciseName: item.exerciseName ?? item.exercise?.name ?? "Exercise",
+          sets: item.sets,
+          reps: item.reps,
+          measurementType: item.measurementType,
+          weight: item.weight == null ? null : Number(item.weight),
+          isBodyweight: item.isBodyweight,
+        })),
+      });
+    }} />}
   </div>;
 };
