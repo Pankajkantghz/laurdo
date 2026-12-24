@@ -35,18 +35,32 @@ type WorkoutRow = {
   workoutExercises: {
     sets: number;
     reps: number;
+    measurementType?: "REPS" | "TIME";
     exerciseName?: string;
     exerciseId?: string | null;
     weight: unknown;
     isBodyweight?: boolean;
+    setEntries?: unknown;
     exercise: {
       category: MuscleCategory;
       movementFocus: MovementFocus | null;
     } | null;
   }[];
 };
+type RepPoint = { workoutId: string; date: string; totalReps: number };
 
 const toNumber = (value: unknown): number => Number(value ?? 0);
+
+const readSetEntries = (value: unknown, fallback: { reps: number; weight: unknown; isBodyweight?: boolean }[]) => {
+  if (!Array.isArray(value)) return fallback;
+  const entries = value.flatMap((item): { reps: number; weight: unknown; isBodyweight?: boolean }[] => {
+    if (typeof item !== "object" || item === null || Array.isArray(item)) return [];
+    const entry = item as Record<string, unknown>;
+    if (typeof entry.reps !== "number") return [];
+    return [{ reps: entry.reps, weight: entry.weight, isBodyweight: typeof entry.isBodyweight === "boolean" ? entry.isBodyweight : false }];
+  });
+  return entries.length ? entries : fallback;
+};
 
 export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
   const matchedNames = new Map<MovementFocus, Set<string>>();
@@ -65,6 +79,7 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
         sessionsCount: 0,
         totalSets: 0,
         totalReps: 0,
+        repProgression: [] as RepPoint[],
         progression: [] as {
           workoutId: string;
           date: string;
@@ -83,6 +98,7 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
       sessionsCount: number;
       totalSets: number;
       totalReps: number;
+      repProgression: RepPoint[];
       progression: {
         workoutId: string;
         date: string;
@@ -125,10 +141,11 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
     >();
     const musclesByWorkout = new Set<MuscleCategory>();
     for (const item of workout.workoutExercises) {
-      const sets = item.sets;
-      const reps = item.reps * sets;
-      const weight = toNumber(item.weight);
-      const volume = reps * weight;
+      const setEntries = readSetEntries(item.setEntries, Array.from({ length: item.sets }, () => ({ reps: item.reps, weight: item.weight, isBodyweight: item.isBodyweight })));
+      const sets = setEntries.length;
+      const reps = item.measurementType === "TIME" ? 0 : setEntries.reduce((sum, set) => sum + set.reps, 0);
+      const weight = item.measurementType === "TIME" ? 0 : setEntries.reduce((maximum, set) => Math.max(maximum, toNumber(set.weight)), 0);
+      const volume = item.measurementType === "TIME" ? 0 : setEntries.reduce((sum, set) => sum + set.reps * toNumber(set.weight), 0);
       overallWorkoutTotals.totalSets += sets;
       overallWorkoutTotals.totalReps += reps;
       overallWorkoutTotals.totalVolume += volume;
@@ -167,6 +184,7 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
     }
     for (const [focus, stats] of focusByWorkout) {
       movementStats[focus].sessionsCount += 1;
+      if (stats.totalReps > 0) movementStats[focus].repProgression.push({ workoutId: workout.id, date: utcDateKey(workout.scheduledAt), totalReps: stats.totalReps });
       if (stats.maxWeight > 0) movementStats[focus].progression.push({
         workoutId: workout.id,
         date: utcDateKey(workout.scheduledAt),
