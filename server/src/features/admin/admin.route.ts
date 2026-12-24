@@ -1,10 +1,10 @@
 import { Router } from "express";
 import { z } from "zod";
-import { isAuth } from "../middlewares/isAuth";
+import { isAuth } from "../../api/middlewares/isAuth";
 import { prisma } from "../../loaders/prisma";
-import { adminAnalytics, adminActivityHistory, isAdminUser, recordActiveDay } from "../../services/admin.service";
-import { authenticateToken } from "../../features/auth/auth.service";
-import { sessionToken } from "../middlewares/session";
+import { adminAnalytics, adminActivityHistory, isAdminUser, recordActiveDay } from "./admin.service";
+import { authenticateToken } from "../auth/auth.service";
+import { sessionToken } from "../../api/middlewares/session";
 
 const text = z.string().trim().min(1).max(200);
 const contentSchema = z.object({
@@ -16,6 +16,7 @@ const contentSchema = z.object({
   days: z.array(z.object({ day: z.number().int().min(1).max(7), title: text, note: z.string().max(1000).optional(), exercises: z.array(z.object({ name: text, sets: z.string().max(20).regex(/^[1-9]\d*(?:[–-][1-9]\d*)?$/), reps: z.string().trim().min(1).max(100), rest: z.number().int().min(0).max(3600), note: z.string().max(1000).optional(), unit: z.enum(["sec", "m", "rounds"]).optional() })).min(1).max(30) })).min(1).max(7),
 }).superRefine((value, ctx) => { if (new Set(value.days.map(day => day.day)).size !== value.days.length) ctx.addIssue({ code: "custom", message: "Training days must be unique" }); });
 const inputSchema = z.object({ published: z.boolean(), content: contentSchema });
+/** Administrative data is available only after the route verifies the authenticated user has admin access. */
 export default (app: Router) => {
   const router = Router();
   app.use("/admin", router);

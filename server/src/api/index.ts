@@ -1,4 +1,4 @@
-import admin from "./routes/admin.route";
+import admin from "../features/admin/admin.route";
 import { Router } from "express";
 import auth from "../features/auth/auth.route";
 import exercises from "../features/exercises/exercise.route";
