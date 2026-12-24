@@ -1,0 +1,42 @@
+{
+  "Chin_To_Chest_Stretch": {
+    "route": "hold",
+    "title": "",
+    "note": "Review the source instruction to pull on the head before drafting a neck mobility guide."
+  },
+  "Isometric_Neck_Exercise_-_Front_And_Back": {
+    "route": "strength",
+    "title": "Front and Back Isometric Neck Hold",
+    "note": "The source uses hand resistance in two directions without head movement. Review as a timed hold."
+  },
+  "Isometric_Neck_Exercise_-_Sides": {
+    "route": "strength",
+    "title": "Lateral Isometric Neck Hold",
+    "note": "Hand resistance is lateral. Keep both sides separate from front and back holds."
+  },
+  "Lying_Face_Down_Plate_Neck_Resistance": {
+    "route": "hold",
+    "title": "",
+    "note": "Requires specialist review of the unsupported head position and external load before illustration."
+  },
+  "Lying_Face_Up_Plate_Neck_Resistance": {
+    "route": "hold",
+    "title": "",
+    "note": "Review the proposed plate placement and bench setup separately from the prone variation."
+  },
+  "Neck-SMR": {
+    "route": "hold",
+    "title": "",
+    "note": "The guide suggests improvised rolling equipment for the neck. Require specialist review."
+  },
+  "Seated_Head_Harness_Neck_Resistance": {
+    "route": "hold",
+    "title": "",
+    "note": "Confirm harness fit, load path and movement limits with a qualified reviewer."
+  },
+  "Side_Neck_Stretch": {
+    "route": "hold",
+    "title": "",
+    "note": "Review the added hand pressure and distinguish the passive stretch from the lateral isometric hold."
+  }
+}

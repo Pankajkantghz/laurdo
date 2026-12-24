@@ -10,7 +10,7 @@ import { GLOBAL_EXERCISES } from "../src/constants/exercise-catalog";
 const url = process.env.LOCAL_CATALOG_TEST_DATABASE_URL;
 const suite = url ? describe : describe.skip;
 suite("catalog against an isolated local PostgreSQL database", () => {
-  const parsed = new URL(url!);
+  const parsed = new URL(url ?? "postgresql://localhost/laurdo_catalog_local");
   if (!["127.0.0.1", "localhost"].includes(parsed.hostname) || parsed.pathname !== "/laurdo_catalog_local") throw new Error("Use the isolated local catalog database only");
   const pool = new Pool({ connectionString: url });
   const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });

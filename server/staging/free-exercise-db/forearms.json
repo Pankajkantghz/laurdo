@@ -1,0 +1,69 @@
+{
+  "Bottoms-Up_Clean_From_The_Hang_Position": {
+    "route": "hold",
+    "title": "",
+    "note": "The title specifies a bottoms-up clean but the steps omit the inverted bell position. Confirm the finish before creating a demonstration."
+  },
+  "Dumbbell_Lying_Pronation": {
+    "route": "hold",
+    "title": "",
+    "note": "The face-down instructions move the bent arm through shoulder rotation. Verify the intended joint action before labeling this forearm pronation."
+  },
+  "Dumbbell_Lying_Supination": {
+    "route": "hold",
+    "title": "",
+    "note": "The side-lying elbow position and lifting arc resemble Laurdo’s shoulder external rotation. Confirm whether the palm actually turns before labeling this supination."
+  },
+  "Finger_Curls": {
+    "route": "strength",
+    "title": "Barbell Finger Curl",
+    "note": "Finger flexion moves the bar within the hands. Distinguish from wrist flexion and review the grip-release cue before publication."
+  },
+  "Kneeling_Forearm_Stretch": {
+    "route": "mobility",
+    "title": "Kneeling Forearm Stretch",
+    "note": "Palms rest on the floor with fingers facing back toward the knees. Track the hold by time."
+  },
+  "Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench": {
+    "route": "strength",
+    "title": "Two-Arm Reverse Dumbbell Wrist Curl",
+    "note": "Both forearms are supported with palms down. Show both weights rising through wrist extension."
+  },
+  "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench": {
+    "route": "strength",
+    "title": "Two-Arm Dumbbell Wrist Curl",
+    "note": "Both forearms are supported with palms up. Show both weights moving through wrist flexion."
+  },
+  "Rickshaw_Carry": {
+    "route": "strength",
+    "title": "Rickshaw Frame Carry",
+    "note": "A loaded frame with side handles distinguishes this distance carry from the trap bar and dumbbell versions. Verify the implement in the preview."
+  },
+  "Seated_Dumbbell_Palms-Down_Wrist_Curl": {
+    "route": "duplicate",
+    "title": "Palms-Down Dumbbell Wrist Curl Over A Bench",
+    "note": "Same two-dumbbell palms-down wrist extension. Retain thigh support as an alternative to bench support in the guide.",
+    "duplicateOf": "Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench"
+  },
+  "Seated_Dumbbell_Palms-Up_Wrist_Curl": {
+    "route": "duplicate",
+    "title": "Palms-Up Dumbbell Wrist Curl Over A Bench",
+    "note": "Same two-dumbbell palms-up wrist flexion. Retain thigh support as an alternative to bench support in the guide.",
+    "duplicateOf": "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench"
+  },
+  "Standing_Olympic_Plate_Hand_Squeeze": {
+    "route": "strength",
+    "title": "Plate Rim Finger Curl",
+    "note": "The fingers repeatedly open and close against the plate rim. Track repetitions separately from the static Plate Pinch Hold."
+  },
+  "Wrist_Circles": {
+    "route": "mobility",
+    "title": "Wrist Circles",
+    "note": "Unloaded wrist circles in both directions. Keep separate from loaded bar rotations."
+  },
+  "Wrist_Rotations_with_Straight_Bar": {
+    "route": "strength",
+    "title": "Alternating Barbell Wrist Roll",
+    "note": "Both hands alternate rolling a straight bar without the cord and hanging weight of a wrist roller."
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "Alternating_Floor_Press": {
+    "route": "strength",
+    "title": "Alternating Kettlebell Floor Press",
+    "note": "Both bells start overhead. Lower one at a time instead of pressing both together."
+  },
+  "Around_The_Worlds": {
+    "route": "strength",
+    "title": "Flat Bench Dumbbell Around the World",
+    "note": "The arms sweep in a wide arc along the bench rather than closing above the chest."
+  },
+  "Barbell_Guillotine_Bench_Press": {
+    "route": "hold",
+    "title": "",
+    "note": "The bar path approaches the neck. Require a qualified review before considering inclusion."
+  },
+  "Behind_Head_Chest_Stretch": {
+    "route": "mobility",
+    "title": "Partner-Assisted Chest Stretch",
+    "note": "Seated mobility drill with a partner supporting the elbows. Check the source wording before use."
+  },
+  "Bench_Press_-_With_Bands": {
+    "route": "strength",
+    "title": "Flat Bench Resistance Band Press",
+    "note": "The band alone provides resistance on a flat bench. Laurdo's band press is standing."
+  },
+  "Bent-Arm_Dumbbell_Pullover": {
+    "route": "hold",
+    "title": "",
+    "note": "Compare elbow angle and bench orientation with the existing back pullover before adding a variation."
+  },
+  "Bodyweight_Flyes": {
+    "route": "hold",
+    "title": "",
+    "note": "The source uses two loaded rolling bars. The title hides equipment and stability requirements."
+  },
+  "Cable_Chest_Press": {
+    "route": "strength",
+    "title": "Seated Cable Chest Press",
+    "note": "The source requires a seat. The short name already resolves to a standing movement."
+  },
+  "Cable_Iron_Cross": {
+    "route": "strength",
+    "title": "Standing Cable Iron Cross",
+    "note": "Hands finish beside the hips rather than meeting in front of the chest."
+  },
+  "Chain_Press": {
+    "route": "strength",
+    "title": "Flat Bench Chain Press",
+    "note": "Independent handles attach directly to chains without a barbell."
+  },
+  "Chest_And_Front_Of_Shoulder_Stretch": {
+    "route": "mobility",
+    "title": "Chest and Front Shoulder Stretch",
+    "note": "Review as a mobility drill rather than a press."
+  },
+  "Chest_Push_from_3_point_stance": {
+    "route": "power",
+    "title": "Three-Point Medicine Ball Chest Pass",
+    "note": "A ground start distinguishes this drill from a standing pass."
+  },
+  "Chest_Push_multiple_response": {
+    "route": "power",
+    "title": "Repeated Kneeling Medicine Ball Chest Pass",
+    "note": "A partner or wall returns each throw for repeated passes."
+  },
+  "Chest_Push_single_response": {
+    "route": "power",
+    "title": "Kneeling Medicine Ball Chest Pass",
+    "note": "Single kneeling throw with a reset between repetitions."
+  },
+  "Chest_Push_with_Run_Release": {
+    "route": "power",
+    "title": "Running Medicine Ball Chest Pass",
+    "note": "Forward steps precede the release."
+  },
+  "Chest_Stretch_on_Stability_Ball": {
+    "route": "mobility",
+    "title": "Stability Ball Chest Stretch",
+    "note": "A supported stretch needs a ball and a clear area."
+  },
+  "Clock_Push-Up": {
+    "route": "power",
+    "title": "Clock Push-Up",
+    "note": "Hands and feet change angle between explosive repetitions."
+  },
+  "Cross_Over_-_With_Bands": {
+    "route": "map",
+    "title": "Resistance Band Chest Fly",
+    "note": "Same anchored band and chest-height fly path."
+  },
+  "Drop_Push": {
+    "route": "power",
+    "title": "Depth Push-Up",
+    "note": "Hands drop from two supports to the floor. Check landing and platform setup."
+  },
+  "Dumbbell_Bench_Press_with_Neutral_Grip": {
+    "route": "strength",
+    "title": "Neutral-Grip Flat Dumbbell Press",
+    "note": "Palms face inward without a narrow grip or an inward squeeze."
+  },
+  "Dynamic_Chest_Stretch": {
+    "route": "mobility",
+    "title": "Dynamic Chest Stretch",
+    "note": "Repeated arm opening is a warm-up drill."
+  },
+  "Elbows_Back": {
+    "route": "mobility",
+    "title": "Standing Elbows-Back Chest Stretch",
+    "note": "Hands rest on the lower back during the stretch."
+  },
+  "Extended_Range_One-Arm_Kettlebell_Floor_Press": {
+    "route": "hold",
+    "title": "",
+    "note": "Compare the crossed-knee setup against the leg-over press before publication."
+  },
+  "Forward_Drag_with_Press": {
+    "route": "conditioning",
+    "title": "Forward Sled Drag with Press",
+    "note": "Review as a combined sled and pressing drill."
+  },
+  "Front_Raise_And_Pullover": {
+    "route": "strength",
+    "title": "Barbell Front Raise and Pullover",
+    "note": "The bar starts over the thighs and continues past the chest."
+  },
+  "Hammer_Grip_Incline_DB_Bench_Press": {
+    "route": "strength",
+    "title": "Neutral-Grip Incline Dumbbell Press",
+    "note": "Keep separate from the flat version. The palms-in incline source is already linked here."
+  },
+  "Heavy_Bag_Thrust": {
+    "route": "conditioning",
+    "title": "Rotational Heavy Bag Push",
+    "note": "The bag swings back after a rotational shove. Route to conditioning."
+  },
+  "Incline_Cable_Chest_Press": {
+    "route": "strength",
+    "title": "Seated Incline Cable Chest Press",
+    "note": "The seated upward cable path differs from both a fly and a lever machine."
+  },
+  "Incline_Dumbbell_Flyes_-_With_A_Twist": {
+    "route": "strength",
+    "title": "Incline Dumbbell Fly with Rotation",
+    "note": "Check the hand rotation against the existing incline fly."
+  },
+  "Incline_Push-Up_Depth_Jump": {
+    "route": "power",
+    "title": "Feet-Elevated Depth Push-Up",
+    "note": "Despite the incline label, the feet rest on a box and the hands travel between floor and steps."
+  },
+  "Incline_Push-Up_Reverse_Grip": {
+    "route": "strength",
+    "title": "Underhand Incline Push-Up",
+    "note": "Uses a secure elevated bar with palms turned up."
+  },
+  "Incline_Push-Up_Wide": {
+    "route": "strength",
+    "title": "Wide-Grip Incline Push-Up",
+    "note": "Keep the elevated hand position distinct from a floor push-up."
+  },
+  "Isometric_Chest_Squeezes": {
+    "route": "strength",
+    "title": "Isometric Palm Press",
+    "note": "Timed palm-to-palm hold with no plate or pressing travel."
+  },
+  "Isometric_Wipers": {
+    "route": "hold",
+    "title": "",
+    "note": "The instructions describe alternating lateral push-ups despite the isometric title. Compare archer push-ups."
+  },
+  "Leg-Over_Floor_Press": {
+    "route": "hold",
+    "title": "",
+    "note": "Compare with the extended-range kettlebell press. Do not publish both without a distinct leg position."
+  },
+  "Leverage_Chest_Press": {
+    "route": "map",
+    "title": "Flat Machine Chest Press",
+    "note": "Seated horizontal lever press with handles at chest height."
+  },
+  "Leverage_Decline_Chest_Press": {
+    "route": "map",
+    "title": "Decline Machine Chest Press",
+    "note": "The handles follow the existing decline machine path."
+  },
+  "Leverage_Incline_Chest_Press": {
+    "route": "map",
+    "title": "Incline Machine Chest Press",
+    "note": "The upper-chest press matches the existing incline machine."
+  },
+  "Neck_Press": {
+    "route": "duplicate",
+    "title": "Barbell Guillotine Bench Press",
+    "note": "Both lower the bar toward the neck. Retain one source for specialist review only.",
+    "duplicateOf": "Barbell_Guillotine_Bench_Press"
+  },
+  "One-Arm_Flat_Bench_Dumbbell_Flye": {
+    "route": "strength",
+    "title": "Single-Arm Flat Dumbbell Fly",
+    "note": "One working arm makes this distinct from the two-arm fly."
+  },
+  "One-Arm_Kettlebell_Floor_Press": {
+    "route": "strength",
+    "title": "Single-Arm Kettlebell Floor Press",
+    "note": "A single bell moves while the other arm remains unloaded."
+  },
+  "Plyo_Kettlebell_Pushups": {
+    "route": "power",
+    "title": "Plyometric Kettlebell Push-Up",
+    "note": "Review stability of the offset support before creating the demonstration."
+  },
+  "Push-Up_Wide": {
+    "route": "strength",
+    "title": "Wide-Grip Push-Up",
+    "note": "Both hands stay wide on the floor throughout each repetition."
+  },
+  "Push-Ups_With_Feet_On_An_Exercise_Ball": {
+    "route": "strength",
+    "title": "Feet-on-Ball Push-Up",
+    "note": "The feet rest on a moving ball instead of a fixed bench."
+  },
+  "Push_Up_to_Side_Plank": {
+    "route": "strength",
+    "title": "Push-Up to Side Plank",
+    "note": "Include both the press and rotation. Alternate sides."
+  },
+  "Pushups_Close_and_Wide_Hand_Positions": {
+    "route": "hold",
+    "title": "",
+    "note": "The title lists two widths but the source does not specify whether to alternate. Compare with both fixed-width variations."
+  },
+  "Single-Arm_Cable_Crossover": {
+    "route": "strength",
+    "title": "Alternating Cable Fly",
+    "note": "Both hands hold high pulley handles. One arm moves at a time while the other stays in front."
+  },
+  "Single-Arm_Push-Up": {
+    "route": "strength",
+    "title": "Single-Arm Push-Up",
+    "note": "One hand supports the upper body for the entire repetition."
+  },
+  "Straight-Arm_Dumbbell_Pullover": {
+    "route": "hold",
+    "title": "",
+    "note": "The existing pullover is listed under Back. Resolve the bench and elbow differences first."
+  },
+  "Suspended_Push-Up": {
+    "route": "strength",
+    "title": "Suspension Strap Push-Up",
+    "note": "Source uses suspended handles. Keep equipment distinct from rings."
+  },
+  "Swimming_Breaststroke": {
+    "route": "conditioning",
+    "title": "Breaststroke",
+    "note": "Review with swimming activities and distance tracking."
+  },
+  "Wide-Grip_Barbell_Bench_Press": {
+    "route": "strength",
+    "title": "Wide-Grip Barbell Bench Press",
+    "note": "Flat bench with wider hand spacing. Review grip width and stops."
+  },
+  "Wide-Grip_Decline_Barbell_Bench_Press": {
+    "route": "strength",
+    "title": "Wide-Grip Decline Barbell Bench Press",
+    "note": "Declined bench and wide hand spacing are both required."
+  },
+  "Wide-Grip_Decline_Barbell_Pullover": {
+    "route": "strength",
+    "title": "Wide-Grip Decline Barbell Pullover",
+    "note": "A barbell, decline bench and wide grip distinguish this from a dumbbell pullover."
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "Band_Skull_Crusher": {
+    "route": "strength",
+    "title": "Resistance Band Skull Crusher",
+    "note": "A low band anchor behind the bench provides resistance while the lifter lies face up."
+  },
+  "Bench_Press_-_Powerlifting": {
+    "route": "hold",
+    "title": "",
+    "note": "Compare the competition setup with Barbell Bench Press before splitting an existing record lift."
+  },
+  "Bench_Press_with_Chains": {
+    "route": "strength",
+    "title": "Chain-Resisted Barbell Bench Press",
+    "note": "Chains on both sleeves change the load through the press. Keep separate from the floor version."
+  },
+  "Board_Press": {
+    "route": "strength",
+    "title": "Barbell Board Press",
+    "note": "Boards limit the descent over the chest. Confirm board height and support in the preview."
+  },
+  "Body-Up": {
+    "route": "strength",
+    "title": "Forearm Plank Triceps Extension",
+    "note": "Both elbows extend from the floor together. The existing fixed-bar version starts standing."
+  },
+  "Body_Tricep_Press": {
+    "route": "map",
+    "title": "Bodyweight Triceps Extension",
+    "note": "Both use an inclined plank against a fixed bar with elbow flexion and extension."
+  },
+  "Cable_Incline_Triceps_Extension": {
+    "route": "strength",
+    "title": "Incline Cable Triceps Extension",
+    "note": "The inclined bench faces away from a high pulley with a narrow straight-bar grip."
+  },
+  "Cable_One_Arm_Tricep_Extension": {
+    "route": "strength",
+    "title": "Single-Arm Underhand Cable Pushdown",
+    "note": "A single high handle uses a palm-up grip. The existing single-arm pushdown is overhand."
+  },
+  "Chain_Handle_Extension": {
+    "route": "strength",
+    "title": "Lying Chain Triceps Extension",
+    "note": "Two independent handles connect directly to chains rather than a pulley."
+  },
+  "Close-Grip_EZ-Bar_Press": {
+    "route": "strength",
+    "title": "Close-Grip EZ-Bar Bench Press",
+    "note": "The narrow angled grip distinguishes this press from the straight-bar version."
+  },
+  "Close-Grip_Push-Up_off_of_a_Dumbbell": {
+    "route": "hold",
+    "title": "",
+    "note": "The source puts both hands on an upright dumbbell. Review stability before preparing artwork."
+  },
+  "Decline_Close-Grip_Bench_To_Skull_Crusher": {
+    "route": "strength",
+    "title": "Decline Close-Grip Press to Skull Crusher",
+    "note": "A combined press and elbow extension needs both movement phases in the preview."
+  },
+  "Decline_Dumbbell_Triceps_Extension": {
+    "route": "strength",
+    "title": "Decline Dumbbell Skull Crusher",
+    "note": "Two independent weights move on a leg-supported decline bench."
+  },
+  "Decline_EZ_Bar_Triceps_Extension": {
+    "route": "strength",
+    "title": "Decline EZ-Bar Skull Crusher",
+    "note": "An angled bar and a decline bench distinguish this from the flat version."
+  },
+  "Dumbbell_Tricep_Extension_-Pronated_Grip": {
+    "route": "strength",
+    "title": "Pronated Dumbbell Skull Crusher",
+    "note": "Both palms face the feet instead of each other as in the neutral-grip guide."
+  },
+  "Floor_Press_with_Chains": {
+    "route": "strength",
+    "title": "Chain-Resisted Barbell Floor Press",
+    "note": "The floor limits arm travel and chains change the resistance."
+  },
+  "Incline_Barbell_Triceps_Extension": {
+    "route": "strength",
+    "title": "Incline Barbell Skull Crusher",
+    "note": "A straight bar is used on an incline rather than two dumbbells."
+  },
+  "Incline_Push-Up_Close-Grip": {
+    "route": "strength",
+    "title": "Close-Grip Incline Push-Up",
+    "note": "Both hands stay close together on a raised support."
+  },
+  "JM_Press": {
+    "route": "strength",
+    "title": "JM Press",
+    "note": "Review the transition between the close-grip press and elbow extension before animation."
+  },
+  "Kettlebell_Overhead_Triceps_Extension": {
+    "route": "strength",
+    "title": "Two-Hand Kettlebell Overhead Triceps Extension",
+    "note": "Both hands hold the horns of one bell. No halo precedes the extension."
+  },
+  "Kneeling_Cable_Triceps_Extension": {
+    "route": "strength",
+    "title": "Kneeling Bench-Supported Cable Triceps Extension",
+    "note": "A high pulley supplies resistance with upper arms resting on the bench."
+  },
+  "Low_Cable_Triceps_Extension": {
+    "route": "strength",
+    "title": "Lying Rope Cable Triceps Extension",
+    "note": "Neutral rope ends replace the short bar used in the existing low-pulley guide."
+  },
+  "Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head": {
+    "route": "hold",
+    "title": "",
+    "note": "The source allows two bars and starts with upper arms parallel to the floor. Compare with both existing skull crushers."
+  },
+  "Lying_Close-Grip_Barbell_Triceps_Press_To_Chin": {
+    "route": "hold",
+    "title": "",
+    "note": "The source specifies bar contact at the chin. Review the endpoint and implement before release."
+  },
+  "Lying_Triceps_Press": {
+    "route": "hold",
+    "title": "",
+    "note": "The source mixes straight and EZ bars and specifies contact with the forehead. Keep separate pending review."
+  },
+  "One_Arm_Floor_Press": {
+    "route": "hold",
+    "title": "",
+    "note": "Confirm the one-hand barbell setup and partner handoff. Do not classify this as a dumbbell floor press."
+  },
+  "One_Arm_Pronated_Dumbbell_Triceps_Extension": {
+    "route": "strength",
+    "title": "Single-Arm Pronated Dumbbell Skull Crusher",
+    "note": "The working palm faces the feet and the free hand supports the upper arm."
+  },
+  "One_Arm_Supinated_Dumbbell_Triceps_Extension": {
+    "route": "strength",
+    "title": "Single-Arm Supinated Dumbbell Skull Crusher",
+    "note": "The working palm faces the head rather than the feet or opposite arm."
+  },
+  "Overhead_Triceps": {
+    "route": "mobility",
+    "title": "Partner-Assisted Overhead Triceps Stretch",
+    "note": "A seated partner-assisted stretch differs from an overhead extension."
+  },
+  "Parallel_Bar_Dip": {
+    "route": "map",
+    "title": "Parallel Bar Triceps Dips",
+    "note": "Same parallel supports and elbow-driven dip. Retain Laurdo's controlled depth cue."
+  },
+  "Pin_Presses": {
+    "route": "strength",
+    "title": "Barbell Pin Press",
+    "note": "The bar starts on rack pins rather than descending to a board."
+  },
+  "Push-Ups_-_Close_Triceps_Position": {
+    "route": "strength",
+    "title": "Close-Grip Push-Up",
+    "note": "Narrow floor hand placement does not require fingers touching in a diamond."
+  },
+  "Reverse_Band_Bench_Press": {
+    "route": "strength",
+    "title": "Reverse-Band Barbell Bench Press",
+    "note": "Overhead bands assist the bottom of the press rather than adding resistance from below."
+  },
+  "Reverse_Triceps_Bench_Press": {
+    "route": "strength",
+    "title": "Reverse-Grip Barbell Bench Press",
+    "note": "A supinated grip distinguishes the press from an overhand close-grip press."
+  },
+  "Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension": {
+    "route": "strength",
+    "title": "Seated Single-Arm Dumbbell Kickback",
+    "note": "One arm extends behind the torso from a seated hinge."
+  },
+  "Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension": {
+    "route": "strength",
+    "title": "Seated Two-Arm Dumbbell Kickback",
+    "note": "Both arms extend together from a seated hinge."
+  },
+  "Seated_Triceps_Press": {
+    "route": "strength",
+    "title": "Seated Overhead Dumbbell Triceps Extension",
+    "note": "The seated version adds back support while both hands hold one weight."
+  },
+  "Sled_Overhead_Triceps_Extension": {
+    "route": "strength",
+    "title": "Overhead Sled Triceps Extension",
+    "note": "Elbow extension pulls a sled through two handles instead of lifting a cable stack."
+  },
+  "Speed_Band_Overhead_Triceps": {
+    "route": "map",
+    "title": "Resistance Band Overhead Triceps Extension",
+    "note": "The source allows standing on the band. Speed is a programming cue for the same extension."
+  },
+  "Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension": {
+    "route": "strength",
+    "title": "Standing Unsupported Single-Arm Dumbbell Kickback",
+    "note": "The source uses a standing hinge without the bench brace in Laurdo's guide."
+  },
+  "Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension": {
+    "route": "strength",
+    "title": "Standing Two-Arm Dumbbell Kickback",
+    "note": "Both arms work together from a standing hinge rather than a seated position."
+  },
+  "Standing_Low-Pulley_One-Arm_Triceps_Extension": {
+    "route": "hold",
+    "title": "",
+    "note": "Compare the palm-forward position and elbow support with Laurdo's neutral single-handle overhead extension."
+  },
+  "Standing_Towel_Triceps_Extension": {
+    "route": "strength",
+    "title": "Partner-Resisted Towel Triceps Extension",
+    "note": "A partner applies resistance through the towel. Confirm both positions in the demonstration."
+  },
+  "Supine_Chest_Throw": {
+    "route": "hold",
+    "title": "",
+    "note": "Review the overhead release and return of the medicine ball while lying face up before creating a preview."
+  },
+  "Tate_Press": {
+    "route": "strength",
+    "title": "Tate Press",
+    "note": "Both elbows point outward as the dumbbells travel inward toward the upper chest."
+  },
+  "Tricep_Side_Stretch": {
+    "route": "mobility",
+    "title": "Cross-Body Triceps Stretch",
+    "note": "The opposite hand guides the elbow across the body. Compare the shoulder stretch before publication."
+  },
+  "Triceps_Overhead_Extension_with_Rope": {
+    "route": "map",
+    "title": "Overhead Cable Triceps Extension",
+    "note": "Both hands use a low rope attachment behind the head while facing away from the pulley."
+  },
+  "Triceps_Stretch": {
+    "route": "mobility",
+    "title": "Overhead Triceps Stretch",
+    "note": "The free hand guides the opposite elbow without partner assistance."
+  },
+  "Weighted_Bench_Dip": {
+    "route": "hold",
+    "title": "",
+    "note": "The source combines raised feet and a load on the lap. Review the two-bench setup and assistance first."
+  }
+}

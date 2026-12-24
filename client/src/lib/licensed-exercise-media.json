@@ -1,0 +1,476 @@
+{
+  "rope triceps pushdown": {
+    "name": "Rope Triceps Pushdown",
+    "animationUrl": "/movement/triceps/97e84c0a-3ebc-4447-982a-04907099d20b/5018a07b146ce4f7/loop.webm",
+    "fallbackUrl": "/movement/triceps/97e84c0a-3ebc-4447-982a-04907099d20b/5018a07b146ce4f7/loop.mp4",
+    "thumbnailUrl": "/movement/triceps/97e84c0a-3ebc-4447-982a-04907099d20b/5018a07b146ce4f7/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/1900/007caf9d-6be0-4e9e-8b72-577a666d23e5.MP4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/1900/007caf9d-6be0-4e9e-8b72-577a666d23e5.MP4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "dumbbell skull crusher": {
+    "name": "Dumbbell Skull Crusher",
+    "animationUrl": "/movement/triceps/1d1fecf9-e202-4912-a4e2-b546f5a6d7ec/c28b8c9f89e7264e/loop.webm",
+    "fallbackUrl": "/movement/triceps/1d1fecf9-e202-4912-a4e2-b546f5a6d7ec/c28b8c9f89e7264e/loop.mp4",
+    "thumbnailUrl": "/movement/triceps/1d1fecf9-e202-4912-a4e2-b546f5a6d7ec/c28b8c9f89e7264e/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/245/dc3e5939-7f95-44a1-8329-a62941d04a84.MP4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/245/dc3e5939-7f95-44a1-8329-a62941d04a84.MP4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "cable triceps kickback": {
+    "name": "Cable Triceps Kickback",
+    "animationUrl": "/movement/triceps/0e61e140-7ec3-4774-be64-87bf9a302aa8/f8f84402cc2f2725/loop.webm",
+    "fallbackUrl": "/movement/triceps/0e61e140-7ec3-4774-be64-87bf9a302aa8/f8f84402cc2f2725/loop.mp4",
+    "thumbnailUrl": "/movement/triceps/0e61e140-7ec3-4774-be64-87bf9a302aa8/f8f84402cc2f2725/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/1509/2a423950-1004-4f5c-a36c-a94d66e40749.MP4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/1509/2a423950-1004-4f5c-a36c-a94d66e40749.MP4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "straight bar triceps pushdown": {
+    "name": "Straight Bar Triceps Pushdown",
+    "animationUrl": "/movement/triceps/b5014293-c653-40c1-a680-0959c6f80372/b2836d373a7e4f72/loop.webm",
+    "fallbackUrl": "/movement/triceps/b5014293-c653-40c1-a680-0959c6f80372/b2836d373a7e4f72/loop.mp4",
+    "thumbnailUrl": "/movement/triceps/b5014293-c653-40c1-a680-0959c6f80372/b2836d373a7e4f72/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/660/be6eded8-0bbb-4590-8240-07fc3f1fee36.MP4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/660/be6eded8-0bbb-4590-8240-07fc3f1fee36.MP4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "single-arm overhead cable triceps extension": {
+    "name": "Single-Arm Overhead Cable Triceps Extension",
+    "animationUrl": "/movement/triceps/c1a1fbe0-ffb3-4816-a16d-409b4800f6a5/74dd3740287949c9/loop.webm",
+    "fallbackUrl": "/movement/triceps/c1a1fbe0-ffb3-4816-a16d-409b4800f6a5/74dd3740287949c9/loop.mp4",
+    "thumbnailUrl": "/movement/triceps/c1a1fbe0-ffb3-4816-a16d-409b4800f6a5/74dd3740287949c9/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/803/1fddad2d-5db2-410c-bab4-e7de13de676b.mp4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/803/1fddad2d-5db2-410c-bab4-e7de13de676b.mp4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "ez-bar skull crusher": {
+    "name": "EZ-Bar Skull Crusher",
+    "animationUrl": "/movement/triceps/2c3a6197-c2e5-43a8-82ca-1722de0a56ca/ac43c8b0b85172c0/loop.webm",
+    "fallbackUrl": "/movement/triceps/2c3a6197-c2e5-43a8-82ca-1722de0a56ca/ac43c8b0b85172c0/loop.mp4",
+    "thumbnailUrl": "/movement/triceps/2c3a6197-c2e5-43a8-82ca-1722de0a56ca/ac43c8b0b85172c0/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/246/0f5dd0d2-6c1e-4482-bdd5-6d4532e2e64d.mp4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/246/0f5dd0d2-6c1e-4482-bdd5-6d4532e2e64d.mp4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "dumbbell triceps kickback": {
+    "name": "Dumbbell Triceps Kickback",
+    "animationUrl": "/movement/triceps/c8c9f752-287b-42bf-a061-07cf1d18b36f/80e3de01a31f85a6/loop.webm",
+    "fallbackUrl": "/movement/triceps/c8c9f752-287b-42bf-a061-07cf1d18b36f/80e3de01a31f85a6/loop.mp4",
+    "thumbnailUrl": "/movement/triceps/c8c9f752-287b-42bf-a061-07cf1d18b36f/80e3de01a31f85a6/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/655/ccc244f4-5963-40f0-9135-b215c3b173cb.mp4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/655/ccc244f4-5963-40f0-9135-b215c3b173cb.mp4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "barbell bench press": {
+    "name": "Barbell Bench Press",
+    "animationUrl": "/movement/chest/9a7e2978-4d67-48e5-8fc2-bc02ec25bd4a/203895894d7108de/loop.webm",
+    "fallbackUrl": "/movement/chest/9a7e2978-4d67-48e5-8fc2-bc02ec25bd4a/203895894d7108de/loop.mp4",
+    "thumbnailUrl": "/movement/chest/9a7e2978-4d67-48e5-8fc2-bc02ec25bd4a/203895894d7108de/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/73/332ccc3a-dd4d-4f75-b8b3-ef9dac393f66.mp4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/73/332ccc3a-dd4d-4f75-b8b3-ef9dac393f66.mp4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "flat dumbbell press": {
+    "name": "Flat Dumbbell Press",
+    "animationUrl": "/movement/chest/f6bddf68-8f5b-4fa0-a0b4-416aa56cb2a5/67ebd2deaf506265/loop.webm",
+    "fallbackUrl": "/movement/chest/f6bddf68-8f5b-4fa0-a0b4-416aa56cb2a5/67ebd2deaf506265/loop.mp4",
+    "thumbnailUrl": "/movement/chest/f6bddf68-8f5b-4fa0-a0b4-416aa56cb2a5/67ebd2deaf506265/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/75/9b11376f-ba10-4e74-b43d-fd22a077e960.mp4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/75/9b11376f-ba10-4e74-b43d-fd22a077e960.mp4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "dumbbell chest fly": {
+    "name": "Dumbbell Chest Fly",
+    "animationUrl": "/movement/chest/fe51fcf5-dee2-46d4-937d-10c6aecc7528/252e0e961ccb0841/loop.webm",
+    "fallbackUrl": "/movement/chest/fe51fcf5-dee2-46d4-937d-10c6aecc7528/252e0e961ccb0841/loop.mp4",
+    "thumbnailUrl": "/movement/chest/fe51fcf5-dee2-46d4-937d-10c6aecc7528/252e0e961ccb0841/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/238/8b5935a2-0cfb-4579-9e8f-40b6218d1d25.MP4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/238/8b5935a2-0cfb-4579-9e8f-40b6218d1d25.MP4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "conventional deadlift": {
+    "name": "Conventional Deadlift",
+    "animationUrl": "/movement/back/21673793-50ef-4274-9dcf-4cd5878298ec/9d2ffec2dcc78f54/loop.webm",
+    "fallbackUrl": "/movement/back/21673793-50ef-4274-9dcf-4cd5878298ec/9d2ffec2dcc78f54/loop.mp4",
+    "thumbnailUrl": "/movement/back/21673793-50ef-4274-9dcf-4cd5878298ec/9d2ffec2dcc78f54/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/184/264851ae-0fa3-4ff8-9f55-4208c7fe1f2d.mp4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/184/264851ae-0fa3-4ff8-9f55-4208c7fe1f2d.mp4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "dumbbell romanian deadlift": {
+    "name": "Dumbbell Romanian Deadlift",
+    "animationUrl": "/movement/leg/732ea8cf-0f7e-478c-b38d-cc9d04e11a11/b972f7530bfcf5a8/loop.webm",
+    "fallbackUrl": "/movement/leg/732ea8cf-0f7e-478c-b38d-cc9d04e11a11/b972f7530bfcf5a8/loop.mp4",
+    "thumbnailUrl": "/movement/leg/732ea8cf-0f7e-478c-b38d-cc9d04e11a11/b972f7530bfcf5a8/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "standard push-ups": {
+    "name": "Standard Push-ups",
+    "animationUrl": "/movement/chest/b67915a0-227e-40c9-b473-2a13d9e73b43/c288fbfe121c0f60/loop.webm",
+    "fallbackUrl": "/movement/chest/b67915a0-227e-40c9-b473-2a13d9e73b43/c288fbfe121c0f60/loop.mp4",
+    "thumbnailUrl": "/movement/chest/b67915a0-227e-40c9-b473-2a13d9e73b43/c288fbfe121c0f60/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Wensceslao",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://upload.wikimedia.org/wikipedia/commons/8/8f/Pushups.gif"
+    ],
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pushups.gif",
+    "changes": "Resized and converted"
+  },
+  "bodyweight squats": {
+    "name": "Bodyweight Squats",
+    "animationUrl": "/movement/leg/d9992fb7-88bf-4318-b2b5-a8c05e80ac8d/114bb2482c4ffaf4/loop.webm",
+    "fallbackUrl": "/movement/leg/d9992fb7-88bf-4318-b2b5-a8c05e80ac8d/114bb2482c4ffaf4/loop.mp4",
+    "thumbnailUrl": "/movement/leg/d9992fb7-88bf-4318-b2b5-a8c05e80ac8d/114bb2482c4ffaf4/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Wensceslao",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://upload.wikimedia.org/wikipedia/commons/e/e6/Squats.gif"
+    ],
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Squats.gif",
+    "changes": "Resized and converted"
+  },
+  "jump rope": {
+    "name": "Jump Rope",
+    "animationUrl": "/movement/cardio/2a77ef7a-f717-462c-942f-3df97768bad9/4c141e27476f646b/loop.webm",
+    "fallbackUrl": "/movement/cardio/2a77ef7a-f717-462c-942f-3df97768bad9/4c141e27476f646b/loop.mp4",
+    "thumbnailUrl": "/movement/cardio/2a77ef7a-f717-462c-942f-3df97768bad9/4c141e27476f646b/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Wensceslao",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://upload.wikimedia.org/wikipedia/commons/6/6c/Jumpingrope.gif"
+    ],
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jumpingrope.gif",
+    "changes": "Resized and converted"
+  },
+  "crunches": {
+    "name": "Crunches",
+    "animationUrl": "/movement/abs/53357d97-e365-404d-975c-57b110f62c04/8c00683bb420ce93/loop.webm",
+    "fallbackUrl": "/movement/abs/53357d97-e365-404d-975c-57b110f62c04/8c00683bb420ce93/loop.mp4",
+    "thumbnailUrl": "/movement/abs/53357d97-e365-404d-975c-57b110f62c04/8c00683bb420ce93/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Wensceslao",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://upload.wikimedia.org/wikipedia/commons/a/a0/Situps.gif"
+    ],
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Situps.gif",
+    "changes": "Resized and converted"
+  },
+  "kettlebell swings": {
+    "name": "Kettlebell Swings",
+    "animationUrl": "/movement/cardio/cba878fb-fb19-45e9-9c01-07a5f74ec4ec/6c035f0870af6cf4/loop.webm",
+    "fallbackUrl": "/movement/cardio/cba878fb-fb19-45e9-9c01-07a5f74ec4ec/6c035f0870af6cf4/loop.mp4",
+    "thumbnailUrl": "/movement/cardio/cba878fb-fb19-45e9-9c01-07a5f74ec4ec/6c035f0870af6cf4/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Taco fleur",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://upload.wikimedia.org/wikipedia/commons/5/5c/Kettlebell_Swings_AKA_Conventional_Swings.webm"
+    ],
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kettlebell_Swings_AKA_Conventional_Swings.webm",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "close-grip seated cable row": {
+    "name": "Close-Grip Seated Cable Row",
+    "animationUrl": "/movement/back/f2789fd2-9966-4bfd-bdd9-436359894065/1a197f526d503009/loop.webm",
+    "fallbackUrl": "/movement/back/f2789fd2-9966-4bfd-bdd9-436359894065/1a197f526d503009/loop.mp4",
+    "thumbnailUrl": "/movement/back/f2789fd2-9966-4bfd-bdd9-436359894065/1a197f526d503009/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/1117/164a6d0d-dacf-44f3-81f1-8e74a35b0300.mp4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/1117/164a6d0d-dacf-44f3-81f1-8e74a35b0300.mp4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "hip thrust": {
+    "name": "Hip Thrust",
+    "animationUrl": "/movement/glutes/f95e1494-39f7-4ea2-895b-4a03e8fbc561/eddb347465fbbaff/loop.webm",
+    "fallbackUrl": "/movement/glutes/f95e1494-39f7-4ea2-895b-4a03e8fbc561/eddb347465fbbaff/loop.mp4",
+    "thumbnailUrl": "/movement/glutes/f95e1494-39f7-4ea2-895b-4a03e8fbc561/eddb347465fbbaff/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/294/c6cf78b8-25b8-4afe-854b-6d29af10fcc9.mp4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/294/c6cf78b8-25b8-4afe-854b-6d29af10fcc9.mp4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "leg press": {
+    "name": "Leg Press",
+    "animationUrl": "/movement/leg/c9e057fe-5898-4e6f-a664-8bdbadc955ed/f553884540f07084/loop.webm",
+    "fallbackUrl": "/movement/leg/c9e057fe-5898-4e6f-a664-8bdbadc955ed/f553884540f07084/loop.mp4",
+    "thumbnailUrl": "/movement/leg/c9e057fe-5898-4e6f-a664-8bdbadc955ed/f553884540f07084/thumb.webp",
+    "type": "video/webm",
+    "poses": false,
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrls": [
+      "https://wger.de/media/exercise-video/371/bbc36231-27d3-4038-97eb-29c8c28b4c42.mp4"
+    ],
+    "sourceUrl": "https://wger.de/media/exercise-video/371/bbc36231-27d3-4038-97eb-29c8c28b4c42.mp4",
+    "changes": "Trimmed, muted and compressed"
+  },
+  "clean and jerk": {
+    "name": "Clean and Jerk",
+    "animationUrl": "/movement/other/commons-clean-and-jerk/loop.webm",
+    "fallbackUrl": "/movement/other/commons-clean-and-jerk/loop.mp4",
+    "thumbnailUrl": "/movement/other/commons-clean-and-jerk/thumb.webp",
+    "creator": "Edwin Duesiester",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Pscleanjerk.gif#Licensing",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pscleanjerk.gif",
+    "changes": "Converted video formats and slowed playback"
+  },
+  "swimming": {
+    "name": "Swimming",
+    "creator": "It is a wonderful world",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sprint_Front_Crawl_Underwater.webm",
+    "changes": "Trimmed, muted and compressed",
+    "animationUrl": "/movement/cardio/commons-front-crawl/loop.webm",
+    "fallbackUrl": "/movement/cardio/commons-front-crawl/loop.mp4",
+    "thumbnailUrl": "/movement/cardio/commons-front-crawl/thumb.webp"
+  },
+  "burpees": {
+    "name": "Burpees",
+    "creator": "Taco fleur",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:CrossFit_Burpee.webm",
+    "changes": "Trimmed, muted and compressed",
+    "animationUrl": "/movement/cardio/commons-burpees/loop.webm",
+    "fallbackUrl": "/movement/cardio/commons-burpees/loop.mp4",
+    "thumbnailUrl": "/movement/cardio/commons-burpees/thumb.webp"
+  },
+  "pull-ups": {
+    "name": "Pull-ups",
+    "creator": "FitnessScape",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pull-ups_-_exercise_demonstration_video.webm",
+    "changes": "Trimmed, muted and compressed",
+    "animationUrl": "/movement/back/commons-pull-ups/loop.webm",
+    "fallbackUrl": "/movement/back/commons-pull-ups/loop.mp4",
+    "thumbnailUrl": "/movement/back/commons-pull-ups/thumb.webp"
+  },
+  "barbell bent-over row": {
+    "name": "Barbell Bent-Over Row",
+    "creator": "FitnessScape",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bent-over_row_-_exercise_demonstration_video.webm",
+    "changes": "Resized and compressed",
+    "animationUrl": "/movement/back/commons-barbell-bent-over-row/loop.webm",
+    "fallbackUrl": "/movement/back/commons-barbell-bent-over-row/loop.mp4",
+    "thumbnailUrl": "/movement/back/commons-barbell-bent-over-row/thumb.webp"
+  },
+  "barbell back squat": {
+    "name": "Barbell Back Squat",
+    "creator": "FitnessScape",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Squat_-_exercise_demonstration_video.webm",
+    "changes": "Resized and compressed",
+    "animationUrl": "/movement/leg/commons-barbell-back-squat/loop.webm",
+    "fallbackUrl": "/movement/leg/commons-barbell-back-squat/loop.mp4",
+    "thumbnailUrl": "/movement/leg/commons-barbell-back-squat/thumb.webp"
+  },
+  "barbell military press": {
+    "name": "Barbell Military Press",
+    "creator": "FitnessScape",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shoulder_press_-_exercise_demonstration_video.webm",
+    "changes": "Resized and compressed",
+    "animationUrl": "/movement/shoulder/commons-barbell-military-press/loop.webm",
+    "fallbackUrl": "/movement/shoulder/commons-barbell-military-press/loop.mp4",
+    "thumbnailUrl": "/movement/shoulder/commons-barbell-military-press/thumb.webp"
+  },
+  "knee push-ups": {
+    "name": "Knee Push-ups",
+    "creator": "Centers for Disease Control and Prevention",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_Home_-_Push-ups.webm#Licensing",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_Home_-_Push-ups.webm",
+    "changes": "Trimmed, muted and compressed",
+    "animationUrl": "/movement/chest/commons-knee-push-ups/loop.webm",
+    "fallbackUrl": "/movement/chest/commons-knee-push-ups/loop.mp4",
+    "thumbnailUrl": "/movement/chest/commons-knee-push-ups/thumb.webp"
+  },
+  "chest-supported t-bar row": {
+    "name": "Chest-Supported T-Bar Row",
+    "creator": "Colossus Fitness",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:How_to_properly_do_Machine_T-Bar_Rows.webm",
+    "changes": "Trimmed, muted and compressed",
+    "animationUrl": "/movement/back/commons-chest-supported-t-bar-row/loop.webm",
+    "fallbackUrl": "/movement/back/commons-chest-supported-t-bar-row/loop.mp4",
+    "thumbnailUrl": "/movement/back/commons-chest-supported-t-bar-row/thumb.webp"
+  },
+  "trap bar deadlift": {
+    "name": "Trap Bar Deadlift",
+    "creator": "Army Combat Fitness Test",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Army_Combat_Fitness_Test-_3_Repetition_Maximum_Deadlift_%28MDL%29_%28Event_1%29.webm#Licensing",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Army_Combat_Fitness_Test-_3_Repetition_Maximum_Deadlift_%28MDL%29_%28Event_1%29.webm",
+    "changes": "Trimmed, muted and compressed",
+    "animationUrl": "/movement/back/commons-trap-bar-deadlift/loop.webm",
+    "fallbackUrl": "/movement/back/commons-trap-bar-deadlift/loop.mp4",
+    "thumbnailUrl": "/movement/back/commons-trap-bar-deadlift/thumb.webp"
+  },
+  "kettlebell deadlift": {
+    "name": "Kettlebell Deadlift",
+    "creator": "Army Combat Fitness Test",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Free_Weight_Training_Assistive_Exercise-_Assistive_Sumo_Deadlift.webm#Licensing",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Free_Weight_Training_Assistive_Exercise-_Assistive_Sumo_Deadlift.webm",
+    "changes": "Trimmed, muted and compressed",
+    "animationUrl": "/movement/leg/commons-kettlebell-deadlift/loop.webm",
+    "fallbackUrl": "/movement/leg/commons-kettlebell-deadlift/loop.mp4",
+    "thumbnailUrl": "/movement/leg/commons-kettlebell-deadlift/thumb.webp"
+  },
+  "hanging leg raise": {
+    "name": "Hanging Leg Raise",
+    "creator": "FitnessScape",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Leg_raises_-_exercise_demonstration_video.webm",
+    "changes": "Resized and compressed",
+    "animationUrl": "/movement/abs/commons-hanging-leg-raise/loop.webm",
+    "fallbackUrl": "/movement/abs/commons-hanging-leg-raise/loop.mp4",
+    "thumbnailUrl": "/movement/abs/commons-hanging-leg-raise/thumb.webp"
+  },
+  "hanging knee raises": {
+    "name": "Hanging Knee Raises",
+    "creator": "FitnessScape",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hanging_crunches_-_exercise_demonstration_video.webm",
+    "changes": "Resized and compressed",
+    "animationUrl": "/movement/abs/commons-hanging-knee-raises/loop.webm",
+    "fallbackUrl": "/movement/abs/commons-hanging-knee-raises/loop.mp4",
+    "thumbnailUrl": "/movement/abs/commons-hanging-knee-raises/thumb.webp"
+  },
+  "walking": {
+    "name": "Walking",
+    "creator": "Msrmesa",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fit_walking.webmhd.webm",
+    "changes": "Trimmed to the level-ground walking segment, muted and compressed",
+    "animationUrl": "/movement/cardio/commons-walking/loop.webm",
+    "fallbackUrl": "/movement/cardio/commons-walking/loop.mp4",
+    "thumbnailUrl": "/movement/cardio/commons-walking/thumb.webp"
+  }
+}

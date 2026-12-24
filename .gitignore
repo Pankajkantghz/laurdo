@@ -41,6 +41,15 @@ yarn-error.log*
 *.swo
 *.tmp
 
+# Exercise media is distributed through R2. Keep local originals backed up separately.
+/client/public/exercises/
+/client/public/exercise-corrections/
+/client/public/movement/
+/client/media-source/*/
+/server/staging/media-archive/catalog-gifs/
+/server/staging/media-archive/draft-gifs/
+/server/staging/preview-media/
+
 # OS files
 .DS_Store
 Thumbs.db

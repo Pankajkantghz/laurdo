@@ -1,0 +1,314 @@
+Exercise,Bulk search,Verified match,Throttled retry,Latest retry
+Incline Barbell Bench Press,Search service busy,,Search service busy,No hits returned
+Decline Barbell Bench Press,Search service busy,,Search service busy,No hits returned
+Decline Dumbbell Press,No hits returned,,,
+Flat Machine Chest Press,No hits returned,,,
+Incline Machine Chest Press,No hits returned,,,
+Decline Machine Chest Press,No hits returned,,,
+Cable Chest Fly,Search service busy,,Search service busy,No hits returned
+Low-to-High Cable Fly,Search service busy,,Search service busy,No hits returned
+High-to-Low Cable Fly,No hits returned,,,
+Incline Dumbbell Fly,Search service busy,,Search service busy,Search service busy
+Pec Deck Fly,No hits returned,,,
+Chest Dips,Search service busy,,Search service busy,Search service busy
+Weighted Dips,No hits returned,,,
+Diamond Push-ups,Search service busy,,Search service busy,Search service busy
+Archer Push-ups,No hits returned,,,
+Plyometric Push-ups,Search service busy,,Search service busy,Search service busy
+Hindu Push-ups (Dand),No hits returned,,,
+Smith Machine Bench Press,Search service busy,,Search service busy,Search service busy
+Incline Smith Machine Bench Press,Search service busy,,Search service busy,Search service busy
+Decline Smith Machine Bench Press,Search service busy,,Search service busy,Search service busy
+Barbell Floor Press,Search service busy,,Search service busy,Search service busy
+Dumbbell Floor Press,No hits returned,,,
+Single-Arm Dumbbell Bench Press,No hits returned,,,
+Dumbbell Squeeze Press,No hits returned,,,
+Decline Dumbbell Fly,Search service busy,,Search service busy,
+Standing Cable Chest Press,No hits returned,,,
+Single-Arm Cable Chest Press,Search service busy,,Search service busy,
+Flat Bench Cable Fly,Search service busy,,Search service busy,
+Incline Cable Fly,Search service busy,,Search service busy,
+Resistance Band Chest Press,Search service busy,,Search service busy,
+Resistance Band Chest Fly,No hits returned,,,
+Kettlebell Floor Press,Search service busy,,Search service busy,
+Plate Squeeze Press,Search service busy,,Search service busy,
+Incline Push-ups,Search service busy,,Search service busy,
+Decline Push-ups,Search service busy,,Search service busy,
+Knee Push-ups,Search service busy,Targeted Commons video,Search service busy,
+Resistance Band Push-ups,No hits returned,,,
+Ring Push-ups,No hits returned,,,
+Ring Chest Fly,No hits returned,,,
+Ring Dips,No hits returned,,,
+Assisted Chest Dips,Search service busy,,Search service busy,
+Barbell Military Press,Search service busy,FitnessScape Commons video,Search service busy,
+Seated Barbell Shoulder Press,No hits returned,,,
+Dumbbell Military Press,Search service busy,,Search service busy,
+Arnold Press,Search service busy,,Search service busy,
+Push Press,Search service busy,,Search service busy,
+Landmine Press,No hits returned,,,
+Single-Arm Landmine Press,Search service busy,,Search service busy,
+Landmine Push Press,No hits returned,,,
+Dumbbell Lateral Raise,No hits returned,Targeted Commons video stills,,
+Cable Lateral Raise,No hits returned,,,
+Machine Lateral Raise,No hits returned,,,
+Barbell Upright Row,Search service busy,,Search service busy,
+Dumbbell Upright Row,Search service busy,,Search service busy,
+Cable Upright Row,No hits returned,,,
+Dumbbell Rear Delt Fly,No hits returned,,,
+Incline Bench Rear Delt Row,No hits returned,,,
+Cable Rear Delt Fly,No hits returned,,,
+Smith Machine Shoulder Press,Search service busy,,Search service busy,
+Single-Arm Dumbbell Shoulder Press,No hits returned,,,
+Single-Arm Kettlebell Press,No hits returned,,,
+Resistance Band Shoulder Press,No hits returned,,,
+Dumbbell Front Raise,No hits returned,,,
+Barbell Front Raise,No hits returned,,,
+Plate Front Raise,Search service busy,,Search service busy,
+Single-Arm Cable Front Raise,No hits returned,,,
+Seated Dumbbell Lateral Raise,No hits returned,,,
+Resistance Band Lateral Raise,Search service busy,,Search service busy,
+Dumbbell Scaption,No hits returned,,,
+Incline Dumbbell Rear Delt Fly,Search service busy,,Search service busy,
+Resistance Band Pull-Apart,No hits returned,,,
+Resistance Band Face Pull,No hits returned,,,
+Incline Dumbbell Y Raise,No hits returned,,,
+Side-Lying Dumbbell External Rotation,Search service busy,,Search service busy,
+Cable External Rotation,Search service busy,,Search service busy,
+Cable Internal Rotation,No hits returned,,,
+Resistance Band External Rotation,No hits returned,,,
+Scapular Push-ups,Search service busy,,Search service busy,
+Forearm Wall Slide,Search service busy,,Search service busy,
+Pike Push-ups,Search service busy,,Search service busy,
+Single-Arm Overhead Dumbbell Carry,No hits returned,,,
+Trap Bar Deadlift,No hits returned,Targeted public-domain Commons video,,
+Deficit Deadlift,No hits returned,,,
+Barbell Bent-Over Row,Search service busy,FitnessScape bent-over row video,Search service busy,
+Underhand Barbell Row,Search service busy,,Search service busy,
+Overhand Dumbbell Row,Search service busy,,Search service busy,
+Underhand Dumbbell Row,Search service busy,,Search service busy,
+Chest-Supported Dumbbell Row,No hits returned,,,
+Seated Cable Row,No hits returned,,,
+Wide-Grip Seated Cable Row,No hits returned,,,
+Machine Row,Search service busy,CDC machine row photo pair,Search service busy,
+Lat Pulldown - Overhand Grip,Search service busy,Targeted Commons video stills,Search service busy,
+Lat Pulldown - Underhand Grip,No hits returned,,,
+Close-Grip Lat Pulldown,No hits returned,,,
+Neutral-Grip Lat Pulldown,Search service busy,,Search service busy,
+Pull-ups,No hits returned,FitnessScape pull-up video,,
+Weighted Pull-ups,Search service busy,,Search service busy,
+Chin-ups,No hits returned,,,
+Wide-Grip Pull-ups,Search service busy,,Search service busy,
+Commando Pull-ups,Search service busy,,Search service busy,
+Australian Pull-ups,Search service busy,,Search service busy,
+Barbell Shrugs,Search service busy,,Search service busy,
+Cable Shrugs,No hits returned,,,
+Dead Hang,No hits returned,,,
+Smith Machine Bent-Over Row,Search service busy,,Search service busy,
+Landmine T-Bar Row,No hits returned,,,
+Chest-Supported T-Bar Row,Search service busy,Targeted Commons video,Search service busy,
+Single-Arm Seated Cable Row,Search service busy,,Search service busy,
+Single-Arm Machine Row,No hits returned,,,
+Plate-Loaded High Row,Search service busy,,Search service busy,
+Resistance Band Seated Row,No hits returned,,,
+Single-Arm Kettlebell Row,Search service busy,,Search service busy,
+Renegade Row,Rate limited,,Search service busy,
+Ring Rows,No hits returned,,,
+Neutral-Grip Pull-ups,Rate limited,,Search service busy,
+Assisted Pull-ups,Rate limited,,Search service busy,
+Resistance Band Pull-ups,Rate limited,,Search service busy,
+Scapular Pull-ups,Rate limited,,Search service busy,
+Half-Kneeling Single-Arm Lat Pulldown,Rate limited,,Search service busy,
+Resistance Band Lat Pulldown,Rate limited,,Search service busy,
+Dumbbell Pullover,Rate limited,,Search service busy,
+Machine Pullover,Rate limited,,Search service busy,
+Trap Bar Shrugs,Rate limited,,Search service busy,
+Incline Dumbbell Shrugs,Rate limited,,Search service busy,
+45-Degree Back Extension,Rate limited,,Search service busy,
+Barbell Rack Pull,Rate limited,,Search service busy,
+Dumbbell Bicep Curl,Rate limited,,Search service busy,
+Incline Dumbbell Curl,Rate limited,,Search service busy,
+Preacher Curl,Rate limited,,Search service busy,
+EZ Bar Curl,Rate limited,,Search service busy,
+Concentration Curl,Rate limited,,Search service busy,
+Seated Dumbbell Curl,Rate limited,,Search service busy,
+Cross-Body Hammer Curl,Rate limited,,Search service busy,
+Incline Hammer Curl,Rate limited,,Search service busy,
+Dumbbell Preacher Curl,Rate limited,,Search service busy,
+Machine Preacher Curl,Rate limited,,Search service busy,
+Cable Preacher Curl,Rate limited,,Search service busy,
+Barbell Preacher Curl,Rate limited,,Search service busy,
+Dumbbell Spider Curl,Rate limited,,Search service busy,
+EZ-Bar Spider Curl,Rate limited,,Search service busy,
+Barbell Drag Curl,Rate limited,,Search service busy,
+Barbell Wall Curl,Rate limited,,Search service busy,
+Single-Arm Cable Curl,Rate limited,,Search service busy,
+Bayesian Cable Curl,Rate limited,,Search service busy,
+High Cable Curl,Rate limited,,Search service busy,
+Rope Hammer Curl,Rate limited,,Search service busy,
+Resistance Band Biceps Curl,Rate limited,,Search service busy,
+Resistance Band Hammer Curl,Rate limited,,Search service busy,
+Kettlebell Biceps Curl,Rate limited,,Search service busy,
+Ring Biceps Curl,Rate limited,,Search service busy,
+Barbell Skull Crusher,Rate limited,,Search service busy,
+Overhead Dumbbell Triceps Extension,Rate limited,,Search service busy,
+Single-Arm Dumbbell Triceps Extension,Rate limited,,Search service busy,
+Overhead Barbell Triceps Extension,Rate limited,,Search service busy,
+Overhead Cable Triceps Extension,Rate limited,,Search service busy,
+Reverse-Grip Triceps Pushdown,Rate limited,,Search service busy,
+Bench Dips,Rate limited,,Search service busy,
+Close-Grip Bench Press,Rate limited,,Search service busy,
+Smith Machine Close-Grip Bench Press,Rate limited,,Search service busy,
+Close-Grip Barbell Floor Press,Rate limited,,Search service busy,
+Close-Grip Dumbbell Bench Press,Rate limited,,Search service busy,
+Incline Dumbbell Skull Crusher,Rate limited,,Query too long,
+Lying Cable Triceps Extension,Rate limited,,Query too long,
+Single-Arm Dumbbell Skull Crusher,Rate limited,,Query too long,
+V-Bar Triceps Pushdown,Rate limited,,Query too long,
+EZ-Bar Overhead Triceps Extension,Rate limited,,Query too long,
+Resistance Band Triceps Pushdown,Rate limited,,Query too long,
+Resistance Band Overhead Triceps Extension,Rate limited,,Query too long,
+Parallel Bar Triceps Dips,Rate limited,,Query too long,
+Seated Dip Machine,Rate limited,,Search service busy,
+Machine Triceps Extension,Rate limited,,Search service busy,
+Bodyweight Triceps Extension,Rate limited,,Search service busy,
+Barbell Back Squat,Rate limited,FitnessScape Commons video,Search service busy,
+Barbell Front Squat,Rate limited,,Search service busy,
+Box Squat,Rate limited,,Search service busy,
+Goblet Squat,Rate limited,,Search service busy,
+Dumbbell Squat,Rate limited,,Search service busy,
+Hack Squat,Rate limited,,No hits returned,
+Walking Lunges,Rate limited,,No hits returned,
+Forward Lunges,Rate limited,,No hits returned,
+Jump Squats,Rate limited,,No hits returned,
+Pistol Squats,Rate limited,,No hits returned,
+Hindu Squats (Baithak),Rate limited,,No hits returned,
+Leg Extension,Rate limited,,No hits returned,
+Lying Leg Curl,Rate limited,,No hits returned,
+Standing Leg Curl,Rate limited,,Search service busy,
+Glute Bridge,Rate limited,Targeted Commons video stills,Search service busy,
+Hip Abduction Machine,Rate limited,,Search service busy,
+Hip Adduction Machine,Rate limited,,Search service busy,
+Standing Calf Raise,Rate limited,,Search service busy,
+Seated Calf Raise,Rate limited,,Search service busy,
+Leg Press Calf Raise,Rate limited,,Search service busy,
+Single-Leg Calf Raise,Rate limited,,Search service busy,
+Tibialis Raise,Rate limited,,Rate limited,
+Landmine Squat,Rate limited,,Rate limited,
+Zercher Squat,Rate limited,,Rate limited,
+Dumbbell Sumo Squat,Rate limited,,Rate limited,
+Wall Sit,Rate limited,,Rate limited,
+Dumbbell Split Squat,Rate limited,,Rate limited,
+Lateral Lunges,Rate limited,,Rate limited,
+Cossack Squats,Rate limited,,Rate limited,
+Dumbbell Step-ups,Rate limited,,Paused after rate limit,Search service busy
+Single-Leg Press,Rate limited,,Paused after rate limit,Search service busy
+Single-Leg Extension,Rate limited,,Paused after rate limit,Search service busy
+Single-Leg Seated Curl,Rate limited,,Paused after rate limit,Search service busy
+Single-Leg Lying Curl,Rate limited,,Paused after rate limit,Search service busy
+Single-Leg Romanian Deadlift,Rate limited,,Paused after rate limit,Search service busy
+Barbell Good Morning,Rate limited,,Paused after rate limit,Search service busy
+Kettlebell Deadlift,Rate limited,Targeted public-domain Commons video,Paused after rate limit,Search service busy
+Nordic Hamstring Curl,Rate limited,,Paused after rate limit,Search service busy
+Stability Ball Leg Curl,Rate limited,,Paused after rate limit,Search service busy
+Sliding Leg Curl,Rate limited,,Paused after rate limit,Search service busy
+Cable Pull-Through,Rate limited,,Paused after rate limit,Search service busy
+Dumbbell Hip Thrust,Rate limited,,Paused after rate limit,No hits returned
+Single-Leg Hip Thrust,Rate limited,,Paused after rate limit,No hits returned
+Single-Leg Glute Bridge,Rate limited,Targeted Commons video stills,Paused after rate limit,No hits returned
+Cable Glute Kickback,Rate limited,,Paused after rate limit,No hits returned
+Standing Cable Hip Abduction,Rate limited,,Paused after rate limit,Search service busy
+Standing Cable Hip Adduction,Rate limited,,Paused after rate limit,Search service busy
+Lateral Band Walk,Rate limited,,Paused after rate limit,Search service busy
+Banded Clamshell,Rate limited,,Paused after rate limit,Search service busy
+Standing Cable Hip Flexion,Rate limited,,Paused after rate limit,Search service busy
+Banded Hip Flexor March,Rate limited,,Paused after rate limit,Search service busy
+Smith Machine Calf Raise,Rate limited,,Paused after rate limit,Search service busy
+Dumbbell Seated Calf Raise,Rate limited,,Paused after rate limit,Search service busy
+Snatch,Rate limited,,Paused after rate limit,Search service busy
+Power Snatch,Rate limited,,Paused after rate limit,Search service busy
+Hang Snatch,Rate limited,,Paused after rate limit,Search service busy
+Power Clean,Rate limited,,Paused after rate limit,Search service busy
+Hang Clean,Rate limited,,Paused after rate limit,No hits returned
+Push Jerk,Rate limited,,Paused after rate limit,No hits returned
+Single-Arm Dumbbell Clean and Jerk,Rate limited,,Paused after rate limit,No hits returned
+Alternating Dumbbell Clean and Jerk,Rate limited,,Paused after rate limit,No hits returned
+Clean Pull,Rate limited,,Paused after rate limit,No hits returned
+Cable Crunch,Rate limited,,Paused after rate limit,No hits returned
+Hanging Leg Raise,Rate limited,Targeted Commons video,Paused after rate limit,No hits returned
+Hanging Knee Raises,Rate limited,Targeted Commons video,Paused after rate limit,No hits returned
+Lying Leg Raises,Rate limited,,Paused after rate limit,No hits returned
+Reverse Crunch,Rate limited,,Paused after rate limit,No hits returned
+Plank,Rate limited,Targeted Commons video stills,Paused after rate limit,No hits returned
+Side Plank,Rate limited,,Paused after rate limit,No hits returned
+L-Sit,Rate limited,,Paused after rate limit,No hits returned
+V-Ups,Rate limited,,Paused after rate limit,No hits returned
+Russian Twists,Rate limited,,Paused after rate limit,No hits returned
+Pallof Press,Rate limited,,Paused after rate limit,No hits returned
+Cable Woodchops,Rate limited,,Paused after rate limit,Search service busy
+Landmine Rotation,Rate limited,,Paused after rate limit,Search service busy
+Medicine Ball Rotational Throw,Rate limited,,Paused after rate limit,Search service busy
+Superman Hold,Rate limited,,Paused after rate limit,Search service busy
+Turkish Get-Up,Rate limited,,Paused after rate limit,Search service busy
+Sit-Up,Rate limited,,Paused after rate limit,Search service busy
+Bicycle Crunch,Rate limited,,Paused after rate limit,Search service busy
+Heel Taps,Rate limited,,Paused after rate limit,Search service busy
+Toe Touch Crunch,Rate limited,,Paused after rate limit,Search service busy
+Dead Bug,Rate limited,,Paused after rate limit,Search service busy
+Bird Dog,Rate limited,Targeted Commons video stills,Paused after rate limit,Search service busy
+Hollow Body Hold,Rate limited,,Paused after rate limit,Search service busy
+Plank Shoulder Taps,Rate limited,,Paused after rate limit,Search service busy
+Ab Wheel Rollout,Rate limited,,Paused after rate limit,Search service busy
+Stability Ball Rollout,Rate limited,,Paused after rate limit,Search service busy
+Stability Ball Knee Tuck,Rate limited,,Paused after rate limit,Search service busy
+Decline Sit-Up,Rate limited,,Paused after rate limit,Search service busy
+Machine Abdominal Crunch,Rate limited,,Paused after rate limit,Search service busy
+Dumbbell Side Bend,Rate limited,,Paused after rate limit,Search service busy
+Captain Chair Knee Raise,Rate limited,,Paused after rate limit,Search service busy
+Cable Low-to-High Woodchop,Rate limited,,Paused after rate limit,No hits returned
+Farmer's Walk,Rate limited,,Paused after rate limit,No hits returned
+Wrist Curl,Rate limited,,Paused after rate limit,No hits returned
+Reverse Wrist Curl,Rate limited,,Paused after rate limit,No hits returned
+Reverse Barbell Curl,Rate limited,,Paused after rate limit,Search service busy
+Plate Pinch Hold,Rate limited,,Paused after rate limit,Search service busy
+Wrist Roller,Rate limited,,Paused after rate limit,Search service busy
+Dumbbell Wrist Curl,Rate limited,,Paused after rate limit,Search service busy
+Reverse Dumbbell Wrist Curl,Rate limited,,Paused after rate limit,Search service busy
+Cable Wrist Curl,Rate limited,,Paused after rate limit,Search service busy
+Reverse Cable Wrist Curl,Rate limited,,Paused after rate limit,Search service busy
+Reverse EZ Bar Curl,Rate limited,,Paused after rate limit,Search service busy
+Reverse Dumbbell Curl,Rate limited,,Paused after rate limit,Search service busy
+Reverse Cable Curl,Rate limited,,Paused after rate limit,Search service busy
+Behind-the-Back Barbell Wrist Curl,Rate limited,,Paused after rate limit,Search service busy
+Hand Gripper Squeeze,Rate limited,,Paused after rate limit,Search service busy
+Banded Finger Extension,Rate limited,,Paused after rate limit,No hits returned
+Suitcase Carry,Rate limited,,Paused after rate limit,No hits returned
+Trap Bar Carry,Rate limited,,Paused after rate limit,No hits returned
+Treadmill Run,Rate limited,,Paused after rate limit,No hits returned
+Outdoor Running,Rate limited,,Paused after rate limit,Search service busy
+Sprint Intervals,Rate limited,,Paused after rate limit,Search service busy
+Cycling,Rate limited,,Paused after rate limit,Search service busy
+Swimming,Rate limited,Sprint Front Crawl Underwater video,Paused after rate limit,Search service busy
+Walking,Rate limited,Targeted Commons fit walking video,Paused after rate limit,Search service busy
+Rowing Machine,Rate limited,,Paused after rate limit,Search service busy
+Battle Ropes,Rate limited,,Paused after rate limit,Search service busy
+Sled Push,Rate limited,,Paused after rate limit,Search service busy
+Sled Pull,Rate limited,,Paused after rate limit,No hits returned
+Burpees,Rate limited,CrossFit Burpee video,Paused after rate limit,No hits returned
+Box Jumps,Rate limited,,Paused after rate limit,No hits returned
+Broad Jumps,Rate limited,,Paused after rate limit,No hits returned
+Tire Flips,Rate limited,,Paused after rate limit,Search service busy
+Medicine Ball Chest Pass,Rate limited,,Paused after rate limit,Search service busy
+Sandbag Shouldering,Rate limited,,Paused after rate limit,Search service busy
+Heavy Bag Punching,Rate limited,,Paused after rate limit,Search service busy
+Shadow Boxing,Rate limited,,Paused after rate limit,No hits returned
+Mountain Climbers,Rate limited,,Paused after rate limit,No hits returned
+Bear Crawls,Rate limited,,Paused after rate limit,No hits returned
+Crab Walks,Rate limited,,Paused after rate limit,No hits returned
+Sprawls,Rate limited,,Paused after rate limit,Search service busy
+Mobility Flow,Rate limited,,Paused after rate limit,Search service busy
+Dynamic Stretching,Rate limited,,Paused after rate limit,Search service busy
+Static Stretching,Rate limited,,Paused after rate limit,Search service busy
+Hip Mobility Drills,Rate limited,,Paused after rate limit,No hits returned
+Shoulder Mobility Drills,Rate limited,,Paused after rate limit,No hits returned
+Thoracic Spine Rotations,Rate limited,,Paused after rate limit,No hits returned
+Yoga Flow,Rate limited,,Paused after rate limit,No hits returned

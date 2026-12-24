@@ -5,7 +5,7 @@ import { prisma, connectDatabase } from "./prisma";
 
 export const initLoaders = async (app: Express): Promise<void> => {
   await connectDatabase();
-  const catalog = await syncExerciseCatalog(prisma);
+  const catalog = await syncExerciseCatalog(prisma, undefined, true);
   console.log(`Exercise catalog ready: ${catalog.total} shared exercises; ${catalog.repaired} classifications repaired.`);
   initExpress(app);
 };

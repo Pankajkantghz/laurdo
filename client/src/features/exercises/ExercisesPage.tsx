@@ -1,12 +1,15 @@
+import { ExerciseGuide, exerciseDisplayName, exerciseMatchScore, type GuidedExercise } from "../../components/common/ExerciseGuide";
+import { Dialog } from "../../components/ui/dialog";
+import { ExerciseGif, MovementPreview, hasExerciseGif } from "../../components/common/ExerciseGif";
 import { SelectMenu } from "../../components/common/SelectMenu";
 import { useEffect, useState } from "react";
-import { Dumbbell, Search } from "lucide-react";
+import { CirclePlay, Search } from "lucide-react";
 import { Card, CardContent } from "../../components/ui/card";
 import { PageHeader } from "../../components/common/PageHeader";
 import { Feedback } from "../../components/common/Feedback";
 import { useApi } from "../../lib/api-context";
 
-type Exercise = { id: string; name: string; description?: string | null; category: string; movementFocus?: string | null; userId?: string | null };
+type Exercise = GuidedExercise & { id: string; description?: string | null; category: string; movementFocus?: string | null; userId?: string | null };
 
 export const ExercisesPage = () => {
   const { api } = useApi();
@@ -14,73 +17,96 @@ export const ExercisesPage = () => {
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState("all");
   const [category, setCategory] = useState("all");
-  const [loading, setLoading] = useState(false);
+  const [difficulty, setDifficulty] = useState("all");
+  const [equipment, setEquipment] = useState("all");
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    const timer = window.setTimeout(async () => {
-      setLoading(true);
-      setError(null);
-      const params = new URLSearchParams();
-      if (query.trim()) params.set("q", query.trim());
-      if (scope !== "all") params.set("scope", scope);
-      if (category !== "all") params.set("category", category);
-      try {
-        const result = await api.request<{ data: Exercise[] }>(
-          `/exercises?${params.toString()}`,
-          { signal: controller.signal },
-        );
-        if (!controller.signal.aborted) setExercises(result.data);
-      } catch (err) {
+    api.request<{ data: Exercise[] }>("/exercises", { signal: controller.signal })
+      .then(result => { if (!controller.signal.aborted) setExercises(result.data); })
+      .catch(err => {
         if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Could not load exercises");
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    }, 250);
-    return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [api, query, scope, category]);
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [api]);
 
-  const visible = exercises;
+  const [preview, setPreview] = useState<Exercise | null>(null);
+  const equipmentTypes = [...new Set(exercises.flatMap(item => item.guide?.equipment ?? []))].sort();
+  const search = query.trim().toLowerCase();
+  const visible = exercises.flatMap(item => {
+    if (scope === "custom" && !item.userId || scope === "global" && item.userId) return [];
+    if (category !== "all" && item.category !== category) return [];
+    if (difficulty !== "all" && item.guide?.difficulty !== difficulty) return [];
+    if (equipment !== "all" && !item.guide?.equipment.includes(equipment)) return [];
+    const guide = item.guide;
+    const score = exerciseMatchScore(item, search);
+    const matchesMetadata = item.description?.toLowerCase().includes(search) ||
+      guide && [...guide.primaryMuscles, ...guide.secondaryMuscles, ...guide.equipment]
+        .some(value => value.toLowerCase().includes(search));
+    return score || matchesMetadata ? [{ item, score }] : [];
+  }).sort((a, b) => b.score - a.score).map(({ item }) => item);
   return <>
-    <PageHeader eyebrow="Movement library" title="Exercises" description="Search and explore movements for your next workout. Add custom exercises directly when building a workout." />
+    <PageHeader eyebrow="Movement library" title="Exercises" description={loading || error ? "" : `${visible.length} of ${exercises.length} exercises`} />
     <Feedback error={error} loading={loading} />
     <Card className="mt-5">
       <CardContent className="p-4 sm:p-5">
-        <div className="grid gap-2 sm:grid-cols-[minmax(200px,1fr)_180px_190px]">
-          <div className="relative">
+        <div className="grid gap-2 grid-cols-2 lg:grid-cols-4">
+          <div className="relative col-span-full">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
             <input
               className="h-12 min-h-12 border-line bg-surface pl-9 max-md:text-base"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search exercises"
+              placeholder="Search exercises, muscles or equipment"
               aria-label="Search exercises"
             />
           </div>
           <SelectMenu hideLabel label="Exercise scope" value={scope} onChange={setScope} options={[{ value: "all", label: "All exercises" }, { value: "global", label: "Shared catalog" }, { value: "custom", label: "My exercises" }]} />
           <SelectMenu hideLabel label="Exercise category" value={category} onChange={setCategory} options={[{ value: "all", label: "All categories" }, ...["CHEST", "BACK", "SHOULDER", "BICEPS", "TRICEPS", "FOREARMS", "ABS", "LEG", "GLUTES", "CARDIO", "FLEXIBILITY", "OTHER"].map(value => ({ value, label: value.toLowerCase().replaceAll("_", " ").replace(/^./, first => first.toUpperCase()) }))]} />
+          <SelectMenu hideLabel label="Difficulty" value={difficulty} onChange={setDifficulty}
+            options={[{ value: "all", label: "All levels" }, ...["Beginner", "Intermediate", "Advanced"].map(value => ({ value, label: value }))]} />
+          <SelectMenu hideLabel label="Equipment" value={equipment} onChange={setEquipment}
+            options={[{ value: "all", label: "All equipment" }, ...equipmentTypes.map(value => ({ value, label: value }))]} />
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((exercise) => (
-            <div key={exercise.id} className="flex min-w-0 gap-3 rounded-2xl border border-black/[.06] bg-white p-4">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-soft text-[#526b18]">
-                <Dumbbell size={16} aria-hidden="true" />
-              </span>
+            <div key={exercise.id} className="group relative flex min-w-0 gap-3 rounded-2xl border border-line bg-surface p-4 transition-shadow has-[button]:hover:shadow-md">
+              <ExerciseGif name={exercise.name} animationUrl={exercise.guide?.animationUrl} />
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm font-semibold">{exercise.name}</div>
-                <div className="mt-1 line-clamp-2 min-h-8 text-[11px] leading-4 text-muted">{exercise.description || "No description provided."}</div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  <span className="bg-[#f3f4ef] text-[#68746c]">{exercise.category.replaceAll("_", " ")}</span>
-                  {exercise.movementFocus && exercise.movementFocus !== "OTHER" && <span className="bg-[#edf4d8] text-[#526b18]">{exercise.movementFocus.replaceAll("_", " ")}</span>}
+                <div className="text-sm leading-snug font-semibold">{exerciseDisplayName(exercise)}</div>
+                <div className="mt-1 line-clamp-2 min-h-8 text-[11px] leading-4 text-muted">{exercise.guide ? exercise.guide.equipment.join(" · ") : exercise.description}</div>
+                <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-semibold tracking-wide [&>span]:rounded-full [&>span]:px-2 [&>span]:py-1">
+                  <span className="bg-soft text-muted">{exercise.category.replaceAll("_", " ")}</span>
+                  {exercise.guide && <span className="bg-accent-soft text-accent">{exercise.guide.difficulty}</span>}
                   {exercise.userId && <span className="bg-[#f9eee2] text-[#9a6334]">Yours</span>}
                 </div>
+                {hasExerciseGif(exercise.name) && (
+                  <button
+                    type="button"
+                    aria-label={`Preview ${exerciseDisplayName(exercise)}`}
+                    aria-haspopup="dialog"
+                    onClick={() => setPreview(exercise)}
+                    className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-moss after:absolute after:inset-0 after:rounded-2xl group-hover:underline focus-visible:after:ring-2"
+                  >
+                    <CirclePlay size={16} aria-hidden="true" /> View movement
+                  </button>
+                )}
               </div>
             </div>
           ))}
         </div>
-      {!visible.length && <div className="py-12 text-center text-sm text-muted">No exercises match this search.</div>}
+      {!loading && !error && !visible.length && <div className="py-12 text-center text-sm text-muted">No exercises match this search.</div>}
     </CardContent></Card>
 
+    {preview && (
+      <Dialog open title={exerciseDisplayName(preview)} className="max-w-md" onOpenChange={() => setPreview(null)}>
+        <MovementPreview name={preview.name} animationUrl={preview.guide?.animationUrl} />
+        <ExerciseGuide guide={preview.guide} />
+        {!preview.guide && preview.description && <p className="mt-2 text-sm leading-relaxed text-muted">{preview.description}</p>}
+      </Dialog>
+    )}
   </>;
 };
