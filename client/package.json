@@ -5,6 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
+    "media:sync": "pnpm --dir ../server run build && node ../server/staging/sync-workout-media.mjs",
+    "media:optimize": "node scripts/optimize-exercise-media.mjs",
+    "media:r2": "node scripts/upload-r2.mjs",
+    "build:pages": "node scripts/check-pages-config.mjs && tsc -b && vite build && node scripts/prepare-pages.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0"
   },
