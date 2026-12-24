@@ -7,7 +7,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const variants = {
-  default: "bg-[#fc4c02] text-white hover:bg-[#d94302]",
+  default: "bg-action text-white hover:bg-action-hover",
   outline: "border border-line bg-surface text-ink hover:bg-soft hover:text-ink",
   ghost: "bg-transparent text-muted hover:bg-soft hover:text-ink",
   danger: "bg-[#c93f4b] text-white",

@@ -9,6 +9,8 @@
   --color-moss: var(--accent);
   --color-paper: var(--canvas);
   --color-accent: var(--accent);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
   --color-accent-soft: var(--accent-soft);
   --color-muted: var(--subtle);
   --color-subtle: var(--subtle);
@@ -23,7 +25,9 @@
   --surface: #fff;
   --soft: #f0f1f4;
   --line: #e2e3e7;
-  --accent: #d94b24;
+  --accent: #c94f26;
+  --action: #c94f26;
+  --action-hover: #ac421f;
   --accent-soft: #fff0e9;
   --fg: #202126;
   --subtle: #656872;
@@ -36,8 +40,10 @@
   --surface: #141413;
   --soft: #242423;
   --line: #3b3b39;
-  --accent: #ff845f;
-  --accent-soft: #332219;
+  --accent: #ee8965;
+  --action: #c94f26;
+  --action-hover: #ad411c;
+  --accent-soft: #302019;
   --fg: #f5f5f4;
   --subtle: #aaa9a6;
   --chart-surface: #141413;
