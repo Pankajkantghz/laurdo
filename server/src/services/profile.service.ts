@@ -1,7 +1,8 @@
 import { prisma } from "../loaders/prisma.js";
+import type { TrainingPreferences } from "../constants/training-preferences.js";
 import type { AvatarId } from "../constants/avatars.js";
 
-type ProfileInput = { nutritionGoal?: string | null; goalDurationDays?: number; name: string; avatarId: AvatarId; heightCm?: number | null; weightKg?: number | null; targetWeightKg?: number | null; age?: number | null; nutritionSex?: string | null; activityLevel?: string | null };
+type ProfileInput = { trainingPreferences?: TrainingPreferences; nutritionGoal?: string | null; goalDurationDays?: number; name: string; avatarId: AvatarId; heightCm?: number | null; weightKg?: number | null; targetWeightKg?: number | null; age?: number | null; nutritionSex?: string | null; activityLevel?: string | null };
 
 const goalDateFromToday = (days: number) => {
   const now = new Date();
@@ -23,11 +24,11 @@ export const updateProfile = (userId: string, input: ProfileInput) => prisma.$tr
       ...(changed ? { goalStartWeightKg: nextTarget ? nextWeight : null, goalStartedAt: nextTarget ? goalDateFromToday(0) : null, weightGoalDate: nextTarget ? goalDateFromToday(duration) : null } : {}),
       ...(!changed && nextTarget && current.goalStartWeightKg === null && nextWeight ? { goalStartWeightKg: nextWeight } : {}),
     },
-    select: { id: true, name: true, email: true, avatarId: true, heightCm: true, weightKg: true, targetWeightKg: true, goalStartWeightKg: true, weightGoalDate: true, goalStartedAt: true, goalDurationDays: true, age: true, nutritionGoal: true, nutritionSex: true, activityLevel: true },
+    select: { preferredLanguage: true, trainingPreferences: true, id: true, name: true, email: true, avatarId: true, heightCm: true, weightKg: true, targetWeightKg: true, goalStartWeightKg: true, weightGoalDate: true, goalStartedAt: true, goalDurationDays: true, age: true, nutritionGoal: true, nutritionSex: true, activityLevel: true },
   });
 });
 
 export const getProfile = (userId: string) => prisma.user.findUniqueOrThrow({
   where: { id: userId },
-  select: { id: true, name: true, email: true, avatarId: true, heightCm: true, weightKg: true, targetWeightKg: true, goalStartWeightKg: true, weightGoalDate: true, goalStartedAt: true, goalDurationDays: true, age: true, nutritionGoal: true, nutritionSex: true, activityLevel: true },
+  select: { preferredLanguage: true, trainingPreferences: true, id: true, name: true, email: true, avatarId: true, heightCm: true, weightKg: true, targetWeightKg: true, goalStartWeightKg: true, weightGoalDate: true, goalStartedAt: true, goalDurationDays: true, age: true, nutritionGoal: true, nutritionSex: true, activityLevel: true },
 });

@@ -55,6 +55,8 @@ export const registerUser = async (input: {
       nutritionGoal: true, nutritionSex: true,
       activityLevel: true,
       createdAt: true,
+      trainingPreferences: true,
+      preferredLanguage: true,
     },
   });
 
@@ -94,6 +96,8 @@ export const loginUser = async (input: { email: string; password: string }) => {
       nutritionGoal: user.nutritionGoal, nutritionSex: user.nutritionSex,
       activityLevel: user.activityLevel,
       createdAt: user.createdAt,
+      trainingPreferences: user.trainingPreferences,
+      preferredLanguage: user.preferredLanguage,
     },
     token,
   };
@@ -133,6 +137,7 @@ export const authenticateToken = async (token: string) => {
       email: true,
       name: true,
       createdAt: true,
+      trainingPreferences: true,
     },
   });
 
