@@ -8,7 +8,7 @@
     "build": "tsc",
     "start": "node dist/app.js",
     "docker:publish": "docker build --platform linux/amd64 -t pankajlabs/laurdo-server:v2 . && docker push pankajlabs/laurdo-server:v2",
-    "test": "vitest run",
+    "test": "vitest run tests",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
     "postinstall": "prisma skills sync || exit 0"
