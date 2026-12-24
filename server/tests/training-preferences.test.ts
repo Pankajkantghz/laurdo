@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { trainingPreferencesSchema } from "../src/constants/training-preferences";
-import { recommendedPrograms, type TrainingPreferences } from "../../client/src/features/workouts/program-recommendations";
-import { starterPrograms } from "../../client/src/features/workouts/starter-programs";
+import { recommendedPrograms, type TrainingPreferences } from "../../client/src/features/workouts/programs/program-recommendations";
+import { starterPrograms } from "../../client/src/features/workouts/programs/starter-programs";
 import { catalogExercise } from "../src/constants/exercise-catalog";
 
 describe("training preferences", () => {
