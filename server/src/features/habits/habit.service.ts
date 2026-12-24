@@ -1,6 +1,6 @@
-import { HabitFrequency } from "../generated/prisma/client.js";
-import { prisma } from "../loaders/prisma.js";
-import { dateKeyToUtcDate, utcDateKey } from "../utils/date.js";
+import { HabitFrequency } from "../../generated/prisma/client.js";
+import { prisma } from "../../loaders/prisma.js";
+import { dateKeyToUtcDate, utcDateKey } from "../../utils/date.js";
 
 const isHabitScheduled = (
   frequency: HabitFrequency,
