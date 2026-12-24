@@ -1,6 +1,6 @@
-import { prisma } from "../loaders/prisma.js";
-import { utcDateKey } from "../utils/date.js";
-import { WorkoutError } from "../features/workouts/workout-error.js";
+import { prisma } from "../../loaders/prisma.js";
+import { utcDateKey } from "../../utils/date.js";
+import { WorkoutError } from "../workouts/workout-error.js";
 
 type RunInput = { distanceKm: number; durationSeconds: number; caloriesBurned?: number | null; ranAt?: Date };
 const validateRunDate = (date: Date) => {

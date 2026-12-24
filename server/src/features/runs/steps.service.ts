@@ -1,5 +1,5 @@
-import { prisma } from "../loaders/prisma.js";
-import { dateKeyToUtcDate } from "../utils/date.js";
+import { prisma } from "../../loaders/prisma.js";
+import { dateKeyToUtcDate } from "../../utils/date.js";
 
 export const getDailySteps = async (userId: string, dateKey: string) => {
   const [record, user] = await Promise.all([

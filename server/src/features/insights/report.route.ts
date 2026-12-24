@@ -1,4 +1,4 @@
-import { getDailySteps, updateDailySteps, getStepHistory } from "../../services/steps.service";
+import { getDailySteps, updateDailySteps, getStepHistory } from "../runs/steps.service";
 import { NextFunction, Request, Response, Router } from "express";
 import { z } from "zod";
 
