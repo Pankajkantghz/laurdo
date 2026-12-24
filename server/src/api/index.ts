@@ -3,7 +3,7 @@ import { Router } from "express";
 import auth from "../features/auth/auth.route";
 import exercises from "../features/exercises/exercise.route";
 import workouts from "../features/workouts/workout.route";
-import reports from "./routes/report.route";
+import reports from "../features/insights/report.route";
 import habits from "./routes/habit.route";
 import runs from "./routes/run.route";
 

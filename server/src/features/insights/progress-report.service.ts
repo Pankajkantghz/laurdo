@@ -1,5 +1,5 @@
-import { prisma } from "../loaders/prisma.js";
-import { addDaysToDateKey, dateKeyToUtcDate } from "../utils/date.js";
+import { prisma } from "../../loaders/prisma.js";
+import { addDaysToDateKey, dateKeyToUtcDate } from "../../utils/date.js";
 import { buildHabitAnalytics } from "./reports/habit-analytics.js";
 import { buildNutritionAnalytics } from "./reports/nutrition-analytics.js";
 import { buildRunningAnalytics } from "./reports/running-analytics.js";

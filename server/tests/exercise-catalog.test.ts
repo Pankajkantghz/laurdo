@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GLOBAL_EXERCISES, catalogExercise } from "../src/constants/exercise-catalog";
-import { buildWorkoutAnalytics } from "../src/services/reports/workout-analytics";
+import { buildWorkoutAnalytics } from "../src/features/insights/reports/workout-analytics";
 
 describe("exercise classification and progress", () => {
   it("classifies known biceps, triceps and glutes independently", () => {

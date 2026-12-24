@@ -3,7 +3,7 @@ import {
   dateKeyToUtcDate,
   getDateKeyRange,
   utcDateKey,
-} from "../../utils/date.js";
+} from "../../../utils/date.js";
 
 type HabitRow = {
   id: string; name: string; createdAt: Date; isActive: boolean;
