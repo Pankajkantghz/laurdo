@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
-import { syncExerciseCatalog } from "../src/services/exercise-catalog.service";
+import { syncExerciseCatalog } from "../src/features/exercises/exercise-catalog.service";
 import { GLOBAL_EXERCISES, catalogExercise } from "../src/constants/exercise-catalog";
 
 const url = process.env.LOCAL_CATALOG_TEST_DATABASE_URL;
