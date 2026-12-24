@@ -19,14 +19,18 @@ export interface WorkoutExerciseInput {
   exerciseId: string;
   sets: number;
   reps: number;
+  measurementType?: "REPS" | "TIME";
   weight?: number | null;
   isBodyweight?: boolean;
+  setEntries?: { reps: number; weight?: number | null; isBodyweight?: boolean; isCompleted?: boolean }[];
   restSeconds?: number | null;
+  notes?: string | null;
   sortOrder?: number;
 }
 
 export interface CreateWorkoutInput {
   status?: "PENDING" | "COMPLETED" | "CANCELLED";
+  wasScheduled?: boolean;
   userId: string;
   title: string;
   scheduledAt: Date;
@@ -41,6 +45,7 @@ export interface UpdateWorkoutInput {
   title?: string;
   scheduledAt?: Date;
   status?: "PENDING" | "COMPLETED" | "CANCELLED";
+  wasScheduled?: boolean;
   activityType?: "GYM" | "RUN" | "CYCLING" | "WALK" | "SWIMMING" | "HIKING" | "ROWING" | "YOGA" | "OTHER";
   distanceKm?: number | null;
   durationSeconds?: number | null;
@@ -74,17 +79,30 @@ const resolveWorkoutExercises = async (
     catalogExercises.map((exercise) => [exercise.id, exercise.name]),
   );
 
-  return exercises.map((exercise, index) => ({
-    exerciseId: exercise.exerciseId,
-    exerciseName: namesById.get(exercise.exerciseId)!,
-    sets: exercise.sets,
-    reps: exercise.reps,
-    weight: exercise.isBodyweight || !exercise.weight ? null : exercise.weight,
-    isBodyweight: exercise.isBodyweight ?? false,
-    restSeconds: exercise.restSeconds,
-    sortOrder: exercise.sortOrder ?? index,
-    isCompleted: exercise.isCompleted ?? false,
-  }));
+  return exercises.map((exercise, index) => {
+    const setEntries = exercise.setEntries?.map(set => ({
+      reps: set.reps,
+      weight: !set.weight ? null : set.weight,
+      isBodyweight: set.isBodyweight ?? false,
+      isCompleted: set.isCompleted ?? false,
+    }));
+    const workingSets = setEntries?.length ? setEntries : undefined;
+    const weights = workingSets?.filter(set => set.weight != null).map(set => set.weight!) ?? [];
+    return {
+      exerciseId: exercise.exerciseId,
+      exerciseName: namesById.get(exercise.exerciseId)!,
+      sets: workingSets?.length ?? exercise.sets,
+      reps: workingSets?.length ? Math.round(workingSets.reduce((sum, set) => sum + set.reps, 0) / workingSets.length) : exercise.reps,
+      measurementType: exercise.measurementType ?? "REPS",
+      weight: workingSets?.length ? weights.length ? Math.max(...weights) : null : !exercise.weight ? null : exercise.weight,
+      isBodyweight: workingSets?.length ? workingSets.every(set => set.isBodyweight) : exercise.isBodyweight ?? false,
+      ...(workingSets ? { setEntries: workingSets } : {}),
+      restSeconds: exercise.restSeconds,
+      notes: exercise.notes?.trim() || null,
+      sortOrder: exercise.sortOrder ?? index,
+      isCompleted: workingSets?.length ? workingSets.every(set => set.isCompleted) : exercise.isCompleted ?? false,
+    };
+  });
 };
 
 const workoutDetails = {
@@ -105,6 +123,7 @@ export const createWorkout = async (input: CreateWorkoutInput) => {
       userId: input.userId,
       title: input.title,
       status: input.status,
+      wasScheduled: input.wasScheduled ?? false,
       scheduledAt: input.scheduledAt,
       activityType: input.activityType,
       distanceKm: input.distanceKm,
@@ -158,6 +177,7 @@ export const updateWorkoutForUser = async (
       title: input.title,
       scheduledAt: input.scheduledAt,
       status: input.status,
+      wasScheduled: input.wasScheduled,
       activityType: input.activityType,
       distanceKm: input.distanceKm,
       durationSeconds: input.durationSeconds,
