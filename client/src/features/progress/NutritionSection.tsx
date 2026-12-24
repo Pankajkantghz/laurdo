@@ -1,3 +1,4 @@
+import { useLanguage } from "../../lib/language";
 import { Save, NotebookPen, Droplets } from "lucide-react";
 import { DailyNutritionHistory } from "./DailyNutritionHistory";
 import { type FormEvent } from "react";
@@ -22,6 +23,7 @@ type Props = {
 };
 
 export const NutritionSection = ({ intake, history, date, draft, loading, updateField, save, selectDate }: Props) => {
+  const { t } = useLanguage();
   const changed = nutrientFields.some(({ key }) => Number(draft[key] || 0) !== intake[key]);
   const addWater = (amount: number) => updateField("waterMl", String(Number(draft.waterMl || 0) + amount));
   return <div className="grid min-w-0 gap-5">
@@ -31,24 +33,24 @@ export const NutritionSection = ({ intake, history, date, draft, loading, update
         <Card className="h-full min-h-0 rounded-[14px] shadow-none">
           <CardHeader className="px-6 pt-6 pb-4.5 max-md:px-5 max-md:pt-5 max-md:pb-4">
             <div className="flex items-center justify-between gap-4">
-              <CardTitle><span className="inline-flex items-center gap-2"><NotebookPen size={16} aria-hidden="true" />Daily log</span></CardTitle>
-              <Field className="w-35 flex-none [&>label]:sr-only [&>input]:h-9 [&>input]:min-h-9 [&>input]:rounded-lg [&>input]:py-1.5 [&>input]:text-[11px]" label="Daily log date" aria-label="Choose the date for this nutrition log" type="date" value={date} onChange={event => { if (event.target.value) selectDate(event.target.value); }} />
+              <CardTitle><span className="inline-flex items-center gap-2"><NotebookPen size={16} aria-hidden="true" />{t('Daily log')}</span></CardTitle>
+              <Field className="w-35 flex-none [&>label]:sr-only [&>input]:h-9 [&>input]:min-h-9 [&>input]:rounded-lg [&>input]:py-1.5 [&>input]:text-[11px]" label={t("Daily log date")} aria-label={t("Choose the date for this nutrition log")} type="date" value={date} onChange={event => { if (event.target.value) selectDate(event.target.value); }} />
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-muted">Enter your totals for the day. Update them anytime.</p>
+            <p className="mt-2 text-xs leading-relaxed text-muted">{t('Enter your totals for the day. Update them anytime.')}</p>
           </CardHeader>
           <CardContent className="flex-1 px-6 pt-0 pb-6 max-md:px-5 max-md:pb-5">
             <form className="h-full" onSubmit={save}>
               <fieldset className="flex h-full min-h-0 flex-col" disabled={loading}>
                 <div className="grid min-w-0 grid-cols-3 gap-x-3 gap-y-4.5 max-md:grid-cols-2 max-md:gap-4">
-                  {nutrientFields.map((item) => <Field key={item.key} className="w-full min-w-0 flex-none [&>label]:text-[10px] [&>input]:box-border [&>input]:h-10.5 [&>input]:min-h-10.5 [&>input]:w-full [&>input]:min-w-0 [&>input]:max-w-full [&>input]:rounded-lg [&>input]:border-line [&>input]:bg-soft [&>input]:px-2.5 [&>input]:text-sm focus-within:[&>input]:bg-surface max-md:[&>input]:h-11 max-md:[&>input]:min-h-11 max-md:[&>input]:text-base" label={`${item.label} (${item.unit})`} type="number" inputMode="decimal" min="0" step={item.step} value={draft[item.key] ?? "0"} onChange={(event) => updateField(item.key, event.target.value)} />)}
+                  {nutrientFields.map((item) => <Field key={item.key} className="w-full min-w-0 flex-none [&>label]:text-[10px] [&>input]:box-border [&>input]:h-10.5 [&>input]:min-h-10.5 [&>input]:w-full [&>input]:min-w-0 [&>input]:max-w-full [&>input]:rounded-lg [&>input]:border-line [&>input]:bg-soft [&>input]:px-2.5 [&>input]:text-sm focus-within:[&>input]:bg-surface max-md:[&>input]:h-11 max-md:[&>input]:min-h-11 max-md:[&>input]:text-base" label={`${t(item.label)} (${item.unit})`} type="number" inputMode="decimal" min="0" step={item.step} value={draft[item.key] ?? "0"} onChange={(event) => updateField(item.key, event.target.value)} />)}
                 </div>
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line py-4">
-                  <span className="inline-flex items-center gap-2 text-[11px] text-muted"><Droplets size={15} aria-hidden="true" />Add water</span>
+                  <span className="inline-flex items-center gap-2 text-[11px] text-muted"><Droplets size={15} aria-hidden="true" />{t('Add water')}</span>
                   <div className="flex flex-wrap gap-2">{[250, 500, 750].map((amount) => <button className="min-h-9 rounded-md border border-line bg-transparent px-2.5 py-1.5 text-[11px] text-muted hover:bg-soft hover:text-ink" key={amount} type="button" onClick={() => addWater(amount)}>+{amount} ml</button>)}</div>
                 </div>
                 <div className="flex items-center justify-between gap-4 border-t border-line pt-5" data-changed={changed}>
-                  <span className="text-[10px] text-muted" role="status">{changed ? "Unsaved changes" : "Up to date"}</span>
-                  <Button className="min-h-10 px-4.5 text-xs" type="submit" disabled={loading || !changed}><Save size={15} aria-hidden="true" />{loading ? "Saving…" : "Save changes"}</Button>
+                  <span className="text-[10px] text-muted" role="status">{changed ? t("Unsaved changes") : t("Up to date")}</span>
+                  <Button className="min-h-10 px-4.5 text-xs" type="submit" disabled={loading || !changed}><Save size={15} aria-hidden="true" />{loading ? t("Saving…") : t("Save changes")}</Button>
                 </div>
               </fieldset>
             </form>

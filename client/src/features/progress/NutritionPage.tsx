@@ -1,3 +1,4 @@
+import { useLanguage } from "../../lib/language";
 import { useReportDate } from "../../lib/date-context";
 import { notify } from "../../lib/notifications";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
@@ -7,6 +8,7 @@ import { useApi } from "../../lib/api-context";
 
 type NutritionReport = { dailyNutrition: Nutrition; nutritionHistory: { from: string; to: string; days: number; totals: Record<string, number>; averages: Record<string, number>; entries: Nutrition[] } };
 export const NutritionPage = () => {
+  const { t } = useLanguage();
   const { api } = useApi();
   const [, setDirty] = useState(false);
   const [date, setDate] = useReportDate();
@@ -39,7 +41,7 @@ export const NutritionPage = () => {
   };
   return <main className="grid min-w-0 gap-6">
     <header className="mb-0">
-      <div><h1 className="text-[30px] font-bold leading-[1.2] tracking-[-.045em]">Nutrition</h1><p className="mt-2 text-[13px] text-muted">Your daily intake and targets, at a glance.</p></div>
+      <div><h1 className="text-[30px] font-bold leading-[1.2] tracking-[-.045em]">{t('Nutrition')}</h1><p className="mt-2 text-[13px] text-muted">{t('Your daily intake and targets, at a glance.')}</p></div>
     </header>
     <Feedback error={error} loading={loading} />
     {report && <NutritionSection intake={report.dailyNutrition} history={report.nutritionHistory} date={date} draft={draft} loading={loading} updateField={(key, value) => { setDirty(true); setDraft(current => ({ ...current, [key]: value })); }} save={save} selectDate={selectDate} />}
