@@ -1,13 +1,13 @@
-import { getDailySteps, updateDailySteps, getStepHistory } from "../../services/steps.service";
+import { getDailySteps, updateDailySteps, getStepHistory } from "../runs/steps.service";
 import { NextFunction, Request, Response, Router } from "express";
 import { z } from "zod";
 
-import { isAuth } from "../middlewares/isAuth";
-import { getProgressReport } from "../../services/progress-report.service";
-import { getNutritionHistory, updateDailyNutrition } from "../../services/nutrition.service";
+import { isAuth } from "../../api/middlewares/isAuth";
+import { getProgressReport } from "./progress-report.service";
+import { getNutritionHistory, updateDailyNutrition } from "../nutrition/nutrition.service";
 import { dateKeyInTimeZone } from "../../utils/date.js";
-import { dateSchema } from "../schemas/date.schema.js";
-import { getAuthenticatedUserId } from "../utils/request.js";
+import { dateSchema } from "../../api/schemas/date.schema.js";
+import { getAuthenticatedUserId } from "../../api/utils/request.js";
 
 const nutritionSchema = z
   .object({
@@ -36,6 +36,7 @@ const getDate = (value: unknown, res: Response, timeZone?: string): string | nul
   return parsed.data;
 };
 
+/** The report endpoint combines feature data for a selected date range. Analytics helpers calculate each activity summary separately. */
 export default (app: Router) => {
   const route = Router();
   app.use("/reports", route);
