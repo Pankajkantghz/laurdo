@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { initExpress } from "./express";
-import { syncExerciseCatalog } from "../services/exercise-catalog.service.js";
+import { syncExerciseCatalog } from "../features/exercises/exercise-catalog.service.js";
 import { prisma, connectDatabase } from "./prisma";
 
 export const initLoaders = async (app: Express): Promise<void> => {
