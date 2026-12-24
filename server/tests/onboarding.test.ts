@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CM_PER_INCH, KG_PER_LB, convertMeasurement, metricMeasurement, validOptionalNumber } from "../../client/src/features/auth/onboarding-values";
 import { trainingPreferencesSchema } from "../src/constants/training-preferences";
-import { recommendedPrograms } from "../../client/src/features/workouts/program-recommendations";
+import { recommendedPrograms } from "../../client/src/features/workouts/programs/program-recommendations";
 
 describe("first-time setup", () => {
   it("converts measurements for entry and stores metric values", () => {
