@@ -1,19 +1,19 @@
-import { exerciseWeightLabel } from "../../lib/exercise-weight";
-import { notify } from "../../lib/notifications";
+import { exerciseWeightLabel } from "../../../lib/exercise-weight";
+import { notify } from "../../../lib/notifications";
 import { useState } from "react";
 import { Bookmark, CalendarPlus, ChevronDown, Play, Plus, Trash2 } from "lucide-react";
-import { useApi } from "../../lib/api-context";
+import { useApi } from "../../../lib/api-context";
 import { useWorkoutTemplates } from "./useWorkoutTemplates";
-import { Button } from "../../components/ui/button";
-import { Card, CardContent } from "../../components/ui/card";
+import { Button } from "../../../components/ui/button";
+import { Card, CardContent } from "../../../components/ui/card";
 import { RoutineEditor } from "./RoutineEditor";
-import { Feedback } from "../../components/common/Feedback";
+import { Feedback } from "../../../components/common/Feedback";
 import {
   type WorkoutInput,
   type ExerciseOption,
-} from "./WorkoutForm";
-import { activityLabel, type ActivityType } from "../../lib/activity-types";
-import type { Workout } from "./WorkoutsPage";
+} from "../WorkoutForm";
+import { activityLabel, type ActivityType } from "../../../lib/activity-types";
+import type { Workout } from "../WorkoutsPage";
 
 export type WorkoutTemplate = {
   activityType?: ActivityType;

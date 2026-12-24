@@ -3,7 +3,7 @@ import { ZodError, z } from "zod";
 import { config } from "../config";
 import createApiRouter from "../api";
 import { cors } from "../api/middlewares/cors";
-import { WorkoutError } from "../services/workout-error.js";
+import { WorkoutError } from "../features/workouts/workout-error.js";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import { csrfProtection, issueCsrf } from "../api/middlewares/session";

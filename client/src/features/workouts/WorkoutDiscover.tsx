@@ -7,9 +7,9 @@ import { Button } from "../../components/ui/button";
 import { Dialog } from "../../components/ui/dialog";
 import { estimatedWorkoutMinutes, formatWorkoutTime } from "./workout-duration";
 import type { ExerciseOption, WorkoutInput, WorkoutMeasurementType } from "./WorkoutForm";
-import type { WorkoutTemplate } from "./SavedWorkouts";
-import { useWorkoutTemplates } from "./useWorkoutTemplates";
-import { WarmupGuide } from "./WarmupGuide";
+import type { WorkoutTemplate } from "./routines/SavedWorkouts";
+import { useWorkoutTemplates } from "./routines/useWorkoutTemplates";
+import { WarmupGuide } from "./programs/WarmupGuide";
 
 export type QuickWorkoutSplit = {
   id: string;

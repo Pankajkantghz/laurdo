@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react";
 import { Check, ChevronRight, Play } from "lucide-react";
-import { Dialog } from "../../components/ui/dialog";
-import { Button } from "../../components/ui/button";
-import { SelectField } from "../../components/common/Field";
-import { ExerciseGif } from "../exercises/ExerciseGif";
-import { exerciseDisplayName } from "../exercises/ExerciseGuide";
-import { ExerciseDetailsDialog } from "./ExerciseDetailsDialog";
+import { Dialog } from "../../../components/ui/dialog";
+import { Button } from "../../../components/ui/button";
+import { SelectField } from "../../../components/common/Field";
+import { ExerciseGif } from "../../exercises/ExerciseGif";
+import { exerciseDisplayName } from "../../exercises/ExerciseGuide";
+import { ExerciseDetailsDialog } from "../ExerciseDetailsDialog";
 import { programCatalog } from "./program-day";
-import type { ExerciseOption, WorkoutInput } from "./WorkoutForm";
-import type { WorkoutTemplate } from "./SavedWorkouts";
+import type { ExerciseOption, WorkoutInput } from "../WorkoutForm";
+import type { WorkoutTemplate } from "../routines/SavedWorkouts";
 
 type Target = "full" | "upper" | "lower";
 type Drill = { name: string; target: number; timed?: boolean; bodyweight?: boolean };

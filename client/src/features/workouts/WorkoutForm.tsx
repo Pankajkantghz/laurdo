@@ -16,7 +16,7 @@ import { CountControl } from "./CountControl";
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { ExerciseDetailsDialog } from "./ExerciseDetailsDialog";
 import { SetTimer } from "./SetTimer";
-import { programExamples } from "./program-day";
+import { programExamples } from "./programs/program-day";
 import { defaultRestSeconds } from "./workout-duration";
 
 export type ExerciseOption = GuidedExercise & { id: string; category?: string; movementFocus?: string | null };

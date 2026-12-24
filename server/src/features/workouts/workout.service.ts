@@ -1,4 +1,4 @@
-import { prisma } from "../loaders/prisma";
+import { prisma } from "../../loaders/prisma";
 import { WorkoutError } from "./workout-error.js";
 
 const validateCompletionDate = (status: string | undefined, scheduledAt: Date) => {

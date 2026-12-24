@@ -2,7 +2,7 @@ import admin from "./routes/admin.route";
 import { Router } from "express";
 import auth from "../features/auth/auth.route";
 import exercises from "../features/exercises/exercise.route";
-import workouts from "./routes/workout.route";
+import workouts from "../features/workouts/workout.route";
 import reports from "./routes/report.route";
 import habits from "./routes/habit.route";
 import runs from "./routes/run.route";

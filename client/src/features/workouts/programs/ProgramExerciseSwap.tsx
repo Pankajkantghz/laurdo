@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { Dialog } from "../../components/ui/dialog";
-import { ExerciseGif } from "../exercises/ExerciseGif";
-import { exerciseDisplayName, exerciseMatchScore } from "../exercises/ExerciseGuide";
-import type { ExerciseOption } from "./WorkoutForm";
+import { Dialog } from "../../../components/ui/dialog";
+import { ExerciseGif } from "../../exercises/ExerciseGif";
+import { exerciseDisplayName, exerciseMatchScore } from "../../exercises/ExerciseGuide";
+import type { ExerciseOption } from "../WorkoutForm";
 
 const categoryLabel = (value: string) => ({ CHEST: "Chest", BACK: "Back", SHOULDER: "Shoulders", BICEPS: "Biceps", TRICEPS: "Triceps", FOREARMS: "Forearms", ABS: "Abs", LEG: "Legs", GLUTES: "Glutes", OTHER: "Other" }[value] ?? value.toLowerCase().replaceAll("_", " "));
 export const ProgramExerciseSwap = ({ original, originalExercise, currentId, exercises, onSelect, onClose }: { original: string; originalExercise?: ExerciseOption; currentId?: string; exercises: ExerciseOption[]; onSelect: (exercise: ExerciseOption) => void; onClose: () => void }) => {

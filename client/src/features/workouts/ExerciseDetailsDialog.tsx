@@ -4,7 +4,7 @@ import { ExerciseGuide, exerciseDisplayName } from "../exercises/ExerciseGuide";
 import { MovementPreview } from "../exercises/ExerciseGif";
 import { Dialog } from "../../components/ui/dialog";
 import type { ExerciseOption } from "./WorkoutForm";
-import { programExamples } from "./program-day";
+import { programExamples } from "./programs/program-day";
 
 function Demonstration({ exercise }: { exercise: ExerciseOption }) {
   const { t } = useLanguage();

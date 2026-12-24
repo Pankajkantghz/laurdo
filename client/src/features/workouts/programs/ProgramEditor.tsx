@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Bookmark, ChevronDown, ChevronRight, MoreVertical, Plus, Trash2 } from "lucide-react";
-import { Feedback } from "../../components/common/Feedback";
-import { Field, TextField } from "../../components/common/Field";
-import { Dialog } from "../../components/ui/dialog";
-import { Button } from "../../components/ui/button";
-import { activityLabel, type ActivityType } from "../../lib/activity-types";
-import { useApi } from "../../lib/api-context";
-import { notify } from "../../lib/notifications";
-import { WorkoutForm, type ExerciseOption } from "./WorkoutForm";
+import { Feedback } from "../../../components/common/Feedback";
+import { Field, TextField } from "../../../components/common/Field";
+import { Dialog } from "../../../components/ui/dialog";
+import { Button } from "../../../components/ui/button";
+import { activityLabel, type ActivityType } from "../../../lib/activity-types";
+import { useApi } from "../../../lib/api-context";
+import { notify } from "../../../lib/notifications";
+import { WorkoutForm, type ExerciseOption } from "../WorkoutForm";
 import type { TrainingDay } from "./program-day";
-import { useWorkoutTemplates } from "./useWorkoutTemplates";
+import { useWorkoutTemplates } from "../routines/useWorkoutTemplates";
 
 export type PersonalProgram = { id: string; title: string; description: string; days: TrainingDay[] };
 export const dayLimit = 14;
