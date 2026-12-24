@@ -1,10 +1,10 @@
 import { useLanguage } from "../../lib/language";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, FileText, Share2 } from "lucide-react";
-import { Dialog } from "../ui/dialog";
-import { Button } from "../ui/button";
-import { Textarea } from "../ui/input";
-import { ActivityTypeIcon } from "./ActivityTypeIcon";
+import { Dialog } from "../../components/ui/dialog";
+import { Button } from "../../components/ui/button";
+import { Textarea } from "../../components/ui/input";
+import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { drawStory, drawStyleSample, isLandscapeStory, storyAssets, storyData, storyStyles, type ShareableActivity, type StoryStyle } from "./activity-story";
 
 type ShareContent = { activity: ShareableActivity; text: string };
@@ -228,6 +228,7 @@ function StoryEditor({ activity, text }: ShareContent) {
   );
 }
 
+/** The dialog owns export actions. The story module renders the image designs used by the dialog. */
 export function ShareActivity({ activity, text, disabled = false, iconOnly = false, showIcon = true, buttonClassName }: ShareProps) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
