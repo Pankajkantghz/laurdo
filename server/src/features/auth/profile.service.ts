@@ -1,6 +1,6 @@
-import { prisma } from "../loaders/prisma.js";
-import type { TrainingPreferences } from "../constants/training-preferences.js";
-import type { AvatarId } from "../constants/avatars.js";
+import { prisma } from "../../loaders/prisma.js";
+import type { TrainingPreferences } from "../../constants/training-preferences.js";
+import type { AvatarId } from "../../constants/avatars.js";
 
 type ProfileInput = { trainingPreferences?: TrainingPreferences; nutritionGoal?: string | null; goalDurationDays?: number; name: string; avatarId: AvatarId; heightCm?: number | null; weightKg?: number | null; targetWeightKg?: number | null; age?: number | null; nutritionSex?: string | null; activityLevel?: string | null };
 

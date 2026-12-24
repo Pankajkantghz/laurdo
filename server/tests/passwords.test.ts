@@ -6,7 +6,7 @@ const db = vi.hoisted(() => ({ user: { findUnique: vi.fn(), create: vi.fn(), upd
 vi.mock("../src/loaders/prisma.js", () => ({ prisma: db }));
 process.env.DATABASE_URL = "postgresql://test:test@localhost:5432/test";
 process.env.JWT_SECRET = "test-only-secret-not-used-for-real-accounts";
-const { loginUser, registerUser } = await import("../src/services/auth.service");
+const { loginUser, registerUser } = await import("../src/features/auth/auth.service");
 
 beforeEach(() => vi.clearAllMocks());
 describe("password hashing", () => {

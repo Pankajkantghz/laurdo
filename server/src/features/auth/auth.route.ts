@@ -3,18 +3,18 @@ import { z } from "zod";
 import { prisma } from "../../loaders/prisma.js";
 import { trainingPreferencesSchema } from "../../constants/training-preferences.js";
 
-import { validate } from "../middlewares/validate";
+import { validate } from "../../api/middlewares/validate";
 import {
   loginUser,
   logoutToken,
   registerUser,
-} from "../../services/auth.service";
-import { isAuth } from "../middlewares/isAuth";
+} from "./auth.service";
+import { isAuth } from "../../api/middlewares/isAuth";
 import { AVATAR_IDS } from "../../constants/avatars";
 import { handleAuthError } from "../../utils/handleAuthError";
-import { calculateNutrition } from "../../features/nutrition/nutrition-calculation.service.js";
-import { updateProfile, getProfile } from "../../services/profile.service.js";
-import { clearSessionCookie, setSessionCookie } from "../middlewares/session";
+import { calculateNutrition } from "../nutrition/nutrition-calculation.service.js";
+import { updateProfile, getProfile } from "./profile.service.js";
+import { clearSessionCookie, setSessionCookie } from "../../api/middlewares/session";
 
 const registerSchema = z.object({
   email: z.email().max(254),
@@ -38,6 +38,7 @@ const loginSchema = z.object({
 const route = Router();
 export const authRouter = route;
 
+/** Account routes handle session creation and profile preferences. Session and CSRF protection remain in the API middleware. */
 export default (app: Router) => {
   app.use("/auth", route);
   route.get("/me", isAuth, async (req, res, next) => {

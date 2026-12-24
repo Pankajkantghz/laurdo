@@ -3,7 +3,7 @@ import { z } from "zod";
 import { isAuth } from "../middlewares/isAuth";
 import { prisma } from "../../loaders/prisma";
 import { adminAnalytics, adminActivityHistory, isAdminUser, recordActiveDay } from "../../services/admin.service";
-import { authenticateToken } from "../../services/auth.service";
+import { authenticateToken } from "../../features/auth/auth.service";
 import { sessionToken } from "../middlewares/session";
 
 const text = z.string().trim().min(1).max(200);

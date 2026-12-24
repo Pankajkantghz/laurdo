@@ -1,6 +1,6 @@
-import { config } from "../config";
-import type { AvatarId } from "../constants/avatars";
-import { prisma } from "../loaders/prisma.js";
+import { config } from "../../config/index";
+import type { AvatarId } from "../../constants/avatars";
+import { prisma } from "../../loaders/prisma.js";
 import bcrypt from "bcryptjs";
 import argon2 from "argon2";
 import jwt, { JwtPayload, SignOptions } from "jsonwebtoken";
