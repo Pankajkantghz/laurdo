@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarPlus, ChevronDown, Layers3, Pencil, Play, Plus, Trash2 } from "lucide-react";
-import { useApi } from "../../lib/api-context";
-import { useDataRevision } from "../../lib/data-sync";
-import { notify } from "../../lib/notifications";
-import { Button } from "../../components/ui/button";
-import { Dialog } from "../../components/ui/dialog";
-import { Feedback } from "../../components/common/Feedback";
-import { ExerciseGif } from "../../components/common/ExerciseGif";
-import { exerciseDisplayName } from "../../components/common/ExerciseGuide";
-import { activityLabel, type ActivityType } from "../../lib/activity-types";
-import { ExerciseDetailsDialog } from "./ExerciseDetailsDialog";
+import { useApi } from "../../../lib/api-context";
+import { useDataRevision } from "../../../lib/data-sync";
+import { notify } from "../../../lib/notifications";
+import { Button } from "../../../components/ui/button";
+import { Dialog } from "../../../components/ui/dialog";
+import { Feedback } from "../../../components/common/Feedback";
+import { ExerciseGif } from "../../exercises/ExerciseGif";
+import { exerciseDisplayName } from "../../exercises/ExerciseGuide";
+import { activityLabel, type ActivityType } from "../../../lib/activity-types";
+import { ExerciseDetailsDialog } from "../ExerciseDetailsDialog";
 import { ProgramEditor, dayLimit, type PersonalProgram } from "./ProgramEditor";
 import { programCatalog, programExamples, scheduledSession, type TrainingDay } from "./program-day";
-import type { ExerciseOption } from "./WorkoutForm";
-import type { Workout } from "./WorkoutsPage";
-import type { WorkoutTemplate } from "./SavedWorkouts";
+import type { ExerciseOption } from "../WorkoutForm";
+import type { Workout } from "../WorkoutsPage";
+import type { WorkoutTemplate } from "../routines/SavedWorkouts";
 
 export function PersonalPrograms({ exercises, schedule, startRoutine, search, section, importing, importedDescriptions = [] }: {
   exercises: ExerciseOption[];
