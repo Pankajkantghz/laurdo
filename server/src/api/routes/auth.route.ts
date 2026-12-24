@@ -12,7 +12,7 @@ import {
 import { isAuth } from "../middlewares/isAuth";
 import { AVATAR_IDS } from "../../constants/avatars";
 import { handleAuthError } from "../../utils/handleAuthError";
-import { calculateNutrition } from "../../services/nutrition-calculation.service.js";
+import { calculateNutrition } from "../../features/nutrition/nutrition-calculation.service.js";
 import { updateProfile, getProfile } from "../../services/profile.service.js";
 import { clearSessionCookie, setSessionCookie } from "../middlewares/session";
 

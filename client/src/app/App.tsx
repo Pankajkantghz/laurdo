@@ -3,7 +3,7 @@ import { LanguageSelector } from "../components/common/LanguageSelector";
 import { useVisitTracking } from "../lib/use-visit-tracking";
 import { DateProvider, useToday } from "../lib/date-context";
 import { Notifications } from "../components/common/Notifications";
-import { NutritionPage } from "../features/progress/NutritionPage";
+import { NutritionPage } from "../features/nutrition/NutritionPage";
 import { Footer } from "../components/common/Footer";
 import { ProfilePage } from "../features/auth/ProfilePage";
 import { ProfileButton } from "../features/auth/ProfileButton";

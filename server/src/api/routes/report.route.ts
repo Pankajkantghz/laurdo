@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { isAuth } from "../middlewares/isAuth";
 import { getProgressReport } from "../../services/progress-report.service";
-import { getNutritionHistory, updateDailyNutrition } from "../../services/nutrition.service";
+import { getNutritionHistory, updateDailyNutrition } from "../../features/nutrition/nutrition.service";
 import { dateKeyInTimeZone } from "../../utils/date.js";
 import { dateSchema } from "../schemas/date.schema.js";
 import { getAuthenticatedUserId } from "../utils/request.js";

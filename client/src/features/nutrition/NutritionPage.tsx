@@ -7,6 +7,7 @@ import { Feedback } from "../../components/common/Feedback";
 import { useApi } from "../../lib/api-context";
 
 type NutritionReport = { dailyNutrition: Nutrition; nutritionHistory: { from: string; to: string; days: number; totals: Record<string, number>; averages: Record<string, number>; entries: Nutrition[] } };
+/** The nutrition page coordinates the selected day and saves its draft through the nutrition reporting endpoints. */
 export const NutritionPage = () => {
   const { t } = useLanguage();
   const { api } = useApi();
