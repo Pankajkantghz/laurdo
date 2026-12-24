@@ -1,7 +1,7 @@
 import admin from "./routes/admin.route";
 import { Router } from "express";
 import auth from "./routes/auth.route";
-import exercises from "./routes/exercise.route";
+import exercises from "../features/exercises/exercise.route";
 import workouts from "./routes/workout.route";
 import reports from "./routes/report.route";
 import habits from "./routes/habit.route";

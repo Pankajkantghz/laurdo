@@ -50,7 +50,7 @@ describe("chest catalog", () => {
 
 describe("chest seed with legacy database names", () => {
   it("inserts only missing entries, reuses an alias ID and rejects conflicting shared rows", async () => {
-    const { syncExerciseCatalog } = await import("../src/services/exercise-catalog.service");
+    const { syncExerciseCatalog } = await import("../src/features/exercises/exercise-catalog.service");
     const rows = chest.slice(0, 22).map((exercise, index) => ({
       ...exercise, id: String(index), userId: null, movementFocus: exercise.movementFocus ?? null,
     }));

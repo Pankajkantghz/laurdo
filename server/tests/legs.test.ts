@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { catalogExercise, GLOBAL_EXERCISES } from "../src/constants/exercise-catalog";
 import { exerciseGuides } from "../src/constants/exercise-guides";
 import { exerciseMetadata, inCatalogScope } from "../src/constants/exercise-metadata";
-import { syncExerciseCatalog } from "../src/services/exercise-catalog.service";
+import { syncExerciseCatalog } from "../src/features/exercises/exercise-catalog.service";
 
 const legs = GLOBAL_EXERCISES.filter(row => inCatalogScope(row.category, "LEGS"));
 const keys = JSON.parse(readFileSync(new URL("../../client/src/lib/exercise-gifs.json", import.meta.url), "utf8"));

@@ -15,8 +15,8 @@ import { buildTrainingDay, programCatalog, programExamples, resolveDay, schedule
 import { Button } from "../../components/ui/button";
 import { CardContent } from "../../components/ui/card";
 import { Feedback } from "../../components/common/Feedback";
-import { exerciseDisplayName } from "../../components/common/ExerciseGuide";
-import { ExerciseGif } from "../../components/common/ExerciseGif";
+import { exerciseDisplayName } from "../exercises/ExerciseGuide";
+import { ExerciseGif } from "../exercises/ExerciseGif";
 import type { ExerciseOption } from "./WorkoutForm";
 import type { Workout } from "./WorkoutsPage";
 import type { WorkoutTemplate } from "./SavedWorkouts";

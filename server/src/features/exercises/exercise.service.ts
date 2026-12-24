@@ -1,14 +1,14 @@
-import { freeExerciseDbDisplayNames } from "../constants/free-exercise-db-display-names.js";
-import { exerciseMetadata } from "../constants/exercise-metadata.js";
-import { exerciseGuides } from "../constants/exercise-guides.js";
-import { freeExerciseDbGuides } from "../constants/free-exercise-db-guides.js";
-import { catalogExercise, exerciseAliases } from "../constants/exercise-catalog.js";
+import { freeExerciseDbDisplayNames } from "../../constants/free-exercise-db-display-names.js";
+import { exerciseMetadata } from "../../constants/exercise-metadata.js";
+import { exerciseGuides } from "../../constants/exercise-guides.js";
+import { freeExerciseDbGuides } from "../../constants/free-exercise-db-guides.js";
+import { catalogExercise, exerciseAliases } from "../../constants/exercise-catalog.js";
 import {
   MovementFocus,
   MuscleCategory,
   Prisma,
-} from "../generated/prisma/client.js";
-import { prisma } from "../loaders/prisma.js";
+} from "../../generated/prisma/client.js";
+import { prisma } from "../../loaders/prisma.js";
 
 export interface ListExercisesParams {
   userId?: string;

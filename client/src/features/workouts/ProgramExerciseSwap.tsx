@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { Dialog } from "../../components/ui/dialog";
-import { ExerciseGif } from "../../components/common/ExerciseGif";
-import { exerciseDisplayName, exerciseMatchScore } from "../../components/common/ExerciseGuide";
+import { ExerciseGif } from "../exercises/ExerciseGif";
+import { exerciseDisplayName, exerciseMatchScore } from "../exercises/ExerciseGuide";
 import type { ExerciseOption } from "./WorkoutForm";
 
 const categoryLabel = (value: string) => ({ CHEST: "Chest", BACK: "Back", SHOULDER: "Shoulders", BICEPS: "Biceps", TRICEPS: "Triceps", FOREARMS: "Forearms", ABS: "Abs", LEG: "Legs", GLUTES: "Glutes", OTHER: "Other" }[value] ?? value.toLowerCase().replaceAll("_", " "));

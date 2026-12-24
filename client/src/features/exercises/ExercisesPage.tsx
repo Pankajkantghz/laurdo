@@ -1,6 +1,6 @@
-import { ExerciseGuide, exerciseDisplayName, exerciseMatchScore, type GuidedExercise } from "../../components/common/ExerciseGuide";
+import { ExerciseGuide, exerciseDisplayName, exerciseMatchScore, type GuidedExercise } from "./ExerciseGuide";
 import { Dialog } from "../../components/ui/dialog";
-import { ExerciseGif, MovementPreview, hasExerciseGif } from "../../components/common/ExerciseGif";
+import { ExerciseGif, MovementPreview, hasExerciseGif } from "./ExerciseGif";
 import { SelectMenu } from "../../components/common/SelectMenu";
 import { useEffect, useState } from "react";
 import { CirclePlay, Search } from "lucide-react";

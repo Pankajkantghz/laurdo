@@ -1,5 +1,5 @@
-import { ExerciseGuide, exerciseDisplayName, exerciseMatchScore } from "../../components/common/ExerciseGuide";
-import { ExerciseGif, MovementPreview, hasExerciseGif } from "../../components/common/ExerciseGif";
+import { ExerciseGuide, exerciseDisplayName, exerciseMatchScore } from "../exercises/ExerciseGuide";
+import { ExerciseGif, MovementPreview, hasExerciseGif } from "../exercises/ExerciseGif";
 import { notify } from "../../lib/notifications";
 import { usePagination } from "../../lib/use-pagination";
 import { Pagination } from "../../components/common/Pagination";

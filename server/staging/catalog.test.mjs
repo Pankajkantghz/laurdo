@@ -56,7 +56,7 @@ test("only explicit content and media approvals for new, pending names pass",()=
 });
 
 test("approved release inserts once and cannot overwrite another ID or custom history",async()=>{
-  const {syncExerciseCatalog}=await import("../dist/services/exercise-catalog.service.js");
+  const {syncExerciseCatalog}=await import("../dist/features/exercises/exercise-catalog.service.js");
   const {reviewedByName}=await import("../dist/constants/reviewed-exercises.js");
   const item={name:"Publication fixture",description:"Test",category:"ABS"};
   const rows=GLOBAL_EXERCISES.map((e,i)=>({...e,id:String(i),userId:null,movementFocus:e.movementFocus??null}));

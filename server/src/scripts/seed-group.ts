@@ -1,6 +1,6 @@
 import type { CatalogScope } from "../constants/exercise-metadata.js";
 import { prisma } from "../loaders/prisma.js";
-import { syncExerciseCatalog } from "../services/exercise-catalog.service.js";
+import { syncExerciseCatalog } from "../features/exercises/exercise-catalog.service.js";
 
 const url = new URL(process.env.DATABASE_URL ?? "");
 if (process.env.NODE_ENV === "production" || url.host !== "127.0.0.1:5544" || url.pathname !== "/laurdo_catalog_local" || url.search) {
