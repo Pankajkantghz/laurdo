@@ -1,14 +1,14 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { z } from "zod";
 
-import { isAuth } from "../middlewares/isAuth";
+import { isAuth } from "../../api/middlewares/isAuth";
 import {
   completeHabitForUser,
   createHabitForUser,
-} from "../../services/habit.service";
+} from "./habit.service";
 import { utcDateKey } from "../../utils/date.js";
-import { dateSchema } from "../schemas/date.schema.js";
-import { getAuthenticatedUserId } from "../utils/request.js";
+import { dateSchema } from "../../api/schemas/date.schema.js";
+import { getAuthenticatedUserId } from "../../api/utils/request.js";
 
 const habitSchema = z
   .object({
@@ -45,6 +45,7 @@ const getCompletionDate = (value: unknown, res: Response): string | null => {
   return parsed.data;
 };
 
+/** Habit routes manage definitions and completions. Streak calculations are delegated to the habit service. */
 export default (app: Router) => {
   const route = Router();
   app.use("/habits", route);
