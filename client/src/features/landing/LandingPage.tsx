@@ -1,3 +1,4 @@
+import { LanguageSelector } from "../../components/common/LanguageSelector";
 import {
   ChartNoAxesColumnIncreasing,
   Check,
@@ -45,11 +46,11 @@ export function LandingPage({
   onAuth: (mode: "login" | "register") => void;
 }) {
   return (
-    <div className="bg-canvas text-ink [--accent:#fc4c02]">
+    <div className="bg-canvas text-ink ">
       <header className="border-b border-line bg-surface">
         <div className="mx-auto grid min-h-19 w-[min(1120px,calc(100%_-_64px))] grid-cols-[1fr_auto_1fr] items-center gap-8 max-[800px]:flex max-[800px]:min-h-17 max-[800px]:w-full max-[800px]:gap-3 max-[800px]:px-4 max-[359px]:px-3">
           <a
-            className="inline-flex shrink-0 items-center text-[28px] font-[850] leading-none tracking-[-.07em] text-[#fc4c02] no-underline focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[800px]:text-[26px]"
+            className="inline-flex shrink-0 items-center text-[28px] font-[850] leading-none tracking-[-.07em] text-accent no-underline focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[800px]:text-[26px]"
             href="#top"
           >
             laurdo
@@ -71,7 +72,7 @@ export function LandingPage({
               How it works
             </a>
           </nav>
-          <div className="ml-auto flex min-w-0 shrink-0 items-center justify-end gap-3 max-[800px]:gap-1 max-[359px]:gap-0">
+          <div className="ml-auto flex min-w-0 shrink-0 items-center justify-end gap-3 max-[800px]:gap-1 max-[359px]:gap-0"><LanguageSelector />
             <button
               className="min-h-11 whitespace-nowrap rounded-[7px] border-0 bg-transparent px-3 text-[13px] font-semibold text-subtle hover:text-ink focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[359px]:px-2"
               onClick={() => onAuth("login")}
@@ -79,7 +80,7 @@ export function LandingPage({
               Sign in
             </button>
             <button
-              className="inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-[7px] bg-[#fc4c02] px-4.5 py-3 text-[13px] font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2.75"
+              className="inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-[7px] bg-action px-4.5 py-3 text-[13px] font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2.75"
               onClick={() => onAuth("register")}
             >
               Create account
@@ -106,7 +107,7 @@ export function LandingPage({
             </p>
             <div className="mt-8 flex items-center gap-7 max-[480px]:flex-col max-[480px]:items-start max-[480px]:gap-5">
               <button
-                className="inline-flex items-center justify-center gap-5 rounded-[7px] bg-[#fc4c02] px-5.5 py-4.25 text-sm font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
+                className="inline-flex items-center justify-center gap-5 rounded-[7px] bg-action px-5.5 py-4.25 text-sm font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
                 onClick={() => onAuth("register")}
               >
                 Create account
@@ -312,7 +313,7 @@ export function LandingPage({
               </p>
             </div>
             <button
-              className="inline-flex items-center justify-center gap-5 rounded-[7px] bg-[#fc4c02] px-5.5 py-4.25 text-sm font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
+              className="inline-flex items-center justify-center gap-5 rounded-[7px] bg-action px-5.5 py-4.25 text-sm font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
               onClick={() => onAuth("register")}
             >
               Create account
