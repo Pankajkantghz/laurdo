@@ -8,13 +8,34 @@ import { WorkoutForm, type WorkoutInput, type ExerciseOption } from "../workouts
 import { useApi } from "../../lib/api-context";
 
 type Run = { id: string; ranAt: string; distanceKm: number; durationSeconds: number; caloriesBurned?: number | null };
+export type SavedWorkoutLog = {
+  id: string;
+  title: string;
+  scheduledAt: string;
+  activityType?: string;
+  distanceKm?: number | string | null;
+  durationSeconds?: number | null;
+  comments?: string | null;
+  workoutExercises: {
+    exerciseName?: string;
+    exercise?: { name?: string } | null;
+    sets: number;
+    reps: number;
+    measurementType?: "REPS" | "TIME";
+    weight?: number | string | null;
+    isBodyweight?: boolean;
+    restSeconds?: number | null;
+    notes?: string | null;
+    setEntries?: { reps: number; weight?: number | string | null; isBodyweight?: boolean; isCompleted?: boolean }[] | null;
+  }[];
+};
 const localDateTime = (value: string) => {
   const date = new Date(value);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 };
 
 export const LogEditor = ({ entry, onClose, onSaved }: {
-  entry: { id: string; kind: "run" | "workout" }; onClose: () => void; onSaved: () => void;
+  entry: { id: string; kind: "run" | "workout" }; onClose: () => void; onSaved: (workout?: SavedWorkoutLog) => void;
 }) => {
   const { api } = useApi();
   const [initial, setInitial] = useState<WorkoutInput>();
@@ -32,13 +53,13 @@ export const LogEditor = ({ entry, onClose, onSaved }: {
       try {
         if (entry.kind === "workout") {
           const [result, exercises] = await Promise.all([
-            api.request<{ data: Omit<WorkoutInput, "exercises"> & { workoutExercises: { exerciseId: string | null; sets: number; reps: number; weight: number | string | null; isBodyweight?: boolean; restSeconds?: number | null; isCompleted?: boolean }[] } }>(`/workouts/${entry.id}`),
+            api.request<{ data: Omit<WorkoutInput, "exercises"> & { workoutExercises: { exerciseId: string | null; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight: number | string | null; isBodyweight?: boolean; restSeconds?: number | null; notes?: string | null; isCompleted?: boolean; setEntries?: { reps: number; weight: number | null; isBodyweight?: boolean; isCompleted?: boolean }[] | null }[] } }>(`/workouts/${entry.id}`),
             api.request<{ data: ExerciseOption[] }>("/exercises"),
           ]);
           if (!active) return;
           const workout = result.data;
           if (workout.workoutExercises.some((item) => !item.exerciseId)) throw new Error("This workout contains a deleted exercise. Edit it from Workouts to replace that exercise first.");
-          setInitial({ activityType: workout.activityType, distanceKm: workout.distanceKm, durationSeconds: workout.durationSeconds, title: workout.title, scheduledAt: workout.scheduledAt, comments: workout.comments ?? "", status: workout.status, exercises: workout.workoutExercises.map((item) => ({ ...item, exerciseId: item.exerciseId!, weight: item.weight == null ? null : Number(item.weight), isBodyweight: item.isBodyweight ?? false, restSeconds: item.restSeconds ?? undefined })) });
+          setInitial({ activityType: workout.activityType, distanceKm: workout.distanceKm, durationSeconds: workout.durationSeconds, title: workout.title, scheduledAt: workout.scheduledAt, comments: workout.comments ?? "", status: workout.status, wasScheduled: workout.wasScheduled, exercises: workout.workoutExercises.map((item) => ({ ...item, exerciseId: item.exerciseId!, weight: item.weight == null ? null : Number(item.weight), isBodyweight: item.isBodyweight ?? false, restSeconds: item.restSeconds ?? undefined, setEntries: item.setEntries ?? undefined })) });
           setCatalog(exercises.data);
         } else {
           const result = await api.request<{ data: { runSummary: { entries: Run[] } } }>("/reports/progress");
@@ -55,7 +76,13 @@ export const LogEditor = ({ entry, onClose, onSaved }: {
   const save = async (payload: unknown) => {
     setSaving(true); setError(null);
     try {
-      await api.request(`/${entry.kind === "run" ? "runs" : "workouts"}/${entry.id}`, { method: "PATCH", body: JSON.stringify(payload) });
+      if (entry.kind === "workout") {
+        const result = await api.request<{ data: SavedWorkoutLog }>(`/workouts/${entry.id}`, { method: "PATCH", body: JSON.stringify(payload) });
+        notify.success("Activity updated.");
+        onSaved(result.data);
+        return;
+      }
+      await api.request(`/runs/${entry.id}`, { method: "PATCH", body: JSON.stringify(payload) });
       notify.success("Activity updated.");
       onSaved();
     } catch (err) { setError(err instanceof Error ? err.message : "Could not save log"); }
@@ -66,6 +93,6 @@ export const LogEditor = ({ entry, onClose, onSaved }: {
     void save({ distanceKm: Number(distance), durationSeconds: Number(duration), ranAt: new Date(date).toISOString(), caloriesBurned: calories ? Number(calories) : null });
   };
   return <Dialog open onOpenChange={(open) => { if (!open && !saving) onClose(); }} title={entry.kind === "run" ? "Edit run log" : "Edit workout log"}>
-    {loading ? <Feedback loading /> : entry.kind === "workout" && initial ? <WorkoutForm exercises={catalog} initial={initial} onSubmit={save} submitting={saving} error={error} submitLabel="Save changes" /> : entry.kind === "run" && date ? <form className="space-y-4" onSubmit={saveRun}><Field label="Distance (km)" type="number" step="0.01" min="0.01" max="9999.99" value={distance} onChange={(event) => setDistance(event.target.value)} required /><Field label="Duration (seconds)" type="number" min="1" step="1" value={duration} onChange={(event) => setDuration(event.target.value)} required /><Field label="Date and time" type="datetime-local" value={date} onChange={(event) => setDate(event.target.value)} required /><Field label="Calories burned (optional)" type="number" min="0" step="1" value={calories} onChange={(event) => setCalories(event.target.value)} /><Feedback error={error} /><Button className="w-full" type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button></form> : <Feedback error={error} />}
+    {loading ? <Feedback loading /> : entry.kind === "workout" && initial ? <WorkoutForm exercises={catalog} initial={initial} onSubmit={save} submitting={saving} error={error} submitLabel="Save changes" editLogMode showWorkoutTimer={false} /> : entry.kind === "run" && date ? <form className="space-y-4" onSubmit={saveRun}><Field label="Distance (km)" type="number" step="0.01" min="0.01" max="9999.99" value={distance} onChange={(event) => setDistance(event.target.value)} required /><Field label="Duration (seconds)" type="number" min="1" step="1" value={duration} onChange={(event) => setDuration(event.target.value)} required /><Field label="Date and time" type="datetime-local" value={date} onChange={(event) => setDate(event.target.value)} required /><Field label="Calories burned (optional)" type="number" min="0" step="1" value={calories} onChange={(event) => setCalories(event.target.value)} /><Feedback error={error} /><Button className="w-full" type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button></form> : <Feedback error={error} />}
   </Dialog>;
 };
