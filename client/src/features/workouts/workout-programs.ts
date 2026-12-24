@@ -1,4 +1,6 @@
 import type { ActivityType } from "../../lib/activity-types";
+import { starterPrograms } from "./starter-programs";
+import { additionalPrograms } from "./additional-programs";
 import { matrixPrograms } from "./matrix-programs";
 
 export type ProgramExercise = { name: string; sets: string; reps: string; rest: number; note?: string; unit?: "sec" | "m" | "rounds" };
@@ -65,6 +67,6 @@ const gymLibraryDetails: Record<string, { title: string; goal: string }> = {
   "hypertrophy-matrix-ppl": { title: "Push / Pull / Legs Muscle Builder", goal: "Build muscle" },
   "hypertrophy-matrix-ppl-ul": { title: "PPL + Upper / Lower Muscle Builder", goal: "Build muscle" },
 };
-export const workoutPrograms: WorkoutProgram[] = gymProgramCatalog
+export const workoutPrograms: WorkoutProgram[] = [...gymProgramCatalog
   .filter(program => Boolean(gymLibraryDetails[program.id]))
-  .map(program => ({ ...program, ...gymLibraryDetails[program.id] }));
+  .map(program => ({ ...program, ...gymLibraryDetails[program.id] })), ...starterPrograms, ...additionalPrograms];

@@ -16,15 +16,24 @@ const workoutExerciseSchema = z.object({
   exerciseId: z.string().uuid(),
   sets: z.number().int().min(1).max(10000),
   reps: z.number().int().min(1).max(100000),
+  measurementType: z.enum(["REPS", "TIME"]).optional(),
   weight: z.number().min(0).max(9999.99).nullable().optional(),
   isBodyweight: z.boolean().optional(),
+  setEntries: z.array(z.object({
+    reps: z.number().int().min(1).max(100000),
+    weight: z.number().min(0).max(9999.99).nullable().optional(),
+    isBodyweight: z.boolean().optional(),
+    isCompleted: z.boolean().optional(),
+  })).min(1).max(100).optional(),
   restSeconds: z.number().int().min(0).nullable().optional(),
+  notes: z.string().trim().max(1000).nullable().optional(),
   sortOrder: z.number().int().min(0).optional(),
   isCompleted: z.boolean().optional(),
 });
 
 const createWorkoutSchema = z.object({
   status: z.enum(["PENDING", "COMPLETED", "CANCELLED"]).default("PENDING"),
+  wasScheduled: z.boolean().default(false),
   title: z.string().trim().min(1).max(200),
   scheduledAt: z.coerce.date(),
   activityType: z.enum(["GYM", "RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING", "YOGA", "OTHER"]).optional(),
@@ -39,6 +48,7 @@ const updateWorkoutSchema = z
     title: z.string().trim().min(1).max(200),
     scheduledAt: z.coerce.date(),
     status: z.enum(["PENDING", "COMPLETED", "CANCELLED"]),
+    wasScheduled: z.boolean().optional(),
     activityType: z.enum(["GYM", "RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING", "YOGA", "OTHER"]).optional(),
   distanceKm: z.number().positive().max(9999.99).nullable().optional(),
   durationSeconds: z.number().int().min(1).max(86400).nullable().optional(),
@@ -93,6 +103,20 @@ export default (app: Router) => {
       res.status(204).send();
     } catch (error) { next(error); }
   });
+  route.get("/exercise-usage", isAuth, async (req, res, next) => {
+    try {
+      const userId = getAuthenticatedUserId(req, res); if (!userId) return;
+      const usage = await prisma.workoutExercise.groupBy({
+        by: ["exerciseId"],
+        where: {
+          exerciseId: { not: null },
+          workout: { userId, status: "COMPLETED", scheduledAt: { lte: new Date() } },
+        },
+        _count: { _all: true },
+      });
+      res.json({ data: usage.flatMap(row => row.exerciseId ? [{ exerciseId: row.exerciseId, count: row._count._all }] : []) });
+    } catch (error) { next(error); }
+  });
   route.get("/exercise-history/:exerciseId", isAuth, async (req, res, next) => {
     try {
       const userId = getAuthenticatedUserId(req, res); if (!userId) return;
@@ -100,9 +124,16 @@ export default (app: Router) => {
       const row = await prisma.workoutExercise.findFirst({
         where: { exerciseId, workout: { userId, status: "COMPLETED", scheduledAt: { lte: new Date() } }, OR: [{ weight: { gt: 0 } }, { isBodyweight: true }] },
         orderBy: [{ workout: { scheduledAt: "desc" } }, { sortOrder: "desc" }],
-        select: { weight: true, isBodyweight: true, workout: { select: { scheduledAt: true } } },
+        select: { weight: true, isBodyweight: true, setEntries: true, workout: { select: { scheduledAt: true } } },
       });
-      res.json({ data: row ? { weight: row.weight, isBodyweight: row.isBodyweight, date: row.workout.scheduledAt } : null });
+      if (!row) { res.json({ data: null }); return; }
+      const sets = workoutExerciseSchema.shape.setEntries.safeParse(row.setEntries);
+      const lastLoadedSet = sets.success ? sets.data?.slice().reverse().find(set => (set.weight ?? 0) > 0) : undefined;
+      res.json({ data: {
+        weight: lastLoadedSet?.weight ?? row.weight,
+        isBodyweight: lastLoadedSet?.isBodyweight ?? row.isBodyweight,
+        date: row.workout.scheduledAt,
+      } });
     } catch (error) { next(error); }
   });
   route.get("/templates", isAuth, async (req, res, next) => {
@@ -111,7 +142,7 @@ export default (app: Router) => {
       res.json({ data: await prisma.workoutTemplate.findMany({ where: { userId }, orderBy: { createdAt: "desc" } }) });
     } catch (error) { next(error); }
   });
-  route.post("/templates", isAuth, async (req, res, next) => {
+  const saveTemplate = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId = getAuthenticatedUserId(req, res); if (!userId) return;
       const parsed = templateSchema.safeParse(req.body);
@@ -119,9 +150,19 @@ export default (app: Router) => {
       const ids = [...new Set(parsed.data.exercises.map(item => item.exerciseId))];
       const available = await prisma.exercise.count({ where: { id: { in: ids }, OR: [{ userId }, { userId: null }] } });
       if (available !== ids.length) { res.status(400).json({ message: "One or more exercises are unavailable" }); return; }
-      res.status(201).json({ data: await prisma.workoutTemplate.create({ data: { userId, ...parsed.data, exercises: parsed.data.exercises.map(item => ({ ...item, isCompleted: false })) } }) });
+      const data = { ...parsed.data, exercises: parsed.data.exercises.map(item => ({ ...item, isCompleted: false })) };
+      if (req.method === "PATCH") {
+        const id = getWorkoutId(req, res); if (!id) return;
+        const result = await prisma.workoutTemplate.updateMany({ where: { id, userId }, data });
+        if (!result.count) { res.status(404).json({ message: "Saved workout not found" }); return; }
+        res.status(204).send();
+        return;
+      }
+      res.status(201).json({ data: await prisma.workoutTemplate.create({ data: { userId, ...data } }) });
     } catch (error) { next(error); }
-  });
+  };
+  route.post("/templates", isAuth, saveTemplate);
+  route.patch("/templates/:id", isAuth, saveTemplate);
   route.delete("/templates/:id", isAuth, async (req, res, next) => {
     try {
       const userId = getAuthenticatedUserId(req, res); if (!userId) return;

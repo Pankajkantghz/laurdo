@@ -1,22 +1,21 @@
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { notify } from "../../lib/notifications";
-import { useEffect, useMemo, useState } from "react";
-import { Bookmark, CalendarPlus, ChevronDown, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Bookmark, CalendarPlus, ChevronDown, Play, Plus, Trash2 } from "lucide-react";
 import { useApi } from "../../lib/api-context";
-import { useDataRevision } from "../../lib/data-sync";
+import { useWorkoutTemplates } from "./useWorkoutTemplates";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent } from "../../components/ui/card";
-import { Dialog } from "../../components/ui/dialog";
+import { RoutineEditor } from "./RoutineEditor";
 import { Feedback } from "../../components/common/Feedback";
 import {
-  WorkoutForm,
   type WorkoutInput,
   type ExerciseOption,
 } from "./WorkoutForm";
 import { activityLabel, type ActivityType } from "../../lib/activity-types";
 import type { Workout } from "./WorkoutsPage";
 
-type Template = {
+export type WorkoutTemplate = {
   activityType?: ActivityType;
   id: string;
   title: string;
@@ -26,6 +25,7 @@ type Template = {
 export const SavedWorkouts = ({
   exercises,
   schedule,
+  onStartRoutine,
   search,
   sport,
   onSportChange,
@@ -34,67 +34,14 @@ export const SavedWorkouts = ({
   onSportChange: (sport: ActivityType) => void;
   exercises: ExerciseOption[];
   schedule: (workout: Workout) => void;
+  onStartRoutine: (routine: WorkoutTemplate) => void;
   search: string;
 }) => {
   const { api } = useApi();
-  const revision = useDataRevision();
-  const initialRoutine = useMemo(
-    () => ({ activityType: sport === "all" ? "GYM" : sport, status: "PENDING" }),
-    [sport],
-  );
-  const [templates, setTemplates] = useState<Template[]>([]);
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError(null);
-    api
-      .request<{ data: Template[] }>("/workouts/templates")
-      .then((result) => {
-        if (active) setTemplates(result.data);
-      })
-      .catch((err) => {
-        if (active)
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Could not load saved workouts",
-          );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [api, revision]);
-  const save = async (value: WorkoutInput) => {
-    setSaving(true);
-    setError(null);
-    try {
-      await api.request("/workouts/templates", {
-        method: "POST",
-        body: JSON.stringify({
-          activityType: value.activityType ?? (sport === "all" ? "GYM" : sport),
-          title: value.title,
-          comments: value.comments,
-          exercises: value.exercises,
-        }),
-      });
-      notify.success("Routine added to Saved workouts.");
-      setOpen(false);
-      if (sport !== "all" && sport !== value.activityType) onSportChange(value.activityType ?? "GYM");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save routine");
-    } finally {
-      setSaving(false);
-    }
-  };
-  const remove = async (template: Template) => {
+  const { templates, loading, error, setError } = useWorkoutTemplates();
+  const remove = async (template: WorkoutTemplate) => {
     if (removing) return;
     if (
       !window.confirm(
@@ -146,8 +93,15 @@ export const SavedWorkouts = ({
               <Button variant="ghost" size="icon" className="!size-10 !min-h-10 !rounded-lg !border-0 !bg-transparent !p-0 text-muted hover:!bg-soft hover:!text-ink max-md:!size-11 max-md:!min-h-11" title="Schedule workout" aria-label={`Schedule ${template.title}`} disabled={removing === template.id} onClick={() => schedule({ id: template.id, title: template.title, comments: template.comments, activityType: template.activityType ?? "GYM", scheduledAt: new Date().toISOString(), status: "PENDING", workoutExercises: template.exercises.map((item, index) => ({ ...item, id: `${template.id}-${index}`, exerciseName: exercises.find(exercise => exercise.id === item.exerciseId)?.name ?? "Unavailable exercise" })) })}><CalendarPlus size={18} /></Button>
               <Button variant="ghost" size="icon" className="!size-10 !min-h-10 !rounded-lg !border-0 !bg-transparent !p-0 text-muted hover:!bg-soft hover:!text-[#df6363] max-md:!size-11 max-md:!min-h-11" title="Remove saved routine" aria-label={`Remove ${template.title}`} disabled={Boolean(removing)} onClick={() => void remove(template)}><Trash2 size={17} /></Button>
             </div>
+            {(template.activityType ?? "GYM") === "GYM" && (
+              <Button className="col-span-full min-h-11 justify-center" type="button"
+                aria-label={`Start ${template.title}`} disabled={!exercises.length || removing === template.id}
+                onClick={() => onStartRoutine(template)}>
+                <Play size={16} aria-hidden="true" />Start workout
+              </Button>
+            )}
             {(template.exercises.length > 0 || template.comments?.trim()) && <details className="col-span-full min-w-0"><summary className="inline-flex min-h-8 list-none cursor-pointer items-center gap-2 text-[11px] text-muted [&::-webkit-details-marker]:hidden [&[open]>svg]:rotate-180">{template.exercises.length ? "Exercises & notes" : "Session plan"}<ChevronDown className="transition-transform duration-150" size={14} aria-hidden="true" /></summary>
-              {template.exercises.length > 0 && <ol className="grid list-none gap-4.5 py-4 pb-2">{template.exercises.map((item, index) => <li className="flex items-start gap-3.5" key={index}><span className="pt-0.75 text-[10px] text-muted">{String(index + 1).padStart(2, "0")}</span><div><strong className="text-xs font-medium">{exercises.find(exercise => exercise.id === item.exerciseId)?.name ?? "Unavailable exercise"}</strong><p className="mt-1.25 text-[11px] leading-[1.7] text-muted">{item.sets} sets × {item.reps} reps · {exerciseWeightLabel(item)}{item.restSeconds ? ` · ${item.restSeconds}s rest` : ""}</p></div></li>)}</ol>}
+              {template.exercises.length > 0 && <ol className="grid list-none gap-4.5 py-4 pb-2">{template.exercises.map((item, index) => <li className="flex items-start gap-3.5" key={index}><span className="pt-0.75 text-[10px] text-muted">{String(index + 1).padStart(2, "0")}</span><div><strong className="text-xs font-medium">{exercises.find(exercise => exercise.id === item.exerciseId)?.name ?? "Unavailable exercise"}</strong><p className="mt-1.25 text-[11px] leading-[1.7] text-muted">{item.sets} sets × {item.reps} {item.measurementType === "TIME" ? "sec" : "reps"} · {exerciseWeightLabel(item)}{item.restSeconds ? ` · ${item.restSeconds}s rest` : ""}</p></div></li>)}</ol>}
               {template.comments?.trim() && <div className="mt-4.5"><h4 className="mb-2 text-[11px] font-medium">Session notes</h4><p className="whitespace-pre-wrap wrap-break-word text-xs leading-[1.8] text-muted">{template.comments}</p></div>}
             </details>}
           </CardContent>
@@ -161,29 +115,14 @@ export const SavedWorkouts = ({
           </h3>
           <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-muted">
             {sport === "GYM"
-              ? "Save your exercises, sets, and reps, then choose a day whenever you’re ready."
+              ? "Save your exercises, sets, and reps, then start your routine from here."
               : "Save a session name and training notes, then schedule it for another day."}
           </p>
         </div>
       )}
-      <Dialog
-        className="workout-editor-dialog w-[min(100%,680px)] max-h-[calc(100dvh-48px)] rounded-[18px] p-7 [scrollbar-gutter:stable] [scrollbar-width:thin] max-md:max-h-[calc(100dvh-24px)] max-md:p-5"
-        open={open}
-        onOpenChange={setOpen}
-        title="New routine"
-        description="Choose an activity and save a plan for your next session."
-      >
-        <WorkoutForm
-          templateMode
-          initial={initialRoutine}
-          exercises={exercises}
-          onSubmit={save}
-          submitting={saving}
-          error={error}
-          submitLabel="Save routine"
-          onCancel={() => setOpen(false)}
-        />
-      </Dialog>
+      {open && <RoutineEditor exercises={exercises} activityType={sport === "all" ? "GYM" : sport} activityTypeLocked onClose={() => setOpen(false)}
+        onStart={routine => { setOpen(false); onStartRoutine(routine); }}
+        onSaved={activity => { if (sport !== "all" && sport !== activity) onSportChange(activity); }} />}
     </section>
   );
 };
