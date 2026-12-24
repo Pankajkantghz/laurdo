@@ -1,4 +1,4 @@
-import type { ActivityType } from "../../lib/activity-types";
+import type { ActivityType } from "../../../lib/activity-types";
 import { starterPrograms } from "./starter-programs";
 import { additionalPrograms } from "./additional-programs";
 import { matrixPrograms } from "./matrix-programs";
