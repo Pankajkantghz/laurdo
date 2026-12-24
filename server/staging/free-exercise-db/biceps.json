@@ -1,0 +1,152 @@
+{
+  "Alternate_Hammer_Curl": {
+    "route": "strength",
+    "title": "Alternating Hammer Curl",
+    "note": "One neutral-grip arm moves at a time rather than curling both dumbbells together."
+  },
+  "Alternate_Incline_Dumbbell_Curl": {
+    "route": "strength",
+    "title": "Alternating Incline Dumbbell Curl",
+    "note": "Each arm curls in turn with the torso supported on an incline."
+  },
+  "Barbell_Curls_Lying_Against_An_Incline": {
+    "route": "strength",
+    "title": "Barbell Spider Curl",
+    "note": "A straight bar hangs below an inclined chest support. Keep separate from dumbbell and EZ-bar versions."
+  },
+  "Brachialis-SMR": {
+    "route": "mobility",
+    "title": "Upper-Arm Foam Roll",
+    "note": "The source describes timed pressure on the outer upper arm rather than elbow flexion."
+  },
+  "Close-Grip_EZ-Bar_Curl_with_Band": {
+    "route": "strength",
+    "title": "Band-Resisted Close-Grip EZ-Bar Curl",
+    "note": "The band adds tension to the bar. Keep distinct from the band-only curl."
+  },
+  "Close-Grip_EZ_Bar_Curl": {
+    "route": "strength",
+    "title": "Close-Grip EZ-Bar Curl",
+    "note": "Uses the inner angled grips without a resistance band."
+  },
+  "Close-Grip_Standing_Barbell_Curl": {
+    "route": "strength",
+    "title": "Close-Grip Barbell Curl",
+    "note": "Hands sit close together on a straight bar rather than angled handles."
+  },
+  "Flexor_Incline_Dumbbell_Curls": {
+    "route": "hold",
+    "title": "",
+    "note": "The offset grip and forced wrist position require review before distinguishing this from the incline curl."
+  },
+  "Incline_Inner_Biceps_Curl": {
+    "route": "strength",
+    "title": "Incline Outward Dumbbell Curl",
+    "note": "The upper back rests on an incline while the weights move outward toward the shoulders."
+  },
+  "Lying_Cable_Curl": {
+    "route": "strength",
+    "title": "Supine Low Cable Curl",
+    "note": "The lifter lies on the floor facing the low pulley with elbows beside the torso."
+  },
+  "Lying_Close-Grip_Bar_Curl_On_High_Pulley": {
+    "route": "hold",
+    "title": "",
+    "note": "The title specifies a close grip but the instructions specify shoulder width. Verify the bench and high pulley position as well."
+  },
+  "Lying_High_Bench_Barbell_Curl": {
+    "route": "strength",
+    "title": "Prone Flat Bench Barbell Curl",
+    "note": "A high horizontal bench gives the straight bar room to travel beneath the torso."
+  },
+  "Lying_Supine_Dumbbell_Curl": {
+    "route": "hold",
+    "title": "",
+    "note": "The source asks for maximal reach below a flat bench. Review shoulder position and range before preparing a demonstration."
+  },
+  "Machine_Bicep_Curl": {
+    "route": "map",
+    "title": "Machine Preacher Curl",
+    "note": "The seat, fixed upper-arm pads and lever handles match the existing machine exercise."
+  },
+  "Overhead_Cable_Curl": {
+    "route": "map",
+    "title": "High Cable Curl",
+    "note": "Two high pulleys and outward upper arms match the existing bilateral cable curl."
+  },
+  "Preacher_Hammer_Dumbbell_Curl": {
+    "route": "strength",
+    "title": "Dumbbell Hammer Preacher Curl",
+    "note": "Both upper arms rest on a preacher pad with palms facing each other throughout."
+  },
+  "Reverse_Barbell_Preacher_Curls": {
+    "route": "hold",
+    "title": "",
+    "note": "The title names a barbell while the instructions specify an EZ bar. Resolve the implement and compare forearm reverse curls."
+  },
+  "Reverse_Plate_Curls": {
+    "route": "strength",
+    "title": "Reverse Plate Curl",
+    "note": "Both hands hold one plate with a pronated grip. Review alongside the forearm reverse curls."
+  },
+  "Seated_Biceps": {
+    "route": "mobility",
+    "title": "Partner-Assisted Seated Biceps Stretch",
+    "note": "A partner supports the arms behind the seated lifter. Distinct from the standing stretch."
+  },
+  "Seated_Close-Grip_Concentration_Barbell_Curl": {
+    "route": "strength",
+    "title": "Seated Close-Grip Barbell Concentration Curl",
+    "note": "Both upper arms rest against the inner thighs with a narrow two-hand grip."
+  },
+  "Seated_Dumbbell_Inner_Biceps_Curl": {
+    "route": "strength",
+    "title": "Seated Outward Dumbbell Curl",
+    "note": "Seated upright with both dumbbells moving outward rather than straight ahead."
+  },
+  "Spider_Curl": {
+    "route": "hold",
+    "title": "",
+    "note": "The source uses the reverse side of a preacher pad for upper-arm support. Compare with Laurdo's EZ-Bar Spider Curl on an incline bench."
+  },
+  "Standing_Biceps_Stretch": {
+    "route": "mobility",
+    "title": "Standing Biceps Stretch",
+    "note": "Hands clasp behind the body without a partner."
+  },
+  "Standing_Concentration_Curl": {
+    "route": "strength",
+    "title": "Standing Concentration Curl",
+    "note": "The torso hinges forward and the working arm hangs free instead of bracing against the thigh."
+  },
+  "Standing_Inner-Biceps_Curl": {
+    "route": "strength",
+    "title": "Standing Outward Dumbbell Curl",
+    "note": "The standing curl follows an outward arc. Keep separate from seated and inclined versions."
+  },
+  "Standing_One-Arm_Dumbbell_Curl_Over_Incline_Bench": {
+    "route": "strength",
+    "title": "Standing Single-Arm Incline Bench Preacher Curl",
+    "note": "The lifter stands behind an incline bench and supports one upper arm on the pad."
+  },
+  "Two-Arm_Dumbbell_Preacher_Curl": {
+    "route": "strength",
+    "title": "Two-Arm Dumbbell Preacher Curl",
+    "note": "Two dumbbells curl together. Laurdo's current dumbbell preacher guide uses one working arm."
+  },
+  "Wide-Grip_Standing_Barbell_Curl": {
+    "route": "hold",
+    "title": "",
+    "note": "The source lists a barbell but refers to an outer handle. Verify the straight versus angled bar and intended grip spacing."
+  },
+  "Zottman_Curl": {
+    "route": "strength",
+    "title": "Zottman Curl",
+    "note": "The standing demonstration must show the palm-up lift, rotation and palm-down lowering phase."
+  },
+  "Zottman_Preacher_Curl": {
+    "route": "strength",
+    "title": "Zottman Preacher Curl",
+    "note": "Maintain preacher pad support while showing both grip changes and the controlled descent."
+  }
+}

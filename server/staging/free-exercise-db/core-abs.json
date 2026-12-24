@@ -1,0 +1,369 @@
+{
+  "3_4_Sit-Up": {
+    "route": "strength",
+    "title": "Three-Quarter Sit-Up",
+    "note": "The partial range is on the descent. Distinguish from a short crunch."
+  },
+  "Advanced_Kettlebell_Windmill": {
+    "route": "strength",
+    "title": "One-Arm Windmill with Free Hand Behind Back",
+    "note": "The free hand stays behind the torso instead of reaching toward the ground."
+  },
+  "Air_Bike": {
+    "route": "map",
+    "title": "Bicycle Crunch",
+    "note": "The source shows alternating elbow-to-opposite-knee floor crunches. The fan bike is a separate conditioning record."
+  },
+  "Barbell_Ab_Rollout": {
+    "route": "strength",
+    "title": "Barbell Plank Pike",
+    "note": "The bar rolls toward the feet as the hips rise. This differs from a kneeling rollout."
+  },
+  "Barbell_Ab_Rollout_-_On_Knees": {
+    "route": "strength",
+    "title": "Kneeling Barbell Rollout",
+    "note": "A rolling barbell replaces the dedicated ab wheel."
+  },
+  "Barbell_Rollout_from_Bench": {
+    "route": "hold",
+    "title": "",
+    "note": "The knees rest on a bench while the bar rolls on the floor. Confirm support and travel before illustrating."
+  },
+  "Barbell_Side_Bend": {
+    "route": "strength",
+    "title": "Barbell Side Bend",
+    "note": "A bar rests across the shoulders rather than a single weight hanging beside the thigh."
+  },
+  "Bent_Press": {
+    "route": "strength",
+    "title": "Kettlebell Bent Press",
+    "note": "The torso moves under one bell. Review the overhead transition separately from the windmill."
+  },
+  "Bosu_Ball_Cable_Crunch_With_Side_Bends": {
+    "route": "hold",
+    "title": "",
+    "note": "The instructions combine a balance dome, two low pulleys and alternating heel reaches. Verify the sequence and setup."
+  },
+  "Bottoms_Up": {
+    "route": "strength",
+    "title": "Knee Tuck to Vertical Hip Raise",
+    "note": "The knees draw in before the legs extend upward and the pelvis lifts."
+  },
+  "Butt-Ups": {
+    "route": "strength",
+    "title": "Forearm Plank Pike",
+    "note": "The hips rise and lower while forearms stay planted. Track repetitions rather than a plank hold."
+  },
+  "Cable_Judo_Flip": {
+    "route": "power",
+    "title": "Cable Judo Throw",
+    "note": "A low rope passes over the shoulder into a rotating crunch."
+  },
+  "Cable_Reverse_Crunch": {
+    "route": "strength",
+    "title": "Cable Reverse Crunch",
+    "note": "An ankle attachment adds low-pulley resistance to the pelvic curl."
+  },
+  "Cable_Russian_Twists": {
+    "route": "strength",
+    "title": "Stability Ball Cable Twist",
+    "note": "The ball supports the torso against a mid-height cable. Distinct from a seated floor twist."
+  },
+  "Cable_Seated_Crunch": {
+    "route": "strength",
+    "title": "Seated Rope Cable Crunch",
+    "note": "A bench supports the seated lifter facing away from the high pulley."
+  },
+  "Cocoons": {
+    "route": "strength",
+    "title": "Cocoon Crunch",
+    "note": "Start extended and combine a knee tuck with a simultaneous upper-body curl."
+  },
+  "Cross-Body_Crunch": {
+    "route": "strength",
+    "title": "Alternating Cross-Body Crunch",
+    "note": "A foot remains on the floor while the opposite knee rises. No continuous pedaling."
+  },
+  "Crunch_-_Hands_Overhead": {
+    "route": "strength",
+    "title": "Long-Arm Crunch",
+    "note": "Arms stay extended overhead to lengthen the lever."
+  },
+  "Crunch_-_Legs_On_Exercise_Ball": {
+    "route": "strength",
+    "title": "Feet-on-Ball Crunch",
+    "note": "Feet rest on the ball and the back stays on the floor."
+  },
+  "Decline_Crunch": {
+    "route": "strength",
+    "title": "Decline Crunch",
+    "note": "Short shoulder lift on a decline bench rather than a full decline sit-up."
+  },
+  "Decline_Oblique_Crunch": {
+    "route": "strength",
+    "title": "Decline Oblique Crunch",
+    "note": "Add a turn toward the opposite knee on a decline bench."
+  },
+  "Decline_Reverse_Crunch": {
+    "route": "strength",
+    "title": "Decline Reverse Crunch",
+    "note": "Hands hold the upper end of the bench while the pelvis curls upward."
+  },
+  "Double_Kettlebell_Windmill": {
+    "route": "strength",
+    "title": "Double Kettlebell Windmill",
+    "note": "One bell stays overhead while the lower hand picks up a second bell."
+  },
+  "Elbow_to_Knee": {
+    "route": "strength",
+    "title": "Figure-Four Cross-Body Crunch",
+    "note": "One ankle rests across the opposite bent knee throughout the twist."
+  },
+  "Exercise_Ball_Crunch": {
+    "route": "strength",
+    "title": "Stability Ball Crunch",
+    "note": "The ball supports the lower back and the feet remain planted."
+  },
+  "Exercise_Ball_Pull-In": {
+    "route": "map",
+    "title": "Stability Ball Knee Tuck",
+    "note": "The shins rest on a ball and the knees draw underneath a supported plank."
+  },
+  "Flat_Bench_Leg_Pull-In": {
+    "route": "strength",
+    "title": "Supine Knee Pull-In",
+    "note": "The bench or mat supports the back while the knees draw in. Distinct from a seated tuck."
+  },
+  "Flat_Bench_Lying_Leg_Raise": {
+    "route": "map",
+    "title": "Lying Leg Raises",
+    "note": "The existing guide explicitly permits a flat bench for the same straight-leg movement."
+  },
+  "Frog_Sit-Ups": {
+    "route": "strength",
+    "title": "Butterfly Crunch",
+    "note": "The knees open and soles meet. The source calls for only a short torso curl."
+  },
+  "Gorilla_Chin_Crunch": {
+    "route": "strength",
+    "title": "Chin-Up with Hanging Crunch",
+    "note": "An underhand pull and a knee tuck finish together."
+  },
+  "Hanging_Pike": {
+    "route": "strength",
+    "title": "Hanging Pike",
+    "note": "The shins approach the bar beyond a horizontal leg raise."
+  },
+  "Jackknife_Sit-Up": {
+    "route": "map",
+    "title": "V-Ups",
+    "note": "Straight legs and torso rise together with arms reaching toward the feet."
+  },
+  "Janda_Sit-Up": {
+    "route": "hold",
+    "title": "",
+    "note": "Review the claimed effect of hamstring tension and distinguish the setup from an ordinary slow sit-up."
+  },
+  "Kettlebell_Figure_8": {
+    "route": "strength",
+    "title": "Kettlebell Figure Eight",
+    "note": "Show the full alternating handoff around both legs before release."
+  },
+  "Kettlebell_Pass_Between_The_Legs": {
+    "route": "hold",
+    "title": "",
+    "note": "The source describes a W path. Verify whether it differs from the kettlebell figure eight."
+  },
+  "Kettlebell_Windmill": {
+    "route": "strength",
+    "title": "Kettlebell Windmill",
+    "note": "One bell stays overhead while the free hand reaches down."
+  },
+  "Knee_Hip_Raise_On_Parallel_Bars": {
+    "route": "strength",
+    "title": "Captain Chair Straight-Leg Raise",
+    "note": "Padded forearm supports and straight legs distinguish this from the existing bent-knee raise."
+  },
+  "Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists": {
+    "route": "strength",
+    "title": "Kneeling Alternating Cable Oblique Crunch",
+    "note": "A high rope adds resistance while the torso curls toward alternating sides."
+  },
+  "Landmine_180s": {
+    "route": "map",
+    "title": "Landmine Rotation",
+    "note": "Both hands move the pivoting bar between sides with the hips turning."
+  },
+  "Leg_Pull-In": {
+    "route": "duplicate",
+    "title": "Flat Bench Leg Pull-In",
+    "duplicateOf": "Flat_Bench_Leg_Pull-In",
+    "note": "The flat bench entry explicitly allows a mat and describes the same supine knee pull-in."
+  },
+  "Lower_Back_Curl": {
+    "route": "hold",
+    "title": "",
+    "note": "The source describes prone back extension despite the abdominal label. Compare with the back review before assigning a category."
+  },
+  "Medicine_Ball_Full_Twist": {
+    "route": "strength",
+    "title": "Partner Medicine Ball Rotation Pass",
+    "note": "Two people exchange the ball back to back rather than throwing against a wall."
+  },
+  "Oblique_Crunches": {
+    "route": "strength",
+    "title": "Feet-Elevated Cross-Body Crunch",
+    "note": "Both feet remain supported while one shoulder rotates toward the opposite knee."
+  },
+  "Oblique_Crunches_-_On_The_Floor": {
+    "route": "strength",
+    "title": "Side-Lying Oblique Crunch",
+    "note": "The torso curls sideways with the legs stacked on the floor."
+  },
+  "One-Arm_High-Pulley_Cable_Side_Bends": {
+    "route": "strength",
+    "title": "Single-Arm High Cable Side Bend",
+    "note": "The upper pulley and single handle load a lateral bend."
+  },
+  "One-Arm_Medicine_Ball_Slam": {
+    "route": "power",
+    "title": "Single-Arm Medicine Ball Slam",
+    "note": "A one-handed overhead release distinguishes this from the bilateral slam."
+  },
+  "Otis-Up": {
+    "route": "strength",
+    "title": "Weighted Press Sit-Up",
+    "note": "The weight starts at the chest and moves overhead as the torso rises from the floor."
+  },
+  "Overhead_Stretch": {
+    "route": "duplicate",
+    "title": "Upward Stretch",
+    "duplicateOf": "Upward_Stretch",
+    "note": "Both standing stretches reach upward with joined hands. Retain the hand position as a cue."
+  },
+  "Pallof_Press_With_Rotation": {
+    "route": "strength",
+    "title": "Pallof Press with Rotation",
+    "note": "The press is followed by a deliberate turn rather than an anti-rotation hold."
+  },
+  "Plate_Twist": {
+    "route": "strength",
+    "title": "Feet-Elevated Plate Russian Twist",
+    "note": "The plate adds load and the feet stay elevated. Laurdo's bodyweight version keeps heels down."
+  },
+  "Press_Sit-Up": {
+    "route": "strength",
+    "title": "Barbell Bench Press Sit-Up",
+    "note": "A bench supports the torso and a barbell moves overhead during the sit-up."
+  },
+  "Scissor_Kick": {
+    "route": "strength",
+    "title": "Supine Scissor Kicks",
+    "note": "Straight legs alternate vertically while the torso remains on the floor."
+  },
+  "Seated_Barbell_Twist": {
+    "route": "strength",
+    "title": "Seated Barbell Torso Twist",
+    "note": "The bar rests across the upper back rather than being held in front."
+  },
+  "Seated_Flat_Bench_Leg_Pull-In": {
+    "route": "strength",
+    "title": "Seated Bench Knee Tuck",
+    "note": "The torso leans toward the knees while both hands brace the bench."
+  },
+  "Seated_Overhead_Stretch": {
+    "route": "mobility",
+    "title": "Seated Butterfly Side Stretch",
+    "note": "The soles meet while the torso leans sideways from a seated position."
+  },
+  "Sledgehammer_Swings": {
+    "route": "power",
+    "title": "Sledgehammer Tire Strike",
+    "note": "The hammer travels toward a tire. Review tool clearance and the rebound phase."
+  },
+  "Smith_Machine_Hip_Raise": {
+    "route": "hold",
+    "title": "",
+    "note": "The source places the feet under a Smith bar. Verify the intended load support and stops before release."
+  },
+  "Spell_Caster": {
+    "route": "power",
+    "title": "Rotational Dumbbell Swing",
+    "note": "Two dumbbells swing together across the torso rather than from between the legs."
+  },
+  "Spider_Crawl": {
+    "route": "strength",
+    "title": "Low Plank Spider Knee Drive",
+    "note": "Alternate knees toward the same-side elbow from a low push-up position."
+  },
+  "Standing_Lateral_Stretch": {
+    "route": "mobility",
+    "title": "Standing Side Stretch",
+    "note": "A standing lateral reach without external resistance."
+  },
+  "Standing_Rope_Crunch": {
+    "route": "strength",
+    "title": "Standing Rope Cable Crunch",
+    "note": "Standing with the back to a high pulley differs from both seated and kneeling versions."
+  },
+  "Stomach_Vacuum": {
+    "route": "hold",
+    "title": "",
+    "note": "Review the breathing and hold instructions before creating a timed demonstration."
+  },
+  "Supine_One-Arm_Overhead_Throw": {
+    "route": "power",
+    "title": "Single-Arm Medicine Ball Sit-Up Throw",
+    "note": "One arm releases the ball forward as the torso rises from supine."
+  },
+  "Supine_Two-Arm_Overhead_Throw": {
+    "route": "power",
+    "title": "Two-Arm Medicine Ball Sit-Up Throw",
+    "note": "Both arms release the ball forward during the sit-up rather than straight up from the chest."
+  },
+  "Suspended_Fallout": {
+    "route": "strength",
+    "title": "Suspension Strap Fallout",
+    "note": "Hands hold the moving straps while the body leans forward in one line."
+  },
+  "Suspended_Reverse_Crunch": {
+    "route": "strength",
+    "title": "Suspension Strap Knee Tuck",
+    "note": "Feet move in the straps while both hands stay planted."
+  },
+  "Toe_Touchers": {
+    "route": "map",
+    "title": "Toe Touch Crunch",
+    "note": "The legs stay near vertical as the shoulders curl toward the toes."
+  },
+  "Torso_Rotation": {
+    "route": "mobility",
+    "title": "Standing Stability Ball Torso Rotation",
+    "note": "The ball is held at arm’s length rather than supporting the torso."
+  },
+  "Tuck_Crunch": {
+    "route": "strength",
+    "title": "Elevated-Knee Tuck Crunch",
+    "note": "The knees remain raised and ankles crossed during the shoulder lift."
+  },
+  "Weighted_Ball_Side_Bend": {
+    "route": "hold",
+    "title": "",
+    "note": "Verify the weight placement near the head and lateral balance on the ball."
+  },
+  "Weighted_Crunches": {
+    "route": "strength",
+    "title": "Weighted Floor Crunch",
+    "note": "Show a consistent load position and implement before approval."
+  },
+  "Weighted_Sit-Ups_-_With_Bands": {
+    "route": "strength",
+    "title": "Band-Resisted Decline Sit-Up",
+    "note": "Band handles stay near the shoulders while the torso rises on a decline bench."
+  },
+  "Wind_Sprints": {
+    "route": "strength",
+    "title": "Alternating Hanging Knee Raise",
+    "note": "One knee rises as the other lowers. The existing hanging knee raise moves both together."
+  }
+}
