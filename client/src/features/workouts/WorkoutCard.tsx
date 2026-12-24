@@ -1,7 +1,7 @@
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { localDateKey } from "../../lib/dates";
-import { ShareActivity } from "../../components/common/ShareActivity";
+import { ShareActivity } from "../sharing/ShareActivity";
 import { Bookmark, CalendarPlus, Check, MoreHorizontal, Pencil, Play, Trash2 } from "lucide-react";
 import { prettyDate, todayKey } from "../../lib/api";
 import { activityLabel } from "../../lib/activity-types";
