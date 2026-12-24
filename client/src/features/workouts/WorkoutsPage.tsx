@@ -4,7 +4,7 @@ import { useDataRevision } from "../../lib/data-sync";
 import { activityTypes, activityLabel, type ActivityType } from "../../lib/activity-types";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { SortControl } from "../../components/common/SortControl";
-import { ShareActivity } from "../../components/common/ShareActivity";
+import { ShareActivity } from "../sharing/ShareActivity";
 import { usePagination } from "../../lib/use-pagination";
 import { workoutPrograms, type WorkoutProgram } from "./workout-programs";
 import { scheduledSession } from "./program-day";

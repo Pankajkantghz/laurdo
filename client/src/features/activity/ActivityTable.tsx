@@ -1,7 +1,7 @@
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { activityLabel } from "../../lib/activity-types";
-import { ShareActivity } from "../../components/common/ShareActivity";
+import { ShareActivity } from "../sharing/ShareActivity";
 import { prettyDate } from "../../lib/api";
 import { useApi } from "../../lib/api-context";
 import type { ActivityEntry } from "./ActivityCard";

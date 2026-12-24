@@ -11,7 +11,7 @@ import { useDataRevision } from "../../lib/data-sync";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { activityTypes, activityLabel, type ActivityType } from "../../lib/activity-types";
 import { SortControl } from "../../components/common/SortControl";
-import { ShareActivity } from "../../components/common/ShareActivity";
+import { ShareActivity } from "../sharing/ShareActivity";
 import { type Nutrition } from "../progress/NutritionSection";
 import { NutritionGoals } from "../progress/NutritionGoals";
 import { DailyNutritionHistory } from "../progress/DailyNutritionHistory";

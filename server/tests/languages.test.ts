@@ -6,7 +6,7 @@ import { hindiMain } from "../../client/src/lib/hindi-main";
 import { spanishMain } from "../../client/src/lib/spanish-main";
 import { spanishCore } from "../../client/src/lib/spanish-core";
 import { mainCopy } from "../../client/src/lib/main-copy";
-import { storyData } from "../../client/src/components/common/activity-story";
+import { storyData } from "../../client/src/features/sharing/activity-story";
 
 describe("language support", () => {
   it("contains all requested languages and rejects unknown locales", () => {
