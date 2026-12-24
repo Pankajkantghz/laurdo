@@ -1,0 +1,15 @@
+import { useApi } from "../../lib/api-context";
+import { Languages } from "lucide-react";
+import { isLocale, languages, useLanguage } from "../../lib/language";
+
+export function LanguageSelector() {
+  const { locale, setLocale, t } = useLanguage();
+  const { saveLanguage } = useApi();
+  return <label className="inline-flex min-h-10 items-center gap-1 rounded-lg px-1 text-muted hover:bg-soft">
+    <Languages size={17} aria-hidden="true" />
+    <span className="sr-only">{t("Language")}</span>
+    <select aria-label={t("Language")} className="min-h-10 w-20 max-[480px]:w-14 max-[359px]:w-10 sm:w-28 cursor-pointer bg-transparent text-xs text-ink outline-none focus-visible:outline-2 focus-visible:outline-accent" value={locale} onChange={event => { if (isLocale(event.target.value)) { setLocale(event.target.value); saveLanguage(event.target.value); } }}>
+      {languages.map(language => <option key={language.code} value={language.code}>{language.name}{!["en", "hi"].includes(language.code) ? ` · ${t("Preview")}` : ""}</option>)}
+    </select>
+  </label>;
+}

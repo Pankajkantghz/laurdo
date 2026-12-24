@@ -52,7 +52,9 @@ export class ApiClient {
       if (reportFailure) notify.error(error.message);
       throw error;
     }
-    if (mutation && pathname !== "/analytics/visit") publishDataChange();
+    // Changing the interface language does not change workout data. Broadcasting
+    // it as a data update would reload open forms and could discard edits.
+    if (mutation && !["/analytics/visit", "/auth/me/language"].includes(pathname)) publishDataChange();
     return payload as T;
   }
 }
@@ -65,5 +67,5 @@ export const prettyDate = (value?: string | Date): string => {
   if (!value) return "—";
   const date = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(typeof document === "undefined" ? "en" : document.documentElement.lang || "en", { month: "short", day: "numeric", year: "numeric" }).format(date);
 };
