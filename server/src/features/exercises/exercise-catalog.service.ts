@@ -1,9 +1,9 @@
-import { reviewedByName } from "../constants/reviewed-exercises.js";
-import { exerciseMetadata, hasMetadata, inCatalogScope, type CatalogScope } from "../constants/exercise-metadata.js";
-import { exerciseGuides } from "../constants/exercise-guides.js";
-import type { PrismaClient } from "../generated/prisma/client.js";
-import { FREE_EXERCISE_DB_CATALOG, GLOBAL_EXERCISES, catalogExercise, normalizeExerciseName } from "../constants/exercise-catalog.js";
-import { freeExerciseDbCatalogNames } from "../constants/free-exercise-db-catalog.js";
+import { reviewedByName } from "../../constants/reviewed-exercises.js";
+import { exerciseMetadata, hasMetadata, inCatalogScope, type CatalogScope } from "../../constants/exercise-metadata.js";
+import { exerciseGuides } from "../../constants/exercise-guides.js";
+import type { PrismaClient } from "../../generated/prisma/client.js";
+import { FREE_EXERCISE_DB_CATALOG, GLOBAL_EXERCISES, catalogExercise, normalizeExerciseName } from "../../constants/exercise-catalog.js";
+import { freeExerciseDbCatalogNames } from "../../constants/free-exercise-db-catalog.js";
 
 // The transaction lock prevents concurrent API workers from inserting duplicate
 // global rows (Postgres treats NULL user IDs as distinct in the unique index).
