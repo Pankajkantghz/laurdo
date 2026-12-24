@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
-import { createCustomExercise, listExercises } from "../../services/exercise.service.js";
-import { isAuth } from "../middlewares/isAuth.js";
-import { getAuthenticatedUserId } from "../utils/request.js";
+import { createCustomExercise, listExercises } from "./exercise.service.js";
+import { isAuth } from "../../api/middlewares/isAuth.js";
+import { getAuthenticatedUserId } from "../../api/utils/request.js";
 
 const createCustomExerciseSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -40,6 +40,7 @@ const listExercisesQuerySchema = z.object({
   scope: z.enum(["all", "global", "custom"]).default("all"),
 });
 
+/** Catalog endpoints serve shared and user-created exercises. Shared catalog synchronization stays in the catalog service. */
 export default (app: Router) => {
   app.post("/exercises", isAuth, async (req, res, next) => {
     try {
