@@ -1,5 +1,5 @@
 import { NextFunction, Response } from "express";
-import { AuthError } from "../services/auth.service";
+import { AuthError } from "../features/auth/auth.service";
 
 export const handleAuthError = (
   error: unknown,
