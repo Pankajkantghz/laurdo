@@ -1,0 +1,452 @@
+{
+  "rope triceps pushdown": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/1900/007caf9d-6be0-4e9e-8b72-577a666d23e5.MP4",
+    "changes": "Two stills selected from the source video",
+    "name": "Rope Triceps Pushdown",
+    "thumbnailUrl": "/movement/photo-pairs/rope-triceps-pushdown/start.webp",
+    "pairUrl": "/movement/photo-pairs/rope-triceps-pushdown/positions.webp"
+  },
+  "dumbbell skull crusher": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/245/dc3e5939-7f95-44a1-8329-a62941d04a84.MP4",
+    "changes": "Two stills selected from the source video",
+    "name": "Dumbbell Skull Crusher",
+    "thumbnailUrl": "/movement/photo-pairs/dumbbell-skull-crusher/start.webp",
+    "pairUrl": "/movement/photo-pairs/dumbbell-skull-crusher/positions.webp"
+  },
+  "cable triceps kickback": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/1509/2a423950-1004-4f5c-a36c-a94d66e40749.MP4",
+    "changes": "Two stills selected from the source video",
+    "name": "Cable Triceps Kickback",
+    "thumbnailUrl": "/movement/photo-pairs/cable-triceps-kickback/start.webp",
+    "pairUrl": "/movement/photo-pairs/cable-triceps-kickback/positions.webp"
+  },
+  "straight bar triceps pushdown": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/660/be6eded8-0bbb-4590-8240-07fc3f1fee36.MP4",
+    "changes": "Two stills selected from the source video",
+    "name": "Straight Bar Triceps Pushdown",
+    "thumbnailUrl": "/movement/photo-pairs/straight-bar-triceps-pushdown/start.webp",
+    "pairUrl": "/movement/photo-pairs/straight-bar-triceps-pushdown/positions.webp"
+  },
+  "single-arm overhead cable triceps extension": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/803/1fddad2d-5db2-410c-bab4-e7de13de676b.mp4",
+    "changes": "Two stills selected from the source video",
+    "name": "Single-Arm Overhead Cable Triceps Extension",
+    "thumbnailUrl": "/movement/photo-pairs/single-arm-overhead-cable-triceps-extension/start.webp",
+    "pairUrl": "/movement/photo-pairs/single-arm-overhead-cable-triceps-extension/positions.webp"
+  },
+  "ez-bar skull crusher": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/246/0f5dd0d2-6c1e-4482-bdd5-6d4532e2e64d.mp4",
+    "changes": "Two stills selected from the source video",
+    "name": "EZ-Bar Skull Crusher",
+    "thumbnailUrl": "/movement/photo-pairs/ez-bar-skull-crusher/start.webp",
+    "pairUrl": "/movement/photo-pairs/ez-bar-skull-crusher/positions.webp"
+  },
+  "dumbbell triceps kickback": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/655/ccc244f4-5963-40f0-9135-b215c3b173cb.mp4",
+    "changes": "Two stills selected from the source video",
+    "name": "Dumbbell Triceps Kickback",
+    "thumbnailUrl": "/movement/photo-pairs/dumbbell-triceps-kickback/start.webp",
+    "pairUrl": "/movement/photo-pairs/dumbbell-triceps-kickback/positions.webp"
+  },
+  "barbell bench press": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/73/332ccc3a-dd4d-4f75-b8b3-ef9dac393f66.mp4",
+    "changes": "Two stills selected from the source video",
+    "name": "Barbell Bench Press",
+    "thumbnailUrl": "/movement/photo-pairs/barbell-bench-press/start.webp",
+    "pairUrl": "/movement/photo-pairs/barbell-bench-press/positions.webp"
+  },
+  "flat dumbbell press": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/75/9b11376f-ba10-4e74-b43d-fd22a077e960.mp4",
+    "changes": "Two stills selected from the source video",
+    "name": "Flat Dumbbell Press",
+    "thumbnailUrl": "/movement/photo-pairs/flat-dumbbell-press/start.webp",
+    "pairUrl": "/movement/photo-pairs/flat-dumbbell-press/positions.webp"
+  },
+  "dumbbell chest fly": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/238/8b5935a2-0cfb-4579-9e8f-40b6218d1d25.MP4",
+    "changes": "Two stills selected from the source video",
+    "name": "Dumbbell Chest Fly",
+    "thumbnailUrl": "/movement/photo-pairs/dumbbell-chest-fly/start.webp",
+    "pairUrl": "/movement/photo-pairs/dumbbell-chest-fly/positions.webp"
+  },
+  "conventional deadlift": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/184/264851ae-0fa3-4ff8-9f55-4208c7fe1f2d.mp4",
+    "changes": "Two stills selected from the source video",
+    "name": "Conventional Deadlift",
+    "thumbnailUrl": "/movement/photo-pairs/conventional-deadlift/start.webp",
+    "pairUrl": "/movement/photo-pairs/conventional-deadlift/positions.webp"
+  },
+  "dumbbell romanian deadlift": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4",
+    "changes": "Two stills selected from the source video",
+    "name": "Dumbbell Romanian Deadlift",
+    "thumbnailUrl": "/movement/photo-pairs/dumbbell-romanian-deadlift/start.webp",
+    "pairUrl": "/movement/photo-pairs/dumbbell-romanian-deadlift/positions.webp"
+  },
+  "kettlebell swings": {
+    "creator": "Taco fleur",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kettlebell_Swings_AKA_Conventional_Swings.webm",
+    "changes": "Two stills selected from the source video",
+    "name": "Kettlebell Swings",
+    "thumbnailUrl": "/movement/photo-pairs/kettlebell-swings/start.webp",
+    "pairUrl": "/movement/photo-pairs/kettlebell-swings/positions.webp"
+  },
+  "close-grip seated cable row": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/1117/164a6d0d-dacf-44f3-81f1-8e74a35b0300.mp4",
+    "changes": "Two stills selected from the source video",
+    "name": "Close-Grip Seated Cable Row",
+    "thumbnailUrl": "/movement/photo-pairs/close-grip-seated-cable-row/start.webp",
+    "pairUrl": "/movement/photo-pairs/close-grip-seated-cable-row/positions.webp"
+  },
+  "hip thrust": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/294/c6cf78b8-25b8-4afe-854b-6d29af10fcc9.mp4",
+    "changes": "Two stills selected from the source video",
+    "name": "Hip Thrust",
+    "thumbnailUrl": "/movement/photo-pairs/hip-thrust/start.webp",
+    "pairUrl": "/movement/photo-pairs/hip-thrust/positions.webp"
+  },
+  "leg press": {
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-video/371/bbc36231-27d3-4038-97eb-29c8c28b4c42.mp4",
+    "changes": "Two stills selected from the source video",
+    "name": "Leg Press",
+    "thumbnailUrl": "/movement/photo-pairs/leg-press/start.webp",
+    "pairUrl": "/movement/photo-pairs/leg-press/positions.webp"
+  },
+  "reverse lunges": {
+    "creator": "philip",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://wger.de/media/exercise-images/999/d0931eb3-8db0-4049-bb08-aa4036072056.jfif",
+    "changes": "Cropped and sequenced the two source photos",
+    "name": "Reverse Lunges",
+    "thumbnailUrl": "/movement/photo-pairs/reverse-lunges/start.webp",
+    "pairUrl": "/movement/photo-pairs/reverse-lunges/positions.webp"
+  },
+  "face pull": {
+    "name": "Face Pull",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/222/4b173df5-6e30-4175-b3f7-5c70d254d9af.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/shoulder/face-pull/start.webp",
+    "pairUrl": "/movement/photo-pairs/shoulder/face-pull/positions.webp"
+  },
+  "meadows row": {
+    "name": "Meadows Row",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/1304/ce88956b-bc16-499d-a71d-7cf4d7147906.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/back/meadows-row/start.webp",
+    "pairUrl": "/movement/photo-pairs/back/meadows-row/positions.webp"
+  },
+  "romanian deadlift": {
+    "name": "Romanian Deadlift",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/507/d665fe2c-ffc7-4479-af26-39a579593fa2.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/leg/romanian-deadlift/start.webp",
+    "pairUrl": "/movement/photo-pairs/leg/romanian-deadlift/positions.webp"
+  },
+  "smith machine squat": {
+    "name": "Smith Machine Squat",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/1747/7af1d939-4e91-40ad-85f0-07cd809597c9.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/leg/smith-machine-squat/start.webp",
+    "pairUrl": "/movement/photo-pairs/leg/smith-machine-squat/positions.webp"
+  },
+  "incline dumbbell press": {
+    "name": "Incline Dumbbell Press",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/537/e8987644-a057-43e4-a404-b9794dfe23ad.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/chest/incline-dumbbell-press/start.webp",
+    "pairUrl": "/movement/photo-pairs/chest/incline-dumbbell-press/positions.webp"
+  },
+  "reverse pec deck": {
+    "name": "Reverse Pec Deck",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/1775/4e40061f-6f69-4ba0-9938-af7081180401.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/shoulder/reverse-pec-deck/start.webp",
+    "pairUrl": "/movement/photo-pairs/shoulder/reverse-pec-deck/positions.webp"
+  },
+  "single-arm dumbbell row": {
+    "name": "Single-Arm Dumbbell Row",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/81/e77555c7-8165-44c9-904d-2007471d8232.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/back/single-arm-dumbbell-row/start.webp",
+    "pairUrl": "/movement/photo-pairs/back/single-arm-dumbbell-row/positions.webp"
+  },
+  "straight-arm pulldown": {
+    "name": "Straight-Arm Pulldown",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/1726/5225e2d2-7491-46d6-8fe4-935dadee9342.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/back/straight-arm-pulldown/start.webp",
+    "pairUrl": "/movement/photo-pairs/back/straight-arm-pulldown/positions.webp"
+  },
+  "seated leg curl": {
+    "name": "Seated Leg Curl",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/366/b230ec0b-1c08-4578-9d27-7e7fd5ff6392.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/leg/seated-leg-curl/start.webp",
+    "pairUrl": "/movement/photo-pairs/leg/seated-leg-curl/positions.webp"
+  },
+  "bulgarian split squat": {
+    "name": "Bulgarian Split Squat",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/1706/b49070e3-e460-4ad5-be17-fbcaa13ba6e9.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/leg/bulgarian-split-squat/start.webp",
+    "pairUrl": "/movement/photo-pairs/leg/bulgarian-split-squat/positions.webp"
+  },
+  "barbell bicep curl": {
+    "name": "Barbell Bicep Curl",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/91/116bd377-03f1-4cbb-b766-0e7b71fedc77.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/biceps/barbell-bicep-curl/start.webp",
+    "pairUrl": "/movement/photo-pairs/biceps/barbell-bicep-curl/positions.webp"
+  },
+  "cable bicep curl": {
+    "name": "Cable Bicep Curl",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/95/8294680f-3e56-4947-af14-9d66645dd8e2.MP4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/biceps/cable-bicep-curl/start.webp",
+    "pairUrl": "/movement/photo-pairs/biceps/cable-bicep-curl/positions.webp"
+  },
+  "hammer curl": {
+    "name": "Hammer Curl",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/272/90caa959-13da-4620-94cb-d99212158bb8.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/biceps/hammer-curl/start.webp",
+    "pairUrl": "/movement/photo-pairs/biceps/hammer-curl/positions.webp"
+  },
+  "alternating dumbbell curl": {
+    "name": "Alternating Dumbbell Curl",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/1192/83e33344-7543-4e0f-81b4-43990d38e7f3.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/biceps/alternating-dumbbell-curl/start.webp",
+    "pairUrl": "/movement/photo-pairs/biceps/alternating-dumbbell-curl/positions.webp"
+  },
+  "single-arm cable triceps pushdown": {
+    "name": "Single-Arm Cable Triceps Pushdown",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/1969/27402ef5-fc94-4302-a913-f6dc17dec9a5.MP4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/triceps/single-arm-cable-triceps-pushdown/start.webp",
+    "pairUrl": "/movement/photo-pairs/triceps/single-arm-cable-triceps-pushdown/positions.webp"
+  },
+  "seated dumbbell shoulder press": {
+    "name": "Seated Dumbbell Shoulder Press",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/567/f8d771f9-492f-4743-a45d-747a3ef735ae.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/shoulder/seated-dumbbell-shoulder-press/start.webp",
+    "pairUrl": "/movement/photo-pairs/shoulder/seated-dumbbell-shoulder-press/positions.webp"
+  },
+  "machine shoulder press": {
+    "name": "Machine Shoulder Press",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/543/73d2d156-0e3d-4a2b-8849-a3365863e83a.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/shoulder/machine-shoulder-press/start.webp",
+    "pairUrl": "/movement/photo-pairs/shoulder/machine-shoulder-press/positions.webp"
+  },
+  "dumbbell shrugs": {
+    "name": "Dumbbell Shrugs",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/572/06aa0297-4619-45d5-bc25-90cce4979d1a.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/back/dumbbell-shrugs/start.webp",
+    "pairUrl": "/movement/photo-pairs/back/dumbbell-shrugs/positions.webp"
+  },
+  "ez-bar upright row": {
+    "name": "EZ-Bar Upright Row",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/693/135c4611-8779-416e-9162-9f436b9dd094.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/shoulder/ez-bar-upright-row/start.webp",
+    "pairUrl": "/movement/photo-pairs/shoulder/ez-bar-upright-row/positions.webp"
+  },
+  "pendlay row": {
+    "name": "Pendlay Row",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/448/00aeec11-15ff-4ce0-a880-b0f411632987.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/back/pendlay-row/start.webp",
+    "pairUrl": "/movement/photo-pairs/back/pendlay-row/positions.webp"
+  },
+  "sumo deadlift": {
+    "name": "Sumo Deadlift",
+    "creator": "Goulart",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+    "sourceUrl": "https://wger.de/media/exercise-video/630/f5e3c55a-d660-446d-90ae-692b07cfaec0.mp4",
+    "changes": "Two stills selected from the source video",
+    "thumbnailUrl": "/movement/photo-pairs/back/sumo-deadlift/start.webp",
+    "pairUrl": "/movement/photo-pairs/back/sumo-deadlift/positions.webp"
+  },
+  "machine row": {
+    "name": "Machine Row",
+    "creator": "Centers for Disease Control and Prevention",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_the_Gym_-_Row_Machine.webm#Licensing",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_the_Gym_-_Row_Machine.webm",
+    "changes": "Two stills selected from the source video",
+    "pairUrl": "/movement/photo-pairs/back/commons-machine-row/positions.webp",
+    "thumbnailUrl": "/movement/photo-pairs/back/commons-machine-row/start.webp"
+  },
+  "lat pulldown - overhand grip": {
+    "name": "Lat Pulldown - Overhand Grip",
+    "creator": "심으뜸의 마이너스 라이프",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EC%8B%AC%EC%9C%BC%EB%9C%B8_%ED%97%AC%EC%8A%A4%EC%9E%A5_%EC%83%81%EC%B2%B4%EC%9A%B4%EB%8F%99_%EB%A3%A8%ED%8B%B4_upper_body_gym_workout_routine.webm",
+    "changes": "Two stills selected from the source video",
+    "pairUrl": "/movement/photo-pairs/back/commons-overhand-lat-pulldown/positions.webp",
+    "thumbnailUrl": "/movement/photo-pairs/back/commons-overhand-lat-pulldown/start.webp"
+  },
+  "dumbbell lateral raise": {
+    "name": "Dumbbell Lateral Raise",
+    "creator": "심으뜸의 마이너스 라이프",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EC%8B%AC%EC%9C%BC%EB%9C%B8_%ED%97%AC%EC%8A%A4%EC%9E%A5_%EC%83%81%EC%B2%B4%EC%9A%B4%EB%8F%99_%EB%A3%A8%ED%8B%B4_upper_body_gym_workout_routine.webm",
+    "changes": "Two stills selected from the source video",
+    "pairUrl": "/movement/photo-pairs/shoulder/commons-dumbbell-lateral-raise/positions.webp",
+    "thumbnailUrl": "/movement/photo-pairs/shoulder/commons-dumbbell-lateral-raise/start.webp"
+  },
+  "glute bridge": {
+    "name": "Glute Bridge",
+    "creator": "심으뜸의 마이너스 라이프",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EB%88%84%EC%9B%8C%EC%84%9C_%ED%95%98%EB%8A%94_BEST_%ED%9E%99%EC%9A%B4%EB%8F%99_I_Lying_down_Hip_Workout.webm",
+    "changes": "Two stills selected from the source video",
+    "pairUrl": "/movement/photo-pairs/glutes/commons-glute-bridge/positions.webp",
+    "thumbnailUrl": "/movement/photo-pairs/glutes/commons-glute-bridge/start.webp"
+  },
+  "single-leg glute bridge": {
+    "name": "Single-Leg Glute Bridge",
+    "creator": "심으뜸의 마이너스 라이프",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EB%88%84%EC%9B%8C%EC%84%9C_%ED%95%98%EB%8A%94_BEST_%ED%9E%99%EC%9A%B4%EB%8F%99_I_Lying_down_Hip_Workout.webm",
+    "changes": "Two stills selected from the source video",
+    "pairUrl": "/movement/photo-pairs/glutes/commons-single-leg-glute-bridge/positions.webp",
+    "thumbnailUrl": "/movement/photo-pairs/glutes/commons-single-leg-glute-bridge/start.webp"
+  },
+  "bird dog": {
+    "name": "Bird Dog",
+    "creator": "심으뜸의 마이너스 라이프",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EB%B3%B5%EA%B7%BC%EC%9A%B4%EB%8F%99-%EC%BD%94%EC%96%B4%EC%9A%B4%EB%8F%99_%ED%95%9C%EB%B2%88%EC%97%90_%EB%81%9D%EB%82%B4%EA%B8%B0_Best_abs_and_core_workout.webm",
+    "changes": "Two stills selected from the source video",
+    "pairUrl": "/movement/photo-pairs/abs/commons-bird-dog/positions.webp",
+    "thumbnailUrl": "/movement/photo-pairs/abs/commons-bird-dog/start.webp"
+  },
+  "plank": {
+    "name": "Plank",
+    "creator": "심으뜸의 마이너스 라이프",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EB%B3%B5%EA%B7%BC%EC%9A%B4%EB%8F%99-%EC%BD%94%EC%96%B4%EC%9A%B4%EB%8F%99_%ED%95%9C%EB%B2%88%EC%97%90_%EB%81%9D%EB%82%B4%EA%B8%B0_Best_abs_and_core_workout.webm",
+    "changes": "Two stills selected from the source video",
+    "pairUrl": "/movement/photo-pairs/abs/commons-plank/positions.webp",
+    "thumbnailUrl": "/movement/photo-pairs/abs/commons-plank/start.webp"
+  }
+}
