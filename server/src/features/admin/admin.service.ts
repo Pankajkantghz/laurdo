@@ -1,4 +1,4 @@
-import { prisma } from "../loaders/prisma";
+import { prisma } from "../../loaders/prisma";
 export const isAdminUser = async (id: string): Promise<boolean> => {
   const emails = (process.env.ADMIN_EMAILS ?? "").split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
   if (!emails.length) return false;
