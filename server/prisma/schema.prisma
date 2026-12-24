@@ -38,6 +38,11 @@ enum WorkoutStatus {
   CANCELLED
 }
 
+enum WorkoutMeasurementType {
+  REPS
+  TIME
+}
+
 enum HabitFrequency {
   DAILY
   WEEKLY
@@ -75,6 +80,8 @@ model User {
   passwordHash String     @map("password_hash")
   name         String
   avatarId     AvatarId   @default(AVATAR_01) @map("avatar_id")
+  trainingPreferences Json? @map("training_preferences")
+  preferredLanguage String? @map("preferred_language")
   age          Int?
   nutritionGoal String? @map("nutrition_goal")
   nutritionSex String?    @map("nutrition_sex")
@@ -130,6 +137,7 @@ model Workout {
   title            String
   scheduledAt      DateTime          @map("scheduled_at")
   status           WorkoutStatus     @default(PENDING)
+  wasScheduled     Boolean           @default(false) @map("was_scheduled")
   activityType ActivityType @default(GYM) @map("activity_type")
   distanceKm Float? @map("distance_km")
   durationSeconds  Int? @map("duration_seconds")
@@ -150,9 +158,12 @@ model WorkoutExercise {
   exerciseName String    @map("exercise_name")
   sets         Int
   reps         Int
+  measurementType WorkoutMeasurementType @default(REPS) @map("measurement_type")
   weight       Decimal?  @db.Decimal(6, 2)
   isBodyweight Boolean @default(false) @map("is_bodyweight")
   restSeconds  Int?      @map("rest_seconds")
+  notes        String?
+  setEntries   Json?     @map("set_entries")
   sortOrder    Int       @default(0) @map("sort_order")
   isCompleted  Boolean   @default(false) @map("is_completed")
   workout      Workout   @relation(fields: [workoutId], references: [id], onDelete: Cascade)
