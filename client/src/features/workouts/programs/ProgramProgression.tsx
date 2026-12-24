@@ -1,5 +1,5 @@
 import { ArrowRight, BookmarkPlus } from "lucide-react";
-import { Button } from "../../components/ui/button";
+import { Button } from "../../../components/ui/button";
 import type { WorkoutProgram } from "./workout-programs";
 
 export const ProgramProgression = ({ program, onAdd, adding = false }: { program: WorkoutProgram; onAdd?: () => void; adding?: boolean }) => <section className="my-6 rounded-xl border border-line bg-surface p-5 max-sm:p-4" aria-label="Using this program">
