@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useApi } from "../../lib/api-context";
-import { useDataRevision } from "../../lib/data-sync";
+import { useApi } from "../../../lib/api-context";
+import { useDataRevision } from "../../../lib/data-sync";
 import type { WorkoutTemplate } from "./SavedWorkouts";
 
 export function useWorkoutTemplates() {
