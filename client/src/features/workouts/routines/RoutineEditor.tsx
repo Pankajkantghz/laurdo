@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
-import { Dialog } from "../../components/ui/dialog";
-import { Button } from "../../components/ui/button";
-import { useLanguage } from "../../lib/language";
-import type { ActivityType } from "../../lib/activity-types";
-import { useApi } from "../../lib/api-context";
-import { notify } from "../../lib/notifications";
-import { publishDataChange } from "../../lib/data-sync";
+import { Dialog } from "../../../components/ui/dialog";
+import { Button } from "../../../components/ui/button";
+import { useLanguage } from "../../../lib/language";
+import type { ActivityType } from "../../../lib/activity-types";
+import { useApi } from "../../../lib/api-context";
+import { notify } from "../../../lib/notifications";
+import { publishDataChange } from "../../../lib/data-sync";
 import type { WorkoutTemplate } from "./SavedWorkouts";
-import { WorkoutForm, type ExerciseOption, type WorkoutInput } from "./WorkoutForm";
+import { WorkoutForm, type ExerciseOption, type WorkoutInput } from "../WorkoutForm";
 
 export function RoutineEditor({ exercises, activityType, activityTypeLocked = false, routine, onClose, onSaved, onStart, exercisePickerOpen, onExercisePickerOpenChange }: {
   exercises: ExerciseOption[];
