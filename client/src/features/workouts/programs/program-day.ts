@@ -1,7 +1,7 @@
-import type { WorkoutTemplate } from "./SavedWorkouts";
-import type { ExerciseOption } from "./WorkoutForm";
-import type { Workout } from "./WorkoutsPage";
-import type { ApiClient } from "../../lib/api";
+import type { WorkoutTemplate } from "../routines/SavedWorkouts";
+import type { ExerciseOption } from "../WorkoutForm";
+import type { Workout } from "../WorkoutsPage";
+import type { ApiClient } from "../../../lib/api";
 import type { ProgramDay, WorkoutProgram } from "./workout-programs";
 
 export type TrainingDay = Omit<WorkoutTemplate, "id">;
