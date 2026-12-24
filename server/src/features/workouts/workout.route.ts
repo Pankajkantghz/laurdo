@@ -2,15 +2,15 @@ import { NextFunction, Request, Response, Router } from "express";
 import { z } from "zod";
 
 import { prisma } from "../../loaders/prisma.js";
-import { isAuth } from "../middlewares/isAuth";
+import { isAuth } from "../../api/middlewares/isAuth";
 import {
   createWorkout,
   deleteWorkoutForUser,
   getWorkoutForUser,
   getWorkoutsForUser,
   updateWorkoutForUser,
-} from "../../services/workout.service";
-import { getAuthenticatedUserId } from "../utils/request.js";
+} from "./workout.service";
+import { getAuthenticatedUserId } from "../../api/utils/request.js";
 
 const workoutExerciseSchema = z.object({
   exerciseId: z.string().uuid(),
@@ -66,6 +66,7 @@ const getWorkoutId = (req: Request, res: Response): string | null => {
   return id;
 };
 
+/** Workout routes manage session and template changes for the authenticated user. Persistence and set normalization are handled by the workout service. */
 export default (app: Router) => {
   const route = Router();
   app.use("/workouts", route);
