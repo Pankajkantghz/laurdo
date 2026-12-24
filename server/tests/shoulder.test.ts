@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { catalogExercise, exerciseAliases, GLOBAL_EXERCISES } from "../src/constants/exercise-catalog";
 import { exerciseGuides } from "../src/constants/exercise-guides";
 import { shoulderMetadata } from "../src/constants/shoulder-metadata";
-import { syncExerciseCatalog } from "../src/services/exercise-catalog.service";
+import { syncExerciseCatalog } from "../src/features/exercises/exercise-catalog.service";
 
 const shoulders = GLOBAL_EXERCISES.filter(item => item.category === "SHOULDER");
 
