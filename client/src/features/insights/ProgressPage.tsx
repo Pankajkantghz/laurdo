@@ -16,7 +16,7 @@ import { StepsHistory } from "../runs/StepsHistory";
 import { Layers3, Trophy, Dumbbell, Plus, MoreHorizontal } from "lucide-react";
 import { DateRangeChart } from "../../components/common/DateRangeChart";
 import { ReportDatePicker } from "../../components/common/ReportDatePicker";
-import { type Nutrition } from "./NutritionSection";
+import { type Nutrition } from "../nutrition/NutritionSection";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Feedback } from "../../components/common/Feedback";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
