@@ -1,3 +1,5 @@
+import { LanguageProvider, useLanguage } from "../lib/language";
+import { LanguageSelector } from "../components/common/LanguageSelector";
 import { useVisitTracking } from "../lib/use-visit-tracking";
 import { DateProvider, useToday } from "../lib/date-context";
 import { Notifications } from "../components/common/Notifications";
@@ -24,6 +26,7 @@ import {
   House,
   Plus,
 } from "lucide-react";
+import { OnboardingPage } from "../features/auth/OnboardingPage";
 import { AuthPage } from "../features/auth/AuthPage";
 import { LandingPage } from "../features/landing/LandingPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
@@ -33,6 +36,7 @@ import { WorkoutsPage } from "../features/workouts/WorkoutsPage";
 import { ApiProvider, useApi } from "../lib/api-context";
 
 const AdminPage = lazy(() => import("../features/admin/AdminPage"));
+const MediaCreditsPage = lazy(() => import("../features/exercises/MediaCreditsPage"));
 
 const navigation = [
   { id: "overview", label: "Home", icon: House },
@@ -56,12 +60,15 @@ const pagePaths: Record<PageId, string> = {
 
 const Shell = () => {
   const { user, sessionLoading } = useApi();
+  const { t } = useLanguage();
   useVisitTracking();
   useSystemTheme();
   useToday();
   const navigate = useNavigate();
   const location = useLocation();
   const { pathname } = location;
+  const routeState = location.state as { fromLog?: boolean; logChooser?: boolean } | null;
+  const hideWorkoutAppNav = pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
@@ -74,7 +81,8 @@ const Shell = () => {
           mode={pathname === "/login" ? "login" : "register"}
           onModeChange={(mode) => navigate(`/${mode}`, { state: location.state })}
           onHome={() => navigate("/")}
-          onAuthenticated={() => {
+          onAuthenticated={(newAccount) => {
+            if (newAccount) { navigate("/welcome", { replace: true }); return; }
             const from: unknown = location.state?.from;
             navigate(typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/", { replace: true });
           }}
@@ -84,23 +92,25 @@ const Shell = () => {
     return <LandingPage onAuth={(mode) => navigate(`/${mode}`)} />;
   }
 
+  if (pathname === "/welcome") return <OnboardingPage />;
+
   const closeMobile = (id: PageId) => {
     navigate(pagePaths[id]);
   };
   const openLog = () => {
     setAddLogRequested(true);
-    closeMobile("workouts");
+    navigate(pagePaths.workouts, { state: { logChooser: true } });
   };
 
   return (
-    <div className="flex min-h-dvh flex-col bg-paper pb-[calc(88px+env(safe-area-inset-bottom))] text-ink lg:pb-0">
+    <div className={`flex min-h-dvh flex-col bg-paper text-ink ${hideWorkoutAppNav ? "pb-0" : "pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-0"}`}>
       <main className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 border-b border-line bg-surface">
+        {!hideWorkoutAppNav && <header className="sticky top-0 z-30 border-b border-line bg-surface">
           <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-7 xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 max-[1279px]:px-5 max-lg:h-14.5 max-lg:px-6 max-md:px-4 max-[359px]:px-3 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-            <NavLink className="inline-flex shrink-0 items-center text-[28px] leading-none font-extrabold tracking-[-.07em] text-[#fc4c02] no-underline max-lg:text-[26px] max-md:text-[28px] max-[360px]:text-2xl" to="/">
+            <NavLink className="inline-flex shrink-0 items-center text-[28px] leading-none font-extrabold tracking-[-.07em] text-accent no-underline max-lg:text-[26px] max-md:text-[28px] max-[360px]:text-2xl" to="/">
               laurdo
             </NavLink>
-            <nav className="hidden h-full items-stretch gap-1 lg:flex" aria-label="Main navigation">
+            <nav className="hidden h-full items-stretch gap-1 lg:flex" aria-label={t("Main navigation")}>
               {navigation.map(({ id, label }) => (
                 <NavLink
                   key={id}
@@ -108,17 +118,17 @@ const Shell = () => {
                   end={id !== "progress" && id !== "workouts"}
                   className="inline-flex items-center justify-center border-b-2 border-transparent px-3 text-sm text-muted no-underline transition-colors hover:text-ink aria-[current=page]:border-accent aria-[current=page]:font-medium aria-[current=page]:text-ink"
                 >
-                  {label}
+                  {t(label)}
                 </NavLink>
               ))}
             </nav>
-            <div className="ml-auto flex items-center justify-self-end gap-2.5 max-lg:gap-2 max-[360px]:gap-1">
+            <div className="ml-auto flex items-center justify-self-end gap-2.5 max-lg:gap-2 max-[360px]:gap-1"><LanguageSelector />
               <div className="flex items-center gap-1.25 text-muted">
                 <ProfileButton className="size-8.5 text-xs" onNavigate={() => closeMobile("profile")} />
               </div>
             </div>
           </div>
-        </header>
+        </header>}
         <div className="app-page mx-auto w-full min-w-0 max-w-7xl px-7 pt-7 pb-8 *:min-w-0 *:max-w-full xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 xl:max-[1399px]:pt-6 max-[1279px]:px-5 max-lg:px-6 max-lg:pt-6 max-md:px-4 max-md:pt-5 max-md:pb-6 max-[359px]:px-3">
           <Routes>
             <Route
@@ -151,6 +161,7 @@ const Shell = () => {
             <Route path="/insights" element={<ProgressPage />} />
             <Route path="/insights/:section" element={<ProgressPage />} />
             <Route path="/nutrition" element={<NutritionPage />} />
+            <Route path="/media-credits" element={<Suspense fallback={<p role="status">Loading media credits…</p>}><MediaCreditsPage /></Suspense>} />
             <Route
               path="/activity"
               element={<Navigate to="/activities" replace />}
@@ -163,28 +174,28 @@ const Shell = () => {
           </Routes>
         </div>
       </main>
-      <Footer />
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(78px+env(safe-area-inset-bottom))] grid-cols-5 items-center border-t border-line bg-surface px-1 pt-0 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_22px_#00000009] lg:hidden" aria-label="Main navigation">
+      {!hideWorkoutAppNav && <Footer />}
+      {!hideWorkoutAppNav && <nav className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(78px+env(safe-area-inset-bottom))] grid-cols-5 items-center border-t border-line bg-surface px-1 pt-0 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_22px_#00000009] lg:hidden" aria-label={t("Main navigation")}>
         {navigation.map(({ id, label, icon: Icon }) =>
           id === "activity" ? (
             <button
               key="add-log"
               type="button"
               className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[14px] px-0.5 py-0.5 text-ink active:opacity-80"
-              aria-label="Add activity log"
+              aria-label={t("Add activity log")}
               onClick={openLog}
             >
-              <span className="grid size-9 place-items-center rounded-[12px] bg-[#ff805f] text-white">
+              <span className="grid size-9 place-items-center rounded-[12px] bg-action text-white">
                 <Plus size={22} strokeWidth={2} aria-hidden="true" />
               </span>
-              <span className="text-[10px] leading-[1.4] font-medium">Log</span>
+              <span className="text-[10px] leading-[1.4] font-medium">{t("Log")}</span>
             </button>
           ) : (
             <NavLink
               key={id}
               to={pagePaths[id]}
               end={id !== "progress" && id !== "workouts"}
-              aria-label={label}
+              aria-label={t(label)}
               className={({ isActive }) =>
                 `flex min-h-14 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-[14px] px-0.5 py-0.5 text-[12px] no-underline active:bg-soft max-md:min-w-0 ${isActive ? "text-accent" : "text-muted"}`
               }
@@ -194,26 +205,26 @@ const Shell = () => {
                   <span className="grid h-7 w-11 max-w-full place-items-center rounded-xl transition-colors duration-150">
                     <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
                   </span>
-                  <span className={`text-[10px] leading-[1.4] ${isActive ? "font-semibold" : "font-medium"}`}>{id === "workouts" ? "Workouts" : label}</span>
+                  <span className={`text-[10px] leading-[1.4] ${isActive ? "font-semibold" : "font-medium"}`}>{t(label)}</span>
                 </>
               )}
             </NavLink>
           ),
         )}
-      </nav>
+      </nav>}
     </div>
   );
 };
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <LanguageProvider><BrowserRouter>
       <DateProvider>
         <ApiProvider>
           <Shell />
           <Notifications />
         </ApiProvider>
       </DateProvider>
-    </BrowserRouter>
+    </BrowserRouter></LanguageProvider>
   );
 }
