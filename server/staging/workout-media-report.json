@@ -1,0 +1,2494 @@
+[
+  {
+    "exercise": "Barbell Bench Press",
+    "category": "CHEST",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/73/332ccc3a-dd4d-4f75-b8b3-ef9dac393f66.mp4",
+    "fallback": "/exercises/bench-barbell.gif"
+  },
+  {
+    "exercise": "Incline Barbell Bench Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-barbell-bench-press.gif"
+  },
+  {
+    "exercise": "Decline Barbell Bench Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/decline-barbell-bench-press.gif"
+  },
+  {
+    "exercise": "Flat Dumbbell Press",
+    "category": "CHEST",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/75/9b11376f-ba10-4e74-b43d-fd22a077e960.mp4",
+    "fallback": "/exercises/flat-dumbbell-press.gif"
+  },
+  {
+    "exercise": "Incline Dumbbell Press",
+    "category": "CHEST",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/537/e8987644-a057-43e4-a404-b9794dfe23ad.mp4",
+    "fallback": "/exercises/incline-dumbbell-press.gif"
+  },
+  {
+    "exercise": "Decline Dumbbell Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/decline-dumbbell-press.gif"
+  },
+  {
+    "exercise": "Flat Machine Chest Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/flat-machine-chest-press.gif"
+  },
+  {
+    "exercise": "Incline Machine Chest Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-machine-chest-press.gif"
+  },
+  {
+    "exercise": "Decline Machine Chest Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/decline-machine-chest-press.gif"
+  },
+  {
+    "exercise": "Cable Chest Fly",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-chest-fly.gif"
+  },
+  {
+    "exercise": "Low-to-High Cable Fly",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/low-to-high-cable-fly.gif"
+  },
+  {
+    "exercise": "High-to-Low Cable Fly",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/high-to-low-cable-fly.gif"
+  },
+  {
+    "exercise": "Dumbbell Chest Fly",
+    "category": "CHEST",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/238/8b5935a2-0cfb-4579-9e8f-40b6218d1d25.MP4",
+    "fallback": "/exercises/dumbbell-chest-fly.gif"
+  },
+  {
+    "exercise": "Incline Dumbbell Fly",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-dumbbell-fly.gif"
+  },
+  {
+    "exercise": "Pec Deck Fly",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/pec-deck-fly.gif"
+  },
+  {
+    "exercise": "Chest Dips",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/chest-dips.gif"
+  },
+  {
+    "exercise": "Weighted Dips",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/weighted-dips.gif"
+  },
+  {
+    "exercise": "Standard Push-ups",
+    "category": "CHEST",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Pushups.gif",
+    "fallback": "/exercises/standard-push-ups.gif"
+  },
+  {
+    "exercise": "Diamond Push-ups",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/diamond-push-ups.gif"
+  },
+  {
+    "exercise": "Archer Push-ups",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/archer-push-ups.gif"
+  },
+  {
+    "exercise": "Plyometric Push-ups",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/plyometric-push-ups.gif"
+  },
+  {
+    "exercise": "Hindu Push-ups (Dand)",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/hindu-push-ups-dand.gif"
+  },
+  {
+    "exercise": "Smith Machine Bench Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/smith-machine-bench-press.gif"
+  },
+  {
+    "exercise": "Incline Smith Machine Bench Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-smith-machine-bench-press.gif"
+  },
+  {
+    "exercise": "Decline Smith Machine Bench Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/decline-smith-machine-bench-press.gif"
+  },
+  {
+    "exercise": "Barbell Floor Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/barbell-floor-press.gif"
+  },
+  {
+    "exercise": "Dumbbell Floor Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-floor-press.gif"
+  },
+  {
+    "exercise": "Single-Arm Dumbbell Bench Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-dumbbell-bench-press.gif"
+  },
+  {
+    "exercise": "Dumbbell Squeeze Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercise-corrections/dumbbell-squeeze-press.gif"
+  },
+  {
+    "exercise": "Decline Dumbbell Fly",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/decline-dumbbell-fly.gif"
+  },
+  {
+    "exercise": "Standing Cable Chest Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/standing-cable-chest-press.gif"
+  },
+  {
+    "exercise": "Single-Arm Cable Chest Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-cable-chest-press.gif"
+  },
+  {
+    "exercise": "Flat Bench Cable Fly",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/flat-bench-cable-fly.gif"
+  },
+  {
+    "exercise": "Incline Cable Fly",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-cable-fly.gif"
+  },
+  {
+    "exercise": "Resistance Band Chest Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-chest-press.gif"
+  },
+  {
+    "exercise": "Resistance Band Chest Fly",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-chest-fly.gif"
+  },
+  {
+    "exercise": "Kettlebell Floor Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/kettlebell-floor-press.gif"
+  },
+  {
+    "exercise": "Plate Squeeze Press",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/plate-squeeze-press.gif"
+  },
+  {
+    "exercise": "Incline Push-ups",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-push-ups.gif"
+  },
+  {
+    "exercise": "Decline Push-ups",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/decline-push-ups.gif"
+  },
+  {
+    "exercise": "Knee Push-ups",
+    "category": "CHEST",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_Home_-_Push-ups.webm",
+    "fallback": "/exercises/knee-push-ups.gif"
+  },
+  {
+    "exercise": "Resistance Band Push-ups",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercise-corrections/resistance-band-push-ups.gif"
+  },
+  {
+    "exercise": "Ring Push-ups",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/ring-push-ups.gif"
+  },
+  {
+    "exercise": "Ring Chest Fly",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/ring-chest-fly.gif"
+  },
+  {
+    "exercise": "Ring Dips",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/ring-dips.gif"
+  },
+  {
+    "exercise": "Assisted Chest Dips",
+    "category": "CHEST",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/assisted-chest-dips.gif"
+  },
+  {
+    "exercise": "Barbell Military Press",
+    "category": "SHOULDER",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Shoulder_press_-_exercise_demonstration_video.webm",
+    "fallback": "/exercises/barbell-military-press.gif"
+  },
+  {
+    "exercise": "Seated Barbell Shoulder Press",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/seated-barbell-shoulder-press.gif"
+  },
+  {
+    "exercise": "Dumbbell Military Press",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-military-press.gif"
+  },
+  {
+    "exercise": "Seated Dumbbell Shoulder Press",
+    "category": "SHOULDER",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/567/f8d771f9-492f-4743-a45d-747a3ef735ae.mp4",
+    "fallback": "/exercises/seated-dumbbell-shoulder-press.gif"
+  },
+  {
+    "exercise": "Arnold Press",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/arnold-press.gif"
+  },
+  {
+    "exercise": "Machine Shoulder Press",
+    "category": "SHOULDER",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/543/73d2d156-0e3d-4a2b-8849-a3365863e83a.mp4",
+    "fallback": "/exercises/machine-shoulder-press.gif"
+  },
+  {
+    "exercise": "Push Press",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/push-press.gif"
+  },
+  {
+    "exercise": "Landmine Press",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/landmine-press.gif"
+  },
+  {
+    "exercise": "Single-Arm Landmine Press",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-landmine-press.gif"
+  },
+  {
+    "exercise": "Landmine Push Press",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/landmine-push-press.gif"
+  },
+  {
+    "exercise": "Dumbbell Lateral Raise",
+    "category": "SHOULDER",
+    "preview": "Licensed photo pair",
+    "source": "https://commons.wikimedia.org/wiki/File:%EC%8B%AC%EC%9C%BC%EB%9C%B8_%ED%97%AC%EC%8A%A4%EC%9E%A5_%EC%83%81%EC%B2%B4%EC%9A%B4%EB%8F%99_%EB%A3%A8%ED%8B%B4_upper_body_gym_workout_routine.webm",
+    "fallback": "/exercises/dumbbell-lateral-raise.gif"
+  },
+  {
+    "exercise": "Cable Lateral Raise",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-lateral-raise.gif"
+  },
+  {
+    "exercise": "Machine Lateral Raise",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/machine-lateral-raise.gif"
+  },
+  {
+    "exercise": "Barbell Upright Row",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/barbell-upright-row.gif"
+  },
+  {
+    "exercise": "Dumbbell Upright Row",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-upright-row.gif"
+  },
+  {
+    "exercise": "Cable Upright Row",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-upright-row.gif"
+  },
+  {
+    "exercise": "Dumbbell Rear Delt Fly",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-rear-delt-fly.gif"
+  },
+  {
+    "exercise": "Incline Bench Rear Delt Row",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-bench-rear-delt-row.gif"
+  },
+  {
+    "exercise": "Cable Rear Delt Fly",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-rear-delt-fly.gif"
+  },
+  {
+    "exercise": "Reverse Pec Deck",
+    "category": "SHOULDER",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/1775/4e40061f-6f69-4ba0-9938-af7081180401.mp4",
+    "fallback": "/exercises/reverse-pec-deck.gif"
+  },
+  {
+    "exercise": "Face Pull",
+    "category": "SHOULDER",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/222/4b173df5-6e30-4175-b3f7-5c70d254d9af.mp4",
+    "fallback": "/exercises/face-pull.gif"
+  },
+  {
+    "exercise": "Smith Machine Shoulder Press",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/smith-machine-shoulder-press.gif"
+  },
+  {
+    "exercise": "Single-Arm Dumbbell Shoulder Press",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-dumbbell-shoulder-press.gif"
+  },
+  {
+    "exercise": "Single-Arm Kettlebell Press",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-kettlebell-press.gif"
+  },
+  {
+    "exercise": "Resistance Band Shoulder Press",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-shoulder-press.gif"
+  },
+  {
+    "exercise": "Dumbbell Front Raise",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-front-raise.gif"
+  },
+  {
+    "exercise": "Barbell Front Raise",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/barbell-front-raise.gif"
+  },
+  {
+    "exercise": "Plate Front Raise",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/plate-front-raise.gif"
+  },
+  {
+    "exercise": "Single-Arm Cable Front Raise",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-cable-front-raise.gif"
+  },
+  {
+    "exercise": "Seated Dumbbell Lateral Raise",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/seated-dumbbell-lateral-raise.gif"
+  },
+  {
+    "exercise": "Resistance Band Lateral Raise",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-lateral-raise.gif"
+  },
+  {
+    "exercise": "Dumbbell Scaption",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-scaption.gif"
+  },
+  {
+    "exercise": "EZ-Bar Upright Row",
+    "category": "SHOULDER",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/693/135c4611-8779-416e-9162-9f436b9dd094.mp4",
+    "fallback": "/exercises/ez-bar-upright-row.gif"
+  },
+  {
+    "exercise": "Incline Dumbbell Rear Delt Fly",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-dumbbell-rear-delt-fly.gif"
+  },
+  {
+    "exercise": "Resistance Band Pull-Apart",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-pull-apart.gif"
+  },
+  {
+    "exercise": "Resistance Band Face Pull",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-face-pull.gif"
+  },
+  {
+    "exercise": "Incline Dumbbell Y Raise",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-dumbbell-y-raise.gif"
+  },
+  {
+    "exercise": "Side-Lying Dumbbell External Rotation",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/side-lying-dumbbell-external-rotation.gif"
+  },
+  {
+    "exercise": "Cable External Rotation",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-external-rotation.gif"
+  },
+  {
+    "exercise": "Cable Internal Rotation",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-internal-rotation.gif"
+  },
+  {
+    "exercise": "Resistance Band External Rotation",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-external-rotation.gif"
+  },
+  {
+    "exercise": "Scapular Push-ups",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/scapular-push-ups.gif"
+  },
+  {
+    "exercise": "Forearm Wall Slide",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/forearm-wall-slide.gif"
+  },
+  {
+    "exercise": "Pike Push-ups",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/pike-push-ups.gif"
+  },
+  {
+    "exercise": "Single-Arm Overhead Dumbbell Carry",
+    "category": "SHOULDER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-overhead-dumbbell-carry.gif"
+  },
+  {
+    "exercise": "Conventional Deadlift",
+    "category": "BACK",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/184/264851ae-0fa3-4ff8-9f55-4208c7fe1f2d.mp4",
+    "fallback": "/exercises/conventional-deadlift.gif"
+  },
+  {
+    "exercise": "Sumo Deadlift",
+    "category": "BACK",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/630/f5e3c55a-d660-446d-90ae-692b07cfaec0.mp4",
+    "fallback": "/exercises/sumo-deadlift.gif"
+  },
+  {
+    "exercise": "Trap Bar Deadlift",
+    "category": "BACK",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Army_Combat_Fitness_Test-_3_Repetition_Maximum_Deadlift_%28MDL%29_%28Event_1%29.webm",
+    "fallback": "/exercises/trap-bar-deadlift.gif"
+  },
+  {
+    "exercise": "Deficit Deadlift",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/deficit-deadlift.gif"
+  },
+  {
+    "exercise": "Barbell Bent-Over Row",
+    "category": "BACK",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Bent-over_row_-_exercise_demonstration_video.webm",
+    "fallback": "/exercises/barbell-bent-over-row.gif"
+  },
+  {
+    "exercise": "Underhand Barbell Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/underhand-barbell-row.gif"
+  },
+  {
+    "exercise": "Overhand Dumbbell Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/overhand-dumbbell-row.gif"
+  },
+  {
+    "exercise": "Underhand Dumbbell Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/underhand-dumbbell-row.gif"
+  },
+  {
+    "exercise": "Single-Arm Dumbbell Row",
+    "category": "BACK",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/81/e77555c7-8165-44c9-904d-2007471d8232.mp4",
+    "fallback": "/exercises/single-arm-dumbbell-row.gif"
+  },
+  {
+    "exercise": "Chest-Supported Dumbbell Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/chest-supported-dumbbell-row.gif"
+  },
+  {
+    "exercise": "Seated Cable Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/seated-cable-row.gif"
+  },
+  {
+    "exercise": "Close-Grip Seated Cable Row",
+    "category": "BACK",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/1117/164a6d0d-dacf-44f3-81f1-8e74a35b0300.mp4",
+    "fallback": "/exercises/close-grip-seated-cable-row.gif"
+  },
+  {
+    "exercise": "Wide-Grip Seated Cable Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/wide-grip-seated-cable-row.gif"
+  },
+  {
+    "exercise": "Machine Row",
+    "category": "BACK",
+    "preview": "Licensed photo pair",
+    "source": "https://commons.wikimedia.org/wiki/File:Muscle_Strengthening_at_the_Gym_-_Row_Machine.webm",
+    "fallback": "/exercises/machine-row.gif"
+  },
+  {
+    "exercise": "Lat Pulldown - Overhand Grip",
+    "category": "BACK",
+    "preview": "Licensed photo pair",
+    "source": "https://commons.wikimedia.org/wiki/File:%EC%8B%AC%EC%9C%BC%EB%9C%B8_%ED%97%AC%EC%8A%A4%EC%9E%A5_%EC%83%81%EC%B2%B4%EC%9A%B4%EB%8F%99_%EB%A3%A8%ED%8B%B4_upper_body_gym_workout_routine.webm",
+    "fallback": "/exercises/lat-pulldown-overhand-grip.gif"
+  },
+  {
+    "exercise": "Lat Pulldown - Underhand Grip",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/lat-pulldown-underhand-grip.gif"
+  },
+  {
+    "exercise": "Close-Grip Lat Pulldown",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/close-grip-lat-pulldown.gif"
+  },
+  {
+    "exercise": "Neutral-Grip Lat Pulldown",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/neutral-grip-lat-pulldown.gif"
+  },
+  {
+    "exercise": "Pull-ups",
+    "category": "BACK",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Pull-ups_-_exercise_demonstration_video.webm",
+    "fallback": "/exercises/pull-ups.gif"
+  },
+  {
+    "exercise": "Weighted Pull-ups",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/weighted-pull-ups.gif"
+  },
+  {
+    "exercise": "Chin-ups",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/chin-ups.gif"
+  },
+  {
+    "exercise": "Wide-Grip Pull-ups",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/wide-grip-pull-ups.gif"
+  },
+  {
+    "exercise": "Commando Pull-ups",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercise-corrections/commando-pull-ups.gif"
+  },
+  {
+    "exercise": "Australian Pull-ups",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/australian-pull-ups.gif"
+  },
+  {
+    "exercise": "Straight-Arm Pulldown",
+    "category": "BACK",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/1726/5225e2d2-7491-46d6-8fe4-935dadee9342.mp4",
+    "fallback": "/exercises/straight-arm-pulldown.gif"
+  },
+  {
+    "exercise": "Barbell Shrugs",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/barbell-shrugs.gif"
+  },
+  {
+    "exercise": "Dumbbell Shrugs",
+    "category": "BACK",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/572/06aa0297-4619-45d5-bc25-90cce4979d1a.mp4",
+    "fallback": "/exercises/dumbbell-shrugs.gif"
+  },
+  {
+    "exercise": "Cable Shrugs",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-shrugs.gif"
+  },
+  {
+    "exercise": "Dead Hang",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dead-hang.gif"
+  },
+  {
+    "exercise": "Pendlay Row",
+    "category": "BACK",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/448/00aeec11-15ff-4ce0-a880-b0f411632987.mp4",
+    "fallback": "/exercises/pendlay-row.gif"
+  },
+  {
+    "exercise": "Smith Machine Bent-Over Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/smith-machine-bent-over-row.gif"
+  },
+  {
+    "exercise": "Landmine T-Bar Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/landmine-t-bar-row.gif"
+  },
+  {
+    "exercise": "Chest-Supported T-Bar Row",
+    "category": "BACK",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:How_to_properly_do_Machine_T-Bar_Rows.webm",
+    "fallback": "/exercises/chest-supported-t-bar-row.gif"
+  },
+  {
+    "exercise": "Single-Arm Seated Cable Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-seated-cable-row.gif"
+  },
+  {
+    "exercise": "Single-Arm Machine Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-machine-row.gif"
+  },
+  {
+    "exercise": "Plate-Loaded High Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/plate-loaded-high-row.gif"
+  },
+  {
+    "exercise": "Resistance Band Seated Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-seated-row.gif"
+  },
+  {
+    "exercise": "Single-Arm Kettlebell Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-kettlebell-row.gif"
+  },
+  {
+    "exercise": "Renegade Row",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/renegade-row.gif"
+  },
+  {
+    "exercise": "Ring Rows",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/ring-rows.gif"
+  },
+  {
+    "exercise": "Meadows Row",
+    "category": "BACK",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/1304/ce88956b-bc16-499d-a71d-7cf4d7147906.mp4",
+    "fallback": "/exercises/meadows-row.gif"
+  },
+  {
+    "exercise": "Neutral-Grip Pull-ups",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/neutral-grip-pull-ups.gif"
+  },
+  {
+    "exercise": "Assisted Pull-ups",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/assisted-pull-ups.gif"
+  },
+  {
+    "exercise": "Resistance Band Pull-ups",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-pull-ups.gif"
+  },
+  {
+    "exercise": "Scapular Pull-ups",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/scapular-pull-ups.gif"
+  },
+  {
+    "exercise": "Half-Kneeling Single-Arm Lat Pulldown",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/half-kneeling-single-arm-lat-pulldown.gif"
+  },
+  {
+    "exercise": "Resistance Band Lat Pulldown",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-lat-pulldown.gif"
+  },
+  {
+    "exercise": "Dumbbell Pullover",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-pullover.gif"
+  },
+  {
+    "exercise": "Machine Pullover",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/machine-pullover.gif"
+  },
+  {
+    "exercise": "Trap Bar Shrugs",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/trap-bar-shrugs.gif"
+  },
+  {
+    "exercise": "Incline Dumbbell Shrugs",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-dumbbell-shrugs.gif"
+  },
+  {
+    "exercise": "45-Degree Back Extension",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/45-degree-back-extension.gif"
+  },
+  {
+    "exercise": "Barbell Rack Pull",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/barbell-rack-pull.gif"
+  },
+  {
+    "exercise": "Barbell Bicep Curl",
+    "category": "BICEPS",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/91/116bd377-03f1-4cbb-b766-0e7b71fedc77.mp4",
+    "fallback": "/exercises/barbell-bicep-curl.gif"
+  },
+  {
+    "exercise": "Dumbbell Bicep Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-bicep-curl.gif"
+  },
+  {
+    "exercise": "Hammer Curl",
+    "category": "BICEPS",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/272/90caa959-13da-4620-94cb-d99212158bb8.mp4",
+    "fallback": "/exercises/hammer-curl.gif"
+  },
+  {
+    "exercise": "Incline Dumbbell Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-dumbbell-curl.gif"
+  },
+  {
+    "exercise": "Preacher Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/preacher-curl.gif"
+  },
+  {
+    "exercise": "EZ Bar Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/ez-bar-curl.gif"
+  },
+  {
+    "exercise": "Cable Bicep Curl",
+    "category": "BICEPS",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/95/8294680f-3e56-4947-af14-9d66645dd8e2.MP4",
+    "fallback": "/exercises/cable-bicep-curl.gif"
+  },
+  {
+    "exercise": "Concentration Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/concentration-curl.gif"
+  },
+  {
+    "exercise": "Alternating Dumbbell Curl",
+    "category": "BICEPS",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/1192/83e33344-7543-4e0f-81b4-43990d38e7f3.mp4",
+    "fallback": "/exercises/alternating-dumbbell-curl.gif"
+  },
+  {
+    "exercise": "Seated Dumbbell Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/seated-dumbbell-curl.gif"
+  },
+  {
+    "exercise": "Cross-Body Hammer Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cross-body-hammer-curl.gif"
+  },
+  {
+    "exercise": "Incline Hammer Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-hammer-curl.gif"
+  },
+  {
+    "exercise": "Dumbbell Preacher Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-preacher-curl.gif"
+  },
+  {
+    "exercise": "Machine Preacher Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/machine-preacher-curl.gif"
+  },
+  {
+    "exercise": "Cable Preacher Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-preacher-curl.gif"
+  },
+  {
+    "exercise": "Barbell Preacher Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/barbell-preacher-curl.gif"
+  },
+  {
+    "exercise": "Dumbbell Spider Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-spider-curl.gif"
+  },
+  {
+    "exercise": "EZ-Bar Spider Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/ez-bar-spider-curl.gif"
+  },
+  {
+    "exercise": "Barbell Drag Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/barbell-drag-curl.gif"
+  },
+  {
+    "exercise": "Barbell Wall Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/barbell-wall-curl.gif"
+  },
+  {
+    "exercise": "Single-Arm Cable Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-cable-curl.gif"
+  },
+  {
+    "exercise": "Bayesian Cable Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/bayesian-cable-curl.gif"
+  },
+  {
+    "exercise": "High Cable Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/high-cable-curl.gif"
+  },
+  {
+    "exercise": "Rope Hammer Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/rope-hammer-curl.gif"
+  },
+  {
+    "exercise": "Resistance Band Biceps Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-biceps-curl.gif"
+  },
+  {
+    "exercise": "Resistance Band Hammer Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-hammer-curl.gif"
+  },
+  {
+    "exercise": "Kettlebell Biceps Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/kettlebell-biceps-curl.gif"
+  },
+  {
+    "exercise": "Ring Biceps Curl",
+    "category": "BICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/ring-biceps-curl.gif"
+  },
+  {
+    "exercise": "Barbell Skull Crusher",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/barbell-skull-crusher.gif"
+  },
+  {
+    "exercise": "Dumbbell Skull Crusher",
+    "category": "TRICEPS",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/245/dc3e5939-7f95-44a1-8329-a62941d04a84.MP4",
+    "fallback": "/exercises/dumbbell-skull-crusher.gif"
+  },
+  {
+    "exercise": "Overhead Dumbbell Triceps Extension",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/overhead-dumbbell-triceps-extension.gif"
+  },
+  {
+    "exercise": "Single-Arm Dumbbell Triceps Extension",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-dumbbell-triceps-extension.gif"
+  },
+  {
+    "exercise": "Overhead Barbell Triceps Extension",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/overhead-barbell-triceps-extension.gif"
+  },
+  {
+    "exercise": "Overhead Cable Triceps Extension",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/overhead-cable-triceps-extension.gif"
+  },
+  {
+    "exercise": "Rope Triceps Pushdown",
+    "category": "TRICEPS",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/1900/007caf9d-6be0-4e9e-8b72-577a666d23e5.MP4",
+    "fallback": "/exercises/rope-triceps-pushdown.gif"
+  },
+  {
+    "exercise": "Straight Bar Triceps Pushdown",
+    "category": "TRICEPS",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/660/be6eded8-0bbb-4590-8240-07fc3f1fee36.MP4",
+    "fallback": "/exercises/straight-bar-triceps-pushdown.gif"
+  },
+  {
+    "exercise": "Reverse-Grip Triceps Pushdown",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/reverse-grip-triceps-pushdown.gif"
+  },
+  {
+    "exercise": "Bench Dips",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/bench-dips.gif"
+  },
+  {
+    "exercise": "Close-Grip Bench Press",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/close-grip-bench-press.gif"
+  },
+  {
+    "exercise": "Smith Machine Close-Grip Bench Press",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/smith-machine-close-grip-bench-press.gif"
+  },
+  {
+    "exercise": "Close-Grip Barbell Floor Press",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/close-grip-barbell-floor-press.gif"
+  },
+  {
+    "exercise": "Close-Grip Dumbbell Bench Press",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/close-grip-dumbbell-bench-press.gif"
+  },
+  {
+    "exercise": "EZ-Bar Skull Crusher",
+    "category": "TRICEPS",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/246/0f5dd0d2-6c1e-4482-bdd5-6d4532e2e64d.mp4",
+    "fallback": "/exercises/ez-bar-skull-crusher.gif"
+  },
+  {
+    "exercise": "Incline Dumbbell Skull Crusher",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/incline-dumbbell-skull-crusher.gif"
+  },
+  {
+    "exercise": "Lying Cable Triceps Extension",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/lying-cable-triceps-extension.gif"
+  },
+  {
+    "exercise": "Single-Arm Dumbbell Skull Crusher",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-dumbbell-skull-crusher.gif"
+  },
+  {
+    "exercise": "Dumbbell Triceps Kickback",
+    "category": "TRICEPS",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/655/ccc244f4-5963-40f0-9135-b215c3b173cb.mp4",
+    "fallback": "/exercises/dumbbell-triceps-kickback.gif"
+  },
+  {
+    "exercise": "Cable Triceps Kickback",
+    "category": "TRICEPS",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/1509/2a423950-1004-4f5c-a36c-a94d66e40749.MP4",
+    "fallback": "/exercises/cable-triceps-kickback.gif"
+  },
+  {
+    "exercise": "Single-Arm Cable Triceps Pushdown",
+    "category": "TRICEPS",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/1969/27402ef5-fc94-4302-a913-f6dc17dec9a5.MP4",
+    "fallback": "/exercises/single-arm-cable-triceps-pushdown.gif"
+  },
+  {
+    "exercise": "V-Bar Triceps Pushdown",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/v-bar-triceps-pushdown.gif"
+  },
+  {
+    "exercise": "EZ-Bar Overhead Triceps Extension",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/ez-bar-overhead-triceps-extension.gif"
+  },
+  {
+    "exercise": "Single-Arm Overhead Cable Triceps Extension",
+    "category": "TRICEPS",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/803/1fddad2d-5db2-410c-bab4-e7de13de676b.mp4",
+    "fallback": "/exercises/single-arm-overhead-cable-triceps-extension.gif"
+  },
+  {
+    "exercise": "Resistance Band Triceps Pushdown",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-triceps-pushdown.gif"
+  },
+  {
+    "exercise": "Resistance Band Overhead Triceps Extension",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/resistance-band-overhead-triceps-extension.gif"
+  },
+  {
+    "exercise": "Parallel Bar Triceps Dips",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/parallel-bar-triceps-dips.gif"
+  },
+  {
+    "exercise": "Seated Dip Machine",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/seated-dip-machine.gif"
+  },
+  {
+    "exercise": "Machine Triceps Extension",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/machine-triceps-extension.gif"
+  },
+  {
+    "exercise": "Bodyweight Triceps Extension",
+    "category": "TRICEPS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/bodyweight-triceps-extension.gif"
+  },
+  {
+    "exercise": "Barbell Back Squat",
+    "category": "LEG",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Squat_-_exercise_demonstration_video.webm",
+    "fallback": "/exercises/barbell-back-squat.gif"
+  },
+  {
+    "exercise": "Barbell Front Squat",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/barbell-front-squat.gif"
+  },
+  {
+    "exercise": "Box Squat",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/box-squat.gif"
+  },
+  {
+    "exercise": "Goblet Squat",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/goblet-squat.gif"
+  },
+  {
+    "exercise": "Dumbbell Squat",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-squat.gif"
+  },
+  {
+    "exercise": "Hack Squat",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/hack-squat.gif"
+  },
+  {
+    "exercise": "Smith Machine Squat",
+    "category": "LEG",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/1747/7af1d939-4e91-40ad-85f0-07cd809597c9.mp4",
+    "fallback": "/exercises/smith-machine-squat.gif"
+  },
+  {
+    "exercise": "Bulgarian Split Squat",
+    "category": "LEG",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/1706/b49070e3-e460-4ad5-be17-fbcaa13ba6e9.mp4",
+    "fallback": "/exercises/bulgarian-split-squat.gif"
+  },
+  {
+    "exercise": "Walking Lunges",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/walking-lunges.gif"
+  },
+  {
+    "exercise": "Reverse Lunges",
+    "category": "LEG",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-images/999/d0931eb3-8db0-4049-bb08-aa4036072056.jfif",
+    "fallback": "/exercise-corrections/reverse-lunges.gif"
+  },
+  {
+    "exercise": "Forward Lunges",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercise-corrections/forward-lunges.gif"
+  },
+  {
+    "exercise": "Jump Squats",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/jump-squats.gif"
+  },
+  {
+    "exercise": "Pistol Squats",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/pistol-squats.gif"
+  },
+  {
+    "exercise": "Hindu Squats (Baithak)",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/hindu-squats-baithak.gif"
+  },
+  {
+    "exercise": "Bodyweight Squats",
+    "category": "LEG",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Squats.gif",
+    "fallback": "/exercises/bodyweight-squats.gif"
+  },
+  {
+    "exercise": "Leg Press",
+    "category": "LEG",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/371/bbc36231-27d3-4038-97eb-29c8c28b4c42.mp4",
+    "fallback": "/exercises/leg-press.gif"
+  },
+  {
+    "exercise": "Leg Extension",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/leg-extension.gif"
+  },
+  {
+    "exercise": "Seated Leg Curl",
+    "category": "LEG",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/366/b230ec0b-1c08-4578-9d27-7e7fd5ff6392.mp4",
+    "fallback": "/exercises/seated-leg-curl.gif"
+  },
+  {
+    "exercise": "Lying Leg Curl",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/lying-leg-curl.gif"
+  },
+  {
+    "exercise": "Standing Leg Curl",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/standing-leg-curl.gif"
+  },
+  {
+    "exercise": "Romanian Deadlift",
+    "category": "LEG",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/507/d665fe2c-ffc7-4479-af26-39a579593fa2.mp4",
+    "fallback": "/exercises/romanian-deadlift.gif"
+  },
+  {
+    "exercise": "Hip Thrust",
+    "category": "GLUTES",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/294/c6cf78b8-25b8-4afe-854b-6d29af10fcc9.mp4",
+    "fallback": "/exercises/hip-thrust.gif"
+  },
+  {
+    "exercise": "Glute Bridge",
+    "category": "GLUTES",
+    "preview": "Licensed photo pair",
+    "source": "https://commons.wikimedia.org/wiki/File:%EB%88%84%EC%9B%8C%EC%84%9C_%ED%95%98%EB%8A%94_BEST_%ED%9E%99%EC%9A%B4%EB%8F%99_I_Lying_down_Hip_Workout.webm",
+    "fallback": "/exercises/glute-bridge.gif"
+  },
+  {
+    "exercise": "Hip Abduction Machine",
+    "category": "GLUTES",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/hip-abduction-machine.gif"
+  },
+  {
+    "exercise": "Hip Adduction Machine",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/hip-adduction-machine.gif"
+  },
+  {
+    "exercise": "Standing Calf Raise",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/standing-calf-raise.gif"
+  },
+  {
+    "exercise": "Seated Calf Raise",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/seated-calf-raise.gif"
+  },
+  {
+    "exercise": "Leg Press Calf Raise",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/leg-press-calf-raise.gif"
+  },
+  {
+    "exercise": "Single-Leg Calf Raise",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-leg-calf-raise.gif"
+  },
+  {
+    "exercise": "Tibialis Raise",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/tibialis-raise.gif"
+  },
+  {
+    "exercise": "Landmine Squat",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/landmine-squat.gif"
+  },
+  {
+    "exercise": "Zercher Squat",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/zercher-squat.gif"
+  },
+  {
+    "exercise": "Dumbbell Sumo Squat",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-sumo-squat.gif"
+  },
+  {
+    "exercise": "Wall Sit",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/wall-sit.gif"
+  },
+  {
+    "exercise": "Dumbbell Split Squat",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-split-squat.gif"
+  },
+  {
+    "exercise": "Lateral Lunges",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/lateral-lunges.gif"
+  },
+  {
+    "exercise": "Cossack Squats",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cossack-squats.gif"
+  },
+  {
+    "exercise": "Dumbbell Step-ups",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-step-ups.gif"
+  },
+  {
+    "exercise": "Single-Leg Press",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-leg-press.gif"
+  },
+  {
+    "exercise": "Single-Leg Extension",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-leg-extension.gif"
+  },
+  {
+    "exercise": "Single-Leg Seated Curl",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-leg-seated-curl.gif"
+  },
+  {
+    "exercise": "Single-Leg Lying Curl",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-leg-lying-curl.gif"
+  },
+  {
+    "exercise": "Dumbbell Romanian Deadlift",
+    "category": "LEG",
+    "preview": "Licensed photo pair",
+    "source": "https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4",
+    "fallback": "/exercises/dumbbell-romanian-deadlift.gif"
+  },
+  {
+    "exercise": "Single-Leg Romanian Deadlift",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-leg-romanian-deadlift.gif"
+  },
+  {
+    "exercise": "Barbell Good Morning",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/barbell-good-morning.gif"
+  },
+  {
+    "exercise": "Kettlebell Deadlift",
+    "category": "LEG",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Free_Weight_Training_Assistive_Exercise-_Assistive_Sumo_Deadlift.webm",
+    "fallback": "/exercises/kettlebell-deadlift.gif"
+  },
+  {
+    "exercise": "Nordic Hamstring Curl",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/nordic-hamstring-curl.gif"
+  },
+  {
+    "exercise": "Stability Ball Leg Curl",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/stability-ball-leg-curl.gif"
+  },
+  {
+    "exercise": "Sliding Leg Curl",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/sliding-leg-curl.gif"
+  },
+  {
+    "exercise": "Cable Pull-Through",
+    "category": "GLUTES",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-pull-through.gif"
+  },
+  {
+    "exercise": "Dumbbell Hip Thrust",
+    "category": "GLUTES",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-hip-thrust.gif"
+  },
+  {
+    "exercise": "Single-Leg Hip Thrust",
+    "category": "GLUTES",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-leg-hip-thrust.gif"
+  },
+  {
+    "exercise": "Single-Leg Glute Bridge",
+    "category": "GLUTES",
+    "preview": "Licensed photo pair",
+    "source": "https://commons.wikimedia.org/wiki/File:%EB%88%84%EC%9B%8C%EC%84%9C_%ED%95%98%EB%8A%94_BEST_%ED%9E%99%EC%9A%B4%EB%8F%99_I_Lying_down_Hip_Workout.webm",
+    "fallback": "/exercises/single-leg-glute-bridge.gif"
+  },
+  {
+    "exercise": "Cable Glute Kickback",
+    "category": "GLUTES",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-glute-kickback.gif"
+  },
+  {
+    "exercise": "Standing Cable Hip Abduction",
+    "category": "GLUTES",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/standing-cable-hip-abduction.gif"
+  },
+  {
+    "exercise": "Standing Cable Hip Adduction",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/standing-cable-hip-adduction.gif"
+  },
+  {
+    "exercise": "Lateral Band Walk",
+    "category": "GLUTES",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/lateral-band-walk.gif"
+  },
+  {
+    "exercise": "Banded Clamshell",
+    "category": "GLUTES",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/banded-clamshell.gif"
+  },
+  {
+    "exercise": "Standing Cable Hip Flexion",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/standing-cable-hip-flexion.gif"
+  },
+  {
+    "exercise": "Banded Hip Flexor March",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/banded-hip-flexor-march.gif"
+  },
+  {
+    "exercise": "Smith Machine Calf Raise",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/smith-machine-calf-raise.gif"
+  },
+  {
+    "exercise": "Dumbbell Seated Calf Raise",
+    "category": "LEG",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-seated-calf-raise.gif"
+  },
+  {
+    "exercise": "Snatch",
+    "category": "OTHER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/snatch.gif"
+  },
+  {
+    "exercise": "Power Snatch",
+    "category": "OTHER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/power-snatch.gif"
+  },
+  {
+    "exercise": "Hang Snatch",
+    "category": "OTHER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/hang-snatch.gif"
+  },
+  {
+    "exercise": "Clean and Jerk",
+    "category": "OTHER",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Pscleanjerk.gif",
+    "fallback": "/exercises/clean-and-jerk.gif"
+  },
+  {
+    "exercise": "Power Clean",
+    "category": "OTHER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/power-clean.gif"
+  },
+  {
+    "exercise": "Hang Clean",
+    "category": "OTHER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/hang-clean.gif"
+  },
+  {
+    "exercise": "Push Jerk",
+    "category": "OTHER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercise-corrections/push-jerk.gif"
+  },
+  {
+    "exercise": "Single-Arm Dumbbell Clean and Jerk",
+    "category": "OTHER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/single-arm-dumbbell-clean-and-jerk.gif"
+  },
+  {
+    "exercise": "Alternating Dumbbell Clean and Jerk",
+    "category": "OTHER",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/alternating-dumbbell-clean-and-jerk.gif"
+  },
+  {
+    "exercise": "Clean Pull",
+    "category": "BACK",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/clean-pull.gif"
+  },
+  {
+    "exercise": "Crunches",
+    "category": "ABS",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Situps.gif",
+    "fallback": "/exercises/crunches.gif"
+  },
+  {
+    "exercise": "Cable Crunch",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-crunch.gif"
+  },
+  {
+    "exercise": "Hanging Leg Raise",
+    "category": "ABS",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Leg_raises_-_exercise_demonstration_video.webm",
+    "fallback": "/exercises/hanging-leg-raise.gif"
+  },
+  {
+    "exercise": "Hanging Knee Raises",
+    "category": "ABS",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Hanging_crunches_-_exercise_demonstration_video.webm",
+    "fallback": "/exercises/hanging-knee-raises.gif"
+  },
+  {
+    "exercise": "Lying Leg Raises",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/lying-leg-raises.gif"
+  },
+  {
+    "exercise": "Reverse Crunch",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/reverse-crunch.gif"
+  },
+  {
+    "exercise": "Plank",
+    "category": "ABS",
+    "preview": "Licensed photo pair",
+    "source": "https://commons.wikimedia.org/wiki/File:%EB%B3%B5%EA%B7%BC%EC%9A%B4%EB%8F%99-%EC%BD%94%EC%96%B4%EC%9A%B4%EB%8F%99_%ED%95%9C%EB%B2%88%EC%97%90_%EB%81%9D%EB%82%B4%EA%B8%B0_Best_abs_and_core_workout.webm",
+    "fallback": "/exercises/plank.gif"
+  },
+  {
+    "exercise": "Side Plank",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/side-plank.gif"
+  },
+  {
+    "exercise": "L-Sit",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/l-sit.gif"
+  },
+  {
+    "exercise": "V-Ups",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/v-ups.gif"
+  },
+  {
+    "exercise": "Russian Twists",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/russian-twists.gif"
+  },
+  {
+    "exercise": "Pallof Press",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/pallof-press.gif"
+  },
+  {
+    "exercise": "Cable Woodchops",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-woodchops.gif"
+  },
+  {
+    "exercise": "Landmine Rotation",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/landmine-rotation.gif"
+  },
+  {
+    "exercise": "Medicine Ball Rotational Throw",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/medicine-ball-rotational-throw.gif"
+  },
+  {
+    "exercise": "Superman Hold",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/superman-hold.gif"
+  },
+  {
+    "exercise": "Turkish Get-Up",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/turkish-get-up.gif"
+  },
+  {
+    "exercise": "Sit-Up",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/sit-up.gif"
+  },
+  {
+    "exercise": "Bicycle Crunch",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/bicycle-crunch.gif"
+  },
+  {
+    "exercise": "Heel Taps",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/heel-taps.gif"
+  },
+  {
+    "exercise": "Toe Touch Crunch",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/toe-touch-crunch.gif"
+  },
+  {
+    "exercise": "Dead Bug",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dead-bug.gif"
+  },
+  {
+    "exercise": "Bird Dog",
+    "category": "ABS",
+    "preview": "Licensed photo pair",
+    "source": "https://commons.wikimedia.org/wiki/File:%EB%B3%B5%EA%B7%BC%EC%9A%B4%EB%8F%99-%EC%BD%94%EC%96%B4%EC%9A%B4%EB%8F%99_%ED%95%9C%EB%B2%88%EC%97%90_%EB%81%9D%EB%82%B4%EA%B8%B0_Best_abs_and_core_workout.webm",
+    "fallback": "/exercises/bird-dog.gif"
+  },
+  {
+    "exercise": "Hollow Body Hold",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/hollow-body-hold.gif"
+  },
+  {
+    "exercise": "Plank Shoulder Taps",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/plank-shoulder-taps.gif"
+  },
+  {
+    "exercise": "Ab Wheel Rollout",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/ab-wheel-rollout.gif"
+  },
+  {
+    "exercise": "Stability Ball Rollout",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/stability-ball-rollout.gif"
+  },
+  {
+    "exercise": "Stability Ball Knee Tuck",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/stability-ball-knee-tuck.gif"
+  },
+  {
+    "exercise": "Decline Sit-Up",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/decline-sit-up.gif"
+  },
+  {
+    "exercise": "Machine Abdominal Crunch",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/machine-abdominal-crunch.gif"
+  },
+  {
+    "exercise": "Dumbbell Side Bend",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-side-bend.gif"
+  },
+  {
+    "exercise": "Captain Chair Knee Raise",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/captain-chair-knee-raise.gif"
+  },
+  {
+    "exercise": "Cable Low-to-High Woodchop",
+    "category": "ABS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-low-to-high-woodchop.gif"
+  },
+  {
+    "exercise": "Farmer's Walk",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/farmer-s-walk.gif"
+  },
+  {
+    "exercise": "Wrist Curl",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/wrist-curl.gif"
+  },
+  {
+    "exercise": "Reverse Wrist Curl",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/reverse-wrist-curl.gif"
+  },
+  {
+    "exercise": "Reverse Barbell Curl",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/reverse-barbell-curl.gif"
+  },
+  {
+    "exercise": "Plate Pinch Hold",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/plate-pinch-hold.gif"
+  },
+  {
+    "exercise": "Wrist Roller",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/wrist-roller.gif"
+  },
+  {
+    "exercise": "Dumbbell Wrist Curl",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dumbbell-wrist-curl.gif"
+  },
+  {
+    "exercise": "Reverse Dumbbell Wrist Curl",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/reverse-dumbbell-wrist-curl.gif"
+  },
+  {
+    "exercise": "Cable Wrist Curl",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cable-wrist-curl.gif"
+  },
+  {
+    "exercise": "Reverse Cable Wrist Curl",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/reverse-cable-wrist-curl.gif"
+  },
+  {
+    "exercise": "Reverse EZ Bar Curl",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/reverse-ez-bar-curl.gif"
+  },
+  {
+    "exercise": "Reverse Dumbbell Curl",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/reverse-dumbbell-curl.gif"
+  },
+  {
+    "exercise": "Reverse Cable Curl",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/reverse-cable-curl.gif"
+  },
+  {
+    "exercise": "Behind-the-Back Barbell Wrist Curl",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/behind-the-back-barbell-wrist-curl.gif"
+  },
+  {
+    "exercise": "Hand Gripper Squeeze",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/hand-gripper-squeeze.gif"
+  },
+  {
+    "exercise": "Banded Finger Extension",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/banded-finger-extension.gif"
+  },
+  {
+    "exercise": "Suitcase Carry",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/suitcase-carry.gif"
+  },
+  {
+    "exercise": "Trap Bar Carry",
+    "category": "FOREARMS",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/trap-bar-carry.gif"
+  },
+  {
+    "exercise": "Treadmill Run",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/treadmill-run.gif"
+  },
+  {
+    "exercise": "Outdoor Running",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/outdoor-running.gif"
+  },
+  {
+    "exercise": "Sprint Intervals",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/sprint-intervals.gif"
+  },
+  {
+    "exercise": "Cycling",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/cycling.gif"
+  },
+  {
+    "exercise": "Swimming",
+    "category": "CARDIO",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Sprint_Front_Crawl_Underwater.webm",
+    "fallback": "/exercises/swimming.gif"
+  },
+  {
+    "exercise": "Walking",
+    "category": "CARDIO",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Fit_walking.webmhd.webm",
+    "fallback": "/exercises/walking.gif"
+  },
+  {
+    "exercise": "Rowing Machine",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/rowing-machine.gif"
+  },
+  {
+    "exercise": "Jump Rope",
+    "category": "CARDIO",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:Jumpingrope.gif",
+    "fallback": "/exercises/jump-rope.gif"
+  },
+  {
+    "exercise": "Battle Ropes",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/battle-ropes.gif"
+  },
+  {
+    "exercise": "Sled Push",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/sled-push.gif"
+  },
+  {
+    "exercise": "Sled Pull",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/sled-pull.gif"
+  },
+  {
+    "exercise": "Burpees",
+    "category": "CARDIO",
+    "preview": "Licensed video",
+    "source": "https://commons.wikimedia.org/wiki/File:CrossFit_Burpee.webm",
+    "fallback": "/exercises/burpees.gif"
+  },
+  {
+    "exercise": "Box Jumps",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/box-jumps.gif"
+  },
+  {
+    "exercise": "Broad Jumps",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/broad-jumps.gif"
+  },
+  {
+    "exercise": "Kettlebell Swings",
+    "category": "CARDIO",
+    "preview": "Licensed photo pair",
+    "source": "https://commons.wikimedia.org/wiki/File:Kettlebell_Swings_AKA_Conventional_Swings.webm",
+    "fallback": "/exercises/kettlebell-swings.gif"
+  },
+  {
+    "exercise": "Tire Flips",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/tire-flips.gif"
+  },
+  {
+    "exercise": "Medicine Ball Chest Pass",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/medicine-ball-chest-pass.gif"
+  },
+  {
+    "exercise": "Sandbag Shouldering",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/sandbag-shouldering.gif"
+  },
+  {
+    "exercise": "Heavy Bag Punching",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/heavy-bag-punching.gif"
+  },
+  {
+    "exercise": "Shadow Boxing",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/shadow-boxing.gif"
+  },
+  {
+    "exercise": "Mountain Climbers",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/mountain-climbers.gif"
+  },
+  {
+    "exercise": "Bear Crawls",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/bear-crawls.gif"
+  },
+  {
+    "exercise": "Crab Walks",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/crab-walks.gif"
+  },
+  {
+    "exercise": "Sprawls",
+    "category": "CARDIO",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/sprawls.gif"
+  },
+  {
+    "exercise": "Mobility Flow",
+    "category": "FLEXIBILITY",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/mobility-flow.gif"
+  },
+  {
+    "exercise": "Dynamic Stretching",
+    "category": "FLEXIBILITY",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/dynamic-stretching.gif"
+  },
+  {
+    "exercise": "Static Stretching",
+    "category": "FLEXIBILITY",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/static-stretching.gif"
+  },
+  {
+    "exercise": "Hip Mobility Drills",
+    "category": "FLEXIBILITY",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/hip-mobility-drills.gif"
+  },
+  {
+    "exercise": "Shoulder Mobility Drills",
+    "category": "FLEXIBILITY",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/shoulder-mobility-drills.gif"
+  },
+  {
+    "exercise": "Thoracic Spine Rotations",
+    "category": "FLEXIBILITY",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/thoracic-spine-rotations.gif"
+  },
+  {
+    "exercise": "Yoga Flow",
+    "category": "FLEXIBILITY",
+    "preview": "Laurdo GIF",
+    "source": "",
+    "fallback": "/exercises/yoga-flow.gif"
+  }
+]
