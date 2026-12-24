@@ -7,7 +7,7 @@ import { Button } from "../../components/ui/button";
 import { Field } from "../../components/common/Field";
 import { BarChart } from "../../components/common/BarChart";
 import { Dialog } from "../../components/ui/dialog";
-import type { WorkoutProgram, ProgramDay } from "../workouts/workout-programs";
+import type { WorkoutProgram, ProgramDay } from "../workouts/programs/workout-programs";
 import { AdminExercises } from "./AdminExercises";
 
 type ProgramContent = Omit<WorkoutProgram, "id"> & { activityType: ActivityType };
