@@ -1,10 +1,10 @@
 import { buildExerciseAnalytics } from "./exercise-analytics.js";
-import { GLOBAL_EXERCISES, catalogExercise } from "../../constants/exercise-catalog.js";
+import { GLOBAL_EXERCISES, catalogExercise } from "../../../constants/exercise-catalog.js";
 import {
   MovementFocus,
   MuscleCategory,
-} from "../../generated/prisma/client.js";
-import { utcDateKey } from "../../utils/date.js";
+} from "../../../generated/prisma/client.js";
+import { utcDateKey } from "../../../utils/date.js";
 
 const movementFoci: { key: MovementFocus; label: string }[] = [
   { key: "BENCH_PRESS", label: "Bench Press" },
