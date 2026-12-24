@@ -1,9 +1,9 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { z } from "zod";
 
-import { isAuth } from "../middlewares/isAuth";
-import { createRunForUser, updateRunForUser, deleteRunForUser } from "../../services/run.service";
-import { getAuthenticatedUserId } from "../utils/request.js";
+import { isAuth } from "../../api/middlewares/isAuth";
+import { createRunForUser, updateRunForUser, deleteRunForUser } from "./run.service";
+import { getAuthenticatedUserId } from "../../api/utils/request.js";
 
 const createRunSchema = z.object({
   distanceKm: z.number().positive().max(9999.99),
@@ -12,6 +12,7 @@ const createRunSchema = z.object({
   ranAt: z.coerce.date().optional(),
 });
 
+/** Run routes manage recorded sessions. Daily step totals are managed separately by the reporting route. */
 export default (app: Router) => {
   const route = Router();
   app.use("/runs", route);
