@@ -1,5 +1,5 @@
-import { prisma } from "../loaders/prisma.js";
-import { dateKeyToUtcDate, getDateKeyRange, utcDateKey } from "../utils/date.js";
+import { prisma } from "../../loaders/prisma.js";
+import { dateKeyToUtcDate, getDateKeyRange, utcDateKey } from "../../utils/date.js";
 
 const toNumber = (value: unknown): number => Number(value ?? 0);
 
