@@ -1,0 +1,499 @@
+{
+  "Alternating_Cable_Shoulder_Press": {
+    "route": "strength",
+    "title": "Alternating Standing Cable Shoulder Press",
+    "note": "One handle rises at a time from two low pulleys."
+  },
+  "Alternating_Deltoid_Raise": {
+    "route": "strength",
+    "title": "Alternating Front and Lateral Raise",
+    "note": "Lower both dumbbells between the forward and sideways raises."
+  },
+  "Alternating_Kettlebell_Press": {
+    "route": "strength",
+    "title": "Alternating Kettlebell Press",
+    "note": "One bell stays racked while the other presses."
+  },
+  "Anti-Gravity_Press": {
+    "route": "strength",
+    "title": "Prone Incline Barbell Press",
+    "note": "Elbows extend forward with the chest supported on a bench."
+  },
+  "Arm_Circles": {
+    "route": "mobility",
+    "title": "Arm Circles",
+    "note": "Straight arms trace circles at shoulder height."
+  },
+  "Back_Flyes_-_With_Bands": {
+    "route": "strength",
+    "title": "Anchored Band Reverse Fly",
+    "note": "The band attaches to a post, unlike an unanchored pull-apart."
+  },
+  "Backward_Medicine_Ball_Throw": {
+    "route": "power",
+    "title": "Backward Overhead Medicine Ball Throw",
+    "note": "A squat and extension drive a backward throw. The source does not require a jump."
+  },
+  "Barbell_Incline_Shoulder_Raise": {
+    "route": "strength",
+    "title": "Incline Barbell Scapular Raise",
+    "note": "The shoulder blades move while the elbows remain extended."
+  },
+  "Barbell_Rear_Delt_Row": {
+    "route": "strength",
+    "title": "Bent-Over Barbell Rear Delt Row",
+    "note": "Wide elbows and an unsupported torso distinguish this from a bench-supported row."
+  },
+  "Barbell_Shoulder_Press": {
+    "route": "map",
+    "title": "Seated Barbell Shoulder Press",
+    "note": "The guide specifies a back-supported seat and a bar lowered in front."
+  },
+  "Battling_Ropes": {
+    "route": "map",
+    "title": "Battle Ropes",
+    "note": "Same anchored rope and alternating waves as Laurdo's conditioning entry."
+  },
+  "Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench": {
+    "route": "strength",
+    "title": "Head-Supported Dumbbell Reverse Fly",
+    "note": "Only the forehead rests on the bench during the hinge."
+  },
+  "Bent_Over_Low-Pulley_Side_Lateral": {
+    "route": "strength",
+    "title": "Bent-Over Single-Arm Cable Reverse Fly",
+    "note": "One low handle travels sideways from a hinged stance."
+  },
+  "Bradford_Rocky_Presses": {
+    "route": "hold",
+    "title": "",
+    "note": "Review the seated front-to-back bar transition separately from the standing Bradford press."
+  },
+  "Cable_Rope_Rear-Delt_Rows": {
+    "route": "strength",
+    "title": "Seated Rope Rear Delt Row",
+    "note": "A low pulley and wide elbows bring the rope to the upper chest."
+  },
+  "Cable_Seated_Lateral_Raise": {
+    "route": "strength",
+    "title": "Seated Cable Lateral Raise",
+    "note": "The seat and two low cables differ from a standing single-handle raise."
+  },
+  "Cable_Shoulder_Press": {
+    "route": "strength",
+    "title": "Standing Cable Shoulder Press",
+    "note": "Press both low handles together from standing."
+  },
+  "Car_Drivers": {
+    "route": "strength",
+    "title": "Plate Steering Wheel",
+    "note": "Arms hold the plate forward as the hands rotate it. Track time or turns."
+  },
+  "Chair_Upper_Body_Stretch": {
+    "route": "mobility",
+    "title": "Seated Chair Chest and Shoulder Stretch",
+    "note": "The chair back supports both hands during the forward lean."
+  },
+  "Circus_Bell": {
+    "route": "power",
+    "title": "Circus Dumbbell Press",
+    "note": "Route to strongman review for the oversized bell and overhead catch."
+  },
+  "Clean_and_Press": {
+    "route": "power",
+    "title": "Barbell Clean and Press",
+    "note": "Review the press finish separately from the jerk catch."
+  },
+  "Crucifix": {
+    "route": "strength",
+    "title": "Weighted Crucifix Hold",
+    "note": "Timed lateral hold with implements. Distinct from a ring support skill."
+  },
+  "Cuban_Press": {
+    "route": "strength",
+    "title": "Dumbbell Cuban Press",
+    "note": "The demonstration needs to show rotation between the high pull and press."
+  },
+  "Double_Kettlebell_Jerk": {
+    "route": "power",
+    "title": "Double Kettlebell Split Jerk",
+    "note": "The source explicitly catches with one foot forward and one back."
+  },
+  "Double_Kettlebell_Push_Press": {
+    "route": "power",
+    "title": "Double Kettlebell Push Press",
+    "note": "Both bells rise with leg drive and no second catch dip."
+  },
+  "Double_Kettlebell_Snatch": {
+    "route": "power",
+    "title": "Double Kettlebell Snatch",
+    "note": "Two bells travel from swing to overhead."
+  },
+  "Dumbbell_Incline_Shoulder_Raise": {
+    "route": "strength",
+    "title": "Incline Dumbbell Scapular Raise",
+    "note": "Shoulder blades move against two independent loads."
+  },
+  "Dumbbell_Lying_One-Arm_Rear_Lateral_Raise": {
+    "route": "strength",
+    "title": "Single-Arm Incline Dumbbell Reverse Fly",
+    "note": "One arm works while the chest rests on an incline."
+  },
+  "Dumbbell_Lying_Rear_Lateral_Raise": {
+    "route": "map",
+    "title": "Incline Dumbbell Rear Delt Fly",
+    "note": "Both arms open on a slightly inclined chest support."
+  },
+  "Dumbbell_One-Arm_Upright_Row": {
+    "route": "strength",
+    "title": "Single-Arm Dumbbell Upright Row",
+    "note": "One weight travels vertically beside the torso."
+  },
+  "Dumbbell_Raise": {
+    "route": "hold",
+    "title": "",
+    "note": "The title says raise but the elbow-led pull to chin height resembles an upright row."
+  },
+  "Elbow_Circles": {
+    "route": "mobility",
+    "title": "Elbow Circles",
+    "note": "Hands stay on shoulders while the elbows circle."
+  },
+  "External_Rotation": {
+    "route": "map",
+    "title": "Side-Lying Dumbbell External Rotation",
+    "note": "The generic title describes side-lying rotation with a dumbbell."
+  },
+  "Front_Incline_Dumbbell_Raise": {
+    "route": "strength",
+    "title": "Incline Dumbbell Front Raise",
+    "note": "A back-supported incline changes the starting arm position."
+  },
+  "Handstand_Push-Ups": {
+    "route": "strength",
+    "title": "Wall-Supported Handstand Push-Up",
+    "note": "The wall supports the inverted position. Keep separate from freestanding and pike variations."
+  },
+  "Internal_Rotation_with_Band": {
+    "route": "strength",
+    "title": "Resistance Band Internal Rotation",
+    "note": "Anchored band pulls against inward rotation. The existing band entry rotates outward."
+  },
+  "Iron_Cross": {
+    "route": "hold",
+    "title": "",
+    "note": "No source instructions. Do not infer a ring skill or weighted hold from this name alone."
+  },
+  "Jerk_Balance": {
+    "route": "power",
+    "title": "Jerk Balance",
+    "note": "Split-stance footwork drill rather than a full clean and jerk."
+  },
+  "Kettlebell_Arnold_Press": {
+    "route": "strength",
+    "title": "Single-Arm Kettlebell Arnold Press",
+    "note": "One bell rotates from the rack into the press."
+  },
+  "Kettlebell_Halo": {
+    "route": "mobility",
+    "title": "Kettlebell Halo",
+    "note": "The bell circles the head without an overhead extension."
+  },
+  "Kettlebell_Halo_With_Overhead_Extension": {
+    "route": "strength",
+    "title": "Kettlebell Halo with Overhead Extension",
+    "note": "Keep the extra elbow extension and the secondary triceps classification."
+  },
+  "Kettlebell_Pirate_Ships": {
+    "route": "power",
+    "title": "Rotational Kettlebell Swing",
+    "note": "Alternating torso rotation drives a side-to-side arc."
+  },
+  "Kettlebell_Seated_Press": {
+    "route": "strength",
+    "title": "Seated Single-Arm Kettlebell Floor Z Press",
+    "note": "The lifter sits on the floor with legs spread and no back support."
+  },
+  "Kettlebell_Seesaw_Press": {
+    "route": "duplicate",
+    "title": "Alternating Kettlebell Press",
+    "note": "The instructions alternate two racked bells without a separate side bend.",
+    "duplicateOf": "Alternating_Kettlebell_Press"
+  },
+  "Kettlebell_Thruster": {
+    "route": "power",
+    "title": "Kettlebell Thruster",
+    "note": "A full squat leads directly into an overhead press."
+  },
+  "Kettlebell_Turkish_Get-Up_Squat_style": {
+    "route": "strength",
+    "title": "Squat-Style Turkish Get-Up",
+    "note": "The squat transition differs from Laurdo's half-kneeling get-up."
+  },
+  "Kneeling_Arm_Drill": {
+    "route": "conditioning",
+    "title": "Half-Kneeling Sprint Arm Drill",
+    "note": "Review with running drills. The arms accelerate while one knee stays down."
+  },
+  "Landmine_Linear_Jammer": {
+    "route": "power",
+    "title": "Two-Hand Landmine Squat Press",
+    "note": "The handle attachment and squat depth distinguish this from a short push press."
+  },
+  "Leverage_Shoulder_Press": {
+    "route": "map",
+    "title": "Machine Shoulder Press",
+    "note": "The seated lever press follows the existing machine path."
+  },
+  "Log_Lift": {
+    "route": "power",
+    "title": "Strongman Log Lift",
+    "note": "Review the log clean and overhead phase together."
+  },
+  "Low_Pulley_Row_To_Neck": {
+    "route": "duplicate",
+    "title": "Cable Rope Rear-Delt Rows",
+    "note": "Same low row station, rope attachment, wide elbows and upper-chest finish.",
+    "duplicateOf": "Cable_Rope_Rear-Delt_Rows"
+  },
+  "Lying_One-Arm_Lateral_Raise": {
+    "route": "strength",
+    "title": "Single-Arm Prone Flat Bench Reverse Fly",
+    "note": "The source specifies a flat bench and one working arm."
+  },
+  "Lying_Rear_Delt_Raise": {
+    "route": "strength",
+    "title": "Prone Flat Bench Dumbbell Reverse Fly",
+    "note": "Both arms open on a horizontal support."
+  },
+  "Medicine_Ball_Scoop_Throw": {
+    "route": "power",
+    "title": "Jumping Backward Medicine Ball Throw",
+    "note": "The source requires takeoff and a release near the peak of the jump."
+  },
+  "One-Arm_Incline_Lateral_Raise": {
+    "route": "strength",
+    "title": "Side-Lying Incline Dumbbell Lateral Raise",
+    "note": "The lifter lies on one side rather than face down."
+  },
+  "One-Arm_Kettlebell_Clean_and_Jerk": {
+    "route": "power",
+    "title": "Single-Arm Kettlebell Clean and Jerk",
+    "note": "The bell returns to the floor for another clean each repetition."
+  },
+  "One-Arm_Kettlebell_Jerk": {
+    "route": "power",
+    "title": "Single-Arm Kettlebell Jerk",
+    "note": "Start repetitions at the shoulder after the initial clean."
+  },
+  "One-Arm_Kettlebell_Military_Press_To_The_Side": {
+    "route": "hold",
+    "title": "",
+    "note": "Compare the inward-facing start and outward path with the existing single-arm kettlebell press."
+  },
+  "One-Arm_Kettlebell_Para_Press": {
+    "route": "hold",
+    "title": "",
+    "note": "Confirm whether the flared elbow and forward palm warrant a separate kettlebell press."
+  },
+  "One-Arm_Kettlebell_Push_Press": {
+    "route": "power",
+    "title": "Single-Arm Kettlebell Push Press",
+    "note": "One bell rises with a knee dip and leg drive."
+  },
+  "One-Arm_Kettlebell_Snatch": {
+    "route": "power",
+    "title": "Single-Arm Kettlebell Snatch",
+    "note": "One bell swings into overhead lockout."
+  },
+  "One-Arm_Kettlebell_Split_Jerk": {
+    "route": "power",
+    "title": "Single-Arm Kettlebell Split Jerk",
+    "note": "The rack start and split catch distinguish this from the split snatch."
+  },
+  "One-Arm_Kettlebell_Split_Snatch": {
+    "route": "power",
+    "title": "Single-Arm Kettlebell Split Snatch",
+    "note": "A swinging start leads to a staggered overhead catch."
+  },
+  "One-Arm_Side_Laterals": {
+    "route": "strength",
+    "title": "Supported Single-Arm Dumbbell Lateral Raise",
+    "note": "The free hand holds a stable support."
+  },
+  "Power_Partials": {
+    "route": "map",
+    "title": "Dumbbell Lateral Raise",
+    "note": "Despite the title, the described range runs from the thighs to shoulder height."
+  },
+  "Push_Press_-_Behind_the_Neck": {
+    "route": "hold",
+    "title": "",
+    "note": "The loaded bar starts behind the neck. Require technique review before release."
+  },
+  "Rack_Delivery": {
+    "route": "power",
+    "title": "Barbell Front Rack Delivery Drill",
+    "note": "Review as the turnover phase of a clean."
+  },
+  "Return_Push_from_Stance": {
+    "route": "conditioning",
+    "title": "Partner Medicine Ball Return Pass",
+    "note": "A reaction drill from an athletic stance includes receiving and returning the ball."
+  },
+  "Reverse_Flyes": {
+    "route": "map",
+    "title": "Incline Dumbbell Rear Delt Fly",
+    "note": "The source specifies prone incline support and two dumbbells."
+  },
+  "Reverse_Flyes_With_External_Rotation": {
+    "route": "strength",
+    "title": "Incline Reverse Fly with External Rotation",
+    "note": "The added rotation must be visible in the preview."
+  },
+  "Round_The_World_Shoulder_Stretch": {
+    "route": "mobility",
+    "title": "Dowel Shoulder Pass-Through",
+    "note": "The source uses a pole held with both hands."
+  },
+  "Seated_Bent-Over_Rear_Delt_Raise": {
+    "route": "strength",
+    "title": "Seated Bent-Over Dumbbell Reverse Fly",
+    "note": "Seated hip hinge with the chest unsupported."
+  },
+  "Seated_Cable_Shoulder_Press": {
+    "route": "strength",
+    "title": "Seated Cable Shoulder Press",
+    "note": "Seated bilateral handles distinguish this from the standing cable press."
+  },
+  "Seated_Front_Deltoid": {
+    "route": "mobility",
+    "title": "Partner-Assisted Front Shoulder Stretch",
+    "note": "The seated stretch needs a partner behind the lifter."
+  },
+  "See-Saw_Press_Alternating_Side_Press": {
+    "route": "strength",
+    "title": "Dumbbell Seesaw Press",
+    "note": "The torso tilts with the press unlike a strict alternating press."
+  },
+  "Shoulder_Circles": {
+    "route": "mobility",
+    "title": "Shoulder Rolls",
+    "note": "Shoulders circle with relaxed arms rather than arms extended."
+  },
+  "Shoulder_Raise": {
+    "route": "mobility",
+    "title": "Unweighted Shoulder Shrug",
+    "note": "The guide describes elevation toward the ears with arms relaxed."
+  },
+  "Shoulder_Stretch": {
+    "route": "mobility",
+    "title": "Cross-Body Shoulder Stretch",
+    "note": "One straight arm reaches across the chest."
+  },
+  "Side_Laterals_to_Front_Raise": {
+    "route": "strength",
+    "title": "Dumbbell Lateral-to-Front Raise",
+    "note": "The weights change direction at shoulder height before lowering."
+  },
+  "Side_Wrist_Pull": {
+    "route": "mobility",
+    "title": "Cross-Body Wrist-Assisted Stretch",
+    "note": "The wrist guides the arm across the body. Confirm upper-back classification."
+  },
+  "Single-Arm_Linear_Jammer": {
+    "route": "hold",
+    "title": "",
+    "note": "The title specifies one arm while the instructions permit one or two hands. Compare landmine push press."
+  },
+  "Single_Dumbbell_Raise": {
+    "route": "strength",
+    "title": "Two-Hand Single-Dumbbell Front Raise",
+    "note": "Both hands hold the head of one dumbbell."
+  },
+  "Sled_Overhead_Backward_Walk": {
+    "route": "conditioning",
+    "title": "Overhead Backward Sled Walk",
+    "note": "Time or distance under overhead tension distinguishes this from a sled push."
+  },
+  "Sled_Reverse_Flye": {
+    "route": "strength",
+    "title": "Sled Reverse Fly",
+    "note": "Opening both handles moves the sled toward the lifter."
+  },
+  "Smith_Incline_Shoulder_Raise": {
+    "route": "hold",
+    "title": "",
+    "note": "Clarify elbow extension versus shoulder blade movement before naming this Smith variation."
+  },
+  "Smith_Machine_One-Arm_Upright_Row": {
+    "route": "strength",
+    "title": "Single-Arm Smith Machine Upright Row",
+    "note": "The guided bar moves with one hand."
+  },
+  "Standing_Alternating_Dumbbell_Press": {
+    "route": "strength",
+    "title": "Standing Alternating Dumbbell Shoulder Press",
+    "note": "One arm presses at a time with an upright torso."
+  },
+  "Standing_Barbell_Press_Behind_Neck": {
+    "route": "hold",
+    "title": "",
+    "note": "Review the behind-neck bar path independently from the standard front press."
+  },
+  "Standing_Bradford_Press": {
+    "route": "hold",
+    "title": "",
+    "note": "The standing Bradford press alternates bar positions across the head."
+  },
+  "Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head": {
+    "route": "strength",
+    "title": "Full-Range Dumbbell Front Raise",
+    "note": "Both arms continue above shoulder height to overhead."
+  },
+  "Standing_Front_Barbell_Raise_Over_Head": {
+    "route": "strength",
+    "title": "Full-Range Barbell Front Raise",
+    "note": "A straight bar travels above shoulder height with extended arms."
+  },
+  "Standing_Palm-In_One-Arm_Dumbbell_Press": {
+    "route": "strength",
+    "title": "Supported Single-Arm Neutral-Grip Dumbbell Press",
+    "note": "The free hand holds a bench and the working palm faces inward."
+  },
+  "Standing_Palms-In_Dumbbell_Press": {
+    "route": "strength",
+    "title": "Standing Neutral-Grip Dumbbell Shoulder Press",
+    "note": "Both palms face inward throughout the press."
+  },
+  "Standing_Two-Arm_Overhead_Throw": {
+    "route": "power",
+    "title": "Standing Overhead Medicine Ball Throw",
+    "note": "A two-hand overhead release differs from a chest pass."
+  },
+  "Straight_Raises_on_Incline_Bench": {
+    "route": "strength",
+    "title": "Prone Incline Barbell Front Raise",
+    "note": "The elbows stay extended unlike the prone incline press."
+  },
+  "Two-Arm_Kettlebell_Clean": {
+    "route": "power",
+    "title": "Double Kettlebell Clean",
+    "note": "Both bells finish at the shoulders without an overhead phase."
+  },
+  "Two-Arm_Kettlebell_Jerk": {
+    "route": "power",
+    "title": "Double Kettlebell Jerk (Parallel Stance)",
+    "note": "A second knee bend receives both bells without a split stance."
+  },
+  "Two-Arm_Kettlebell_Military_Press": {
+    "route": "strength",
+    "title": "Double Kettlebell Strict Press",
+    "note": "Both bells press together from the rack without leg drive."
+  },
+  "Upward_Stretch": {
+    "route": "mobility",
+    "title": "Overhead Reach Stretch",
+    "note": "Both arms reach overhead with palms together."
+  }
+}

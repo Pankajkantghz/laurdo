@@ -1,0 +1,439 @@
+{
+  "Alternating_Kettlebell_Row": {
+    "route": "strength",
+    "title": "Alternating Kettlebell Row",
+    "note": "Two bells alternate from a hinged stance rather than a plank."
+  },
+  "Atlas_Stone_Trainer": {
+    "route": "power",
+    "title": "Atlas Stone Trainer Lift",
+    "note": "A plate-loaded trainer replaces the stone. Review the implement separately."
+  },
+  "Atlas_Stones": {
+    "route": "power",
+    "title": "Atlas Stone Load",
+    "note": "A round stone moves from the floor through the lap to a raised platform."
+  },
+  "Axle_Deadlift": {
+    "route": "strength",
+    "title": "Axle Bar Deadlift",
+    "note": "The thick axle changes the grip demands compared with a standard bar."
+  },
+  "Barbell_Shrug_Behind_The_Back": {
+    "route": "strength",
+    "title": "Behind-the-Back Barbell Shrug",
+    "note": "The bar stays behind the hips rather than in front."
+  },
+  "Bent-Arm_Barbell_Pullover": {
+    "route": "strength",
+    "title": "Bent-Arm Barbell Pullover",
+    "note": "A two-hand barbell grip and bent elbows distinguish this from a dumbbell pullover."
+  },
+  "Bent_Over_One-Arm_Long_Bar_Row": {
+    "route": "strength",
+    "title": "Single-Arm Landmine Row",
+    "note": "Grip the shaft behind the plates with the elbow tucked. The Meadows row uses the sleeve and a wider elbow path."
+  },
+  "Bent_Over_Two-Arm_Long_Bar_Row": {
+    "route": "hold",
+    "title": "",
+    "note": "The source requests a two-handed grip and a hand on the knee at once. Compare with the existing landmine T-bar row."
+  },
+  "Bent_Over_Two-Dumbbell_Row": {
+    "route": "hold",
+    "title": "",
+    "note": "Clarify whether palms facing the torso means a neutral or overhand grip while hinged. Compare the palms-in variation."
+  },
+  "Bent_Over_Two-Dumbbell_Row_With_Palms_In": {
+    "route": "strength",
+    "title": "Neutral-Grip Bent-Over Dumbbell Row",
+    "note": "Both palms face each other. Keep separate from the existing overhand and underhand rows."
+  },
+  "Bodyweight_Mid_Row": {
+    "route": "strength",
+    "title": "Hanging Tuck Row",
+    "note": "Knees stay tucked while the torso leans back. Feet are not planted as in an Australian pull-up."
+  },
+  "Cable_Incline_Pushdown": {
+    "route": "strength",
+    "title": "Incline Bench Straight-Arm Cable Pulldown",
+    "note": "The back rests on a bench facing away from the high pulley."
+  },
+  "Calf-Machine_Shoulder_Shrug": {
+    "route": "strength",
+    "title": "Standing Calf Machine Shrug",
+    "note": "Shoulder pads supply resistance while the movement comes from shoulder elevation."
+  },
+  "Cat_Stretch": {
+    "route": "mobility",
+    "title": "Quadruped Cat Stretch",
+    "note": "Review as a hands-and-knees spinal mobility exercise."
+  },
+  "Catch_and_Overhead_Throw": {
+    "route": "power",
+    "title": "Overhead Medicine Ball Throw and Catch",
+    "note": "A wall or partner returns the ball. Include the catch in the demonstration."
+  },
+  "Chair_Lower_Back_Stretch": {
+    "route": "mobility",
+    "title": "Seated Chair Side Stretch",
+    "note": "The seated overhead side bend targets the side of the trunk."
+  },
+  "Childs_Pose": {
+    "route": "mobility",
+    "title": "Child's Pose",
+    "note": "A kneeling hips-back stretch with arms reaching forward."
+  },
+  "Clean_Shrug": {
+    "route": "power",
+    "title": "Hang Clean Shrug",
+    "note": "Begins at mid-thigh and ends with explosive elevation without a clean catch."
+  },
+  "Close-Grip_Front_Lat_Pulldown": {
+    "route": "strength",
+    "title": "Close-Grip Overhand Lat Pulldown",
+    "note": "The hands face forward on a straight bar. Laurdo's close-grip version uses a neutral V handle."
+  },
+  "Crossover_Reverse_Lunge": {
+    "route": "mobility",
+    "title": "Reverse Lunge with Torso Rotation",
+    "note": "Review with dynamic warm-ups. Include the turn and step back."
+  },
+  "Dancers_Stretch": {
+    "route": "mobility",
+    "title": "Seated Floor Spinal Twist",
+    "note": "One knee crosses over the opposite leg while sitting on the floor."
+  },
+  "Deadlift_with_Bands": {
+    "route": "strength",
+    "title": "Band-Resisted Barbell Deadlift",
+    "note": "Bands anchored below the bar increase resistance as it rises."
+  },
+  "Deadlift_with_Chains": {
+    "route": "strength",
+    "title": "Chain-Resisted Barbell Deadlift",
+    "note": "Chain links lift from the floor as the bar moves upward."
+  },
+  "Dynamic_Back_Stretch": {
+    "route": "mobility",
+    "title": "Dynamic Overhead Arm Swing",
+    "note": "Repeated forward arm swings progress overhead."
+  },
+  "Elevated_Cable_Rows": {
+    "route": "strength",
+    "title": "Elevated Seated Cable Row",
+    "note": "The platform raises the seat relative to the pulley."
+  },
+  "Full_Range-Of-Motion_Lat_Pulldown": {
+    "route": "strength",
+    "title": "Dual-Cable Rotating Lat Pulldown",
+    "note": "Two independent high handles follow arcs and rotate inward."
+  },
+  "Gironda_Sternum_Chins": {
+    "route": "strength",
+    "title": "Sternum Chin-Up",
+    "note": "An underhand grip and pronounced torso lean bring the chest toward the bar."
+  },
+  "Hug_A_Ball": {
+    "route": "mobility",
+    "title": "Seated Stability Ball Hug",
+    "note": "The torso folds over the ball between the legs."
+  },
+  "Hug_Knees_To_Chest": {
+    "route": "mobility",
+    "title": "Double Knees-to-Chest Stretch",
+    "note": "Supine stretch with both knees drawn toward the torso."
+  },
+  "Hyperextensions_With_No_Hyperextension_Bench": {
+    "route": "hold",
+    "title": "",
+    "note": "The title omits a flat bench and a partner securing the legs. Confirm a stable setup before release."
+  },
+  "Incline_Bench_Pull": {
+    "route": "map",
+    "title": "Incline Bench Rear Delt Row",
+    "note": "The prone dumbbell pull uses a flared elbow path rather than the hip-directed chest-supported row."
+  },
+  "Inverted_Row_with_Straps": {
+    "route": "strength",
+    "title": "Suspension Strap Inverted Row",
+    "note": "Heels are planted and the hands hold straps. Retain the strap equipment distinction from rings."
+  },
+  "Keg_Load": {
+    "route": "power",
+    "title": "Keg Carry and Load",
+    "note": "The source includes travel before lifting a keg onto a platform."
+  },
+  "Kettlebell_Sumo_High_Pull": {
+    "route": "power",
+    "title": "Kettlebell Sumo High Pull",
+    "note": "A wide stance and hip drive distinguish this from a strict upright row."
+  },
+  "Kipping_Muscle_Up": {
+    "route": "power",
+    "title": "Kipping Ring Muscle-Up",
+    "note": "The swing initiates the pull on rings. Keep separate from a strict ring transition."
+  },
+  "Kneeling_High_Pulley_Row": {
+    "route": "strength",
+    "title": "Kneeling High Cable Rope Row",
+    "note": "Both hands pull a rope toward the upper chest with elbows out."
+  },
+  "Kneeling_Single-Arm_High_Pulley_Row": {
+    "route": "hold",
+    "title": "",
+    "note": "The source gives no clear knee stance. Compare its rotating handle with the existing half-kneeling pulldown."
+  },
+  "Latissimus_Dorsi-SMR": {
+    "route": "mobility",
+    "title": "Lat Foam Roll",
+    "note": "The roller sits below the armpit along the side of the back."
+  },
+  "Leverage_Iso_Row": {
+    "route": "hold",
+    "title": "",
+    "note": "The source describes independent machine handles but does not specify the chest support. Compare Machine Row."
+  },
+  "Leverage_Shrug": {
+    "route": "strength",
+    "title": "Plate-Loaded Machine Shrug",
+    "note": "Side handles on lever arms distinguish this from trap bar and cable shrugs."
+  },
+  "London_Bridges": {
+    "route": "hold",
+    "title": "",
+    "note": "The rope drill proposes alternative elevated foot supports. Require a setup review."
+  },
+  "Lower_Back-SMR": {
+    "route": "hold",
+    "title": "",
+    "note": "Direct lower-back foam rolling needs a qualified review before a demonstration is prepared."
+  },
+  "Lying_Cambered_Barbell_Row": {
+    "route": "strength",
+    "title": "Cambered Bar Seal Row",
+    "note": "Prone bench support and a cambered bar allow clearance below the torso."
+  },
+  "Middle_Back_Shrug": {
+    "route": "map",
+    "title": "Incline Dumbbell Shrugs",
+    "note": "Both descriptions use a chest-supported incline and straight-arm shoulder blade retraction."
+  },
+  "Middle_Back_Stretch": {
+    "route": "mobility",
+    "title": "Standing Trunk Rotation Stretch",
+    "note": "The source starts standing with hands on hips."
+  },
+  "Mixed_Grip_Chin": {
+    "route": "strength",
+    "title": "Mixed-Grip Pull-Up",
+    "note": "One palm faces away and one faces the lifter on a transverse bar. Distinct from a commando pull-up."
+  },
+  "Muscle_Up": {
+    "route": "strength",
+    "title": "Strict Ring Muscle-Up",
+    "note": "The false-grip pull and transition use rings without a prescribed kip."
+  },
+  "One-Arm_Long_Bar_Row": {
+    "route": "duplicate",
+    "title": "Bent Over One-Arm Long Bar Row",
+    "note": "Both describe a single-arm pull beside a pivoted bar with the hand near the loaded collar.",
+    "duplicateOf": "Bent_Over_One-Arm_Long_Bar_Row"
+  },
+  "One_Arm_Against_Wall": {
+    "route": "mobility",
+    "title": "Wall-Supported Lat Stretch",
+    "note": "One bent arm rests on a wall or doorway while the torso leans."
+  },
+  "One_Arm_Chin-Up": {
+    "route": "strength",
+    "title": "Towel-Assisted One-Arm Chin-Up",
+    "note": "The second hand holds a towel. Do not present this as an unsupported single-arm chin-up."
+  },
+  "One_Arm_Lat_Pulldown": {
+    "route": "strength",
+    "title": "Seated Single-Arm Lat Pulldown",
+    "note": "The seated station includes a thigh pad rather than a kneeling setup."
+  },
+  "One_Handed_Hang": {
+    "route": "strength",
+    "title": "Foot-Assisted Single-Arm Hang",
+    "note": "Feet stay on a step or the floor during a timed hold."
+  },
+  "Overhead_Lat": {
+    "route": "mobility",
+    "title": "Partner-Assisted Overhead Lat Stretch",
+    "note": "Seated overhead stretch requires a partner."
+  },
+  "Overhead_Slam": {
+    "route": "power",
+    "title": "Medicine Ball Overhead Slam",
+    "note": "The release travels toward the floor rather than a partner."
+  },
+  "Pelvic_Tilt_Into_Bridge": {
+    "route": "mobility",
+    "title": "Pelvic Tilt to Bridge",
+    "note": "The pelvic tilt precedes a gradual bridge. Distinct from a repeated glute bridge."
+  },
+  "Pyramid": {
+    "route": "mobility",
+    "title": "Prone Stability Ball Drape",
+    "note": "The hips rest on the ball with hands and feet supported."
+  },
+  "Rack_Pull_with_Bands": {
+    "route": "strength",
+    "title": "Band-Resisted Rack Pull",
+    "note": "A shortened pull starts on rack pins with added band resistance."
+  },
+  "Reverse_Band_Deadlift": {
+    "route": "strength",
+    "title": "Reverse-Band Deadlift",
+    "note": "Overhead bands assist the bottom of the pull, unlike floor-anchored bands."
+  },
+  "Rhomboids-SMR": {
+    "route": "mobility",
+    "title": "Upper Back Foam Roll",
+    "note": "The roller supports the upper back while the arms cross the chest."
+  },
+  "Rocky_Pull-Ups_Pulldowns": {
+    "route": "hold",
+    "title": "",
+    "note": "Review the alternating front and behind-head paths before considering this pull-up variation."
+  },
+  "Rope_Climb": {
+    "route": "strength",
+    "title": "Foot-Assisted Rope Climb",
+    "note": "The source includes a foot wrap. Keep separate from arms-only climbs."
+  },
+  "Rope_Straight-Arm_Pulldown": {
+    "route": "strength",
+    "title": "Rope Straight-Arm Pulldown",
+    "note": "The high pulley uses a rope rather than the straight bar in the current guide."
+  },
+  "Rowing_On_Water": {
+    "route": "hold",
+    "title": "",
+    "note": "The instructions combine rowing with kayaking and canoeing. Separate the equipment and stroke before activity tracking."
+  },
+  "Seated_Good_Mornings": {
+    "route": "strength",
+    "title": "Seated Barbell Good Morning",
+    "note": "The seated hip hinge begins on a box inside a rack."
+  },
+  "Shotgun_Row": {
+    "route": "strength",
+    "title": "Standing Single-Arm Cable Row with Rotation",
+    "note": "A split stance and rotating grip distinguish this from the seated cable row."
+  },
+  "Side-Lying_Floor_Stretch": {
+    "route": "mobility",
+    "title": "Side-Lying Lat Stretch",
+    "note": "A bent knee stabilizes the side-lying reach."
+  },
+  "Side_To_Side_Chins": {
+    "route": "strength",
+    "title": "Side-to-Side Pull-Up",
+    "note": "A wide overhand grip shifts the torso toward alternating hands."
+  },
+  "Sled_Row": {
+    "route": "strength",
+    "title": "Sled Row",
+    "note": "Both handles draw the sled forward along the floor."
+  },
+  "Smith_Machine_Behind_the_Back_Shrug": {
+    "route": "strength",
+    "title": "Behind-the-Back Smith Machine Shrug",
+    "note": "The bar moves on rails behind the hips."
+  },
+  "Smith_Machine_Upright_Row": {
+    "route": "strength",
+    "title": "Smith Machine Upright Row",
+    "note": "Both hands hold a guided bar. Distinct from the single-arm Smith variation."
+  },
+  "Snatch_Shrug": {
+    "route": "power",
+    "title": "Hang Snatch Shrug",
+    "note": "The wide snatch grip differs from the clean shrug starting at mid-thigh."
+  },
+  "Spinal_Stretch": {
+    "route": "mobility",
+    "title": "Seated Chair Rotation Stretch",
+    "note": "Seated rotation and a forward reach differ from the floor twist."
+  },
+  "Standing_Pelvic_Tilt": {
+    "route": "mobility",
+    "title": "Standing Pelvic Tilt",
+    "note": "A standing pelvic movement without the bridge phase."
+  },
+  "Stiff_Leg_Barbell_Good_Morning": {
+    "route": "hold",
+    "title": "",
+    "note": "Compare knee position with the existing barbell good morning before creating a separate record."
+  },
+  "Straight_Bar_Bench_Mid_Rows": {
+    "route": "hold",
+    "title": "",
+    "note": "The description puts the lifter on a bench with a loaded bar. Require setup review."
+  },
+  "Superman": {
+    "route": "strength",
+    "title": "Superman Repetitions",
+    "note": "Short repeated raises use reps. The existing Superman Hold tracks duration."
+  },
+  "Suspended_Row": {
+    "route": "duplicate",
+    "title": "Inverted Row with Straps",
+    "note": "Both entries use a straight-body inverted row with suspension straps. Retain one candidate.",
+    "duplicateOf": "Inverted_Row_with_Straps"
+  },
+  "Swimming_Backstroke": {
+    "route": "conditioning",
+    "title": "Backstroke",
+    "note": "Route to swimming with stroke and distance tracking."
+  },
+  "Swimming_Butterfly": {
+    "route": "conditioning",
+    "title": "Butterfly Stroke",
+    "note": "Route to swimming with stroke and distance tracking."
+  },
+  "Swimming_Freestyle": {
+    "route": "map",
+    "title": "Swimming",
+    "note": "Laurdo’s existing guide, GIF and video show the same freestyle stroke."
+  },
+  "Two-Arm_Kettlebell_Row": {
+    "route": "strength",
+    "title": "Double Kettlebell Bent-Over Row",
+    "note": "Both bells move together instead of alternating."
+  },
+  "Upper_Back_Stretch": {
+    "route": "mobility",
+    "title": "Clasped-Hands Upper Back Stretch",
+    "note": "The arms reach forward with fingers interlaced and shoulders rounded."
+  },
+  "Upright_Row_-_With_Bands": {
+    "route": "strength",
+    "title": "Resistance Band Upright Row",
+    "note": "Band resistance distinguishes it from a cable or free-weight row."
+  },
+  "V-Bar_Pullup": {
+    "route": "map",
+    "title": "Neutral-Grip Pull-ups",
+    "note": "The source permits fixed parallel handles and describes the same palms-in pull."
+  },
+  "Weighted_Ball_Hyperextension": {
+    "route": "hold",
+    "title": "",
+    "note": "Review the proposed plate placement and stability-ball support before preparing a demonstration."
+  },
+  "Wide-Grip_Pulldown_Behind_The_Neck": {
+    "route": "hold",
+    "title": "",
+    "note": "The pulldown finishes behind the head. Keep separate from front pulldowns pending technique review."
+  },
+  "Wide-Grip_Rear_Pull-Up": {
+    "route": "hold",
+    "title": "",
+    "note": "The wide-grip pull-up finishes behind the head. Require review before release."
+  }
+}

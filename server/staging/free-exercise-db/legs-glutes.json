@@ -1,0 +1,1343 @@
+{
+  "90_90_Hamstring": {
+    "route": "mobility",
+    "title": "Supine 90/90 Hamstring Stretch",
+    "note": "Hold the thigh in place while the knee extends."
+  },
+  "Adductor": {
+    "route": "mobility",
+    "title": "Adductor Foam Roll",
+    "note": "The source describes rolling the inner thigh, not an adduction machine."
+  },
+  "Adductor_Groin": {
+    "route": "mobility",
+    "title": "Partner-Assisted Groin Stretch",
+    "note": "A partner supports the raised legs in a supine position."
+  },
+  "All_Fours_Quad_Stretch": {
+    "route": "mobility",
+    "title": "Quadruped Quad Stretch",
+    "note": "Review the hands-and-knees starting position."
+  },
+  "Alternate_Leg_Diagonal_Bound": {
+    "route": "power",
+    "title": "Alternating Diagonal Bounds",
+    "note": "Alternate landing legs and travel diagonally."
+  },
+  "Alternating_Hang_Clean": {
+    "route": "power",
+    "title": "Alternating Double Kettlebell Hang Clean",
+    "note": "One bell stays low as the other reaches the shoulder."
+  },
+  "Ankle_Circles": {
+    "route": "mobility",
+    "title": "Ankle Circles",
+    "note": "Track both directions on each side."
+  },
+  "Ankle_On_The_Knee": {
+    "route": "mobility",
+    "title": "Supine Figure-Four Stretch",
+    "note": "The ankle crosses the opposite knee."
+  },
+  "Anterior_Tibialis-SMR": {
+    "route": "mobility",
+    "title": "Tibialis Anterior Foam Roll",
+    "note": "Separate shin rolling from a resisted tibialis raise."
+  },
+  "Aqua_Jogging": {
+    "route": "conditioning",
+    "title": "Aqua Jogging",
+    "note": "Track pool running by duration."
+  },
+  "Assault_Runner": {
+    "route": "conditioning",
+    "title": "Curved Treadmill Run",
+    "note": "The runner drives a nonmotorized belt."
+  },
+  "Backward_Drag": {
+    "route": "power",
+    "title": "Backward Sled Drag",
+    "note": "Walking backward changes direction and loading compared with a forward pull."
+  },
+  "Balance_Board": {
+    "route": "strength",
+    "title": "Balance Board Hold",
+    "note": "Track balance time rather than weight."
+  },
+  "Band_Good_Morning": {
+    "route": "hold",
+    "title": "",
+    "note": "Review band placement near the neck before demonstrating the hinge."
+  },
+  "Band_Good_Morning_Pull_Through": {
+    "route": "hold",
+    "title": "",
+    "note": "The anchored setup places a band around the neck. Do not merge with a rope pull-through."
+  },
+  "Band_Hip_Adductions": {
+    "route": "strength",
+    "title": "Standing Band Hip Adduction",
+    "note": "An anchored band supplies inward resistance rather than a cable stack."
+  },
+  "Barbell_Full_Squat": {
+    "route": "strength",
+    "title": "Full-Depth Barbell Back Squat",
+    "note": "Review the depth cue against the standard back squat and high-bar variant."
+  },
+  "Barbell_Glute_Bridge": {
+    "route": "strength",
+    "title": "Barbell Glute Bridge",
+    "note": "Shoulders stay on the floor instead of a hip thrust bench."
+  },
+  "Barbell_Hack_Squat": {
+    "route": "strength",
+    "title": "Barbell Hack Squat",
+    "note": "The bar starts behind the legs. The existing hack squat uses a machine."
+  },
+  "Barbell_Lunge": {
+    "route": "strength",
+    "title": "Barbell Forward Lunge",
+    "note": "A bar rests on the shoulders during a forward step."
+  },
+  "Barbell_Seated_Calf_Raise": {
+    "route": "strength",
+    "title": "Seated Barbell Calf Raise",
+    "note": "The load rests across the thighs instead of a machine pad."
+  },
+  "Barbell_Side_Split_Squat": {
+    "route": "strength",
+    "title": "Barbell Lateral Split Squat",
+    "note": "A fixed wide stance distinguishes this from a stepping lunge."
+  },
+  "Barbell_Step_Ups": {
+    "route": "strength",
+    "title": "Barbell Step-Up",
+    "note": "The bar rests on the upper back rather than using handheld weights."
+  },
+  "Barbell_Walking_Lunge": {
+    "route": "strength",
+    "title": "Barbell Walking Lunge",
+    "note": "A loaded traveling lunge differs from the bodyweight entry."
+  },
+  "Bear_Crawl_Sled_Drags": {
+    "route": "power",
+    "title": "Bear Crawl Sled Drag",
+    "note": "Sled resistance changes the unloaded crawl."
+  },
+  "Bench_Jump": {
+    "route": "power",
+    "title": "Bench Jump-Over",
+    "note": "The athlete clears the obstacle and lands beyond it."
+  },
+  "Bench_Sprint": {
+    "route": "conditioning",
+    "title": "Alternating Box Push-Off",
+    "note": "Swap the foot on top with each landing."
+  },
+  "Bicycling": {
+    "route": "map",
+    "title": "Cycling",
+    "note": "The generic bicycle entry adds no distinct activity. Keep Laurdo's fuller instructions."
+  },
+  "Bicycling_Stationary": {
+    "route": "conditioning",
+    "title": "Stationary Cycling",
+    "note": "Track the fixed bike separately from outdoor riding."
+  },
+  "Box_Jump_Multiple_Response": {
+    "route": "power",
+    "title": "Repeated Rebound Box Jumps",
+    "note": "The source links consecutive landings instead of resetting after each jump."
+  },
+  "Box_Skip": {
+    "route": "power",
+    "title": "Box Skips",
+    "note": "Multiple spaced boxes distinguish this from a single step-up."
+  },
+  "Box_Squat_with_Bands": {
+    "route": "strength",
+    "title": "Band-Resisted Box Squat",
+    "note": "Bands and a box are both required."
+  },
+  "Box_Squat_with_Chains": {
+    "route": "strength",
+    "title": "Chain-Resisted Box Squat",
+    "note": "The chain load changes as the lifter rises from the box."
+  },
+  "Butt_Kicks": {
+    "route": "conditioning",
+    "title": "Running Butt Kicks",
+    "note": "Review as a running warm-up."
+  },
+  "Butt_Lift_Bridge": {
+    "route": "map",
+    "title": "Glute Bridge",
+    "note": "Supine bodyweight hip extension with both feet planted."
+  },
+  "Cable_Deadlifts": {
+    "route": "strength",
+    "title": "Cable Deadlift",
+    "note": "Check low pulley placement and handle path."
+  },
+  "Calf_Press": {
+    "route": "hold",
+    "title": "",
+    "note": "The source describes a seated calf machine without clear evidence of a leg press sled."
+  },
+  "Calf_Raise_On_A_Dumbbell": {
+    "route": "hold",
+    "title": "",
+    "note": "The instructions propose a rolling dumbbell as a foot support. Require setup review."
+  },
+  "Calf_Raises_-_With_Bands": {
+    "route": "strength",
+    "title": "Resistance Band Calf Raise",
+    "note": "Band resistance differs from a machine or handheld weights."
+  },
+  "Calf_Stretch_Elbows_Against_Wall": {
+    "route": "mobility",
+    "title": "Forearm-Supported Wall Calf Stretch",
+    "note": "Forearms support the lean. Compare with the staggered hands-on-wall version."
+  },
+  "Calf_Stretch_Hands_Against_Wall": {
+    "route": "mobility",
+    "title": "Staggered Wall Calf Stretch",
+    "note": "The rear leg stretches in a split stance with hands on the wall."
+  },
+  "Calves-SMR": {
+    "route": "mobility",
+    "title": "Calf Foam Roll",
+    "note": "Separate soft-tissue work from calf strength exercises."
+  },
+  "Car_Deadlift": {
+    "route": "power",
+    "title": "Car Deadlift",
+    "note": "Specialized strongman frame. Verify actual handles and pivot."
+  },
+  "Carioca_Quick_Step": {
+    "route": "conditioning",
+    "title": "Carioca Drill",
+    "note": "Lateral travel alternates crossover steps."
+  },
+  "Chair_Leg_Extended_Stretch": {
+    "route": "mobility",
+    "title": "Seated Chair Hamstring Stretch",
+    "note": "One leg extends from a chair."
+  },
+  "Chair_Squat": {
+    "route": "strength",
+    "title": "Feet-Forward Smith Squat",
+    "note": "The source uses a guided bar with feet forward despite the chair label."
+  },
+  "Clean": {
+    "route": "power",
+    "title": "Barbell Squat Clean",
+    "note": "The receiving squat distinguishes this from a power clean."
+  },
+  "Clean_Deadlift": {
+    "route": "power",
+    "title": "Clean Deadlift",
+    "note": "Review the start and bar path as a weightlifting pull."
+  },
+  "Clean_from_Blocks": {
+    "route": "power",
+    "title": "Block Clean",
+    "note": "A raised stationary start differs from a hang clean."
+  },
+  "Conans_Wheel": {
+    "route": "power",
+    "title": "Conan's Wheel Carry",
+    "note": "A revolving strongman beam replaces free walking."
+  },
+  "Depth_Jump_Leap": {
+    "route": "power",
+    "title": "Depth Jump to Box",
+    "note": "A drop and immediate rebound finish on a second platform."
+  },
+  "Donkey_Calf_Raises": {
+    "route": "strength",
+    "title": "Donkey Calf Raise Machine",
+    "note": "The pad loads the hips with the torso bent forward."
+  },
+  "Double_Kettlebell_Alternating_Hang_Clean": {
+    "route": "duplicate",
+    "title": "Alternating Hang Clean",
+    "note": "Both alternate two kettlebells between a hanging position and the rack.",
+    "duplicateOf": "Alternating_Hang_Clean"
+  },
+  "Double_Leg_Butt_Kick": {
+    "route": "power",
+    "title": "Double-Leg Butt Kick Jump",
+    "note": "Both heels lift during flight rather than alternating in a run."
+  },
+  "Downward_Facing_Balance": {
+    "route": "strength",
+    "title": "Prone Stability Ball Balance",
+    "note": "The ball supports the torso while the limbs balance."
+  },
+  "Dumbbell_Clean": {
+    "route": "power",
+    "title": "Dumbbell Clean",
+    "note": "Independent dumbbells travel to the shoulders."
+  },
+  "Dumbbell_Lunges": {
+    "route": "strength",
+    "title": "Dumbbell Forward Lunge",
+    "note": "The lifter steps forward holding weights at both sides."
+  },
+  "Dumbbell_Rear_Lunge": {
+    "route": "strength",
+    "title": "Dumbbell Reverse Lunge",
+    "note": "The working step goes backward with handheld loads."
+  },
+  "Dumbbell_Seated_Box_Jump": {
+    "route": "hold",
+    "title": "",
+    "note": "Review the loaded seated takeoff and landing before preparing artwork."
+  },
+  "Dumbbell_Seated_One-Leg_Calf_Raise": {
+    "route": "strength",
+    "title": "Single-Leg Seated Dumbbell Calf Raise",
+    "note": "One thigh supports the dumbbell."
+  },
+  "Dumbbell_Squat_To_A_Bench": {
+    "route": "strength",
+    "title": "Dumbbell Box Squat",
+    "note": "A bench sets the depth while the hands carry dumbbells."
+  },
+  "Elevated_Back_Lunge": {
+    "route": "strength",
+    "title": "Deficit Barbell Reverse Lunge",
+    "note": "The front foot stays raised on a platform."
+  },
+  "Elliptical_Trainer": {
+    "route": "conditioning",
+    "title": "Elliptical Trainer",
+    "note": "Track the continuous pedal movement by duration."
+  },
+  "Fan_Bike": {
+    "route": "conditioning",
+    "title": "Fan Bike",
+    "note": "Linked handles and a fan distinguish this from a stationary cycle."
+  },
+  "Fast_Skipping": {
+    "route": "conditioning",
+    "title": "Fast Skipping",
+    "note": "Running drill without a jump rope."
+  },
+  "Floor_Glute-Ham_Raise": {
+    "route": "map",
+    "title": "Nordic Hamstring Curl",
+    "note": "Ankle support and a rigid kneeling descent match the Nordic pattern. Retain Laurdo's support cues."
+  },
+  "Flutter_Kicks": {
+    "route": "strength",
+    "title": "Prone Bench Flutter Kicks",
+    "note": "The legs alternate behind a face-down torso. Distinct from supine abdominal kicks."
+  },
+  "Foot-SMR": {
+    "route": "mobility",
+    "title": "Foot Self-Massage",
+    "note": "Review the implement used under the sole."
+  },
+  "Frankenstein_Squat": {
+    "route": "strength",
+    "title": "Frankenstein Front Squat",
+    "note": "The front rack uses outstretched arms."
+  },
+  "Frog_Hops": {
+    "route": "power",
+    "title": "Frog Hops",
+    "note": "A deep squat and hands behind the head distinguish this drill."
+  },
+  "Front_Barbell_Squat_To_A_Bench": {
+    "route": "strength",
+    "title": "Barbell Front Box Squat",
+    "note": "Front rack with a bench depth target."
+  },
+  "Front_Box_Jump": {
+    "route": "map",
+    "title": "Box Jumps",
+    "note": "Both feet land on the box rather than beyond it."
+  },
+  "Front_Cone_Hops_or_hurdle_hops": {
+    "route": "power",
+    "title": "Forward Hurdle Hops",
+    "note": "Successive two-foot jumps clear a row of obstacles."
+  },
+  "Front_Leg_Raises": {
+    "route": "mobility",
+    "title": "Supported Forward Leg Swing",
+    "note": "One straight leg swings from a standing support."
+  },
+  "Front_Squat_Clean_Grip": {
+    "route": "map",
+    "title": "Barbell Front Squat",
+    "note": "The clean grip supports the same front rack and squat movement."
+  },
+  "Front_Squats_With_Two_Kettlebells": {
+    "route": "strength",
+    "title": "Double Kettlebell Front Squat",
+    "note": "Two bells rest in the rack rather than one in a goblet hold."
+  },
+  "Glute_Ham_Raise": {
+    "route": "strength",
+    "title": "Glute-Ham Developer Raise",
+    "note": "The dedicated hip pad distinguishes this from a floor Nordic curl."
+  },
+  "Glute_Kickback": {
+    "route": "strength",
+    "title": "Quadruped Bent-Knee Glute Kickback",
+    "note": "The knee stays bent as the thigh lifts. No cable cuff."
+  },
+  "Good_Morning_off_Pins": {
+    "route": "strength",
+    "title": "Barbell Good Morning from Pins",
+    "note": "The rack pins set the starting height."
+  },
+  "Groin_and_Back_Stretch": {
+    "route": "mobility",
+    "title": "Seated Butterfly Forward Stretch",
+    "note": "The feet meet before the torso folds forward."
+  },
+  "Groiners": {
+    "route": "mobility",
+    "title": "Groiners",
+    "note": "Dynamic alternating foot placement beside the hands."
+  },
+  "Hamstring-SMR": {
+    "route": "mobility",
+    "title": "Hamstring Foam Roll",
+    "note": "Roll the back of the thigh rather than holding a stretch."
+  },
+  "Hamstring_Stretch": {
+    "route": "mobility",
+    "title": "Supine Strap Hamstring Stretch",
+    "note": "A strap supports the elevated leg with the other leg flat."
+  },
+  "Hang_Clean_-_Below_the_Knees": {
+    "route": "power",
+    "title": "Below-Knee Hang Clean",
+    "note": "The hanging start is explicitly below the knee."
+  },
+  "Hang_Snatch_-_Below_Knees": {
+    "route": "power",
+    "title": "Below-Knee Hang Snatch",
+    "note": "Keep the low hang start distinct from blocks."
+  },
+  "Hanging_Bar_Good_Morning": {
+    "route": "strength",
+    "title": "Suspended Barbell Good Morning",
+    "note": "Review the suspended start and rack supports."
+  },
+  "Heaving_Snatch_Balance": {
+    "route": "power",
+    "title": "Heaving Snatch Balance",
+    "note": "Leg drive precedes the overhead receiving position."
+  },
+  "High_Knees": {
+    "route": "conditioning",
+    "title": "High Knees",
+    "note": "Track the alternating running drill by time."
+  },
+  "Hiking": {
+    "route": "conditioning",
+    "title": "Hiking",
+    "note": "Outdoor activity with terrain and distance tracking."
+  },
+  "Hill_Sprints": {
+    "route": "conditioning",
+    "title": "Hill Sprints",
+    "note": "Incline distinguishes these intervals from level sprints."
+  },
+  "Hip_Circles_prone": {
+    "route": "mobility",
+    "title": "Quadruped Hip Circles",
+    "note": "The source uses hands and knees despite the prone label."
+  },
+  "Hip_Extension_with_Bands": {
+    "route": "strength",
+    "title": "Standing Band Hip Extension",
+    "note": "A low anchored band replaces the cable cuff."
+  },
+  "Hip_Flexion_with_Band": {
+    "route": "strength",
+    "title": "Standing Band Hip Flexion",
+    "note": "External anchor at one ankle instead of a loop around both feet."
+  },
+  "Hip_Lift_with_Band": {
+    "route": "strength",
+    "title": "Banded Glute Bridge",
+    "note": "The band crosses the hips and anchors on both sides."
+  },
+  "Hurdle_Hops": {
+    "route": "duplicate",
+    "title": "Front Cone Hops (or hurdle hops)",
+    "note": "Both use a row of small obstacles and consecutive forward two-foot rebounds.",
+    "duplicateOf": "Front_Cone_Hops_or_hurdle_hops"
+  },
+  "IT_Band_and_Glute_Stretch": {
+    "route": "mobility",
+    "title": "IT Band and Glute Stretch",
+    "note": "Compare the leg crossing position with the other glute stretches."
+  },
+  "Iliotibial_Tract-SMR": {
+    "route": "mobility",
+    "title": "Outer Thigh Foam Roll",
+    "note": "Review the lateral thigh contact area."
+  },
+  "Inchworm": {
+    "route": "mobility",
+    "title": "Inchworm",
+    "note": "A moving hand walkout distinguishes this from a static fold."
+  },
+  "Intermediate_Groin_Stretch": {
+    "route": "mobility",
+    "title": "Supine Strap Adductor Stretch",
+    "note": "A strap supports one leg moving out to the side."
+  },
+  "Intermediate_Hip_Flexor_and_Quad_Stretch": {
+    "route": "mobility",
+    "title": "Prone Strap Hip Flexor and Quad Stretch",
+    "note": "The strap assists knee flexion with hip extension."
+  },
+  "Iron_Crosses_stretch": {
+    "route": "mobility",
+    "title": "Supine Iron Cross Stretch",
+    "note": "A rotational floor stretch rather than a ring skill."
+  },
+  "Jefferson_Squats": {
+    "route": "strength",
+    "title": "Jefferson Squat",
+    "note": "The lifter straddles the bar in a staggered stance."
+  },
+  "Jerk_Dip_Squat": {
+    "route": "power",
+    "title": "Jerk Dip Squat",
+    "note": "Review as a dip drill without an overhead finish."
+  },
+  "Jogging_Treadmill": {
+    "route": "map",
+    "title": "Treadmill Run",
+    "note": "Jogging changes the pace of the same treadmill activity."
+  },
+  "Jumping_Jacks": {
+    "route": "conditioning",
+    "title": "Jumping Jacks",
+    "note": "Repeated landings alternate narrow and wide stances."
+  },
+  "Kettlebell_Dead_Clean": {
+    "route": "power",
+    "title": "Kettlebell Dead Clean",
+    "note": "Reset the bell on the ground between repetitions."
+  },
+  "Kettlebell_Hang_Clean": {
+    "route": "power",
+    "title": "Kettlebell Hang Clean",
+    "note": "The bell starts suspended rather than from a dead stop."
+  },
+  "Kettlebell_One-Legged_Deadlift": {
+    "route": "strength",
+    "title": "Ipsilateral Kettlebell Single-Leg Deadlift",
+    "note": "The bell is on the planted-leg side. Laurdo's dumbbell version uses the opposite side."
+  },
+  "Kettlebell_Pistol_Squat": {
+    "route": "strength",
+    "title": "Kettlebell Pistol Squat",
+    "note": "The bell adds external resistance to the single-leg squat."
+  },
+  "Kickboard_Swimming": {
+    "route": "conditioning",
+    "title": "Kickboard Swimming",
+    "note": "Track pool distance with a kickboard."
+  },
+  "Knee_Across_The_Body": {
+    "route": "mobility",
+    "title": "Supine Cross-Body Knee Stretch",
+    "note": "Compare bent-knee position with the lying crossover."
+  },
+  "Knee_Circles": {
+    "route": "mobility",
+    "title": "Knee Circles",
+    "note": "Review as a standing mobility drill."
+  },
+  "Knee_Tuck_Jump": {
+    "route": "power",
+    "title": "Tuck Jump",
+    "note": "The knees rise toward the torso during flight."
+  },
+  "Kneeling_Hip_Flexor": {
+    "route": "mobility",
+    "title": "Half-Kneeling Hip Flexor Stretch",
+    "note": "Distinguish the kneeling stretch from the standing version."
+  },
+  "Kneeling_Jump_Squat": {
+    "route": "power",
+    "title": "Kneeling Jump to Squat",
+    "note": "Review the transition from knees to feet before animation."
+  },
+  "Kneeling_Squat": {
+    "route": "strength",
+    "title": "Kneeling Squat",
+    "note": "Hip extension occurs while the knees remain grounded."
+  },
+  "Lateral_Bound": {
+    "route": "power",
+    "title": "Lateral Bounds",
+    "note": "Sideways travel with alternating landings."
+  },
+  "Lateral_Box_Jump": {
+    "route": "power",
+    "title": "Lateral Box Jump",
+    "note": "The takeoff faces across the box rather than directly toward it."
+  },
+  "Lateral_Cone_Hops": {
+    "route": "power",
+    "title": "Lateral Cone Hops",
+    "note": "Two-foot hops travel sideways over markers."
+  },
+  "Leg-Up_Hamstring_Stretch": {
+    "route": "mobility",
+    "title": "Supine Hamstring Stretch with Bent Support Leg",
+    "note": "The nonworking foot stays planted rather than flat along the floor."
+  },
+  "Leg_Lift": {
+    "route": "strength",
+    "title": "Supported Standing Bodyweight Leg Curl",
+    "note": "The knee flexes against gravity or an ankle weight rather than a machine."
+  },
+  "Leverage_Deadlift": {
+    "route": "strength",
+    "title": "Lever Machine Deadlift",
+    "note": "Lever handles follow a pivoting path."
+  },
+  "Linear_3-Part_Start_Technique": {
+    "route": "conditioning",
+    "title": "Three-Point Sprint Start",
+    "note": "Review as acceleration practice."
+  },
+  "Linear_Acceleration_Wall_Drill": {
+    "route": "conditioning",
+    "title": "Wall Acceleration Drill",
+    "note": "The wall supports a forward sprint lean."
+  },
+  "Linear_Depth_Jump": {
+    "route": "duplicate",
+    "title": "Depth Jump Leap",
+    "note": "Both drop from one platform and rebound forward onto another.",
+    "duplicateOf": "Depth_Jump_Leap"
+  },
+  "Looking_At_Ceiling": {
+    "route": "hold",
+    "title": "",
+    "note": "The title hides a kneeling extension with a heel grip. Review the described head position."
+  },
+  "Lunge_Pass_Through": {
+    "route": "strength",
+    "title": "Kettlebell Lunge Pass-Through",
+    "note": "The bell passes beneath the lead thigh."
+  },
+  "Lunge_Sprint": {
+    "route": "hold",
+    "title": "",
+    "note": "The sprint label describes a jumping lunge under a Smith bar. Review the equipment and landing."
+  },
+  "Lying_Bent_Leg_Groin": {
+    "route": "mobility",
+    "title": "Partner-Assisted Supine Butterfly Stretch",
+    "note": "Both knees bend with soles together instead of straight-leg abduction."
+  },
+  "Lying_Crossover": {
+    "route": "mobility",
+    "title": "Partner-Assisted Lying Crossover",
+    "note": "A partner supports the bent-knee rotation across the torso."
+  },
+  "Lying_Glute": {
+    "route": "mobility",
+    "title": "Partner-Assisted Supine Glute Stretch",
+    "note": "A partner guides the rotated hip."
+  },
+  "Lying_Hamstring": {
+    "route": "mobility",
+    "title": "Partner-Assisted Supine Hamstring Stretch",
+    "note": "A partner supports a straight leg rather than a strap."
+  },
+  "Lying_Machine_Squat": {
+    "route": "strength",
+    "title": "Supine Machine Squat",
+    "note": "Verify the carriage and torso support against a leg press."
+  },
+  "Lying_Prone_Quadriceps": {
+    "route": "mobility",
+    "title": "Partner-Assisted Prone Quadriceps Stretch",
+    "note": "The partner guides knee flexion while the lifter lies face down."
+  },
+  "Monster_Walk": {
+    "route": "strength",
+    "title": "Forward and Backward Monster Walk",
+    "note": "The banded steps travel forward and backward instead of sideways."
+  },
+  "Moving_Claw_Series": {
+    "route": "conditioning",
+    "title": "Sprint Claw Drill",
+    "note": "Running mechanics drill emphasizing the leg recovery cycle."
+  },
+  "Muscle_Snatch": {
+    "route": "power",
+    "title": "Muscle Snatch",
+    "note": "Review the turnover without a squat catch."
+  },
+  "Narrow_Stance_Hack_Squats": {
+    "route": "strength",
+    "title": "Narrow-Stance Hack Squat",
+    "note": "Keep the stance cue tied to a hack squat machine."
+  },
+  "Narrow_Stance_Leg_Press": {
+    "route": "strength",
+    "title": "Narrow-Stance Leg Press",
+    "note": "Foot spacing changes on the leg press platform."
+  },
+  "Narrow_Stance_Squats": {
+    "route": "strength",
+    "title": "Narrow-Stance Barbell Squat",
+    "note": "A fixed narrow stance distinguishes the variation."
+  },
+  "Natural_Glute_Ham_Raise": {
+    "route": "map",
+    "title": "Nordic Hamstring Curl",
+    "note": "The supported kneeling knee curl matches the existing exercise. Retain dedicated ankle support."
+  },
+  "Olympic_Squat": {
+    "route": "strength",
+    "title": "High-Bar Olympic Squat",
+    "note": "The source specifies high bar placement and an upright deep squat."
+  },
+  "On-Your-Back_Quad_Stretch": {
+    "route": "mobility",
+    "title": "Supine Quadriceps Stretch",
+    "note": "The source starts lying on the back."
+  },
+  "On_Your_Side_Quad_Stretch": {
+    "route": "mobility",
+    "title": "Side-Lying Quadriceps Stretch",
+    "note": "The upper leg bends in a side-lying position."
+  },
+  "One-Arm_Kettlebell_Clean": {
+    "route": "duplicate",
+    "title": "Kettlebell Dead Clean",
+    "note": "Both describe a single bell cleaned from between the feet to the shoulder. The hang version has a separate return position.",
+    "duplicateOf": "Kettlebell_Dead_Clean"
+  },
+  "One-Arm_Kettlebell_Swings": {
+    "route": "power",
+    "title": "Single-Arm Kettlebell Swing",
+    "note": "One arm controls the bell throughout the swing."
+  },
+  "One-Arm_Open_Palm_Kettlebell_Clean": {
+    "route": "hold",
+    "title": "",
+    "note": "One-handed bell release and catch requires specialist review."
+  },
+  "One-Arm_Overhead_Kettlebell_Squats": {
+    "route": "strength",
+    "title": "Single-Arm Overhead Kettlebell Squat",
+    "note": "One bell stays overhead through the squat."
+  },
+  "One-Arm_Side_Deadlift": {
+    "route": "strength",
+    "title": "Barbell Suitcase Deadlift",
+    "note": "One hand grips a bar beside the body."
+  },
+  "One_Half_Locust": {
+    "route": "mobility",
+    "title": "Half Locust",
+    "note": "Prone hip extension with one leg moving."
+  },
+  "One_Knee_To_Chest": {
+    "route": "mobility",
+    "title": "Single Knee-to-Chest Stretch",
+    "note": "Only one knee is drawn toward the torso."
+  },
+  "One_Leg_Barbell_Squat": {
+    "route": "strength",
+    "title": "Barbell Bulgarian Split Squat",
+    "note": "A rear-foot support and barbell distinguish this from an unloaded split squat."
+  },
+  "Open_Palm_Kettlebell_Clean": {
+    "route": "hold",
+    "title": "",
+    "note": "The bell is released and caught in the hands. Verify technique and equipment requirements."
+  },
+  "Overhead_Squat": {
+    "route": "strength",
+    "title": "Barbell Overhead Squat",
+    "note": "The bar remains overhead rather than resting on the shoulders."
+  },
+  "Peroneals-SMR": {
+    "route": "mobility",
+    "title": "Outer Lower Leg Foam Roll",
+    "note": "The roller contacts the lateral lower leg."
+  },
+  "Peroneals_Stretch": {
+    "route": "mobility",
+    "title": "Peroneal Stretch",
+    "note": "Review ankle position separately from foam rolling."
+  },
+  "Physioball_Hip_Bridge": {
+    "route": "strength",
+    "title": "Shoulders-on-Ball Hip Bridge",
+    "note": "The ball supports the upper back rather than the feet."
+  },
+  "Piriformis-SMR": {
+    "route": "mobility",
+    "title": "Piriformis Foam Roll",
+    "note": "The roller supports one side of the seated hip."
+  },
+  "Platform_Hamstring_Slides": {
+    "route": "strength",
+    "title": "Single-Leg Supine Heel Slide",
+    "note": "One heel slides toward the body while the opposite leg stays extended."
+  },
+  "Plie_Dumbbell_Squat": {
+    "route": "map",
+    "title": "Dumbbell Sumo Squat",
+    "note": "One dumbbell hangs between the legs in the same wide stance."
+  },
+  "Posterior_Tibialis_Stretch": {
+    "route": "mobility",
+    "title": "Tibialis Posterior Stretch",
+    "note": "Check the ankle direction before making the preview."
+  },
+  "Power_Clean_from_Blocks": {
+    "route": "power",
+    "title": "Power Clean from Blocks",
+    "note": "Raised start followed by a power catch."
+  },
+  "Power_Jerk": {
+    "route": "power",
+    "title": "Power Jerk",
+    "note": "A partial squat receives the bar without a split."
+  },
+  "Power_Snatch_from_Blocks": {
+    "route": "power",
+    "title": "Power Snatch from Blocks",
+    "note": "The elevated start differs from the floor and hang versions."
+  },
+  "Power_Stairs": {
+    "route": "power",
+    "title": "Power Stairs",
+    "note": "Review the strongman implement and step height."
+  },
+  "Prone_Manual_Hamstring": {
+    "route": "strength",
+    "title": "Partner-Resisted Prone Hamstring Curl",
+    "note": "A partner provides manual resistance at the heel."
+  },
+  "Prowler_Sprint": {
+    "route": "conditioning",
+    "title": "Prowler Sprint",
+    "note": "The sled push is performed as a timed sprint."
+  },
+  "Pull_Through": {
+    "route": "map",
+    "title": "Cable Pull-Through",
+    "note": "The low pulley cable passes between the legs during the hinge."
+  },
+  "Quad_Stretch": {
+    "route": "mobility",
+    "title": "Side-Lying Strap Quad Stretch",
+    "note": "A strap assists the top leg."
+  },
+  "Quadriceps-SMR": {
+    "route": "mobility",
+    "title": "Quadriceps Foam Roll",
+    "note": "The front of the thigh rests on the roller."
+  },
+  "Quick_Leap": {
+    "route": "power",
+    "title": "Box Jump to Vertical Rebound",
+    "note": "The second takeoff happens from the top of the box."
+  },
+  "Rear_Leg_Raises": {
+    "route": "mobility",
+    "title": "Quadruped Straightening Leg Raise",
+    "note": "Both hip and knee extend unlike the bent-knee kickback."
+  },
+  "Recumbent_Bike": {
+    "route": "conditioning",
+    "title": "Recumbent Cycling",
+    "note": "The reclined seat changes the cycling position."
+  },
+  "Reverse_Band_Box_Squat": {
+    "route": "strength",
+    "title": "Reverse-Band Box Squat",
+    "note": "Overhead assistance with a box depth target."
+  },
+  "Reverse_Band_Power_Squat": {
+    "route": "strength",
+    "title": "Reverse-Band Power Squat",
+    "note": "Overhead anchors assist the bottom of a squat without a box."
+  },
+  "Reverse_Band_Sumo_Deadlift": {
+    "route": "strength",
+    "title": "Reverse-Band Sumo Deadlift",
+    "note": "Wide stance with assistance from above rather than resistance from below."
+  },
+  "Reverse_Hyperextension": {
+    "route": "strength",
+    "title": "Machine Reverse Hyperextension",
+    "note": "The torso stays supported as the legs move behind the body."
+  },
+  "Rickshaw_Deadlift": {
+    "route": "power",
+    "title": "Rickshaw Frame Deadlift",
+    "note": "Specialized frame with side handles. Compare the handle height with a trap bar."
+  },
+  "Rocket_Jump": {
+    "route": "map",
+    "title": "Jump Squats",
+    "note": "The half squat, vertical takeoff and two-foot landing match the existing movement."
+  },
+  "Rocking_Standing_Calf_Raise": {
+    "route": "strength",
+    "title": "Rocking Standing Calf Raise",
+    "note": "The heel and toe phases alternate rather than stopping at neutral."
+  },
+  "Romanian_Deadlift_from_Deficit": {
+    "route": "strength",
+    "title": "Deficit Romanian Deadlift",
+    "note": "The raised footing changes the available hinge range."
+  },
+  "Rope_Jumping": {
+    "route": "map",
+    "title": "Jump Rope",
+    "note": "Standard repeated rope skips."
+  },
+  "Rucking": {
+    "route": "conditioning",
+    "title": "Rucking",
+    "note": "Loaded walking with a pack. Track distance and pack load separately."
+  },
+  "Runners_Stretch": {
+    "route": "mobility",
+    "title": "Runner's Lunge Stretch",
+    "note": "The rear leg extends behind the front foot in a low lunge."
+  },
+  "Sandbag_Load": {
+    "route": "power",
+    "title": "Sandbag Platform Load",
+    "note": "The destination is a platform rather than the shoulder."
+  },
+  "Scissors_Jump": {
+    "route": "power",
+    "title": "Alternating Jump Lunges",
+    "note": "The legs switch positions during flight."
+  },
+  "Seated_Band_Hamstring_Curl": {
+    "route": "strength",
+    "title": "Seated Resistance Band Leg Curl",
+    "note": "The band attaches near floor height and the lifter sits on a bench."
+  },
+  "Seated_Calf_Stretch": {
+    "route": "mobility",
+    "title": "Seated Calf Stretch",
+    "note": "Review how the foot is supported during the stretch."
+  },
+  "Seated_Floor_Hamstring_Stretch": {
+    "route": "mobility",
+    "title": "Seated Floor Hamstring Stretch",
+    "note": "The hips rest on the floor with the working leg extended."
+  },
+  "Seated_Glute": {
+    "route": "mobility",
+    "title": "Partner-Assisted Seated Figure-Four Stretch",
+    "note": "A partner assists the seated forward lean."
+  },
+  "Seated_Hamstring": {
+    "route": "mobility",
+    "title": "Partner-Assisted Seated Hamstring Stretch",
+    "note": "A partner guides the forward hinge."
+  },
+  "Seated_Hamstring_and_Calf_Stretch": {
+    "route": "mobility",
+    "title": "Seated Hamstring and Calf Stretch",
+    "note": "The ankle and hamstring stretch together."
+  },
+  "Shuttle_Runs": {
+    "route": "conditioning",
+    "title": "Shuttle Runs",
+    "note": "Include repeated changes of direction between markers."
+  },
+  "Side_Hop-Sprint": {
+    "route": "conditioning",
+    "title": "Side Hop to Sprint",
+    "note": "Lateral takeoff precedes forward acceleration."
+  },
+  "Side_Leg_Raises": {
+    "route": "mobility",
+    "title": "Supported Standing Hip Abduction",
+    "note": "A free leg moves sideways without a cable or machine."
+  },
+  "Side_Lying_Groin_Stretch": {
+    "route": "mobility",
+    "title": "Side-Lying Groin Stretch",
+    "note": "Review the side-lying support and working leg."
+  },
+  "Side_Standing_Long_Jump": {
+    "route": "power",
+    "title": "Lateral Standing Long Jump",
+    "note": "A sideways distance jump differs from a forward broad jump."
+  },
+  "Side_to_Side_Box_Shuffle": {
+    "route": "power",
+    "title": "Lateral Box Shuffle",
+    "note": "Cross the box while switching which foot lands on top."
+  },
+  "Single-Cone_Sprint_Drill": {
+    "route": "conditioning",
+    "title": "Single-Cone Sprint Drill",
+    "note": "One marker defines the turn and acceleration."
+  },
+  "Single-Leg_High_Box_Squat": {
+    "route": "strength",
+    "title": "Assisted High Box Single-Leg Squat",
+    "note": "A rope or band supports a single-leg descent from a high box."
+  },
+  "Single-Leg_Hop_Progression": {
+    "route": "power",
+    "title": "Single-Leg Hop Progression",
+    "note": "Review the sequence of landings before animation."
+  },
+  "Single-Leg_Lateral_Hop": {
+    "route": "power",
+    "title": "Single-Leg Lateral Hop",
+    "note": "The same leg takes off and lands while moving sideways."
+  },
+  "Single-Leg_Leg_Extension": {
+    "route": "map",
+    "title": "Single-Leg Extension",
+    "note": "One shin moves the leg extension pad at a time."
+  },
+  "Single-Leg_Stride_Jump": {
+    "route": "power",
+    "title": "Single-Leg Lateral Box Stride Jump",
+    "note": "The inside foot returns to the box after an opposite knee drive."
+  },
+  "Single_Leg_Butt_Kick": {
+    "route": "power",
+    "title": "Single-Leg Butt Kick Jump",
+    "note": "Review unilateral takeoff separately from the double-leg jump."
+  },
+  "Single_Leg_Push-off": {
+    "route": "power",
+    "title": "Single-Leg Box Push-Off",
+    "note": "The same working foot returns to the box after each jump."
+  },
+  "Sit_Squats": {
+    "route": "strength",
+    "title": "Partial Bodyweight Squat",
+    "note": "The source reverses above parallel without a chair or box."
+  },
+  "Skating": {
+    "route": "conditioning",
+    "title": "Skating",
+    "note": "Specify surface and skate type during activity review."
+  },
+  "Sled_Drag_-_Harness": {
+    "route": "conditioning",
+    "title": "Harness Sled Drag",
+    "note": "A harness transfers resistance rather than a hand-held rope pull."
+  },
+  "Smith_Machine_Hang_Power_Clean": {
+    "route": "power",
+    "title": "Smith Machine Hang Power Clean",
+    "note": "Review the guided bar path and receiving position."
+  },
+  "Smith_Machine_Leg_Press": {
+    "route": "hold",
+    "title": "",
+    "note": "Verify the inverted Smith machine setup and stops before considering a demonstration."
+  },
+  "Smith_Machine_Pistol_Squat": {
+    "route": "strength",
+    "title": "Smith Machine Pistol Squat",
+    "note": "A guided bar loads the single-leg squat."
+  },
+  "Smith_Machine_Reverse_Calf_Raises": {
+    "route": "strength",
+    "title": "Smith Machine Reverse Calf Raise",
+    "note": "The forefoot rises while heels stay supported."
+  },
+  "Smith_Machine_Stiff-Legged_Deadlift": {
+    "route": "strength",
+    "title": "Smith Machine Stiff-Leg Deadlift",
+    "note": "Keep the guided path separate from a free barbell."
+  },
+  "Smith_Single-Leg_Split_Squat": {
+    "route": "strength",
+    "title": "Smith Machine Bulgarian Split Squat",
+    "note": "The rear foot rests on a bench while the bar travels along rails."
+  },
+  "Snatch_Balance": {
+    "route": "power",
+    "title": "Snatch Balance",
+    "note": "Review the dip and overhead catch separately from the heaving variation."
+  },
+  "Snatch_Deadlift": {
+    "route": "power",
+    "title": "Snatch Deadlift",
+    "note": "The wide snatch grip and pull position distinguish this from a conventional deadlift."
+  },
+  "Snatch_Pull": {
+    "route": "power",
+    "title": "Snatch Pull",
+    "note": "An explosive pull ends without an overhead catch."
+  },
+  "Snatch_from_Blocks": {
+    "route": "power",
+    "title": "Snatch from Blocks",
+    "note": "The bar begins motionless above floor level."
+  },
+  "Speed_Box_Squat": {
+    "route": "hold",
+    "title": "",
+    "note": "Check whether speed is a programming cue for the existing box squat."
+  },
+  "Speed_Squats": {
+    "route": "hold",
+    "title": "",
+    "note": "The source changes speed. Check whether a regular squat with a tempo cue is sufficient."
+  },
+  "Split_Clean": {
+    "route": "power",
+    "title": "Split Clean",
+    "note": "The bar is received at the shoulders in a split stance."
+  },
+  "Split_Jerk": {
+    "route": "power",
+    "title": "Split Jerk",
+    "note": "The bar starts at the shoulders and finishes overhead with the feet split."
+  },
+  "Split_Jump": {
+    "route": "power",
+    "title": "Fixed-Stance Split Jump",
+    "note": "The feet return to the same lead position rather than swapping legs."
+  },
+  "Split_Snatch": {
+    "route": "power",
+    "title": "Split Snatch",
+    "note": "The wide-grip pull leads to an overhead split catch."
+  },
+  "Split_Squats": {
+    "route": "duplicate",
+    "title": "Scissors Jump",
+    "note": "Both descriptions switch the lead leg in the air on successive lunge jumps.",
+    "duplicateOf": "Scissors_Jump"
+  },
+  "Sprints": {
+    "route": "map",
+    "title": "Sprint Intervals",
+    "note": "Repeated sprints include a walk or jog recovery between efforts."
+  },
+  "Squat_Jerk": {
+    "route": "power",
+    "title": "Squat Jerk",
+    "note": "The lifter receives the bar overhead in a squat rather than a split."
+  },
+  "Squat_with_Bands": {
+    "route": "strength",
+    "title": "Band-Resisted Barbell Squat",
+    "note": "Bands attach to bar sleeves rather than acting as the only load."
+  },
+  "Squat_with_Chains": {
+    "route": "strength",
+    "title": "Chain-Resisted Barbell Squat",
+    "note": "Chains change the load through the range without a box."
+  },
+  "Squat_with_Plate_Movers": {
+    "route": "hold",
+    "title": "",
+    "note": "The source moves a loose plate with one foot under a loaded bar. Require equipment review."
+  },
+  "Squats_-_With_Bands": {
+    "route": "strength",
+    "title": "Resistance Band Squat",
+    "note": "The band itself supplies the load without a barbell."
+  },
+  "Stairmaster": {
+    "route": "hold",
+    "title": "",
+    "note": "The brand name does not distinguish a pedal stepper from a revolving stair machine. Compare Step Mill."
+  },
+  "Standing_Barbell_Calf_Raise": {
+    "route": "strength",
+    "title": "Standing Barbell Calf Raise",
+    "note": "A free bar rests on the shoulders rather than machine pads."
+  },
+  "Standing_Dumbbell_Calf_Raise": {
+    "route": "strength",
+    "title": "Standing Dumbbell Calf Raise",
+    "note": "Both hands hold weights instead of using a shoulder pad machine."
+  },
+  "Standing_Elevated_Quad_Stretch": {
+    "route": "mobility",
+    "title": "Standing Elevated Quad Stretch",
+    "note": "Review the raised rear foot support."
+  },
+  "Standing_Gastrocnemius_Calf_Stretch": {
+    "route": "mobility",
+    "title": "Standing Straight-Knee Calf Stretch",
+    "note": "The extended knee and raised heel support differ from the bent-knee variation."
+  },
+  "Standing_Hamstring_and_Calf_Stretch": {
+    "route": "mobility",
+    "title": "Standing Hamstring and Calf Stretch",
+    "note": "Review ankle position and how the working leg is supported."
+  },
+  "Standing_Hip_Circles": {
+    "route": "mobility",
+    "title": "Standing Hip Circles",
+    "note": "The upright stance differs from the hands-and-knees drill."
+  },
+  "Standing_Hip_Flexors": {
+    "route": "mobility",
+    "title": "Standing Hip Flexor Stretch",
+    "note": "A staggered standing position replaces half kneeling."
+  },
+  "Standing_Long_Jump": {
+    "route": "map",
+    "title": "Broad Jumps",
+    "note": "A standing two-foot horizontal jump for distance."
+  },
+  "Standing_Soleus_And_Achilles_Stretch": {
+    "route": "mobility",
+    "title": "Bent-Knee Soleus Stretch",
+    "note": "Knee flexion distinguishes the calf stretch from a straight-leg hold."
+  },
+  "Standing_Toe_Touches": {
+    "route": "mobility",
+    "title": "Standing Toe Touch",
+    "note": "A standing forward fold rather than an abdominal toe-touch crunch."
+  },
+  "Star_Jump": {
+    "route": "power",
+    "title": "Star Jump",
+    "note": "Arms and legs spread during flight then close for landing."
+  },
+  "Step-up_with_Knee_Raise": {
+    "route": "strength",
+    "title": "Step-Up with Knee Drive",
+    "note": "The free knee rises at the top of the step."
+  },
+  "Step_Mill": {
+    "route": "conditioning",
+    "title": "Revolving Stair Climb",
+    "note": "Review as continuous stair-machine conditioning."
+  },
+  "Stiff-Legged_Barbell_Deadlift": {
+    "route": "strength",
+    "title": "Stiff-Leg Barbell Deadlift",
+    "note": "Check starting height and knee angle against the Romanian deadlift."
+  },
+  "Stiff-Legged_Dumbbell_Deadlift": {
+    "route": "strength",
+    "title": "Stiff-Leg Dumbbell Deadlift",
+    "note": "Review knee angle separately from the dumbbell Romanian deadlift."
+  },
+  "Stride_Jump_Crossover": {
+    "route": "duplicate",
+    "title": "Side to Side Box Shuffle",
+    "note": "Both switch the foot on the box while crossing laterally to the opposite side.",
+    "duplicateOf": "Side_to_Side_Box_Shuffle"
+  },
+  "Sumo_Deadlift_with_Bands": {
+    "route": "strength",
+    "title": "Band-Resisted Sumo Deadlift",
+    "note": "Bands resist the wide-stance pull from below."
+  },
+  "Sumo_Deadlift_with_Chains": {
+    "route": "strength",
+    "title": "Chain-Resisted Sumo Deadlift",
+    "note": "Chain load changes during a wide-stance pull."
+  },
+  "Suspended_Split_Squat": {
+    "route": "strength",
+    "title": "Suspension Strap Split Squat",
+    "note": "The rear foot rests in a suspended handle rather than on a bench."
+  },
+  "The_Straddle": {
+    "route": "mobility",
+    "title": "Seated Straddle Stretch",
+    "note": "Review the wide-leg stretch as mobility."
+  },
+  "Thigh_Adductor": {
+    "route": "map",
+    "title": "Hip Adduction Machine",
+    "note": "The seated pads move inward rather than outward."
+  },
+  "Trail_Running_Walking": {
+    "route": "hold",
+    "title": "",
+    "note": "The source combines running and hiking. Resolve the activity before mapping."
+  },
+  "Upper_Back-Leg_Grab": {
+    "route": "mobility",
+    "title": "Seated Upper Back and Hamstring Stretch",
+    "note": "The arms wrap beneath the thighs during the seated fold."
+  },
+  "Vertical_Swing": {
+    "route": "power",
+    "title": "Dumbbell Overhead Swing Jump",
+    "note": "Two hands swing one dumbbell overhead with a vertical takeoff and landing."
+  },
+  "Walking_Outdoor": {
+    "route": "map",
+    "title": "Walking",
+    "note": "Outdoor walking matches the existing equipment-free entry."
+  },
+  "Walking_Treadmill": {
+    "route": "conditioning",
+    "title": "Treadmill Walking",
+    "note": "The motorized belt allows walking pace and grade tracking."
+  },
+  "Weighted_Jump_Squat": {
+    "route": "power",
+    "title": "Weighted Jump Squat",
+    "note": "Review the selected load and landing before demonstrating the jump."
+  },
+  "Weighted_Sissy_Squat": {
+    "route": "strength",
+    "title": "Supported Weighted Sissy Squat",
+    "note": "The free hand holds a support while the other carries a plate."
+  },
+  "Weighted_Squat": {
+    "route": "hold",
+    "title": "",
+    "note": "The source describes a belt squat between two benches. Verify suitable platform equipment."
+  },
+  "Wide_Stance_Barbell_Squat": {
+    "route": "strength",
+    "title": "Wide-Stance Barbell Back Squat",
+    "note": "The feet are set wider while the bar remains on the upper back."
+  },
+  "Wide_Stance_Stiff_Legs": {
+    "route": "strength",
+    "title": "Wide-Stance Stiff-Leg Deadlift",
+    "note": "Wide foot position with a hip hinge rather than a sumo knee bend."
+  },
+  "Windmills": {
+    "route": "mobility",
+    "title": "Supine Leg Windmills",
+    "note": "The legs rotate from a supine position rather than a standing kettlebell hinge."
+  },
+  "Worlds_Greatest_Stretch": {
+    "route": "mobility",
+    "title": "World's Greatest Stretch",
+    "note": "The preview needs all three parts of the lunge sequence."
+  },
+  "Yoke_Walk": {
+    "route": "power",
+    "title": "Yoke Carry",
+    "note": "A shoulder-supported frame is carried for distance."
+  }
+}
