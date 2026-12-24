@@ -23,6 +23,9 @@ export const getProgressReport = async (
     selectedDate,
     -(HABIT_HISTORY_DAYS - 1),
   );
+  const selectedUtcEnd = new Date(`${selectedDate}T23:59:59.999Z`);
+  const weekday = selectedUtcDate.getUTCDay();
+  const weekStart = addDaysToDateKey(selectedDate, -(weekday === 0 ? 6 : weekday - 1));
 
   const todayNutrition = await prisma.dailyLog.upsert({
     where: { userId_date: { userId, date: selectedUtcDate } },
@@ -30,7 +33,7 @@ export const getProgressReport = async (
     update: {},
   });
 
-  const [nutritionRows, workouts, runs, habits] = await Promise.all([
+  const [nutritionRows, workouts, scheduledWorkouts, runs, habits] = await Promise.all([
     prisma.dailyLog.findMany({
       where: {
         userId,
@@ -45,7 +48,7 @@ export const getProgressReport = async (
       where: {
         userId,
         status: "COMPLETED",
-        scheduledAt: { lte: new Date(`${selectedDate}T23:59:59.999Z`) },
+        scheduledAt: { lte: selectedUtcEnd },
       },
       orderBy: { scheduledAt: "asc" },
       include: {
@@ -54,8 +57,17 @@ export const getProgressReport = async (
         },
       },
     }),
+    prisma.workout.findMany({
+      where: {
+        userId,
+        wasScheduled: true,
+        status: { in: ["PENDING", "COMPLETED"] },
+        scheduledAt: { gte: dateKeyToUtcDate(weekStart), lte: selectedUtcEnd },
+      },
+      select: { status: true },
+    }),
     prisma.run.findMany({
-      where: { userId, ranAt: { lte: new Date(`${selectedDate}T23:59:59.999Z`) } },
+      where: { userId, ranAt: { lte: selectedUtcEnd } },
       orderBy: { ranAt: "asc" },
     }),
     prisma.habit.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
@@ -74,12 +86,19 @@ export const getProgressReport = async (
 
   const strengthWorkouts = workouts.filter((workout) => workout.activityType === "GYM");
   const workoutAnalytics = buildWorkoutAnalytics(strengthWorkouts);
-  const weekday = selectedUtcDate.getUTCDay();
-  const weekStart = addDaysToDateKey(selectedDate, -(weekday === 0 ? 6 : weekday - 1));
   const weeklyWorkouts = strengthWorkouts.filter(
     (workout) => workout.scheduledAt >= dateKeyToUtcDate(weekStart),
   );
   const weeklyAnalytics = buildWorkoutAnalytics(weeklyWorkouts);
+  const gymDurations = strengthWorkouts.flatMap(workout => workout.durationSeconds == null ? [] : [workout.durationSeconds]);
+  const muscleProgression = Array.from({ length: 8 }, (_, index) => {
+    const week = addDaysToDateKey(weekStart, (index - 7) * 7);
+    const weekEnd = new Date(`${addDaysToDateKey(week, 6)}T23:59:59.999Z`);
+    const from = dateKeyToUtcDate(week);
+    const rows = strengthWorkouts.filter(workout => workout.scheduledAt >= from && workout.scheduledAt <= weekEnd && workout.scheduledAt <= selectedUtcEnd);
+    const analytics = buildWorkoutAnalytics(rows);
+    return { week, muscleGroups: analytics.muscleVolume.map(({ category, label, totalSets }) => ({ category, label, totalSets })) };
+  });
   const nutritionAnalytics = buildNutritionAnalytics(
     todayNutrition,
     nutritionRows,
@@ -110,6 +129,17 @@ export const getProgressReport = async (
       to: selectedDate,
       totalSets: weeklyAnalytics.overallWorkoutTotals.totalSets,
       muscleGroups: weeklyAnalytics.muscleVolume,
+      progression: muscleProgression,
+    },
+    scheduledCompletion: {
+      from: weekStart,
+      to: selectedDate,
+      scheduledCount: scheduledWorkouts.length,
+      completedCount: scheduledWorkouts.filter(workout => workout.status === "COMPLETED").length,
+    },
+    averageWorkoutDuration: {
+      averageSeconds: gymDurations.length ? Math.round(gymDurations.reduce((sum, value) => sum + value, 0) / gymDurations.length) : null,
+      sessionsCount: gymDurations.length,
     },
     ...nutritionAnalytics,
     runSummary: runningAnalytics,
