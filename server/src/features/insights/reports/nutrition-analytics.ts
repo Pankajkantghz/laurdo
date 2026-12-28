@@ -2,7 +2,7 @@ import { utcDateKey, getDateKeyRange } from "../../../utils/date.js";
 
 type NutritionRow = {
   date: Date;
-  calories: number;
+  calories: unknown;
   protein: unknown;
   carbs: unknown;
   fat: unknown;
@@ -14,7 +14,7 @@ const toNumber = (value: unknown): number => Number(value ?? 0);
 
 const formatNutrition = (record: NutritionRow) => ({
   date: utcDateKey(record.date),
-  calories: record.calories,
+  calories: toNumber(record.calories),
   protein: toNumber(record.protein),
   carbs: toNumber(record.carbs),
   fat: toNumber(record.fat),
