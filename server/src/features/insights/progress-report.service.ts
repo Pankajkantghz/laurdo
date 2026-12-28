@@ -1,3 +1,4 @@
+import { missingNutrientsByDate } from "../nutrition/missing-nutrients.js";
 import { prisma } from "../../loaders/prisma.js";
 import { addDaysToDateKey, dateKeyToUtcDate } from "../../utils/date.js";
 import { buildHabitAnalytics } from "./reports/habit-analytics.js";
@@ -33,7 +34,7 @@ export const getProgressReport = async (
     update: {},
   });
 
-  const [nutritionRows, workouts, scheduledWorkouts, runs, habits] = await Promise.all([
+  const [nutritionRows, workouts, scheduledWorkouts, runs, habits, nutritionMeals] = await Promise.all([
     prisma.dailyLog.findMany({
       where: {
         userId,
@@ -71,6 +72,10 @@ export const getProgressReport = async (
       orderBy: { ranAt: "asc" },
     }),
     prisma.habit.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
+    prisma.nutritionMeal.findMany({
+      where: { userId, date: { gte: dateKeyToUtcDate(nutritionStart), lte: selectedUtcDate } },
+      select: { date: true, missingNutrients: true },
+    }),
   ]);
 
   const completions = habits.length
@@ -105,6 +110,8 @@ export const getProgressReport = async (
     nutritionStart,
     selectedDate,
   );
+  const missingByDay = missingNutrientsByDate(nutritionMeals);
+  const missingToday = [...(missingByDay.get(selectedDate) ?? [])];
   // A migrated run and its workout share an ID. Count the canonical workout only,
   // including when it has been rescheduled or cancelled.
   const linkedWorkouts = runs.length ? await prisma.workout.findMany({ where: { userId, id: { in: runs.map((run) => run.id) } }, select: { id: true } }) : [];
@@ -142,6 +149,13 @@ export const getProgressReport = async (
       sessionsCount: gymDurations.length,
     },
     ...nutritionAnalytics,
+    dailyNutrition: { ...nutritionAnalytics.dailyNutrition, missingNutrients: missingToday },
+    nutritionHistory: {
+      ...nutritionAnalytics.nutritionHistory,
+      entries: nutritionAnalytics.nutritionHistory.entries.map(entry => ({
+        ...entry, missingNutrients: [...(missingByDay.get(entry.date) ?? [])],
+      })),
+    },
     runSummary: runningAnalytics,
     activitySummary: {
       totalSessions: workouts.length + legacyRuns.length,
