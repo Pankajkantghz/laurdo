@@ -15,7 +15,7 @@ export function useVisitTracking() {
         if (!session || !/^[0-9a-f-]{36}$/i.test(session.id) || now - session.lastSeen >= 30 * 60 * 1000) session = { id: crypto.randomUUID(), lastSeen: now };
         session.lastSeen = now;
         sessionStorage.setItem("laurdo.visit", JSON.stringify(session));
-        await api.request("/analytics/visit", { method: "POST", body: JSON.stringify({ sessionId: session.id }) });
+        await api.request("/analytics/visit", { method: "POST", body: JSON.stringify({ sessionId: session.id }) }, false);
       } catch { /* Analytics never interrupts app usage. */ }
       finally { pending = false; }
     };
