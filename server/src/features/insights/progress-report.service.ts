@@ -28,10 +28,13 @@ export const getProgressReport = async (
   const weekday = selectedUtcDate.getUTCDay();
   const weekStart = addDaysToDateKey(selectedDate, -(weekday === 0 ? 6 : weekday - 1));
 
-  const todayNutrition = await prisma.dailyLog.upsert({
+  // Concurrent first visits can request the same report before the day exists.
+  await prisma.dailyLog.createMany({
+    data: [{ userId, date: selectedUtcDate }],
+    skipDuplicates: true,
+  });
+  const todayNutrition = await prisma.dailyLog.findUniqueOrThrow({
     where: { userId_date: { userId, date: selectedUtcDate } },
-    create: { userId, date: selectedUtcDate },
-    update: {},
   });
 
   const [nutritionRows, workouts, scheduledWorkouts, runs, habits, nutritionMeals] = await Promise.all([
@@ -69,6 +72,7 @@ export const getProgressReport = async (
     }),
     prisma.run.findMany({
       where: { userId, ranAt: { lte: selectedUtcEnd } },
+      select: { id: true, distanceKm: true, durationSeconds: true, caloriesBurned: true, ranAt: true, trackingId: true },
       orderBy: { ranAt: "asc" },
     }),
     prisma.habit.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
@@ -117,7 +121,7 @@ export const getProgressReport = async (
   const linkedWorkouts = runs.length ? await prisma.workout.findMany({ where: { userId, id: { in: runs.map((run) => run.id) } }, select: { id: true } }) : [];
   const linkedIds = new Set(linkedWorkouts.map((workout) => workout.id));
   const legacyRuns = runs.filter((run) => !linkedIds.has(run.id));
-  const runningRows = [...legacyRuns.map((run) => ({ ...run, source: "RUN" as const })), ...workouts.filter((workout) => workout.activityType === "RUN" && workout.distanceKm && workout.durationSeconds).map((workout) => ({ id: workout.id, ranAt: workout.scheduledAt, distanceKm: { toNumber: () => workout.distanceKm! }, durationSeconds: workout.durationSeconds!, caloriesBurned: runs.find((run) => run.id === workout.id)?.caloriesBurned ?? null, source: "WORKOUT" as const }))].sort((a, b) => a.ranAt.getTime() - b.ranAt.getTime());
+  const runningRows = [...legacyRuns.map((run) => ({ ...run, source: "RUN" as const })), ...workouts.filter((workout) => workout.activityType === "RUN" && workout.distanceKm && workout.durationSeconds).map((workout) => ({ id: workout.id, ranAt: workout.scheduledAt, distanceKm: { toNumber: () => workout.distanceKm! }, durationSeconds: workout.durationSeconds!, caloriesBurned: runs.find((run) => run.id === workout.id)?.caloriesBurned ?? null, trackingId: runs.find((run) => run.id === workout.id)?.trackingId ?? null, source: "WORKOUT" as const }))].sort((a, b) => a.ranAt.getTime() - b.ranAt.getTime());
   const runningAnalytics = buildRunningAnalytics(runningRows);
   const habitAnalytics = buildHabitAnalytics(
     habits,
