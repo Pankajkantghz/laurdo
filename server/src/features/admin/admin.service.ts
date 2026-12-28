@@ -7,7 +7,7 @@ export const isAdminUser = async (id: string): Promise<boolean> => {
 };
 export const recordActiveDay = async (userId: string) => {
   const date = new Date(); date.setUTCHours(0, 0, 0, 0);
-  await prisma.userActivityDay.upsert({ where: { userId_date: { userId, date } }, create: { userId, date }, update: {} });
+  await prisma.userActivityDay.createMany({ data: [{ userId, date }], skipDuplicates: true });
 };
 export const adminAnalytics = async () => {
   const today = new Date(); today.setUTCHours(0, 0, 0, 0);
