@@ -26,6 +26,7 @@ export const initExpress = (app: Express): Express => {
   app.use(`${config.apiPrefix}/auth`, rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false, message: { message: "Too many authentication requests. Please try again later." }, skip: (req) => req.method !== "POST" || !["/login", "/register"].includes(req.path) }));
   app.get(`${config.apiPrefix}/auth/csrf`, issueCsrf);
   app.use(config.apiPrefix, csrfProtection);
+  app.use(`${config.apiPrefix}/runs`, express.json({ limit: "2mb" }));
   app.use(express.json({ limit: "100kb" }));
 
   app.get(`${config.apiPrefix}/health`, (_req: Request, res: Response) => {
