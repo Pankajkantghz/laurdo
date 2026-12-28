@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: laurdo-api-staging
+    runtime: node
+    branch: staging
+    rootDir: server
+    plan: free
+    region: singapore
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm exec prisma generate && pnpm run build
+    startCommand: pnpm exec prisma migrate deploy && node dist/app.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24.14.0"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: laurdo-staging
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://laurdo-staging.vercel.app
+databases:
+  - name: laurdo-staging
+    plan: free
+    region: singapore
+    ipAllowList: []
