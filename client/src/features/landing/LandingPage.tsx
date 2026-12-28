@@ -12,6 +12,7 @@ import { Footer } from "../../components/common/Footer";
 const features = [
   {
     icon: Dumbbell,
+    surface: "bg-lavender",
     number: "01",
     title: "Train with purpose",
     description:
@@ -19,6 +20,7 @@ const features = [
   },
   {
     icon: Footprints,
+    surface: "bg-butter",
     number: "02",
     title: "Make movement count",
     description:
@@ -26,6 +28,7 @@ const features = [
   },
   {
     icon: UtensilsCrossed,
+    surface: "bg-blush",
     number: "03",
     title: "Fuel your progress",
     description:
@@ -33,6 +36,7 @@ const features = [
   },
   {
     icon: ChartNoAxesColumnIncreasing,
+    surface: "bg-mint",
     number: "04",
     title: "See the bigger picture",
     description:
@@ -80,7 +84,7 @@ export function LandingPage({
               Sign in
             </button>
             <button
-              className="inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-[7px] bg-action px-4.5 py-3 text-[13px] font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2.75"
+              className="inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-action px-4.5 py-3 text-[13px] font-bold text-on-bright hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2.75"
               onClick={() => onAuth("register")}
             >
               Create account
@@ -107,7 +111,7 @@ export function LandingPage({
             </p>
             <div className="mt-8 flex items-center gap-7 max-[480px]:flex-col max-[480px]:items-start max-[480px]:gap-5">
               <button
-                className="inline-flex items-center justify-center gap-5 rounded-[7px] bg-action px-5.5 py-4.25 text-sm font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
+                className="inline-flex items-center justify-center gap-5 rounded-full bg-action px-5.5 py-4.25 text-sm font-bold text-on-bright hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
                 onClick={() => onAuth("register")}
               >
                 Create account
@@ -125,7 +129,7 @@ export function LandingPage({
             </p>
           </div>
           <div
-            className="rounded-[14px] border border-line bg-surface p-7 shadow-[0_25px_70px_#0000000d] max-[800px]:w-full max-[800px]:max-w-125"
+            className="rounded-panel bg-surface p-7 shadow-[0_25px_70px_#0000000d] max-[800px]:w-full max-[800px]:max-w-125"
             aria-label="Illustration of a training journal"
           >
             <div className="flex justify-between text-[10px] font-bold tracking-[.1em] text-subtle">
@@ -217,13 +221,13 @@ export function LandingPage({
               </p>
             </div>
             <div className="mt-12.5 grid grid-cols-4 gap-3.5 max-[800px]:grid-cols-2 max-[480px]:grid-cols-1">
-              {features.map(({ icon: Icon, number, title, description }) => (
+              {features.map(({ icon: Icon, number, title, description, surface }) => (
                 <article
-                  className="rounded-[10px] border border-line bg-canvas p-5.75"
+                  className={`rounded-panel p-5.75 text-on-bright ${surface}`}
                   key={number}
                 >
-                  <div className="flex items-start justify-between text-[10px] font-bold text-subtle">
-                    <span className="grid h-11 w-11 place-items-center rounded-[9px] bg-accent-soft text-accent">
+                  <div className="flex items-start justify-between text-[10px] font-bold">
+                    <span className="grid h-11 w-11 place-items-center rounded-full bg-on-bright/10">
                       <Icon size={21} />
                     </span>
                     <span>{number} / 04</span>
@@ -231,7 +235,7 @@ export function LandingPage({
                   <h3 className="mt-8.75 text-base font-[750] max-[480px]:mt-5.5">
                     {title}
                   </h3>
-                  <p className="mt-2.5 text-[13px] leading-[1.7] text-subtle">
+                  <p className="mt-2.5 text-[13px] leading-[1.7]">
                     {description}
                   </p>
                 </article>
@@ -313,7 +317,7 @@ export function LandingPage({
               </p>
             </div>
             <button
-              className="inline-flex items-center justify-center gap-5 rounded-[7px] bg-action px-5.5 py-4.25 text-sm font-bold text-white hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
+              className="inline-flex items-center justify-center gap-5 rounded-full bg-action px-5.5 py-4.25 text-sm font-bold text-on-bright hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
               onClick={() => onAuth("register")}
             >
               Create account
