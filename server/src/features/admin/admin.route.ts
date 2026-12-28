@@ -52,7 +52,8 @@ export default (app: Router) => {
       const token = sessionToken(req);
       let userId: string | null = null;
       if (token) { try { userId = (await authenticateToken(token)).auth.userId; } catch { res.status(401).json({ message: "Unauthorized" }); return; } }
-      await prisma.appVisit.upsert({ where: { id: sessionId }, create: { id: sessionId, userId }, update: userId ? { userId } : {} });
+      await prisma.appVisit.createMany({ data: [{ id: sessionId, userId }], skipDuplicates: true });
+      if (userId) await prisma.appVisit.updateMany({ where: { id: sessionId }, data: { userId } });
       if (userId) await recordActiveDay(userId);
       res.status(204).end();
     } catch (error) { next(error); }
