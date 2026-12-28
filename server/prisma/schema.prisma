@@ -338,14 +338,19 @@ model DailyLog {
 model Run {
   id              String   @id @default(uuid())
   userId          String   @map("user_id")
-  distanceKm      Decimal  @map("distance_km") @db.Decimal(6, 2)
+  distanceKm      Decimal  @map("distance_km") @db.Decimal(10, 6)
   durationSeconds Int      @map("duration_seconds")
   caloriesBurned  Int?     @map("calories_burned")
   ranAt           DateTime @default(now()) @map("ran_at")
+  routePoints     Json?    @map("route_points")
+  elapsedSeconds  Int?     @map("elapsed_seconds")
+  elevationM      Float?   @map("elevation_m")
+  trackingId      String?  @map("tracking_id")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, ranAt])
+  @@unique([userId, trackingId])
   @@map("runs")
 }
 
