@@ -140,7 +140,7 @@ export function PersonalPrograms({ exercises, schedule, startRoutine, search, se
             <div className="absolute top-2.5 right-0 flex items-center">
               {gym && <button type="button" aria-label={`Start ${day.title}`} title="Start workout" disabled={busy || unavailable || !items.length}
                 className="grid size-11 place-items-center" onClick={() => startRoutine(routine)}>
-                <span className="grid size-9 place-items-center rounded-full bg-accent text-white"><Play size={14} fill="currentColor" /></span>
+                <span className="grid size-9 place-items-center rounded-full bg-accent text-on-bright"><Play size={14} fill="currentColor" /></span>
               </button>}
               <Button variant="ghost" size="icon" title="Schedule session" aria-label={`Schedule ${day.title}`} disabled={busy || unavailable}
                 onClick={() => schedule(scheduledSession(routine, exercises))}><CalendarPlus size={18} /></Button>
