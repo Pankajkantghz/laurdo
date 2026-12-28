@@ -7,7 +7,7 @@ import { Field } from "../../components/common/Field";
 import { Button } from "../../components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "../../components/ui/card";
 
-export type Nutrition = { date: string; calories: number; protein: number; carbs: number; fat: number; fibre: number; waterMl: number };
+export type Nutrition = { date: string; calories: number; protein: number; carbs: number; fat: number; fibre: number; waterMl: number; missingNutrients?: string[] };
 export const nutrientFields = [
   { key: "calories", label: "Calories", unit: "kcal", step: "1" },
   { key: "protein", label: "Protein", unit: "g", step: "0.1" },
