@@ -1,0 +1,26 @@
+import { clockText, paceText } from "./gps-utils";
+
+type Props = { seconds: number; distanceKm: number; elevationM: number | null; finished: boolean; status: string };
+
+export function RunStats({ seconds, distanceKm, elevationM, finished, status }: Props) {
+  const metrics = [
+    ["Time", clockText(seconds), seconds >= 3600 ? "h:min:sec" : "min:sec", "bg-lavender"],
+    [finished ? "Avg pace" : "Split avg", paceText(seconds, distanceKm).replace(/^0(?=\d:)/, ""), "min/km", "bg-butter"],
+  ];
+  if (finished) metrics.push(["Elevation", elevationM == null ? "N/A" : String(Math.round(elevationM)), "m gained", "bg-mint"]);
+  return <div className="space-y-3 text-sm text-on-bright">
+    <div className="rounded-[26px] bg-accent px-5 py-4">
+      <p>{finished ? "Run complete · Distance" : "Distance"}</p>
+      <p className="my-1 text-[clamp(40px,13vw,58px)] leading-none font-extrabold tracking-tight tabular-nums">{distanceKm.toFixed(2)} km</p>
+      <p role="status">{status}</p>
+    </div>
+    <div className="grid grid-cols-2 gap-3">
+      {metrics.map(([label, value, unit, color]) =>
+        <div key={label} className={"rounded-[20px] px-4 py-3 " + color}>
+          <p>{label}</p>
+          <p className="my-1 text-[clamp(21px,6.8vw,28px)] leading-none font-bold tabular-nums">{value}</p>
+          <p className="text-xs">{unit}</p>
+        </div>)}
+    </div>
+  </div>;
+}
