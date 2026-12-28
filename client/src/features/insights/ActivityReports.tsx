@@ -4,7 +4,9 @@ import { StreakBadge } from "../../components/common/StreakBadge";
 import { WeightGoal } from "../auth/WeightGoal";
 import { localDateKey } from "../../lib/dates";
 import { DateRangeChart } from "../../components/common/DateRangeChart";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import { RunningOverview } from "../run-tracker/RunningOverview";
+const RunRouteDialog = lazy(() => import("../run-tracker/RunRouteDialog").then(m => ({ default: m.RunRouteDialog })));
 import { ChartNoAxesCombined, Layers3 } from "lucide-react";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { Card, CardHeader, CardTitle, CardContent } from "../../components/ui/card";
@@ -12,11 +14,12 @@ import { prettyDate, todayKey } from "../../lib/api";
 import { activityLabel } from "../../lib/activity-types";
 import { AdditionalMetrics, ProgressMetricGrid } from "./ProgressMetrics";
 
-export type RunningReport = { runsCount: number; totalDistanceKm: number; totalDurationSeconds: number; averagePaceSecPerKm: number | null; entries: { id: string; ranAt: string; distanceKm: number; durationSeconds: number }[] };
+export type RunningReport = { runsCount: number; totalDistanceKm: number; totalDurationSeconds: number; averagePaceSecPerKm: number | null; entries: { id: string; ranAt: string; distanceKm: number; durationSeconds: number; hasRoute?: boolean }[] };
 export type OtherReport = { type: string; count: number; distanceKm: number; durationSeconds: number; entries: { id: string; date: string; distanceKm: number | null; durationSeconds: number | null }[] };
 const pace = (value: number | null) => value == null ? "—" : `${Math.floor(Math.round(value) / 60)}:${String(Math.round(value) % 60).padStart(2, "0")}`;
 export const RunningProgressReport = ({ report, until = todayKey() }: { report: RunningReport; until?: string }) => {
   const { t } = useLanguage();
+  const [routeId, setRouteId] = useState<string | null>(null);
   const byDay = new Map<string, { distanceKm: number; durationSeconds: number }>();
   for (const run of report.entries) {
     const day = localDateKey(run.ranAt);
@@ -26,7 +29,11 @@ export const RunningProgressReport = ({ report, until = todayKey() }: { report: 
     byDay.set(day, current);
   }
   const dailyEntries = [...byDay].sort(([a], [b]) => a.localeCompare(b));
-  return <div className="grid gap-3.5"><ProgressMetricGrid metrics={[{ label: "Runs", value: report.runsCount }, { label: "Total distance", value: report.totalDistanceKm.toFixed(1), unit: "km" }, { label: "Duration", value: Math.round(report.totalDurationSeconds / 60), unit: "min" }, { label: "Average pace", value: pace(report.averagePaceSecPerKm), unit: "/km" }]} /><div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2"><Card className="min-w-0 rounded-xl border border-line bg-surface shadow-none"><CardHeader className="px-4.5 pt-5 pb-3 md:px-6 md:pt-5.5 md:pb-3.5"><CardTitle className="text-[15px] font-semibold">{t('Distance over time')}</CardTitle></CardHeader><CardContent className="min-w-0 px-4.5 pt-0 pb-5 md:px-6 md:pb-5.5"><DateRangeChart until={until} label={t("Run distance by date")} unit="km" points={dailyEntries.map(([date, totals]) => ({ date, label: prettyDate(date), value: totals.distanceKm }))} /></CardContent></Card><Card className="min-w-0 rounded-xl border border-line bg-surface shadow-none"><CardHeader className="px-4.5 pt-5 pb-3 md:px-6 md:pt-5.5 md:pb-3.5"><CardTitle className="text-[15px] font-semibold">{t('Pace over time')}</CardTitle><p className="text-xs text-muted">{t('Lower is faster · Minutes per kilometre.')}</p></CardHeader><CardContent className="min-w-0 px-4.5 pt-0 pb-5 md:px-6 md:pb-5.5"><DateRangeChart until={until} label={t("Run pace by date")} unit="min/km" points={dailyEntries.filter(([, totals]) => totals.distanceKm > 0).map(([date, totals]) => ({ date, label: prettyDate(date), value: totals.durationSeconds / totals.distanceKm / 60 }))} /></CardContent></Card></div></div>;
+  return <div className="grid gap-3.5">
+    <RunningOverview entries={report.entries} until={until} onRoute={setRouteId} />
+    <ProgressMetricGrid metrics={[{ label: "Runs", value: report.runsCount }, { label: "Total distance", value: report.totalDistanceKm.toFixed(1), unit: "km" }, { label: "Duration", value: Math.round(report.totalDurationSeconds / 60), unit: "min" }, { label: "Average pace", value: pace(report.averagePaceSecPerKm), unit: "/km" }]} /><div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2"><Card className="min-w-0 rounded-xl border border-line bg-surface shadow-none"><CardHeader className="px-4.5 pt-5 pb-3 md:px-6 md:pt-5.5 md:pb-3.5"><CardTitle className="text-[15px] font-semibold">{t('Distance over time')}</CardTitle></CardHeader><CardContent className="min-w-0 px-4.5 pt-0 pb-5 md:px-6 md:pb-5.5"><DateRangeChart until={until} label={t("Run distance by date")} unit="km" points={dailyEntries.map(([date, totals]) => ({ date, label: prettyDate(date), value: totals.distanceKm }))} /></CardContent></Card><Card className="min-w-0 rounded-xl border border-line bg-surface shadow-none"><CardHeader className="px-4.5 pt-5 pb-3 md:px-6 md:pt-5.5 md:pb-3.5"><CardTitle className="text-[15px] font-semibold">{t('Pace over time')}</CardTitle><p className="text-xs text-muted">{t('Lower is faster · Minutes per kilometre.')}</p></CardHeader><CardContent className="min-w-0 px-4.5 pt-0 pb-5 md:px-6 md:pb-5.5"><DateRangeChart until={until} label={t("Run pace by date")} unit="min/km" points={dailyEntries.filter(([, totals]) => totals.distanceKm > 0).map(([date, totals]) => ({ date, label: prettyDate(date), value: totals.durationSeconds / totals.distanceKm / 60 }))} /></CardContent></Card></div>
+    {routeId && <Suspense fallback={<p role="status">Loading map…</p>}><RunRouteDialog id={routeId} close={() => setRouteId(null)} /></Suspense>}
+  </div>;
 };
 export const OtherProgressReport = ({ reports, until = todayKey(), fixedSport }: { reports: OtherReport[]; until?: string; fixedSport?: string }) => {
   const { t, locale } = useLanguage();
