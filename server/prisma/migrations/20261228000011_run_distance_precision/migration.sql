@@ -1,0 +1,1 @@
+ALTER TABLE "runs" ALTER COLUMN "distance_km" TYPE DECIMAL(10, 6);
