@@ -9,7 +9,7 @@ import { WeightPage } from "../features/nutrition/WeightPage";
 import { Footer } from "../components/common/Footer";
 import { ProfilePage } from "../features/auth/ProfilePage";
 import { ProfileButton } from "../features/auth/ProfileButton";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import {
   BrowserRouter,
   NavLink,
@@ -36,6 +36,8 @@ import { ProgressPage } from "../features/insights/ProgressPage";
 import { WorkoutsPage } from "../features/workouts/WorkoutsPage";
 import { ApiProvider, useApi } from "../lib/api-context";
 
+const RunningHome = lazy(() => import("../features/run-tracker/RunningHome"));
+const RunTrackerPage = lazy(() => import("../features/run-tracker/RunTrackerPage").then(m => ({ default: m.RunTrackerPage })));
 const AdminPage = lazy(() => import("../features/admin/AdminPage"));
 const MediaCreditsPage = lazy(() => import("../features/exercises/MediaCreditsPage"));
 
@@ -68,11 +70,10 @@ const Shell = () => {
   const location = useLocation();
   const { pathname } = location;
   const routeState = location.state as { fromLog?: boolean; logChooser?: boolean } | null;
-  const hideWorkoutAppNav = pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
+  const hideWorkoutAppNav = pathname === "/running" || pathname === "/run-tracker" || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
-  const [addLogRequested, setAddLogRequested] = useState(false);
   if (sessionLoading) return <p role="status" className="mx-auto w-full max-w-7xl px-6 max-md:px-4 max-[359px]:px-3">Loading…</p>;
   if (!user) {
     if (pathname === "/login" || pathname === "/register")
@@ -98,7 +99,6 @@ const Shell = () => {
     navigate(pagePaths[id]);
   };
   const openLog = () => {
-    setAddLogRequested(true);
     navigate(pagePaths.workouts, { state: { logChooser: true } });
   };
 
@@ -141,12 +141,7 @@ const Shell = () => {
             />
             <Route
               path="/workouts/:sport?/:view?"
-              element={
-                <WorkoutsPage
-                  openLogRequest={addLogRequested}
-                  onLogOpened={() => setAddLogRequested(false)}
-                />
-              }
+              element={<WorkoutsPage />}
             />
             <Route
               path="/admin"
@@ -156,6 +151,8 @@ const Shell = () => {
                 </Suspense>
               }
             />
+            <Route path="/running" element={<Suspense fallback={<p>Loading runs…</p>}><RunningHome /></Suspense>} />
+            <Route path="/run-tracker" element={<Suspense fallback={<p>Loading tracker…</p>}><RunTrackerPage /></Suspense>} />
             <Route path="/runs" element={<Navigate to="/insights/runs" replace />} />
             <Route path="/activities" element={<ActivityPage />} />
             <Route path="/insights" element={<ProgressPage />} />
