@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://p01--laurdo-server--zk8ggs9l6r8x.code.run/api/:path*"
+      "destination": "https://laurdo-api-staging.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
