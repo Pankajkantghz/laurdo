@@ -69,9 +69,23 @@ Use the **Steps** section to enter steps for today or an earlier date, set a dai
 
 ## Nutrition
 
-The **Nutrition** page is a date-based daily log. Select a date, enter daily totals, and save them. The available fields are calories, protein, carbohydrates, fat, fibre, and water. These are daily totals, not a food-item database or automatic meal import.
+The **Nutrition** page is a date-based daily log. Select a meal to search foods, choose a weight or an available serving, review nutrients, and add it to the day. The catalog contains USDA FoodData Central SR Legacy (2018), Foundation Foods (October 2026), and FNDDS 2021–2023 data with Indian names for selected staples. Values are per 100 g and scaled to the chosen weight. The catalog is included with the server, so no external API key or separate seed command is needed. FoodData Central is public domain (CC0 1.0); see https://fdc.nal.usda.gov/download-datasets/. Branded products are imported into PostgreSQL, with brand names and barcodes searchable. The included USDA catalog works without an external API key.
+
+The daily summary shows calories, protein, carbohydrates, fat and fibre. Expand Micronutrients below the meals to see available sugar, minerals, cholesterol and vitamins from logged foods. “No data” means a value was not supplied, and “partial” means one or more entries or manually entered daily totals do not have that nutrient. When a food lacks calories or a macronutrient, the known totals are marked partial in Nutrition and history. Manual meals, daily totals and water can still be entered separately. Run the Prisma migrations when upgrading an existing local database.
 
 Set or edit daily targets to compare your intake against your goals. The page displays calorie and nutrient progress, including how much is left or above a target. It also offers suggested targets based on the available profile information and an option to use automatic targets. Target settings are saved in the browser.
+
+To refresh the branded catalog, download the current branded JSON ZIP from [USDA FoodData Central](https://fdc.nal.usda.gov/download-datasets/), apply the Prisma migrations, then run `python3 server/scripts/import-usda-branded.py /path/to/FoodData_Central_branded_food_json_YYYY-MM-DD.zip`. The importer uses `DATABASE_URL` or `server/.env`, requires the PostgreSQL `psql` client, and replaces the branded snapshot in a single transaction. The branded archive is not part of Git and each deployed database needs its own import.
+
+### Food search API
+
+The food API uses the same authenticated session as the rest of Laurdo. Search by food, brand or barcode with `GET /api/foods?q=banana&offset=0&limit=30`. The response includes foods, their source, nutrient values per 100 g, units, total matches, offset and limit. The limit accepts 1–100 and the offset starts at 0.
+
+Use `GET /api/foods/173944` for a food and its source values, and `GET /api/foods/173944/servings` for USDA portions and supported standard units. For example, `GET /api/foods/173944/nutrition?servingId=usda-93514&quantity=1.5` calculates 1.5 USDA small bananas. `POST /api/foods/173944/calculate-nutrition` accepts `{"servingId":"usda-93514","quantity":1.5}` and returns the same calculation. `GET /api/foods/173944?grams=50` remains available for foods whose source data is per 100 g.
+
+The result contains macro and micronutrients, units, grouped sections, the source, and the calculated edible weight or volume. Quantities are limited to 5000 g or ml per entry. `null` means the data is unavailable. Household volume conversions use USDA portion weights and US customary volume equivalents when the source provides an unambiguous food-specific relationship. Values are estimates and source portions can reflect a particular preparation. No general density or serving size is assumed.
+
+Use `POST /api/meals/add-food` with `foodId`, `category`, optional `date`, `servingId`, `quantity` and a UUID `requestId`. Repeating the same request ID returns the same entry. `GET /api/meals/daily-summary?date=2026-12-28` returns the day's entries and nutrient totals. Use `GET` and `PUT /api/users/preferences/measurement` to read and save the region, preferred weight unit and preferred volume unit. These endpoints require a signed-in session and mutations require a CSRF token. `/api/reports/nutrition/foods` remains available to existing clients.
 
 ### Nutrition suggestions
 
@@ -143,3 +157,40 @@ Run commands from the relevant directory:
 
 - Client: `pnpm dev`, `pnpm build`, `pnpm preview`
 - Server: `pnpm dev`, `pnpm build`, `pnpm test`, `pnpm db:migrate`, `pnpm db:seed`
+
+## Calorie and macro planner
+
+Open **Nutrition → Calorie & macro planner** to preview and save an adult target, switch goals, or review target history. Saved planner targets feed the existing nutrition dashboard. The older custom-target editor remains available as a browser-local override; saving a planner target clears that override on the current device.
+
+The authenticated API provides:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/targets/calculate` | Preview a validated target without saving |
+| `POST /api/targets` | Save an immutable target snapshot |
+| `GET /api/targets/current` | Get the latest effective snapshot |
+| `GET /api/targets/history` | Get the latest 20 snapshots |
+| `POST /api/targets/recalibrate` | Recalibrate from confirmed complete logs |
+
+Calculate and save accept the same JSON input, for example
+
+```json
+{
+  "weightKg": 80,
+  "heightCm": 180,
+  "ageYears": 30,
+  "sexAtBirth": "male",
+  "activityLevel": "moderate",
+  "goalType": "cut",
+  "goalRateKgPerWeek": -0.4,
+  "unitSystem": "metric",
+  "pregnantOrBreastfeeding": false,
+  "clinicalReview": false
+}
+```
+
+For a deadline goal, replace the weekly rate with `targetWeightKg` and a future `deadline` in YYYY-MM-DD format. Optional `bodyFatPercent` selects Katch–McArdle. Optional `manualCalories` creates a manual-override snapshot. All measurements in the API use kg and cm regardless of display units.
+
+The planner uses estimates for adults 19 and older. Pregnancy, breastfeeding and clinical-review flags block automatic calculations. Calorie floors are screening guardrails, not a guarantee of safety. Recalibration requires explicit confirmation of 14, 21 or 28 complete days, positive daily intake and at least four weigh-ins in each endpoint week. It smooths and limits TDEE changes to 150 kcal per update, at most once every seven days. The confidence score is a heuristic for data coverage.
+
+**Database deployment:** Apply the new Prisma migration before deploying the server. From `server`, run `pnpm exec prisma migrate deploy` against the intended database, then `pnpm exec prisma generate`. The target integration test requires an isolated local `NUTRITION_TEST_DATABASE_URL` named `laurdo_nutrition_test` with migrations applied.
