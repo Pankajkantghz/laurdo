@@ -266,7 +266,7 @@ export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart,
                   disabled={!exercisesReady || Boolean(removing)} aria-label={`Start ${routine.title}`}
                   title="Start routine"
                   className="grid size-10 shrink-0 place-items-center rounded-full text-white disabled:cursor-wait disabled:opacity-50">
-                  <span className="grid size-8 place-items-center rounded-full bg-action hover:bg-action-hover"><Play size={12} fill="currentColor" aria-hidden="true" /></span>
+                  <span className="grid size-8 place-items-center rounded-full bg-action text-on-bright hover:bg-action-hover"><Play size={12} fill="currentColor" aria-hidden="true" /></span>
                 </button>
               </div>
             </article>
@@ -291,7 +291,7 @@ export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart,
                 <span className="mt-1 block text-[11px] leading-snug text-muted">{card.subtitle}</span>
                 <span className="mt-0.5 block whitespace-nowrap text-[11px] leading-snug tabular-nums text-muted">{card.detail}</span>
               </span>
-              <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-action text-white"><Play size={11} fill="currentColor" /></span>
+              <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-action text-on-bright"><Play size={11} fill="currentColor" /></span>
             </button>
           </li>)}
         </ul>
