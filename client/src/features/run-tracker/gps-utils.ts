@@ -1,0 +1,75 @@
+import type { RoutePoint } from "./types";
+
+const radians = (degrees: number) => degrees * Math.PI / 180;
+export function haversineMeters(a: Pick<RoutePoint, "latitude" | "longitude">, b: Pick<RoutePoint, "latitude" | "longitude">) {
+  const dLat = radians(b.latitude - a.latitude);
+  const dLon = radians(b.longitude - a.longitude);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(radians(a.latitude)) * Math.cos(radians(b.latitude)) * Math.sin(dLon / 2) ** 2;
+  return 6371000 * 2 * Math.asin(Math.sqrt(Math.min(1, h)));
+}
+export function classifyPoint(previous: RoutePoint | undefined, point: RoutePoint): "accept" | "reject" | "new-segment" {
+  if (!Number.isFinite(point.latitude) || !Number.isFinite(point.longitude) || !Number.isFinite(point.timestamp) ||
+      !Number.isFinite(point.accuracy) || Math.abs(point.latitude) > 90 || Math.abs(point.longitude) > 180 ||
+      point.accuracy < 0 || point.accuracy > 50) return "reject";
+  if (!previous || previous.segment !== point.segment) return "accept";
+  const seconds = (point.timestamp - previous.timestamp) / 1000;
+  if (seconds <= 0) return "reject";
+  if (seconds > 60) return "new-segment";
+  const distance = haversineMeters(previous, point);
+  if (distance / seconds > 12 || distance < 3) return "reject";
+  return "accept";
+}
+export function routeStats(points: RoutePoint[]) {
+  let distanceM = 0;
+  let elevationM = 0;
+  let altitudeAvailable = false;
+  let altitudeAnchor: number | null = null;
+  points.forEach((point, index) => {
+    const previous = points[index - 1];
+    if (!previous || previous.segment !== point.segment) altitudeAnchor = null;
+    if (previous && previous.segment === point.segment) distanceM += haversineMeters(previous, point);
+    if (point.altitude == null || !Number.isFinite(point.altitude)) return;
+    altitudeAvailable = true;
+    if (altitudeAnchor == null) { altitudeAnchor = point.altitude; return; }
+    const change = point.altitude - altitudeAnchor;
+    if (Math.abs(change) >= 3 && Math.abs(change) <= 30) {
+      if (change > 0) elevationM += change;
+      altitudeAnchor = point.altitude;
+    } else if (Math.abs(change) > 30) altitudeAnchor = point.altitude;
+  });
+  return { distanceKm: distanceM / 1000, elevationM: altitudeAvailable ? elevationM : null };
+}
+export function clockText(seconds: number) {
+  const s = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(s / 3600);
+  return (hours ? String(hours) + ":" : "") + String(Math.floor(s / 60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+export function paceText(seconds: number, km: number) {
+  return km >= 0.01 ? clockText(Math.round(seconds / km)) : "—";
+}
+
+export function kilometreSplits(points: RoutePoint[]) {
+  const splits: number[] = [];
+  let covered = 0;
+  let splitStart = 0;
+  let movingSeconds = 0;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i];
+    if (a.segment !== b.segment) continue;
+    const distance = haversineMeters(a, b);
+    const duration = (b.timestamp - a.timestamp) / 1000;
+    if (distance <= 0 || duration <= 0) continue;
+    let used = 0;
+    while (covered + distance - used >= (splits.length + 1) * 1000) {
+      const remaining = (splits.length + 1) * 1000 - covered;
+      used += remaining;
+      movingSeconds += duration * remaining / distance;
+      covered += remaining;
+      splits.push(movingSeconds - splitStart);
+      splitStart = movingSeconds;
+    }
+    movingSeconds += duration * (distance - used) / distance;
+    covered += distance - used;
+  }
+  return splits;
+}
