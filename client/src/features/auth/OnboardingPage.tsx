@@ -1,3 +1,4 @@
+import { LaurdoMark } from "../../components/common/LaurdoMark";
 import { formatMessage, formatTrainingCount } from "../../lib/format-count";
 import { useLanguage } from "../../lib/language";
 import { LanguageSelector } from "../../components/common/LanguageSelector";
@@ -84,7 +85,7 @@ export const OnboardingPage = () => {
   return <main className="min-h-dvh bg-canvas px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(28px,env(safe-area-inset-bottom))] text-ink sm:px-6">
     <div className="mx-auto flex min-h-[calc(100dvh-44px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-lg flex-col">
       <header className="mb-8 flex items-center justify-between gap-3">
-        <Link to="/" className="text-2xl font-extrabold tracking-tight text-accent" aria-label={t("Laurdo home")}>laurdo</Link>
+        <Link to="/" className="inline-flex items-center gap-2 text-2xl font-extrabold tracking-tight text-accent" aria-label={t("Laurdo home")}><LaurdoMark /> laurdo</Link>
         <div className="flex items-center gap-1"><LanguageSelector /><Button variant="ghost" size="sm" disabled={saving} onClick={() => navigate("/", { replace: true })}>{step === 8 ? t("Home") : t("Do this later")}</Button></div>
       </header>
       {step < 8 && <div className="mb-7"><div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted"><span>{t("Getting started")}</span><span>{formatMessage(t("{current} of {total}"), { current: new Intl.NumberFormat(locale).format(step + 1), total: new Intl.NumberFormat(locale).format(steps.length) })}</span></div><div role="progressbar" aria-label={t("Setup progress")} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1} className="h-1.5 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${(step + 1) / steps.length * 100}%` }} /></div></div>}

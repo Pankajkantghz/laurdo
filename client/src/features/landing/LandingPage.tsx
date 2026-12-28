@@ -1,3 +1,4 @@
+import { LaurdoMark } from "../../components/common/LaurdoMark";
 import { LanguageSelector } from "../../components/common/LanguageSelector";
 import {
   ChartNoAxesColumnIncreasing,
@@ -54,10 +55,10 @@ export function LandingPage({
       <header className="border-b border-line bg-surface">
         <div className="mx-auto grid min-h-19 w-[min(1120px,calc(100%_-_64px))] grid-cols-[1fr_auto_1fr] items-center gap-8 max-[800px]:flex max-[800px]:min-h-17 max-[800px]:w-full max-[800px]:gap-3 max-[800px]:px-4 max-[359px]:px-3">
           <a
-            className="inline-flex shrink-0 items-center text-[28px] font-[850] leading-none tracking-[-.07em] text-accent no-underline focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[800px]:text-[26px]"
+            className="inline-flex shrink-0 items-center gap-2 text-[28px] font-[850] leading-none tracking-[-.07em] text-accent no-underline focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[800px]:text-[26px]"
             href="#top"
           >
-            laurdo
+            <LaurdoMark className="size-9 max-[800px]:size-8" /> laurdo
           </a>
           <nav
             className="flex items-center justify-center gap-8 max-[800px]:hidden"
