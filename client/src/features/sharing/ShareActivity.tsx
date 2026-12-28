@@ -203,7 +203,7 @@ function StoryEditor({ activity, text }: ShareContent) {
               onClick={() => chooseStyle(id)}
               className="group relative grid min-w-0 gap-1.5 rounded-lg border border-line bg-surface p-1.5 text-left text-xs font-medium text-muted transition-colors hover:border-accent/50 hover:text-ink aria-pressed:border-accent aria-pressed:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50">
               <StyleSample style={id} /><span className="truncate px-0.5 pb-0.5">{name}</span>
-              {selected === id && <span className="absolute top-2 right-2 grid size-5 place-items-center rounded-full bg-action text-white"><Check size={13} aria-hidden="true" /></span>}
+              {selected === id && <span className="absolute top-2 right-2 grid size-5 place-items-center rounded-full bg-action text-on-bright"><Check size={13} aria-hidden="true" /></span>}
             </button>
           ))}
         </div>
