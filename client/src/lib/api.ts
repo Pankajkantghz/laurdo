@@ -17,9 +17,9 @@ export class ApiClient {
     return this.csrfPromise;
   }
 
-  async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  async request<T>(path: string, options: RequestInit = {}, notifyOnError = true): Promise<T> {
     const mutation = ["POST", "PUT", "PATCH", "DELETE"].includes((options.method ?? "GET").toUpperCase());
-    const reportFailure = mutation && !["/auth/login", "/auth/register", "/auth/logout"].includes(path.split("?")[0]);
+    const reportFailure = notifyOnError && mutation && !["/auth/login", "/auth/register", "/auth/logout"].includes(path.split("?")[0]);
     const [pathname, query = ""] = path.split("?");
     const params = new URLSearchParams(query);
     if (/^\/reports\/(progress|steps(?:\/history)?|nutrition(?:\/history)?)$/.test(pathname) && !params.has("date")) {
