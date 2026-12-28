@@ -12,6 +12,30 @@ From the repository root, set `R2_ACCOUNT_ID` and `R2_BUCKET` in your shell. Run
 
 The local media directories and original source folders are excluded from Git. Keep a separate backup of the originals and the generated media before removing local copies. A fresh checkout needs the media restored locally for offline previews and uploads.
 
+## Storage by environment
+
+| Environment | Media source | Example bucket / domain |
+| --- | --- | --- |
+| Local | `client/public/{exercises,exercise-corrections,movement}` | No cloud bucket |
+| Staging | Separate public R2 bucket | `laurdo-exercise-media-staging` / `media-staging.example.com` |
+| Production | Separate public R2 bucket | `laurdo-exercise-media` / `media.example.com` |
+
+For staging, create the staging bucket and connect its own custom domain. Create a read/write token scoped to that bucket, then configure a separate AWS CLI profile:
+
+```bash
+aws configure --profile laurdo-r2-staging
+export R2_ACCOUNT_ID=YOUR_CLOUDFLARE_ACCOUNT_ID
+unset R2_BUCKET
+pnpm --dir client media:r2:staging           # preview only
+pnpm --dir client media:r2:staging --execute # upload to staging
+```
+
+The staging command defaults to `laurdo-exercise-media-staging` and the `laurdo-r2-staging` profile. Override them with `R2_STAGING_BUCKET` and `R2_STAGING_PROFILE` if needed. If production uses a custom bucket name, set `R2_PRODUCTION_BUCKET` to it for the staging name check. Keep credentials outside Git.
+
+For a Pages preview deployment, set the **Preview** environment variables to `VITE_MEDIA_BASE_URL=https://media-staging.example.com`, `VITE_API_URL=/api`, and `API_ORIGIN=https://api-staging.example.com`. Set **Production** to the production media and API origins. Use a separate staging API and database, and allow the staging frontend origin in its CORS settings. Local development uses local media when `VITE_MEDIA_BASE_URL` is unset.
+
+Cloudflare preview variables apply to preview deployments. If you need a stable staging site, use a dedicated staging Pages project or a branch alias. Only publish media intended to be public.
+
 ## 2. Create the Pages project
 
 Connect the GitHub repository in Workers & Pages. Select the production branch and use these settings
