@@ -41,7 +41,7 @@ export const ExerciseDetailsDialog = ({ exercise, onClose, actionLabel, onAction
   {exercise && <><div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
     <div className="grid gap-5"><Demonstration exercise={exercise} /></div>
   </div>
-    {onAction && actionLabel && <footer className="shrink-0 border-t border-line bg-canvas pt-3 pb-[max(8px,env(safe-area-inset-bottom))]"><div className="mx-auto max-w-2xl"><button type="button" onClick={onAction} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-white hover:bg-accent/90">
+    {onAction && actionLabel && <footer className="shrink-0 border-t border-line bg-canvas pt-3 pb-[max(8px,env(safe-area-inset-bottom))]"><div className="mx-auto max-w-2xl"><button type="button" onClick={onAction} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-on-bright hover:bg-accent/90">
       {actionLabel === "Remove from workout" ? <X size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}{actionLabel === "Remove from workout" || actionLabel === "Add to workout" ? t(actionLabel) : actionLabel}
     </button></div></footer>}
   </>}
