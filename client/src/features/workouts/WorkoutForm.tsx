@@ -1,6 +1,6 @@
 import { CalendarDays, Dumbbell, FilePlus, MoreVertical, Pause, Play, Plus, Save, Timer, Trash2 } from "lucide-react";
-import { exerciseDisplayName, type GuidedExercise } from "../../components/common/ExerciseGuide";
-import { ExerciseGif } from "../../components/common/ExerciseGif";
+import { exerciseDisplayName, type GuidedExercise } from "../exercises/ExerciseGuide";
+import { ExerciseGif } from "../exercises/ExerciseGif";
 import { useLanguage } from "../../lib/language";
 import { formatMessage, formatTrainingCount } from "../../lib/format-count";
 import { useApi } from "../../lib/api-context";
@@ -16,7 +16,7 @@ import { CountControl } from "./CountControl";
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { ExerciseDetailsDialog } from "./ExerciseDetailsDialog";
 import { SetTimer } from "./SetTimer";
-import { programExamples } from "./program-day";
+import { programExamples } from "./programs/program-day";
 import { defaultRestSeconds } from "./workout-duration";
 
 export type ExerciseOption = GuidedExercise & { id: string; category?: string; movementFocus?: string | null };

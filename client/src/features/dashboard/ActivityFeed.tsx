@@ -7,7 +7,7 @@ import { Feedback } from "../../components/common/Feedback";
 import { useState } from "react";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { activityLabel } from "../../lib/activity-types";
-import { ShareActivity } from "../../components/common/ShareActivity";
+import { ShareActivity } from "../sharing/ShareActivity";
 import { Avatar } from "../auth/Avatar";
 import { useApi } from "../../lib/api-context";
 import { usePagination } from "../../lib/use-pagination";

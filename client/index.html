@@ -1,18 +1,10 @@
 <!doctype html>
-<html lang="en" class="bg-paper text-ink [--page-gutter:24px] min-[1400px]:[--page-gutter:28px] lg:max-[1279px]:[--page-gutter:20px] min-[381px]:max-md:[--page-gutter:16px] max-[380px]:[--page-gutter:14px] scrollbar-none scrollbar-gutter-auto [&_*]:scrollbar-none [&_*]:scrollbar-gutter-auto [&::-webkit-scrollbar]:hidden [&_*::-webkit-scrollbar]:hidden">
+<html lang="en" data-theme="dark" class="bg-paper text-ink [--page-gutter:24px] min-[1400px]:[--page-gutter:28px] lg:max-[1279px]:[--page-gutter:20px] min-[381px]:max-md:[--page-gutter:16px] max-[380px]:[--page-gutter:14px] scrollbar-none scrollbar-gutter-auto [&_*]:scrollbar-none [&_*]:scrollbar-gutter-auto [&::-webkit-scrollbar]:hidden [&_*::-webkit-scrollbar]:hidden">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="theme-color"
-      content="#f6f6f8"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#000000"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#1c1a1f" />
     <meta
       name="description"
       content="Track workouts, running, daily movement, and nutrition in Laurdo. Build lasting habits and follow your progress in one personal training journal."
@@ -43,13 +35,6 @@
       href="/icons/apple-touch-icon.png"
     />
     <link rel="manifest" href="/site.webmanifest" />
-    <script>
-      document.documentElement.dataset.theme = window.matchMedia(
-        "(prefers-color-scheme: dark)",
-      ).matches
-        ? "dark"
-        : "light";
-    </script>
     <title>Laurdo</title>
   </head>
   <body

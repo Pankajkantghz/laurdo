@@ -1,8 +1,8 @@
 import "dotenv/config";
 import { prisma } from "../src/loaders/prisma";
-import { workoutPrograms } from "../../client/src/features/workouts/workout-programs";
-import { distancePrograms } from "../../client/src/features/workouts/distance-programs";
-import { sprintPrograms } from "../../client/src/features/workouts/sprint-programs";
+import { workoutPrograms } from "../../client/src/features/workouts/programs/workout-programs";
+import { distancePrograms } from "../../client/src/features/workouts/programs/distance-programs";
+import { sprintPrograms } from "../../client/src/features/workouts/programs/sprint-programs";
 
 async function main() {
   const programs = [...workoutPrograms, ...distancePrograms, ...sprintPrograms.filter(program => ["100m-medium", "400m-medium"].includes(program.id)).map(program => ({ ...program, title: program.title.replace(" · Medium", "") }))];

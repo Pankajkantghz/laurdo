@@ -1,5 +1,5 @@
 import { isLocale, useLanguage, type Locale } from "./language";
-import type { TrainingPreferences } from "../features/workouts/program-recommendations";
+import type { TrainingPreferences } from "../features/workouts/programs/program-recommendations";
 import { notify } from "./notifications";
 import { useDataRevision } from "./data-sync";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";

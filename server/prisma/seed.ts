@@ -14,7 +14,7 @@ const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
 async function main(): Promise<void> {
-  const { syncExerciseCatalog } = await import("../src/services/exercise-catalog.service.js");
+  const { syncExerciseCatalog } = await import("../src/features/exercises/exercise-catalog.service.js");
   const result = await syncExerciseCatalog(prisma);
   console.log(`Exercise catalog ready: ${result.total} shared exercises; ${result.repaired} existing exercise classifications repaired.`);
 }

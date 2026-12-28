@@ -4,7 +4,7 @@ import { catalogExercise, GLOBAL_EXERCISES } from "../src/constants/exercise-cat
 import { exerciseGuides } from "../src/constants/exercise-guides";
 import { exerciseMetadata } from "../src/constants/exercise-metadata";
 import { bicepsMetadata } from "../src/constants/biceps-metadata";
-import { syncExerciseCatalog } from "../src/services/exercise-catalog.service";
+import { syncExerciseCatalog } from "../src/features/exercises/exercise-catalog.service";
 
 const biceps = GLOBAL_EXERCISES.filter(row => row.category === "BICEPS");
 const keys = JSON.parse(readFileSync(new URL("../../client/src/lib/exercise-gifs.json", import.meta.url), "utf8"));

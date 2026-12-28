@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exercisePickerSearchScore } from "../../client/src/components/common/ExerciseGuide";
+import { exercisePickerSearchScore } from "../../client/src/features/exercises/ExerciseGuide";
 
 describe("exercise picker search", () => {
   const bench = { name: "Barbell Bench Press - Medium Grip" };

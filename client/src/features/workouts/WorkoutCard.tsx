@@ -1,7 +1,7 @@
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { localDateKey } from "../../lib/dates";
-import { ShareActivity } from "../../components/common/ShareActivity";
+import { ShareActivity } from "../sharing/ShareActivity";
 import { Bookmark, CalendarPlus, Check, MoreHorizontal, Pencil, Play, Trash2 } from "lucide-react";
 import { prettyDate, todayKey } from "../../lib/api";
 import { activityLabel } from "../../lib/activity-types";
@@ -35,15 +35,15 @@ export const WorkoutCard = ({ workout, busy, view, edit, reuse, save, complete, 
     const scheduledLabel = `${relativeDate} · ${scheduledDate.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
     const setCount = exercises.reduce((sum, item) => sum + item.sets, 0);
     const summary = gym ? `${exercises.length} ${exercises.length === 1 ? "exercise" : "exercises"} · ${setCount} ${setCount === 1 ? "set" : "sets"}` : workout.durationSeconds == null ? activityLabel(workout.activityType) : `${Math.round(workout.durationSeconds / 60)} min`;
-    return <article className="flex min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-line bg-surface p-2.5">
-    <button type="button" onClick={view} aria-label={`View scheduled workout ${workout.title}`} className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1 text-left transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent">
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent"><ActivityTypeIcon type={workout.activityType ?? "GYM"} size={19} /></span>
-      <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold">{workout.title}</strong><small className="mt-0.5 block whitespace-normal text-[11px] leading-4 text-muted">{scheduledLabel}</small><small className="block text-[10px] leading-4 text-subtle">{summary}</small></span>
+    return <article className="flex min-w-0 items-center gap-2 overflow-hidden rounded-panel bg-list-row p-2.5 text-on-bright">
+    <button type="button" onClick={view} aria-label={`View scheduled workout ${workout.title}`} className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-1 text-left transition-colors hover:bg-on-bright/5 focus-visible:outline-2 focus-visible:outline-accent">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lavender text-on-bright"><ActivityTypeIcon type={workout.activityType ?? "GYM"} size={19} /></span>
+      <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold">{workout.title}</strong><small className="mt-0.5 block whitespace-normal text-[11px] leading-4 text-on-bright/75">{scheduledLabel}</small><small className="block text-[10px] leading-4 text-on-bright/75">{summary}</small></span>
     </button>
     <div className="flex shrink-0 items-center gap-1" role="group" aria-label={`Actions for ${workout.title}`}>
-      <button type="button" title="Start workout" aria-label={`Start ${workout.title}`} disabled={busy || !gym || !exercises.length || exercises.some(item => !item.exerciseId)} onClick={start} className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-white hover:bg-accent/90 disabled:opacity-40"><Play size={14} fill="currentColor" aria-hidden="true" /></button>
-      <button type="button" title={missed ? "Reschedule workout" : "Edit workout"} aria-label={`${missed ? "Reschedule" : "Edit"} ${workout.title}`} disabled={busy} onClick={edit} className={`grid size-10 shrink-0 place-items-center rounded-lg disabled:opacity-40 ${missed ? "text-accent hover:bg-accent-soft" : "text-muted hover:bg-soft hover:text-ink"}`}>{missed ? <CalendarPlus size={16} aria-hidden="true" /> : <Pencil size={16} aria-hidden="true" />}</button>
-      <button type="button" title="Delete workout" aria-label={`Delete ${workout.title}`} disabled={busy} onClick={remove} className="grid size-10 shrink-0 place-items-center rounded-lg text-muted hover:bg-red-500/10 hover:text-red-400 disabled:opacity-40"><Trash2 size={16} aria-hidden="true" /></button>
+      <button type="button" title="Start workout" aria-label={`Start ${workout.title}`} disabled={busy || !gym || !exercises.length || exercises.some(item => !item.exerciseId)} onClick={start} className="grid size-10 shrink-0 place-items-center rounded-full bg-canvas text-ink hover:bg-soft disabled:opacity-40"><Play size={14} fill="currentColor" aria-hidden="true" /></button>
+      <button type="button" title={missed ? "Reschedule workout" : "Edit workout"} aria-label={`${missed ? "Reschedule" : "Edit"} ${workout.title}`} disabled={busy} onClick={edit} className={`grid size-10 shrink-0 place-items-center rounded-lg disabled:opacity-40 ${missed ? "text-on-bright hover:bg-butter" : "text-on-bright/75 hover:bg-on-bright/5 hover:text-on-bright"}`}>{missed ? <CalendarPlus size={16} aria-hidden="true" /> : <Pencil size={16} aria-hidden="true" />}</button>
+      <button type="button" title="Delete workout" aria-label={`Delete ${workout.title}`} disabled={busy} onClick={remove} className="grid size-10 shrink-0 place-items-center rounded-lg text-on-bright/75 hover:bg-red-500/10 hover:text-red-700 disabled:opacity-40"><Trash2 size={16} aria-hidden="true" /></button>
     </div>
     </article>;
   }

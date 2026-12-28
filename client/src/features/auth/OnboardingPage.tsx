@@ -7,7 +7,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useApi, type User } from "../../lib/api-context";
 import { Feedback } from "../../components/common/Feedback";
 import { Button } from "../../components/ui/button";
-import { recommendedPrograms, type TrainingPreferences } from "../workouts/program-recommendations";
+import { recommendedPrograms, type TrainingPreferences } from "../workouts/programs/program-recommendations";
 import { CM_PER_INCH, KG_PER_LB, convertMeasurement, metricMeasurement, validOptionalNumber } from "./onboarding-values";
 
 const goals = [{ value: "MUSCLE", label: "Build muscle" }, { value: "STRENGTH", label: "Get stronger" }, { value: "FITNESS", label: "Improve fitness" }, { value: "CONSISTENCY", label: "Build a habit" }] as const;

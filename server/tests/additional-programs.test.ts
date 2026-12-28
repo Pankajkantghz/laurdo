@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { additionalPrograms } from "../../client/src/features/workouts/additional-programs";
-import { workoutPrograms } from "../../client/src/features/workouts/workout-programs";
-import { buildTrainingDay, programCatalog, resolveDay } from "../../client/src/features/workouts/program-day";
+import { additionalPrograms } from "../../client/src/features/workouts/programs/additional-programs";
+import { workoutPrograms } from "../../client/src/features/workouts/programs/workout-programs";
+import { buildTrainingDay, programCatalog, resolveDay } from "../../client/src/features/workouts/programs/program-day";
 import { catalogExercise } from "../src/constants/exercise-catalog";
 
 describe("additional workout programs", () => {

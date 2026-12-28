@@ -82,6 +82,7 @@ model User {
   avatarId     AvatarId   @default(AVATAR_01) @map("avatar_id")
   trainingPreferences Json? @map("training_preferences")
   preferredLanguage String? @map("preferred_language")
+  measurementPreferences Json? @map("measurement_preferences")
   age          Int?
   nutritionGoal String? @map("nutrition_goal")
   nutritionSex String?    @map("nutrition_sex")
@@ -94,17 +95,62 @@ model User {
   weightGoalDate DateTime? @map("weight_goal_date") @db.Date
   heightCm     Float?     @map("height_cm")
   weightKg     Float?     @map("weight_kg")
+  weightEntries WeightEntry[]
+  nutritionTargets NutritionTarget[]
   createdAt    DateTime   @default(now()) @map("created_at")
   appVisits AppVisit[]
   activityDays UserActivityDay[]
   workoutTemplates WorkoutTemplate[]
   workouts     Workout[]
   exercises    Exercise[]
+  nutritionMeals NutritionMeal[]
+  mealCategories MealCategory[]
+  mealRepeats  MealRepeatOperation[]
+  recipes      Recipe[]
+  dietPlans    DietPlan[]
   dailyLogs    DailyLog[]
   runs         Run[]
   habits       Habit[]
 
   @@map("users")
+}
+
+model WeightEntry {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  date      DateTime @db.Date
+  weightKg  Float    @map("weight_kg")
+  photo     Bytes?
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@map("weight_entries")
+}
+
+model NutritionTarget {
+  id                    String   @id @default(uuid())
+  userId                String   @map("user_id")
+  goalType              String   @map("goal_type")
+  goalRateKgPerWeek     Float    @map("goal_rate_kg_per_week")
+  formulaVersion        String   @map("formula_version")
+  activityMultiplier    Float    @map("activity_multiplier")
+  bmr                   Float
+  tdee                  Float
+  dailyCalorieTarget    Float    @map("daily_calorie_target")
+  proteinG              Float    @map("protein_g")
+  carbsG                Float    @map("carbs_g")
+  fatG                  Float    @map("fat_g")
+  fiberG                Float    @map("fiber_g")
+  source                String
+  inputs                Json
+  details               Json
+  effectiveFrom         DateTime @default(now()) @map("effective_from")
+  createdAt             DateTime @default(now()) @map("created_at")
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, effectiveFrom])
+  @@map("nutrition_targets")
 }
 
 model TokenDenylist {
@@ -174,15 +220,112 @@ model WorkoutExercise {
   @@map("workout_exercises")
 }
 
+model MealCategory {
+  id             String   @id @default(uuid())
+  userId         String   @map("user_id")
+  name           String
+  normalizedName String   @map("normalized_name")
+  createdAt      DateTime @default(now()) @map("created_at")
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, normalizedName])
+  @@map("meal_categories")
+}
+
+model NutritionMeal {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  date      DateTime @db.Date
+  category  String
+  name      String
+  calories  Decimal  @db.Decimal(24, 12)
+  protein   Decimal  @db.Decimal(24, 12)
+  carbs     Decimal  @db.Decimal(24, 12)
+  fat       Decimal  @db.Decimal(24, 12)
+  fibre     Decimal  @db.Decimal(24, 12)
+  foodId    String?  @map("food_id")
+  grams     Decimal? @db.Decimal(24, 12)
+  volumeMl  Decimal? @map("volume_ml") @db.Decimal(24, 12)
+  serving   Json?
+  nutritionSnapshot Json? @map("nutrition_snapshot")
+  requestId String? @map("request_id")
+  requestFingerprint String? @map("request_fingerprint")
+  micronutrients Json?
+  missingNutrients Json? @map("missing_nutrients")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@unique([userId, requestId])
+  @@map("nutrition_meals")
+}
+
+model MealRepeatOperation {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  requestId   String   @map("request_id")
+  fingerprint String
+  mealIds     Json     @map("meal_ids")
+  createdAt   DateTime @default(now()) @map("created_at")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, requestId])
+  @@map("meal_repeat_operations")
+}
+
+model BrandedFood {
+  id        String @id
+  name      String
+  brand     String?
+  barcode   String?
+  source    String
+  basisUnit String @default("unknown") @map("basis_unit")
+  nutrients Json
+  portions  Json
+
+  @@map("branded_foods")
+}
+
+model Recipe {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  name        String
+  kind        String   @default("recipe")
+  servings    Int
+  instructions Json
+  ingredients Json
+  perServing  Json     @map("per_serving")
+  requestId   String   @map("request_id")
+  requestFingerprint String @map("request_fingerprint")
+  createdAt   DateTime @default(now()) @map("created_at")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, requestId])
+  @@index([userId, createdAt])
+  @@index([userId, kind, createdAt])
+  @@map("recipes")
+}
+
+model DietPlan {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  meals     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+  @@map("diet_plans")
+}
+
 model DailyLog {
   id       String   @id @default(uuid())
   userId   String   @map("user_id")
   date     DateTime @db.Date
-  calories Int      @default(0)
-  protein  Decimal  @default(0) @db.Decimal(6, 2)
-  carbs    Decimal  @default(0) @db.Decimal(6, 2)
-  fat      Decimal  @default(0) @db.Decimal(6, 2)
-  fibre    Decimal  @default(0) @db.Decimal(6, 2)
+  calories Decimal  @default(0) @db.Decimal(24, 12)
+  protein  Decimal  @default(0) @db.Decimal(24, 12)
+  carbs    Decimal  @default(0) @db.Decimal(24, 12)
+  fat      Decimal  @default(0) @db.Decimal(24, 12)
+  fibre    Decimal  @default(0) @db.Decimal(24, 12)
   steps    Int      @default(0)
   waterMl  Int      @default(0) @map("water_ml")
 

@@ -1,7 +1,7 @@
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { activityLabel, type ActivityType } from "../../lib/activity-types";
-import { ShareActivity } from "../../components/common/ShareActivity";
+import { ShareActivity } from "../sharing/ShareActivity";
 import { Dumbbell, Pencil, Trash2 } from "lucide-react";
 import { Avatar } from "../auth/Avatar";
 import { useApi } from "../../lib/api-context";

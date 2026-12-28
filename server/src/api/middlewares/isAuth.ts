@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import { authenticateToken } from "../../services/auth.service";
+import { authenticateToken } from "../../features/auth/auth.service";
 import { handleAuthError } from "../../utils/handleAuthError";
 import { sessionToken } from "./session";
 
