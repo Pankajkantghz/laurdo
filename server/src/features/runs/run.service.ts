@@ -1,8 +1,9 @@
+import type { TrackedPoint } from "./run-tracking.js";
 import { prisma } from "../../loaders/prisma.js";
 import { utcDateKey } from "../../utils/date.js";
 import { WorkoutError } from "../workouts/workout-error.js";
 
-type RunInput = { distanceKm: number; durationSeconds: number; caloriesBurned?: number | null; ranAt?: Date };
+type RunInput = { distanceKm: number; durationSeconds: number; caloriesBurned?: number | null; ranAt?: Date; trackingId?: string; routePoints?: TrackedPoint[]; elapsedSeconds?: number; elevationM?: number | null };
 const validateRunDate = (date: Date) => {
   if (utcDateKey(date) > utcDateKey(new Date())) throw new WorkoutError("Future activities must be scheduled from Workouts.");
 };
@@ -24,7 +25,11 @@ export const deleteRunForUser = (userId: string, runId: string) => prisma.$trans
 });
 export const createRunForUser = async (userId: string, input: RunInput) => {
   validateRunDate(input.ranAt ?? new Date());
-  return prisma.$transaction(async (tx) => {
+  if (input.trackingId) {
+    const existing = await prisma.run.findUnique({ where: { userId_trackingId: { userId, trackingId: input.trackingId } } });
+    if (existing) return { ...existing, distanceKm: Number(existing.distanceKm) };
+  }
+  try { return await prisma.$transaction(async (tx) => {
     const run = await tx.run.create({ data: { userId, ...input } });
     await tx.workout.create({ data: {
       id: run.id, userId, title: "Running", activityType: "RUN", status: "COMPLETED", scheduledAt: run.ranAt,
@@ -32,5 +37,11 @@ export const createRunForUser = async (userId: string, input: RunInput) => {
       comments: run.caloriesBurned == null ? null : `Calories burned: ${run.caloriesBurned} kcal`,
     } });
     return { ...run, distanceKm: Number(run.distanceKm) };
-  });
+  }); } catch (error) {
+    if (input.trackingId && typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
+      const existing = await prisma.run.findUnique({ where: { userId_trackingId: { userId, trackingId: input.trackingId } } });
+      if (existing) return { ...existing, distanceKm: Number(existing.distanceKm) };
+    }
+    throw error;
+  }
 };
