@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { notify } from "../../lib/notifications";
 import { useDataRevision } from "../../lib/data-sync";
@@ -444,7 +445,7 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     </header>}
     {!suggestedProgramView && !logPrograms && !logScheduledView && <>
     <section className="grid gap-3.5" aria-label={t("Training filters")}>
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 md:flex md:flex-wrap md:items-center md:justify-between md:gap-6"><div className="contents md:block"><h1 className="col-start-1 row-start-1 mt-0 text-[30px] font-semibold leading-tight tracking-[-.035em] max-md:text-[24px] md:mt-2.5">{t('Training')}</h1><p className="col-span-2 row-start-2 mt-0 text-xs leading-relaxed text-muted md:mt-2.25 md:text-[13px]">{t('Log and review every session.')}</p></div><Button className="col-start-2 row-start-1 inline-flex min-h-10.5 shrink-0 items-center gap-2 self-center whitespace-nowrap rounded-[9px] px-3 text-xs font-medium md:min-h-11 md:px-4" onClick={createNew}>{status === "PENDING" && !savedView && !programView ? <CalendarPlus size={17} /> : <Plus size={17} />}{status === "PENDING" && !savedView && !programView ? "Schedule" : "Log"} {sport === "all" ? "activity" : sport === "GYM" ? "workout" : activityLabel(sport).toLowerCase()}</Button></header>
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 md:flex md:flex-wrap md:items-center md:justify-between md:gap-6"><div className="contents md:block"><h1 className="col-start-1 row-start-1 mt-0 text-[30px] font-semibold leading-tight tracking-[-.035em] max-md:text-[24px] md:mt-2.5">{t('Training')}</h1><p className="col-span-2 row-start-2 mt-0 text-xs leading-relaxed text-muted md:mt-2.25 md:text-[13px]">{t('Log and review every session.')}</p></div>{sport === "RUN" && !savedView && !programView && <Link to="/run-tracker" state={{ startRun: true }} className="col-span-2 inline-flex min-h-11 items-center justify-center rounded-full bg-[#ff895b] px-4 text-sm font-bold text-[#202027] md:order-last">Start run</Link>}<Button className="col-start-2 row-start-1 inline-flex min-h-10.5 shrink-0 items-center gap-2 self-center whitespace-nowrap rounded-[9px] px-3 text-xs font-medium md:min-h-11 md:px-4" onClick={createNew}>{status === "PENDING" && !savedView && !programView ? <CalendarPlus size={17} /> : <Plus size={17} />}{status === "PENDING" && !savedView && !programView ? "Schedule" : "Log"} {sport === "all" ? "activity" : sport === "GYM" ? "workout" : activityLabel(sport).toLowerCase()}</Button></header>
       <div className="flex min-w-0 snap-x snap-proximity flex-nowrap items-center gap-1.5 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden" aria-label={t("Filter by activity type")}>
         {[{ id: "all", label: "All" }, ...activityTypes].map(filter => {
           const selected = sport === (filter.id === "all" ? "all" : filter.id);
@@ -508,6 +509,11 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
           return (
             <button key={activity.id} type="button"
               onClick={() => {
+                if (activity.id === "RUN" && locationState?.logChooser) {
+                  closeLogDialog();
+                  navigate("/running");
+                  return;
+                }
                 if (activity.id === "GYM") {
                   closeLogDialog();
                   setSearch("");
