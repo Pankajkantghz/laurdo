@@ -12,6 +12,7 @@ import {
 import { isAuth } from "../../api/middlewares/isAuth";
 import { AVATAR_IDS } from "../../constants/avatars";
 import { handleAuthError } from "../../utils/handleAuthError";
+import { currentTarget, targetTableUnavailable } from "../nutrition/target-snapshots.service.js";
 import { calculateNutrition } from "../nutrition/nutrition-calculation.service.js";
 import { updateProfile, getProfile } from "./profile.service.js";
 import { clearSessionCookie, setSessionCookie } from "../../api/middlewares/session";
@@ -62,6 +63,21 @@ export default (app: Router) => {
   route.get("/me/nutrition-suggestion", isAuth, async (req, res, next) => {
     try { const userId = req.auth?.userId; if (!userId) { res.status(401).json({ message: "Unauthorized" }); return; }
       res.setHeader("Cache-Control", "no-store");
+      const snapshot = await currentTarget(userId).catch(error => {
+        if (targetTableUnavailable(error)) return null;
+        throw error;
+      });
+      if (snapshot) {
+        const input = snapshot.inputs as unknown as { sexAtBirth: string };
+        const details = snapshot.details as unknown as { warnings: string[]; calculation: { adjustmentKcal: number } };
+        res.json({ data: { bmr: snapshot.bmr, tdee: snapshot.tdee, activityFactor: snapshot.activityMultiplier,
+          goal: snapshot.goalType === "cut" ? "LOSE" : snapshot.goalType === "bulk" ? "GAIN" : "MAINTAIN",
+          adjustment: details.calculation.adjustmentKcal, adjusted: details.calculation.adjustmentKcal !== 0,
+          note: ["Saved target snapshot.", ...details.warnings].join(" "),
+          suggested: { calories: snapshot.dailyCalorieTarget, protein: snapshot.proteinG, carbs: snapshot.carbsG,
+            fat: snapshot.fatG, fibre: snapshot.fiberG, waterMl: input.sexAtBirth === "male" ? 3000 : 2200 } } });
+        return;
+      }
       res.json({ data: calculateNutrition(await getProfile(userId)) });
     } catch (error) { next(error); }
   });
