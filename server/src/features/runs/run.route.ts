@@ -1,5 +1,7 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { z } from "zod";
+import { prisma } from "../../loaders/prisma.js";
+import { routePointSchema, validateTrack } from "./run-tracking.js";
 
 import { isAuth } from "../../api/middlewares/isAuth";
 import { createRunForUser, updateRunForUser, deleteRunForUser } from "./run.service";
@@ -12,10 +14,37 @@ const createRunSchema = z.object({
   ranAt: z.coerce.date().optional(),
 });
 
+const trackedRunSchema = createRunSchema.extend({
+  trackingId: z.string().uuid(),
+  routePoints: z.array(routePointSchema).min(2).max(10000),
+  elapsedSeconds: z.number().int().positive().max(604800),
+  elevationM: z.number().min(0).max(100000).nullable(),
+}).superRefine((data, ctx) => {
+  const distance = validateTrack(data.routePoints);
+  if (distance == null || distance < 0.01 || Math.abs(distance - data.distanceKm) > 0.005)
+    ctx.addIssue({ code: "custom", message: "Invalid GPS route or distance" });
+  if (data.elapsedSeconds < data.durationSeconds ||
+      data.routePoints.at(-1)!.timestamp - data.routePoints[0].timestamp > (data.elapsedSeconds + 5) * 1000)
+    ctx.addIssue({ code: "custom", message: "Invalid tracking duration" });
+});
+
+
 /** Run routes manage recorded sessions. Daily step totals are managed separately by the reporting route. */
 export default (app: Router) => {
   const route = Router();
   app.use("/runs", route);
+  route.get("/:id/route", isAuth, async (req, res, next) => {
+    try {
+      const userId = getAuthenticatedUserId(req, res);
+      if (!userId) return;
+      const id = z.string().uuid().parse(req.params.id);
+      const run = await prisma.run.findFirst({ where: { id, userId }, select: {
+        routePoints: true, elapsedSeconds: true, elevationM: true,
+      } });
+      if (!run) { res.status(404).json({ message: "Run not found" }); return; }
+      res.json({ data: run });
+    } catch (error) { next(error); }
+  });
   route.patch("/:id", isAuth, async (req, res, next) => {
     try {
       const userId = getAuthenticatedUserId(req, res);
@@ -46,7 +75,7 @@ export default (app: Router) => {
         const userId = getAuthenticatedUserId(req, res);
         if (!userId) return;
 
-        const parsed = createRunSchema.safeParse(req.body);
+        const parsed = (req.body && typeof req.body === "object" && "trackingId" in req.body ? trackedRunSchema : createRunSchema.strict()).safeParse(req.body);
         if (!parsed.success) {
           res.status(400).json({
             message: "Validation failed",
