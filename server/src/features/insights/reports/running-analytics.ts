@@ -1,5 +1,6 @@
 type RunRow = {
   source?: "RUN" | "WORKOUT";
+  trackingId?: string | null;
   id: string; distanceKm: { toNumber: () => number }; durationSeconds: number;
   caloriesBurned: number | null; ranAt: Date;
 };
@@ -17,6 +18,7 @@ export const buildRunningAnalytics = (runs: RunRow[]) => {
     entries: runs.map((run) => ({
       id: run.id,
       source: run.source ?? "RUN",
+      hasRoute: Boolean(run.trackingId),
       distanceKm: run.distanceKm.toNumber(),
       durationSeconds: run.durationSeconds,
       caloriesBurned: run.caloriesBurned,
