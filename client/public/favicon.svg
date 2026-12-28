@@ -1,5 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="400 149 730 730">
-  <rect x="400" y="163" width="730" height="701" rx="194" fill="#ff6000"/>
-  <path d="M512 722Q496 722 504 706L649 449Q682 392 742 392H803Q815 392 810 403L701 610H942Q953 610 947 621Q885 722 824 722Z"/>
-  <path d="M772 564Q759 564 765 552L886 315Q891 306 902 306H1007Q1020 306 1014 318L893 554Q888 564 877 564Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#1c1a1f"/>
+  <path d="M25 13h9v31c0 3 1 4 4 4h3v8h-6c-7 0-10-4-10-11z" fill="#ff895b"/>
 </svg>
