@@ -52,7 +52,7 @@ export function RunMap({ points, position, focusKey = 0, history = false, plain 
     {position && <Circle center={center} radius={position.accuracy} pathOptions={{ color: "#ffffff", weight: 1, fillOpacity: 0.08 }} />}
     <MapFocus position={position} focusKey={focusKey} fit={history} />
     {history && <FitRoute points={points} />}
-    {segments.map((segment, index) => <Polyline key={index} positions={segment} pathOptions={{ color: "#ff694f", weight: 5, opacity: 1 }} />)}
+    {segments.map((segment, index) => <Polyline key={index} positions={segment} pathOptions={{ color: history ? "#ff694f" : "#ffffff", weight: 5, opacity: 1 }} />)}
     {position && <Marker position={center} icon={locationIcon} />}
   </MapContainer>;
 }
