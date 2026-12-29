@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { clockText, kilometreSplits } from "./gps-utils";
+import { kilometreSplits } from "./gps-utils";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { ArrowLeft, LocateFixed, Layers, SlidersHorizontal } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { RunMap } from "./RunMap";
 import { RunStats } from "./RunStats";
-import { RunSpeedChart } from "./RunSpeedChart";
+import { RunSummaryPage } from "./RunSummaryPage";
 import { RunControls } from "./RunControls";
 import { useRunTracker } from "./useRunTracker";
 import { RunSavePage, clearRunDetailsDraft } from "./RunSavePage";
@@ -35,6 +35,7 @@ export function RunTrackerPage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [showSaveForm, setShowSaveForm] = useState(false);
   const [settings, setSettings] = useState(false);
   const [plain, setPlain] = useState(false);
   const [tilted, setTilted] = useState(false);
@@ -64,18 +65,14 @@ export function RunTrackerPage() {
     }
     finally { setSaving(false); }
   };
-  if (state === "finished") return <RunSavePage points={run.points} distanceKm={run.distanceKm} seconds={run.seconds}
+  if (state === "finished" && !showSaveForm) return <RunSummaryPage points={run.points}
+    average={run.averageSpeedKmh} peak={run.maxSpeedKmh} splits={splits}
+    onContinue={() => setShowSaveForm(true)} onLeave={returnToRuns}
+    onDiscard={() => { clearRunDetailsDraft(detailsKey); run.clear(); returnToRuns(); }} />;
+  if (state === "finished") return <RunSavePage distanceKm={run.distanceKm} seconds={run.seconds}
     draftKey={detailsKey} initialTitle={run.plan?.planTitle} saving={saving} error={saveError}
-    onSave={details => void save(details)} onLeave={returnToRuns}
-    onDiscard={() => { clearRunDetailsDraft(detailsKey); run.clear(); returnToRuns(); }}
-    summary={<>
-      <RunStats seconds={run.seconds} distanceKm={run.distanceKm} elevationM={run.elevationM} speedKmh={run.speedKmh}
-        averageSpeedKmh={run.averageSpeedKmh} maxSpeedKmh={run.maxSpeedKmh} finished status="Tracking stopped" />
-      <div className="mt-3"><RunSpeedChart points={run.points} average={run.averageSpeedKmh} /></div>
-      {splits.length > 0 && <div className="mt-3"><h2 className="mb-2 text-sm font-bold">Kilometre splits</h2>
-        {splits.map((s, i) => <div key={i} className="run-rule flex justify-between border-b py-2 text-xs"><span>Km {i + 1}</span><strong>{clockText(Math.round(s))}</strong></div>)}
-      </div>}
-    </>} />;
+    onSave={details => void save(details)} onBack={() => setShowSaveForm(false)}
+    onDiscard={() => { clearRunDetailsDraft(detailsKey); run.clear(); returnToRuns(); }} />;
   return <section className="run-theme fixed inset-0 z-50 flex flex-col" aria-label="Live run tracker">
     <div className="relative isolate min-h-0 flex-1 overflow-hidden">
       <div className={"absolute inset-0 " + (tilted ? "run-map-perspective" : "")}>

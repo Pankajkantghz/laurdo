@@ -2,8 +2,8 @@ import { useMemo, useState, type PointerEvent } from "react";
 import { clockText, routeSpeeds } from "./gps-utils";
 import type { RoutePoint } from "./types";
 
-export function RunSpeedChart({ points, average }: { points: RoutePoint[]; average: number | null }) {
-  const [index, setIndex] = useState<number | null>(null);
+export function RunSpeedChart({ points, average, initialInspect = false }: { points: RoutePoint[]; average: number | null; initialInspect?: boolean }) {
+  const [index, setIndex] = useState<number | null>(initialInspect ? 0 : null);
   const { readings, end, ceiling, line, singletons } = useMemo(() => {
     const readings = routeSpeeds(points);
     const end = Math.max(1, ((points.at(-1)?.timestamp ?? 0) - (points[0]?.timestamp ?? 0)) / 1000);

@@ -86,3 +86,6 @@
   transform-origin: center;
 }
 .run-theme .run-map-control:disabled { opacity: .55; cursor: not-allowed; }
+.run-summary .run-chart { border: 0; padding: 0; }
+.run-summary .run-chart [role="slider"] { height: clamp(120px, 20dvh, 210px); }
+.run-summary .run-chart .border-mint { border-color: #929292; }
