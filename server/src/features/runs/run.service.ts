@@ -3,7 +3,7 @@ import { prisma } from "../../loaders/prisma.js";
 import { utcDateKey } from "../../utils/date.js";
 import { WorkoutError } from "../workouts/workout-error.js";
 
-type RunInput = { distanceKm: number; durationSeconds: number; caloriesBurned?: number | null; ranAt?: Date; trackingId?: string; routePoints?: TrackedPoint[]; elapsedSeconds?: number; elevationM?: number | null };
+type RunInput = { distanceKm: number; durationSeconds: number; caloriesBurned?: number | null; ranAt?: Date; trackingId?: string; activeMs?: number; maxSpeedKmh?: number | null; routePoints?: TrackedPoint[]; elapsedSeconds?: number; elevationM?: number | null };
 const validateRunDate = (date: Date) => {
   if (utcDateKey(date) > utcDateKey(new Date())) throw new WorkoutError("Future activities must be scheduled from Workouts.");
 };
@@ -11,7 +11,7 @@ export const updateRunForUser = (userId: string, runId: string, input: Partial<R
   const existing = await tx.run.findFirst({ where: { id: runId, userId } });
   if (!existing) return { count: 0 };
   validateRunDate(input.ranAt ?? existing.ranAt);
-  const run = await tx.run.update({ where: { id: runId }, data: input });
+  const run = await tx.run.update({ where: { id: runId }, data: { ...input, ...(input.durationSeconds != null && input.durationSeconds !== existing.durationSeconds ? { activeMs: null } : {}) } });
   await tx.workout.upsert({ where: { id: runId }, create: {
     id: run.id, userId, title: "Running", status: "COMPLETED", activityType: "RUN", scheduledAt: run.ranAt,
     distanceKm: Number(run.distanceKm), durationSeconds: run.durationSeconds,

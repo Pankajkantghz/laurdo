@@ -342,6 +342,8 @@ model Run {
   durationSeconds Int      @map("duration_seconds")
   caloriesBurned  Int?     @map("calories_burned")
   ranAt           DateTime @default(now()) @map("ran_at")
+  maxSpeedKmh     Float?   @map("max_speed_kmh")
+  activeMs        Int?     @map("active_ms")
   routePoints     Json?    @map("route_points")
   elapsedSeconds  Int?     @map("elapsed_seconds")
   elevationM      Float?   @map("elevation_m")

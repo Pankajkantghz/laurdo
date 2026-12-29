@@ -16,6 +16,8 @@ const createRunSchema = z.object({
 
 const trackedRunSchema = createRunSchema.extend({
   trackingId: z.string().uuid(),
+  maxSpeedKmh: z.number().min(0).max(43.2).nullable().optional(),
+  activeMs: z.number().int().positive().optional(),
   routePoints: z.array(routePointSchema).min(2).max(10000),
   elapsedSeconds: z.number().int().positive().max(604800),
   elevationM: z.number().min(0).max(100000).nullable(),
@@ -23,7 +25,8 @@ const trackedRunSchema = createRunSchema.extend({
   const distance = validateTrack(data.routePoints);
   if (distance == null || distance < 0.01 || Math.abs(distance - data.distanceKm) > 0.005)
     ctx.addIssue({ code: "custom", message: "Invalid GPS route or distance" });
-  if (data.elapsedSeconds < data.durationSeconds ||
+  if ((data.activeMs != null && Math.floor(data.activeMs / 1000) !== data.durationSeconds) ||
+      data.elapsedSeconds < data.durationSeconds ||
       data.routePoints.at(-1)!.timestamp - data.routePoints[0].timestamp > (data.elapsedSeconds + 5) * 1000)
     ctx.addIssue({ code: "custom", message: "Invalid tracking duration" });
 });
@@ -39,7 +42,7 @@ export default (app: Router) => {
       if (!userId) return;
       const id = z.string().uuid().parse(req.params.id);
       const run = await prisma.run.findFirst({ where: { id, userId }, select: {
-        routePoints: true, elapsedSeconds: true, elevationM: true,
+        routePoints: true, activeMs: true, maxSpeedKmh: true, elapsedSeconds: true, elevationM: true,
       } });
       if (!run) { res.status(404).json({ message: "Run not found" }); return; }
       res.json({ data: run });

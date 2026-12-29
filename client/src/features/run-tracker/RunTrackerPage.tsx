@@ -42,6 +42,7 @@ export function RunTrackerPage() {
     try {
       await api.request("/runs", { method: "POST", body: JSON.stringify({
         trackingId: run.trackingId, distanceKm: run.distanceKm, durationSeconds: run.seconds,
+        activeMs: run.activeMs, maxSpeedKmh: run.maxSpeedKmh,
         elapsedSeconds: run.elapsedSeconds, elevationM: run.elevationM, routePoints: run.points,
         ranAt: new Date(run.startedAt).toISOString(),
       }) }, false);

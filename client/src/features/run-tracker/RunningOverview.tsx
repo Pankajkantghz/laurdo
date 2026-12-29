@@ -4,7 +4,7 @@ import { prettyDate } from "../../lib/api";
 import { clockText, paceText } from "./gps-utils";
 
 import { runningWeek, type RunEntry } from "./running-week";
-export function RunningOverview({ entries, until, onRoute }: { entries: RunEntry[]; until: string; onRoute: (id: string) => void }) {
+export function RunningOverview({ entries, until, onRoute }: { entries: RunEntry[]; until: string; onRoute: (run: RunEntry) => void }) {
   const { days, week, distance, duration, streak } = runningWeek(entries, until);
   return <section className="space-y-3">
     <div className="rounded-[22px] bg-[#ff895b] p-5 text-[#202027]">
@@ -23,9 +23,9 @@ export function RunningOverview({ entries, until, onRoute }: { entries: RunEntry
     <Link to="/run-tracker" className="flex min-h-12 items-center justify-center rounded-full bg-[#ff895b] px-5 font-bold text-[#202027]">Start run</Link>
     <h2 className="pt-2 text-lg font-semibold">Recent runs</h2>
     {entries.length ? [...entries].sort((a, b) => b.ranAt.localeCompare(a.ranAt)).slice(0, 10).map(run =>
-      <div key={run.id} className="flex min-h-12 items-center justify-between gap-2 rounded-xl bg-surface px-4 py-2">
+      <button type="button" key={run.id} onClick={() => onRoute(run)} className="flex w-full min-h-12 items-center justify-between gap-2 rounded-xl bg-surface px-4 py-2">
         <span className="text-sm">{prettyDate(run.ranAt)}</span><strong className="text-sm">{Number(run.distanceKm).toFixed(2)} km</strong>
-        {run.hasRoute && <button className="min-h-10 rounded-full bg-accent-soft px-3 text-xs font-semibold text-moss" onClick={() => onRoute(run.id)}>View route</button>}
-      </div>) : <p className="text-sm text-muted">No runs recorded yet.</p>}
+        <span className="rounded-full bg-accent-soft px-3 py-2 text-xs font-semibold text-moss">Details</span>
+      </button>) : <p className="text-sm text-muted">No runs recorded yet.</p>}
   </section>;
 }

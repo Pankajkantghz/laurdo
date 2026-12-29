@@ -130,7 +130,7 @@ export function useRunTracker(userId: string) {
   const stats = useMemo(() => routeStats(points), [points]);
   return { state, points, position: position ?? points.at(-1) ?? null, seconds, speedKmh, error, storageError,
     averageSpeedKmh: state === "finished" ? averageSpeedKmh(stats.distanceKm, activeMs.current) : null,
-    maxSpeedKmh: maxSpeedKmh.current,
+    activeMs: activeMs.current, maxSpeedKmh: maxSpeedKmh.current,
     ...stats, start, pause, finish, clear, trackingId: trackingId.current, startedAt: startedAt.current,
     elapsedSeconds: Math.max(seconds, Math.floor(((endedAt.current || Date.now()) - startedAt.current) / 1000)) };
 }

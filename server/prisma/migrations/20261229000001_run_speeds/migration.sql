@@ -1,0 +1,1 @@
+ALTER TABLE "runs" ADD COLUMN "max_speed_kmh" DOUBLE PRECISION, ADD COLUMN "active_ms" INTEGER;

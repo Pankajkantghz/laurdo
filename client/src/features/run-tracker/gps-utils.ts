@@ -104,3 +104,17 @@ export function kilometreSplits(points: RoutePoint[]) {
   }
   return splits;
 }
+
+// Older runs only stored positions. Never measure across pauses or GPS gaps.
+export function estimateRoutePeakKmh(points: RoutePoint[]) {
+  let peak: number | null = null;
+  let samples: (SpeedSample & { segment: number })[] = [];
+  for (const point of points) {
+    const previous = samples.at(-1);
+    if (previous && (previous.segment !== point.segment || point.timestamp - previous.timestamp > 6000)) samples = [];
+    samples = samples.filter(s => point.timestamp - s.timestamp <= 6000);
+    samples.push({ ...point, speed: null });
+    peak = peakSpeedKmh(peak, currentSpeedKmh(samples));
+  }
+  return peak;
+}

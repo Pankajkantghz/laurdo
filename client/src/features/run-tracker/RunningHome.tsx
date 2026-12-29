@@ -23,7 +23,7 @@ export default function RunningHome() {
   const [entries, setEntries] = useState<RunEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
-  const [route, setRoute] = useState<string>();
+  const [route, setRoute] = useState<RunEntry>();
   useEffect(() => {
     const controller = new AbortController();
     setFailed(false);
@@ -74,13 +74,13 @@ export default function RunningHome() {
           const label = new Date(run.ranAt).toLocaleDateString("en", { weekday: "long" });
           const row = <><strong>{label}</strong><span>{Number(run.distanceKm).toFixed(2)} km</span></>;
           const style = "mb-2 flex min-h-12 w-full items-center justify-between rounded-[20px] bg-white px-5 text-sm text-on-bright";
-          return run.hasRoute ? <button key={run.id} className={style} onClick={() => setRoute(run.id)}>{row}</button> : <div key={run.id} className={style}>{row}</div>;
+          return <button key={run.id} className={style} onClick={() => setRoute(run)}>{row}</button>;
         })}
       </>}
     </div>
     <div className="mx-auto w-full max-w-[450px] px-5 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">
       <Link to="/run-tracker" state={{ fromRunningHome: true }} className="flex min-h-14 items-center justify-center rounded-full bg-accent font-bold text-on-bright">Start run</Link>
     </div>
-    {route && <Suspense fallback={null}><RouteDialog id={route} close={() => setRoute(undefined)} /></Suspense>}
+    {route && <Suspense fallback={null}><RouteDialog run={route} close={() => setRoute(undefined)} /></Suspense>}
   </div>;
 }

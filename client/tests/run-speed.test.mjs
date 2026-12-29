@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { averageSpeedKmh, currentSpeedKmh, peakSpeedKmh } from "../src/features/run-tracker/gps-utils.ts";
+import { averageSpeedKmh, estimateRoutePeakKmh, currentSpeedKmh, peakSpeedKmh } from "../src/features/run-tracker/gps-utils.ts";
 
 const sample = (timestamp, latitude = 0, speed = null) => ({ timestamp, latitude, longitude: 0, accuracy: 5, speed });
 
@@ -34,4 +34,13 @@ test("peak survives a pause and draft recovery, ignoring invalid readings", () =
   assert.equal(peakSpeedKmh(draft.maxSpeedKmh, 18), 18);
   assert.equal(peakSpeedKmh(null, null), null);
   assert.equal(peakSpeedKmh(null, 0), 0);
+});
+
+test("saved route peak ignores pauses, gaps and impossible jumps", () => {
+  const point = (time, lat, segment) => ({ ...sample(time, lat), segment });
+  const route = [point(0, 0, 0), point(4000, .0001, 0), point(6000, .0003, 1)];
+  assert.ok(Math.abs(estimateRoutePeakKmh(route) - 10.008) < .01);
+  assert.equal(estimateRoutePeakKmh([route[1], route[2]]), null);
+  assert.equal(estimateRoutePeakKmh([route[0], point(8000, .0002, 0)]), null);
+  assert.equal(estimateRoutePeakKmh([route[0], point(2000, 1, 0)]), null);
 });
