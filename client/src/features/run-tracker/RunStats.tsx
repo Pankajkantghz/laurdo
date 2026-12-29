@@ -8,7 +8,7 @@ export function RunStats({ seconds, distanceKm, elevationM, speedKmh, averageSpe
     <div className="grid grid-cols-3 gap-2">
       {[
         ["Time", clockText(seconds)],
-        [status === "Run paused" ? "Avg pace /km" : "Split /km", paceText(seconds, distanceKm).replace(/^0(?=\d:)/, "")],
+        ["Pace /km", paceText(seconds, distanceKm).replace(/^0(?=\d:)/, "")],
         ["Distance km", distanceKm.toFixed(2)],
       ].map(([label, value]) => <div key={label}>
         <p className="text-[clamp(22px,7vw,30px)] leading-none font-bold tabular-nums">{value}</p>
