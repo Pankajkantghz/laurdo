@@ -3,7 +3,8 @@ import { prisma } from "../../loaders/prisma.js";
 import { utcDateKey } from "../../utils/date.js";
 import { WorkoutError } from "../workouts/workout-error.js";
 
-type RunInput = { distanceKm: number; durationSeconds: number; caloriesBurned?: number | null; ranAt?: Date; trackingId?: string; activeMs?: number; maxSpeedKmh?: number | null; routePoints?: TrackedPoint[]; elapsedSeconds?: number; elevationM?: number | null };
+type ActivityDetails = { title: string; description?: string; activityTag?: string; effort?: number; privateNotes?: string; gear?: string };
+type RunInput = { distanceKm: number; durationSeconds: number; caloriesBurned?: number | null; ranAt?: Date; trackingId?: string; plannedWorkoutId?: string; activityDetails?: ActivityDetails; activeMs?: number; maxSpeedKmh?: number | null; routePoints?: TrackedPoint[]; elapsedSeconds?: number; elevationM?: number | null };
 const validateRunDate = (date: Date) => {
   if (utcDateKey(date) > utcDateKey(new Date())) throw new WorkoutError("Future activities must be scheduled from Workouts.");
 };
@@ -25,16 +26,29 @@ export const deleteRunForUser = (userId: string, runId: string) => prisma.$trans
 });
 export const createRunForUser = async (userId: string, input: RunInput) => {
   validateRunDate(input.ranAt ?? new Date());
+  const { plannedWorkoutId, activityDetails, ...runInput } = input;
+  const { title, description, ...privateDetails } = activityDetails ?? {};
   if (input.trackingId) {
     const existing = await prisma.run.findUnique({ where: { userId_trackingId: { userId, trackingId: input.trackingId } } });
     if (existing) return { ...existing, distanceKm: Number(existing.distanceKm) };
   }
   try { return await prisma.$transaction(async (tx) => {
-    const run = await tx.run.create({ data: { userId, ...input } });
-    await tx.workout.create({ data: {
-      id: run.id, userId, title: "Running", activityType: "RUN", status: "COMPLETED", scheduledAt: run.ranAt,
+    if (plannedWorkoutId) {
+      const plan = await tx.workout.findFirst({ where: { id: plannedWorkoutId, userId, activityType: "RUN", status: "PENDING" } });
+      if (!plan) throw new WorkoutError("This planned run is unavailable or already completed.");
+    }
+    const run = await tx.run.create({ data: { userId, ...runInput, ...privateDetails, ...(plannedWorkoutId ? { id: plannedWorkoutId } : {}) } });
+    if (plannedWorkoutId) {
+      const updated = await tx.workout.updateMany({ where: { id: plannedWorkoutId, userId, activityType: "RUN", status: "PENDING" }, data: {
+        status: "COMPLETED", wasScheduled: true, scheduledAt: run.ranAt,
+        distanceKm: Number(run.distanceKm), durationSeconds: run.durationSeconds,
+        ...(title ? { title } : {}), ...(description ? { comments: description } : {}),
+      } });
+      if (!updated.count) throw new WorkoutError("This planned run is already completed.");
+    } else await tx.workout.create({ data: {
+      id: run.id, userId, title: title || "Running", activityType: "RUN", status: "COMPLETED", scheduledAt: run.ranAt,
       distanceKm: Number(run.distanceKm), durationSeconds: run.durationSeconds,
-      comments: run.caloriesBurned == null ? null : `Calories burned: ${run.caloriesBurned} kcal`,
+      comments: description || (run.caloriesBurned == null ? null : `Calories burned: ${run.caloriesBurned} kcal`),
     } });
     return { ...run, distanceKm: Number(run.distanceKm) };
   }); } catch (error) {

@@ -16,6 +16,15 @@ const createRunSchema = z.object({
 
 const trackedRunSchema = createRunSchema.extend({
   trackingId: z.string().uuid(),
+  plannedWorkoutId: z.string().uuid().optional(),
+  activityDetails: z.object({
+    title: z.string().trim().min(1).max(200),
+    description: z.string().trim().max(2000).optional(),
+    activityTag: z.enum(["Easy", "Long run", "Tempo", "Intervals", "Race", "Other"]).optional(),
+    effort: z.number().int().min(1).max(10).optional(),
+    privateNotes: z.string().trim().max(2000).optional(),
+    gear: z.string().trim().max(200).optional(),
+  }).optional(),
   maxSpeedKmh: z.number().min(0).max(43.2).nullable().optional(),
   activeMs: z.number().int().positive().optional(),
   routePoints: z.array(routePointSchema).min(2).max(10000),
@@ -43,9 +52,11 @@ export default (app: Router) => {
       const id = z.string().uuid().parse(req.params.id);
       const run = await prisma.run.findFirst({ where: { id, userId }, select: {
         routePoints: true, activeMs: true, maxSpeedKmh: true, elapsedSeconds: true, elevationM: true,
+        activityTag: true, effort: true, privateNotes: true, gear: true,
       } });
       if (!run) { res.status(404).json({ message: "Run not found" }); return; }
-      res.json({ data: run });
+      const workout = await prisma.workout.findFirst({ where: { id, userId }, select: { title: true, comments: true } });
+      res.json({ data: { ...run, title: workout?.title, description: workout?.comments } });
     } catch (error) { next(error); }
   });
   route.patch("/:id", isAuth, async (req, res, next) => {

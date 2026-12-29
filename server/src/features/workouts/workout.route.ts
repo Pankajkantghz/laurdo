@@ -71,6 +71,29 @@ export default (app: Router) => {
   const route = Router();
   app.use("/workouts", route);
 
+  const runPlanSchema = z.object({
+    sessions: z.array(z.object({
+      id: z.string().uuid(),
+      title: z.string().trim().min(1).max(200),
+      scheduledAt: z.coerce.date(),
+      distanceKm: z.number().positive().max(100).optional(),
+      comments: z.string().trim().max(2000).optional(),
+    })).min(1).max(42),
+  }).refine(data => new Set(data.sessions.map(session => session.id)).size === data.sessions.length, "Session IDs must be unique");
+  route.post("/run-plans", isAuth, async (req, res, next) => {
+    try {
+      const userId = getAuthenticatedUserId(req, res);
+      if (!userId) return;
+      const parsed = runPlanSchema.safeParse(req.body);
+      if (!parsed.success) { res.status(400).json({ message: "Invalid run plan" }); return; }
+      // Stable client session IDs make retrying a failed response safe.
+      await prisma.workout.createMany({ data: parsed.data.sessions.map(session => ({
+        ...session, userId, activityType: "RUN", status: "PENDING", wasScheduled: true,
+      })), skipDuplicates: true });
+      res.status(201).json({ message: "Runs added to schedule" });
+    } catch (error) { next(error); }
+  });
+
   const templateSchema = z.object({ activityType: z.enum(["GYM", "RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING", "YOGA", "OTHER"]).default("GYM"), title: z.string().trim().min(1).max(200), comments: z.string().max(2000).default(""), exercises: z.array(workoutExerciseSchema).max(100) }).refine(value => value.activityType !== "GYM" || value.exercises.length > 0, "Add at least one exercise");
   const personalProgramSchema = z.object({ title: z.string().trim().min(1).max(200), description: z.string().trim().max(2000).default(""), days: z.array(templateSchema).min(1).max(14) });
   route.get("/personal-programs", isAuth, async (req, res, next) => {
