@@ -215,9 +215,13 @@ body:has(.home-dashboard) main > header {
 body:has(.home-dashboard) main > header img[src*="favicon.svg"] {
   content: url("/home-mark.svg");
 }
+body:has(.home-dashboard) main > header a:has(img[src*="favicon.svg"]) {
+  color: #ff702c;
+}
 body:has(.home-dashboard) nav.fixed {
-  --action: #f4f4f4;
-  --accent: #f4f4f4;
+  --action: #ff702c;
+  --accent: #ff702c;
+  --accent-soft: #352217;
   background: #080909;
   border-color: #333637;
 }
