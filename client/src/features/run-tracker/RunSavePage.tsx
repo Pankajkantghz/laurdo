@@ -26,7 +26,6 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, maxSpeedKmh, 
     return { title: initialTitle || "Run", description: "" };
   });
   const [confirm, setConfirm] = useState<"leave" | "discard" | null>(null);
-  const [plain, setPlain] = useState(false);
   const altitudes = points.flatMap(p => p.altitude != null && Number.isFinite(p.altitude) ? [p.altitude] : []);
   const maxAltitude = altitudes.length ? altitudes.reduce((a, b) => Math.max(a, b)) : null;
   useEffect(() => {
@@ -43,19 +42,19 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, maxSpeedKmh, 
     <form onSubmit={submit} className="mx-auto flex min-h-full w-full max-w-[480px] flex-col px-5 pt-[max(24px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
       <header className="mb-3 flex items-center gap-3">
         <button type="button" aria-label="Leave save screen" disabled={saving} onClick={() => setConfirm("leave")} className="run-map-control"><ArrowLeft size={18} /></button>
-        <h1 className="text-2xl font-normal">Save run</h1>
+        <h1 className="text-2xl font-bold">Run complete</h1>
       </header>
+      <div className="relative isolate mb-4 h-[clamp(200px,34dvh,320px)] shrink-0 overflow-hidden border border-[#3c3c3c]">
+        {points.length > 1 ? <RunMap points={points} position={null} history /> :
+          <p className="run-muted grid h-full place-items-center text-sm">No GPS route available</p>}
+      </div>
       <div className="grid gap-2">
         <label className="sr-only" htmlFor="run-title">Activity title</label>
         <input id="run-title" className={field} required maxLength={200} placeholder="Title your run" value={details.title} onChange={event => update("title", event.target.value)} />
         <label className="sr-only" htmlFor="run-description">Description</label>
         <textarea id="run-description" className={field + " min-h-[60px] resize-y py-3"} maxLength={2000} placeholder="+ Add note" value={details.description ?? ""} onChange={event => update("description", event.target.value)} />
       </div>
-      <div className="relative isolate mt-3 h-28 overflow-hidden border border-[#3c3c3c]">
-        {points.length > 0 ? <RunMap points={points} position={null} history plain={plain} /> : <p className="run-muted grid h-full place-items-center text-sm">No GPS route available</p>}
-        {points.length > 0 && <button type="button" onClick={() => setPlain(v => !v)} className="run-secondary absolute right-2 top-2 z-[1000] min-h-9 bg-[#131414] px-2 text-xs" aria-label={plain ? "Show street map" : "Show offline grid"}>{plain ? "Street map" : "Offline grid"}</button>}
-      </div>
-      <section className="run-rule mt-4 border-y py-3" aria-label="Run summary">
+      {points.length > 1 && <section className="run-rule mt-4 border-y py-3" aria-label="Run summary">
         <h2 className="text-base font-semibold">Run summary</h2>
         <div className="mt-3 grid grid-cols-3 gap-y-3 text-center tabular-nums">
           {[
@@ -72,7 +71,7 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, maxSpeedKmh, 
             [maxSpeedKmh == null ? "—" : maxSpeedKmh.toFixed(1) + " km/h", "Max speed"],
           ].map(([value, label]) => <div key={label}><p className="text-base font-semibold">{value}</p><p className="run-muted text-[10px] uppercase">{label}</p></div>)}
         </div>
-      </section>
+      </section>}
       <div className="mt-3 grid grid-cols-2 gap-2">
         <label className="grid gap-1 text-xs">Activity tag
           <select className={field} value={details.activityTag ?? ""} onChange={e => update("activityTag", e.target.value || undefined)}>
@@ -94,9 +93,9 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, maxSpeedKmh, 
         <RunSpeedChart points={points} average={averageSpeedKmh} initialInspect />
       </section>
       <div className="mt-auto grid gap-2 pt-6">
+        <p className="run-muted text-center text-xs">Saving requires an internet connection.</p>
         {error && <p role="alert" className="text-sm text-[#ff9470]">{error}</p>}
         <button type="submit" disabled={saving} className="run-primary min-h-[54px] font-semibold disabled:opacity-50">{saving ? "Saving…" : "Save run"}</button>
-        <button type="button" className="run-muted min-h-11 text-sm" disabled={saving} onClick={() => setConfirm("discard")}>Discard activity</button>
       </div>
     </form>
     {confirm && <div className="fixed inset-0 z-[1100] grid place-items-center bg-black/70 p-5">
@@ -105,6 +104,7 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, maxSpeedKmh, 
         <p className="run-muted my-3 text-sm">{confirm === "leave" ? "Keep the run as a local draft to save later." : "Discarding removes this local run and its notes."}</p>
         <div className="grid gap-2">
           {confirm === "leave" && <button type="button" className="run-primary min-h-11" onClick={onLeave}>Keep draft and leave</button>}
+          {confirm === "leave" && <button type="button" className="min-h-11 text-[#ff9470]" onClick={() => setConfirm("discard")}>Discard run</button>}
           {confirm === "discard" && <button type="button" className="run-secondary min-h-11" onClick={onDiscard}>Discard activity</button>}
           <button type="button" className="min-h-11" onClick={() => setConfirm(null)}>Cancel</button>
         </div>
