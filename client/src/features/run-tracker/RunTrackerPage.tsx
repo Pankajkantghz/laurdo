@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
-import { ArrowLeft, LocateFixed } from "lucide-react";
+import { ArrowLeft, LocateFixed, Layers } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { RunMap } from "./RunMap";
 import { RunStats } from "./RunStats";
 import { RunControls } from "./RunControls";
 import { useRunTracker } from "./useRunTracker";
 import { RunSavePage, clearRunDetailsDraft } from "./RunSavePage";
+import { RunSummaryPage } from "./RunSummaryPage";
+import { kilometreSplits } from "./gps-utils";
 import type { RunActivityDetails } from "./types";
 import "./run-theme.css";
 
@@ -33,6 +35,8 @@ export function RunTrackerPage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [reviewed, setReviewed] = useState(false);
+  const [offlineGrid, setOfflineGrid] = useState(false);
   const introShown = useRef(false);
   const [showIntro, setShowIntro] = useState(false);
   useEffect(() => {
@@ -71,24 +75,31 @@ export function RunTrackerPage() {
     }
     finally { setSaving(false); }
   };
-  if (state === "finished") return <RunSavePage points={run.points} elevationM={run.elevationM}
-    averageSpeedKmh={run.averageSpeedKmh} maxSpeedKmh={run.maxSpeedKmh} distanceKm={run.distanceKm} seconds={run.seconds}
-    draftKey={detailsKey} initialTitle={run.plan?.planTitle} saving={saving} error={saveError}
-    onSave={details => void save(details)} onLeave={returnToRuns}
+  if (state === "finished" && !reviewed) return <RunSummaryPage points={run.points}
+    distanceKm={run.distanceKm} seconds={run.seconds} elevationM={run.elevationM}
+    average={run.averageSpeedKmh} peak={run.maxSpeedKmh} splits={kilometreSplits(run.points)}
+    onContinue={() => setReviewed(true)} onLeave={returnToRuns}
     onDiscard={() => { clearRunDetailsDraft(detailsKey); run.clear(); returnToRuns(); }} />;
+  if (state === "finished") return <RunSavePage points={run.points}
+    draftKey={detailsKey} initialTitle={run.plan?.planTitle} saving={saving} error={saveError}
+    onSave={details => void save(details)} onBack={() => setReviewed(false)} />;
   return <section className="run-theme fixed inset-0 z-50 flex flex-col" aria-label="Live run tracker">
     <div className="relative isolate min-h-0 flex-1 overflow-hidden">
-      <RunMap points={run.points} position={run.position} focusKey={focusKey} />
+      <RunMap points={run.points} position={run.position} focusKey={focusKey} plain={offlineGrid} />
       <button onClick={leave} disabled={saving} className="run-map-control absolute top-[max(24px,env(safe-area-inset-top))] left-4 z-[1000]" aria-label="Back">
         <ArrowLeft size={17} />
       </button>
-      {state === "tracking" && <div className="pointer-events-none absolute top-[max(44px,env(safe-area-inset-top))] left-1/2 z-[1000] min-w-28 -translate-x-1/2 border border-[#929292] bg-[#131414] px-3 py-2 text-center">
-        <p className="run-muted text-[11px] uppercase">Speed km/h</p>
+      {state === "tracking" && <div className="pointer-events-none absolute top-[max(44px,env(safe-area-inset-top))] left-1/2 z-[1000] -translate-x-1/2 text-center text-white [text-shadow:0_1px_4px_#000,0_0_8px_#000]">
+        <p className="text-[11px] uppercase tracking-wider">Speed km/h</p>
         <p className="text-[44px] leading-tight font-bold tabular-nums">{run.speedKmh?.toFixed(1) ?? "—"}</p>
         {!run.position && <p className="run-muted text-xs">{status}</p>}
       </div>}
       <button onClick={() => setFocusKey(k => k + 1)} disabled={!run.position} aria-label="Recenter map" className="run-map-control absolute right-4 bottom-8 z-[1000]">
         <LocateFixed size={20} />
+      </button>
+      <button onClick={() => setOfflineGrid(value => !value)} aria-label={offlineGrid ? "Show street map" : "Show offline grid"} aria-pressed={offlineGrid}
+        className="run-map-control absolute right-4 bottom-24 z-[1000]">
+        <Layers size={19} />
       </button>
       {state === "ready" && <p className="absolute bottom-8 left-4 z-[900] max-w-[65%] bg-[#131414] p-2 text-xs">Keep this screen open. Locking your phone or switching apps pauses tracking.</p>}
     </div>
