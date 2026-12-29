@@ -192,7 +192,7 @@ export const ActivityFeed = ({
       "Logged with Laurdo",
     ].join("\n");
   const statList = (entry: TrainingEntry, centered = false) => (
-    <dl className={`grid grid-cols-3 items-start gap-3 ${centered ? "rounded-xl bg-soft/50 px-3 py-3 max-md:rounded-none max-md:bg-transparent max-md:p-0" : "my-5"}`}>
+    <dl className={`feed-metrics grid grid-cols-3 items-start gap-3 ${centered ? "rounded-xl bg-soft/50 px-3 py-3 max-md:rounded-none max-md:bg-transparent max-md:p-0" : "my-5"}`}>
       {metrics(entry).map((stat) => (
         <div key={stat.label} className={`min-w-0 ${centered ? "grid content-center justify-items-center gap-1.5 text-center max-md:justify-items-start max-md:gap-0.5 max-md:text-left" : "pl-3 first:pl-0"}`}>
           <dt className="text-[10px] text-muted">{t(stat.label as "Exercises" | "Sets" | "Duration" | "Distance" | "Average pace")}</dt>
@@ -207,7 +207,7 @@ export const ActivityFeed = ({
   return (
     <>
       <Card className={`w-full min-w-0 border-0 bg-transparent shadow-none ${state?.savedRun ? "max-md:order-first" : "max-md:order-6"}`}>
-        <div className="max-md:hidden"><HomeSectionHeader title={t("Recent activity")} onViewAll={onViewAll} /></div>
+        <div className="home-feed-heading"><HomeSectionHeader title={t("Recent activity")} onViewAll={onViewAll} /></div>
         <CardContent className="p-0 max-md:!p-0">
           <Feedback error={actionError} />
           {activities.length ? (
@@ -218,9 +218,9 @@ export const ActivityFeed = ({
               tabIndex={0}
             >
               {pagination.items.map((entry) => (
-                <article className="flex min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-line bg-surface p-4 md:p-5 max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-b max-md:border-t-0 max-md:bg-transparent max-md:px-1 max-md:py-5" key={`${entry.kind}-${entry.id}`}>
+                <article className="feed-entry flex min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-line bg-surface p-4 md:p-5 max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-b max-md:border-t-0 max-md:bg-transparent max-md:px-1 max-md:py-5" key={`${entry.kind}-${entry.id}`}>
                   <div className="mb-1 flex min-w-0 items-center gap-2.5">
-                    <span className="size-9 shrink-0"><Avatar id={user?.avatarId} /></span>
+                    <span className="feed-avatar size-9 shrink-0"><Avatar id={user?.avatarId} /></span>
                     <div className="min-w-0 flex-1">
                       <strong className="block text-xs font-medium">{user?.name ?? "Your activity"}</strong>
                       <time className="mt-1 block text-[10px] leading-normal text-muted" dateTime={entry.date}>{timeLabel(entry.date)}</time>
@@ -246,7 +246,7 @@ export const ActivityFeed = ({
                     <div><h3 className="mt-0.5 text-lg font-semibold leading-snug tracking-tight"><button className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss" type="button" onClick={() => setSelected(entry)}>{entry.title}</button></h3></div>
                   </div>
                   <div className={sport(entry) === "GYM" && Boolean(entry.exercises?.length) ? "max-md:hidden" : ""}>{statList(entry, true)}</div>
-                  {sport(entry) === "RUN" && entry.hasRoute && <div className="-mx-4 md:-mx-5 max-md:-mx-1"><FeedRunMap id={entry.id} /></div>}
+                  {sport(entry) === "RUN" && entry.hasRoute && <div className="feed-map"><FeedRunMap id={entry.id} /></div>}
                   {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && <FeedWorkoutExercises entry={entry} />}
                   {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && (
                     <details className="group/exercises min-w-0 max-md:hidden">
