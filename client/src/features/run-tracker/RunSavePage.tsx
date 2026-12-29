@@ -9,11 +9,11 @@ export function clearRunDetailsDraft(key: string) {
   try { localStorage.removeItem(key); } catch { /* Storage may be unavailable. */ }
 }
 
-export function RunSavePage({ points, elevationM, averageSpeedKmh, distanceKm, seconds, draftKey, initialTitle, saving, error, onSave, onBack, onDiscard }: {
-  points: RoutePoint[]; elevationM: number | null; averageSpeedKmh: number | null;
+export function RunSavePage({ points, elevationM, averageSpeedKmh, maxSpeedKmh, distanceKm, seconds, draftKey, initialTitle, saving, error, onSave, onLeave, onDiscard }: {
+  points: RoutePoint[]; elevationM: number | null; averageSpeedKmh: number | null; maxSpeedKmh: number | null;
   distanceKm: number; seconds: number; draftKey: string; initialTitle?: string;
   saving: boolean; error: string; onSave: (details: RunActivityDetails) => void;
-  onBack: () => void; onDiscard: () => void;
+  onLeave: () => void; onDiscard: () => void;
 }) {
   const [details, setDetails] = useState<RunActivityDetails>(() => {
     try {
@@ -25,7 +25,7 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, distanceKm, s
     } catch { /* Start with defaults when storage is unavailable. */ }
     return { title: initialTitle || "Run", description: "" };
   });
-  const [confirm, setConfirm] = useState(false);
+  const [confirm, setConfirm] = useState<"leave" | "discard" | null>(null);
   const [plain, setPlain] = useState(false);
   const altitudes = points.flatMap(p => p.altitude != null && Number.isFinite(p.altitude) ? [p.altitude] : []);
   const maxAltitude = altitudes.length ? altitudes.reduce((a, b) => Math.max(a, b)) : null;
@@ -42,8 +42,8 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, distanceKm, s
   return <section className="run-theme fixed inset-0 z-50 overflow-y-auto" aria-label="Save activity">
     <form onSubmit={submit} className="mx-auto flex min-h-full w-full max-w-[480px] flex-col px-5 pt-[max(24px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
       <header className="mb-3 flex items-center gap-3">
-        <button type="button" aria-label="Back to run summary" disabled={saving} onClick={onBack} className="run-map-control"><ArrowLeft size={18} /></button>
-        <h1 className="text-2xl font-normal">Save activity</h1>
+        <button type="button" aria-label="Leave save screen" disabled={saving} onClick={() => setConfirm("leave")} className="run-map-control"><ArrowLeft size={18} /></button>
+        <h1 className="text-2xl font-normal">Save run</h1>
       </header>
       <div className="grid gap-2">
         <label className="sr-only" htmlFor="run-title">Activity title</label>
@@ -53,7 +53,7 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, distanceKm, s
       </div>
       <div className="relative isolate mt-3 h-28 overflow-hidden border border-[#3c3c3c]">
         {points.length > 0 ? <RunMap points={points} position={null} history plain={plain} /> : <p className="run-muted grid h-full place-items-center text-sm">No GPS route available</p>}
-        {points.length > 0 && <button type="button" onClick={() => setPlain(v => !v)} className="run-secondary absolute right-2 bottom-2 z-[1000] min-h-9 bg-[#131414] px-2 text-xs" aria-label={plain ? "Show grid map" : "Show plain map"}>{plain ? "Grid map" : "Plain map"}</button>}
+        {points.length > 0 && <button type="button" onClick={() => setPlain(v => !v)} className="run-secondary absolute right-2 top-2 z-[1000] min-h-9 bg-[#131414] px-2 text-xs" aria-label={plain ? "Show street map" : "Show offline grid"}>{plain ? "Street map" : "Offline grid"}</button>}
       </div>
       <section className="run-rule mt-4 border-y py-3" aria-label="Run summary">
         <h2 className="text-base font-semibold">Run summary</h2>
@@ -64,7 +64,12 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, distanceKm, s
             [clockText(seconds), "Time"],
             [elevationM == null ? "—" : Math.round(elevationM) + " m", "Elevation gain"],
             [maxAltitude == null ? "—" : Math.round(maxAltitude) + " m", "Max elevation"],
+          ].map(([value, label]) => <div key={label}><p className="text-base font-semibold">{value}</p><p className="run-muted text-[10px] uppercase">{label}</p></div>)}
+        </div>
+        <div className="mt-3 grid grid-cols-2 text-center tabular-nums">
+          {[
             [averageSpeedKmh == null ? "—" : averageSpeedKmh.toFixed(1) + " km/h", "Avg speed"],
+            [maxSpeedKmh == null ? "—" : maxSpeedKmh.toFixed(1) + " km/h", "Max speed"],
           ].map(([value, label]) => <div key={label}><p className="text-base font-semibold">{value}</p><p className="run-muted text-[10px] uppercase">{label}</p></div>)}
         </div>
       </section>
@@ -90,17 +95,18 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, distanceKm, s
       </section>
       <div className="mt-auto grid gap-2 pt-6">
         {error && <p role="alert" className="text-sm text-[#ff9470]">{error}</p>}
-        <button type="submit" disabled={saving} className="run-primary min-h-[54px] font-semibold disabled:opacity-50">{saving ? "Saving…" : "Save activity"}</button>
-        <button type="button" className="run-muted min-h-11 text-sm" disabled={saving} onClick={() => setConfirm(true)}>Discard activity</button>
+        <button type="submit" disabled={saving} className="run-primary min-h-[54px] font-semibold disabled:opacity-50">{saving ? "Saving…" : "Save run"}</button>
+        <button type="button" className="run-muted min-h-11 text-sm" disabled={saving} onClick={() => setConfirm("discard")}>Discard activity</button>
       </div>
     </form>
     {confirm && <div className="fixed inset-0 z-[1100] grid place-items-center bg-black/70 p-5">
       <div role="dialog" aria-modal="true" aria-label="Leave activity" className="w-full max-w-sm border border-[#555] bg-[#131414] p-5">
-        <h2 className="text-lg font-semibold">Discard this activity?</h2>
-        <p className="run-muted my-3 text-sm">Discarding removes this local run and its notes.</p>
+        <h2 className="text-lg font-semibold">{confirm === "leave" ? "Leave save screen?" : "Discard this activity?"}</h2>
+        <p className="run-muted my-3 text-sm">{confirm === "leave" ? "Keep the run as a local draft to save later." : "Discarding removes this local run and its notes."}</p>
         <div className="grid gap-2">
-          <button type="button" className="run-secondary min-h-11" onClick={onDiscard}>Discard activity</button>
-          <button type="button" className="min-h-11" onClick={() => setConfirm(false)}>Cancel</button>
+          {confirm === "leave" && <button type="button" className="run-primary min-h-11" onClick={onLeave}>Keep draft and leave</button>}
+          {confirm === "discard" && <button type="button" className="run-secondary min-h-11" onClick={onDiscard}>Discard activity</button>}
+          <button type="button" className="min-h-11" onClick={() => setConfirm(null)}>Cancel</button>
         </div>
       </div>
     </div>}

@@ -14,7 +14,7 @@ export function RunSummaryPage({ points, average, peak, splits, onContinue, onLe
     <div className="min-h-0 flex-1 overflow-y-auto">
       <header className="relative h-[clamp(160px,31dvh,300px)] overflow-hidden bg-[#303030]">
         {points.length > 0 && <div className="absolute inset-0">
-          <RunMap points={points} position={null} history plain />
+          <RunMap points={points} position={null} history />
         </div>}
         <button type="button" onClick={() => setConfirm(true)} aria-label="Back" className="run-map-control absolute top-[max(14px,env(safe-area-inset-top))] left-4 z-[1000]"><ArrowLeft size={17} /></button>
         <h1 className="absolute inset-x-0 bottom-3 z-[900] bg-black/40 px-6 py-2 text-[30px] font-normal">Run complete</h1>

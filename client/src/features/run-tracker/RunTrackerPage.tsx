@@ -1,11 +1,9 @@
-import { useEffect, useState } from "react";
-import { kilometreSplits } from "./gps-utils";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { ArrowLeft, LocateFixed, Layers, SlidersHorizontal } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { RunMap } from "./RunMap";
 import { RunStats } from "./RunStats";
-import { RunSummaryPage } from "./RunSummaryPage";
 import { RunControls } from "./RunControls";
 import { useRunTracker } from "./useRunTracker";
 import { RunSavePage, clearRunDetailsDraft } from "./RunSavePage";
@@ -35,11 +33,22 @@ export function RunTrackerPage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [confirm, setConfirm] = useState(false);
-  const [showSaveForm, setShowSaveForm] = useState(false);
   const [settings, setSettings] = useState(false);
   const [plain, setPlain] = useState(false);
   const [tilted, setTilted] = useState(false);
-  const splits = run.state === "finished" ? kilometreSplits(run.points) : [];
+  const introShown = useRef(false);
+  const [showIntro, setShowIntro] = useState(false);
+  useEffect(() => {
+    if (state === "tracking" && !introShown.current) {
+      introShown.current = true;
+      setShowIntro(true);
+    }
+  }, [state]);
+  useEffect(() => {
+    if (!showIntro) return;
+    const timer = window.setTimeout(() => setShowIntro(false), 650);
+    return () => window.clearTimeout(timer);
+  }, [showIntro]);
   const leave = () => {
     if (run.state === "ready") { returnToRuns(); return; }
     if (run.state === "tracking") run.pause();
@@ -65,14 +74,10 @@ export function RunTrackerPage() {
     }
     finally { setSaving(false); }
   };
-  if (state === "finished" && !showSaveForm) return <RunSummaryPage points={run.points}
-    average={run.averageSpeedKmh} peak={run.maxSpeedKmh} splits={splits}
-    onContinue={() => setShowSaveForm(true)} onLeave={returnToRuns}
-    onDiscard={() => { clearRunDetailsDraft(detailsKey); run.clear(); returnToRuns(); }} />;
   if (state === "finished") return <RunSavePage points={run.points} elevationM={run.elevationM}
-    averageSpeedKmh={run.averageSpeedKmh} distanceKm={run.distanceKm} seconds={run.seconds}
+    averageSpeedKmh={run.averageSpeedKmh} maxSpeedKmh={run.maxSpeedKmh} distanceKm={run.distanceKm} seconds={run.seconds}
     draftKey={detailsKey} initialTitle={run.plan?.planTitle} saving={saving} error={saveError}
-    onSave={details => void save(details)} onBack={() => setShowSaveForm(false)}
+    onSave={details => void save(details)} onLeave={returnToRuns}
     onDiscard={() => { clearRunDetailsDraft(detailsKey); run.clear(); returnToRuns(); }} />;
   return <section className="run-theme fixed inset-0 z-50 flex flex-col" aria-label="Live run tracker">
     <div className="relative isolate min-h-0 flex-1 overflow-hidden">
@@ -87,7 +92,7 @@ export function RunTrackerPage() {
         </div>
       </div>
       <div className="absolute right-4 bottom-8 z-[1000] grid gap-3">
-        <button onClick={() => setPlain(v => !v)} aria-label="Toggle map grid" aria-pressed={plain} className="run-map-control"><Layers size={19} /></button>
+        <button onClick={() => setPlain(v => !v)} aria-label={plain ? "Show street map" : "Show offline grid"} title={plain ? "Street map" : "Offline grid"} aria-pressed={plain} className="run-map-control"><Layers size={19} /></button>
         <button onClick={() => setTilted(v => !v)} aria-label="Toggle perspective view" aria-pressed={tilted} className="run-map-control">{tilted ? "2D" : "3D"}</button>
         <button onClick={() => setFocusKey(k => k + 1)} disabled={!run.position} aria-label="Recenter map" className="run-map-control"><LocateFixed size={20} /></button>
       </div>
@@ -95,7 +100,7 @@ export function RunTrackerPage() {
         <h2 className="font-semibold">Run details</h2>
         <p className="mt-2">Current speed · {run.speedKmh == null ? "—" : run.speedKmh.toFixed(1)} km/h</p>
         <p className="run-muted mt-1">{status}</p>
-        <p className="run-muted mt-3 text-xs">Keep this page open for offline GPS. Screen lock or switching apps pauses web tracking. Saving needs a connection. The grid is an offline visual guide.</p>
+        <p className="run-muted mt-3 text-xs">Street maps need internet. GPS can record offline using the grid. Keep this page open because screen lock or switching apps may pause web tracking.</p>
       </aside>}
     </div>
     <div className="relative z-10 max-h-[65dvh] w-full overflow-y-auto border-t border-[#3c3c3c] bg-[#131414]">
@@ -110,6 +115,9 @@ export function RunTrackerPage() {
       <div className="mt-6"><RunControls state={state} onStart={start} onPause={run.pause} onFinish={run.finish} onSave={() => {}} saving={saving} /></div>
       </div>
     </div>
+    {showIntro && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1200] grid place-items-center bg-black">
+      <span className="text-center text-3xl leading-none font-semibold tracking-widest">RUN<br />/ON</span>
+    </div>}
     {confirm && <div className="absolute inset-0 z-[700] grid place-items-center bg-black/65 p-5">
       <div role="dialog" aria-modal="true" aria-label="Discard run" className="w-full max-w-sm bg-[#101010] p-5">
         <h2 className="text-lg font-bold">Leave this run?</h2>

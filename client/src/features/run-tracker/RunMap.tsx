@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
-import { MapContainer, Circle, Polyline, Marker, useMap } from "react-leaflet";
+import { MapContainer, Circle, Polyline, Marker, TileLayer, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { RoutePoint } from "./types";
 
@@ -28,6 +28,13 @@ function MapFocus({ position, focusKey, fit }: { position: Position | null; focu
   return null;
 }
 export function RunMap({ points, position, focusKey = 0, history = false, plain = false }: { points: RoutePoint[]; position: Position | null; focusKey?: number; history?: boolean; plain?: boolean }) {
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => { window.removeEventListener("online", update); window.removeEventListener("offline", update); };
+  }, []);
   const segments: [number, number][][] = [];
   let lastSegment: number | undefined;
   for (const point of points) {
@@ -35,13 +42,20 @@ export function RunMap({ points, position, focusKey = 0, history = false, plain 
     segments[segments.length - 1].push([point.latitude, point.longitude]);
   }
   const center: [number, number] = position ? [position.latitude, position.longitude] : [20, 0];
-  return <MapContainer center={center} zoom={position ? 16 : 2} className={"run-map-surface h-full w-full " + (plain ? "run-map-plain" : "")} zoomControl={false} attributionControl={false}>
+  return <MapContainer center={center} zoom={position ? 16 : 2} className="run-map-surface h-full w-full" zoomControl={false} attributionControl>
+    {!plain && online && <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />}
+    <MapAttribution />
     {position && <Circle center={center} radius={position.accuracy} pathOptions={{ color: "#ffffff", weight: 1, fillOpacity: 0.08 }} />}
     <MapFocus position={position} focusKey={focusKey} fit={history} />
     {history && <FitRoute points={points} />}
-    {segments.map((segment, index) => <Polyline key={index} positions={segment} pathOptions={{ color: "#ffffff", weight: 5, opacity: 1 }} />)}
+    {segments.map((segment, index) => <Polyline key={index} positions={segment} pathOptions={{ color: "#ff694f", weight: 5, opacity: 1 }} />)}
     {position && <Marker position={center} icon={locationIcon} />}
   </MapContainer>;
+}
+function MapAttribution() {
+  const map = useMap();
+  useEffect(() => { map.attributionControl.setPrefix(false); }, [map]);
+  return null;
 }
 function FitRoute({ points }: { points: RoutePoint[] }) {
   const map = useMap();
