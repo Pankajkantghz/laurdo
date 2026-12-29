@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import { MapContainer, Circle, Polyline, Marker, TileLayer, Pane, Rectangle, useMap } from "react-leaflet";
+import { MapContainer, Circle, CircleMarker, Polyline, Marker, TileLayer, Pane, Rectangle, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { RoutePoint } from "./types";
 import { offlineMapAttribution, readOfflineMap, type OfflineMap } from "./offline-map";
@@ -28,8 +28,9 @@ function MapFocus({ position, focusKey, fit }: { position: Position | null; focu
   useEffect(() => { const observer = new ResizeObserver(() => map.invalidateSize()); observer.observe(map.getContainer()); return () => observer.disconnect(); }, [map]);
   return null;
 }
-export function RunMap({ points, position, focusKey = 0, history = false, plain = false, downloadedMap }: {
+export function RunMap({ points, position, focusKey = 0, history = false, preview = false, plain = false, downloadedMap }: {
   points: RoutePoint[]; position: Position | null; focusKey?: number; history?: boolean; plain?: boolean;
+  preview?: boolean;
   downloadedMap?: OfflineMap | null;
 }) {
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -52,24 +53,37 @@ export function RunMap({ points, position, focusKey = 0, history = false, plain 
     if (point.segment !== lastSegment) { segments.push([]); lastSegment = point.segment; }
     segments[segments.length - 1].push([point.latitude, point.longitude]);
   }
-  const center: [number, number] = position ? [position.latitude, position.longitude] : [20, 0];
+  const start = points[0];
+  const finish = points.at(-1);
+  const center: [number, number] = position ? [position.latitude, position.longitude]
+    : preview && finish ? [finish.latitude, finish.longitude] : [20, 0];
   const offlineMap = !online && !plain ? (downloadedMap === undefined ? savedMap : downloadedMap) : null;
-  return <MapContainer center={center} zoom={position ? 16 : 2} className="run-map-surface h-full w-full" zoomControl={false} attributionControl preferCanvas>
+  return <MapContainer center={center} zoom={position || preview ? 16 : 2} className="run-map-surface h-full w-full"
+    zoomControl={false} attributionControl preferCanvas zoomSnap={preview ? 0 : 1}
+    dragging={!preview} scrollWheelZoom={!preview} doubleClickZoom={!preview}
+    touchZoom={!preview} boxZoom={!preview} keyboard={!preview}>
     {!plain && online && <TileLayer
-      className="run-street-tiles"
-      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      className={preview ? undefined : "run-street-tiles"}
+      maxNativeZoom={19}
+      maxZoom={preview ? 23 : 19}
+      url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     />}
-    {offlineMap && <OfflineStreetLayer area={offlineMap} centerOnArea={!position && !history} />}
+    {offlineMap && <OfflineStreetLayer area={offlineMap} centerOnArea={!position && !history && !preview} light={preview} />}
     <MapAttribution />
     {position && <Circle center={center} radius={position.accuracy} pathOptions={{ color: "#ffffff", weight: 1, fillOpacity: 0.08 }} />}
-    <MapFocus position={position} focusKey={focusKey} fit={history} />
-    {history && <FitRoute points={points} />}
-    {segments.map((segment, index) => <Polyline key={index} positions={segment} pathOptions={{ color: history ? "#ff694f" : "#ffffff", weight: 5, opacity: 1 }} />)}
+    {!preview && <MapFocus position={position} focusKey={focusKey} fit={history} />}
+    {(history || preview) && <FitRoute points={points} preview={preview} />}
+    {preview && <Polyline positions={segments} pathOptions={{ color: "#202121", weight: 8, opacity: 0.85, interactive: false }} />}
+    <Polyline positions={segments} pathOptions={{ color: history && !preview ? "#ff694f" : "#ffffff", weight: 5, opacity: 1, interactive: false }} />
     {position && <Marker position={center} icon={locationIcon} />}
+    {preview && start && <CircleMarker center={[start.latitude, start.longitude]} radius={4}
+      pathOptions={{ color: "#202121", weight: 2, fillColor: "#fff", fillOpacity: 1, interactive: false }} />}
+    {preview && finish && <CircleMarker center={[finish.latitude, finish.longitude]} radius={5}
+      pathOptions={{ color: "#fff", weight: 2, fillColor: "#ff694f", fillOpacity: 1, interactive: false }} />}
   </MapContainer>;
 }
-function OfflineStreetLayer({ area, centerOnArea }: { area: OfflineMap; centerOnArea: boolean }) {
+function OfflineStreetLayer({ area, centerOnArea, light }: { area: OfflineMap; centerOnArea: boolean; light: boolean }) {
   const map = useMap();
   const linesByKind = useMemo(() => {
     const lines = { water: [], road: [], path: [] } as Record<OfflineMap["streets"][number]["kind"], [number, number][][]>;
@@ -89,10 +103,10 @@ function OfflineStreetLayer({ area, centerOnArea }: { area: OfflineMap; centerOn
   const [south, west, north, east] = area.bounds;
   return <Pane name="downloaded-streets" style={{ zIndex: 250 }}>
     <Rectangle bounds={[[south, west], [north, east]]}
-      pathOptions={{ color: "#202121", stroke: false, fillOpacity: 1, interactive: false }} />
-    <Polyline positions={linesByKind.water} pathOptions={{ color: "#40525a", weight: 1.5, interactive: false }} />
-    <Polyline positions={linesByKind.road} pathOptions={{ color: "#565656", weight: 2.5, interactive: false }} />
-    <Polyline positions={linesByKind.path} pathOptions={{ color: "#626260", weight: 1.5, dashArray: "3 4", interactive: false }} />
+      pathOptions={{ color: light ? "#efede5" : "#202121", stroke: false, fillOpacity: 1, interactive: false }} />
+    <Polyline positions={linesByKind.water} pathOptions={{ color: light ? "#76b5d0" : "#40525a", weight: 1.5, interactive: false }} />
+    <Polyline positions={linesByKind.road} pathOptions={{ color: light ? "#aaa69d" : "#565656", weight: 2.5, interactive: false }} />
+    <Polyline positions={linesByKind.path} pathOptions={{ color: light ? "#8b877b" : "#626260", weight: 1.5, dashArray: "3 4", interactive: false }} />
   </Pane>;
 }
 function MapAttribution() {
@@ -100,10 +114,20 @@ function MapAttribution() {
   useEffect(() => { map.attributionControl.setPrefix(false); }, [map]);
   return null;
 }
-function FitRoute({ points }: { points: RoutePoint[] }) {
+function FitRoute({ points, preview }: { points: RoutePoint[]; preview: boolean }) {
   const map = useMap();
   useEffect(() => {
-    if (points.length) map.fitBounds(L.latLngBounds(points.map(p => [p.latitude, p.longitude] as [number, number])), { padding: [24, 24], maxZoom: 17 });
-  }, [map, points]);
+    if (!points.length) return;
+    const bounds = L.latLngBounds(points.map(p => [p.latitude, p.longitude] as [number, number]));
+    const fit = () => map.fitBounds(bounds, { padding: [24, 24], maxZoom: preview ? 23 : 17, animate: false });
+    fit();
+    if (!preview) return;
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize({ pan: false });
+      fit();
+    });
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map, points, preview]);
   return null;
 }
