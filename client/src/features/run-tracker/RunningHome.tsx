@@ -30,7 +30,7 @@ export default function RunningHome() {
 
   const start = (goalKm?: number, plannedWorkoutId?: string, planTitle?: string) => setPendingRun({ goalKm, plannedWorkoutId, planTitle });
   const playButton = (label: string, action: () => void) =>
-    <button type="button" aria-label={label} onClick={action} className="grid size-11 shrink-0 place-items-center bg-white text-black hover:bg-[#dedede]"><Play size={17} fill="currentColor" /></button>;
+    <button type="button" aria-label={label} onClick={action} className="run-brand-button grid size-11 shrink-0 place-items-center text-black"><Play size={17} fill="currentColor" /></button>;
 
   return <div className="run-theme fixed inset-0 z-40 overflow-y-auto">
     <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
@@ -40,7 +40,7 @@ export default function RunningHome() {
       </header>
       <section aria-labelledby="quick-run-heading">
         <h2 id="quick-run-heading" className="sr-only">Quick run</h2>
-        <button type="button" onClick={() => start()} className="mb-5 flex min-h-[94px] w-full items-center justify-between bg-[#fafafa] px-5 text-left text-[#131414]">
+        <button type="button" onClick={() => start()} className="run-brand-button mb-5 flex min-h-[94px] w-full items-center justify-between px-5 text-left text-[#131414]">
           <span><strong className="block text-[25px] leading-tight">Free run</strong><small className="text-sm text-[#555]">No distance goal</small></span>
           <Play size={25} fill="currentColor" />
         </button>
