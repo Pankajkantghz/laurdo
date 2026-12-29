@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
-import { ArrowLeft, LocateFixed, Layers } from "lucide-react";
+import { ArrowLeft, Download, LocateFixed, Layers } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { RunMap } from "./RunMap";
 import { RunStats } from "./RunStats";
@@ -10,6 +10,7 @@ import { RunSavePage, clearRunDetailsDraft } from "./RunSavePage";
 import { RunSummaryPage } from "./RunSummaryPage";
 import { kilometreSplits } from "./gps-utils";
 import type { RunActivityDetails } from "./types";
+import { downloadOfflineMap, locateMapCenter, readOfflineMap, type OfflineMap } from "./offline-map";
 import "./run-theme.css";
 
 export function RunTrackerPage() {
@@ -37,6 +38,48 @@ export function RunTrackerPage() {
   const [confirm, setConfirm] = useState(false);
   const [reviewed, setReviewed] = useState(false);
   const [offlineGrid, setOfflineGrid] = useState(false);
+  const [downloadedMap, setDownloadedMap] = useState<OfflineMap | null>(null);
+  const [mapDownloading, setMapDownloading] = useState(false);
+  const [mapDownloadMessage, setMapDownloadMessage] = useState("");
+  const mapDownload = useRef<AbortController | null>(null);
+  useEffect(() => {
+    let active = true;
+    void readOfflineMap().then(area => {
+      if (active && !mapDownload.current) setDownloadedMap(area);
+    });
+    return () => {
+      active = false;
+      mapDownload.current?.abort();
+    };
+  }, []);
+  const downloadMap = async () => {
+    if (mapDownload.current) return;
+    if (!navigator.onLine) {
+      setMapDownloadMessage("Connect to the internet to download a map.");
+      return;
+    }
+    const controller = new AbortController();
+    mapDownload.current = controller;
+    setMapDownloading(true);
+    setMapDownloadMessage("Finding your location…");
+    const timeout = window.setTimeout(() => controller.abort(), 55_000);
+    try {
+      const center = await locateMapCenter();
+      controller.signal.throwIfAborted();
+      setMapDownloadMessage("Downloading streets and paths…");
+      const area = await downloadOfflineMap(center, controller.signal);
+      setDownloadedMap(area);
+      setOfflineGrid(false);
+      setMapDownloadMessage("Map saved for offline use.");
+    } catch (error) {
+      setMapDownloadMessage(controller.signal.aborted ? "Map download timed out. Try again."
+        : error instanceof Error ? error.message : "Couldn’t download the map. Try again.");
+    } finally {
+      window.clearTimeout(timeout);
+      mapDownload.current = null;
+      setMapDownloading(false);
+    }
+  };
   const introShown = useRef(false);
   const [showIntro, setShowIntro] = useState(false);
   useEffect(() => {
@@ -85,7 +128,7 @@ export function RunTrackerPage() {
     onSave={details => void save(details)} onBack={() => setReviewed(false)} />;
   return <section className="run-theme fixed inset-0 z-50 flex flex-col" aria-label="Live run tracker">
     <div className="relative isolate min-h-0 flex-1 overflow-hidden">
-      <RunMap points={run.points} position={run.position} focusKey={focusKey} plain={offlineGrid} />
+      <RunMap points={run.points} position={run.position} focusKey={focusKey} plain={offlineGrid} downloadedMap={downloadedMap} />
       <button onClick={leave} disabled={saving} className="run-map-control absolute top-[max(24px,env(safe-area-inset-top))] left-4 z-[1000]" aria-label="Back">
         <ArrowLeft size={17} />
       </button>
@@ -113,6 +156,16 @@ export function RunTrackerPage() {
       </div> : null}
       {(run.error || run.storageError || saveError) && <p role="alert" className="mt-3 text-sm text-[#ff9470]">{run.error || (run.storageError ? "Local draft storage is unavailable. Keep this page open." : saveError)}</p>}
       <div className="mt-4"><RunControls state={state} onStart={start} onPause={run.pause} onFinish={run.finish} onSave={() => {}} saving={saving} /></div>
+      <div className="mt-2 text-center">
+        <button type="button" disabled={mapDownloading} onClick={() => void downloadMap()}
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold disabled:opacity-60">
+          <Download size={16} aria-hidden="true" />
+          {mapDownloading ? "Downloading map…" : downloadedMap ? "Replace offline map" : "Download map"}
+        </button>
+        <p role="status" className="run-muted text-xs">
+          {mapDownloadMessage || (downloadedMap ? "Offline map saved on this device." : "Save streets and paths within about 2 km of you.")}
+        </p>
+      </div>
       </div>
     </div>
     {showIntro && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1200] grid place-items-center bg-black">
