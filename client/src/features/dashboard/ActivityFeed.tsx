@@ -21,6 +21,8 @@ import { Button } from "../../components/ui/button";
 import { prettyDate } from "../../lib/api";
 import type { TrainingEntry } from "./TrainingTracker";
 import { HomeSectionHeader } from "./HomeSectionHeader";
+import { FeedRunMap } from "./FeedRunMap";
+import { useLocation } from "react-router-dom";
 
 const sport = (entry: TrainingEntry) =>
   entry.activityType ?? (entry.kind === "run" ? "RUN" : "GYM");
@@ -139,6 +141,7 @@ export const ActivityFeed = ({
   reload: () => Promise<void>;
 }) => {
   const { api, user } = useApi();
+  const { state } = useLocation();
   const { t } = useLanguage();
   const [editing, setEditing] = useState<TrainingEntry | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
@@ -202,7 +205,7 @@ export const ActivityFeed = ({
   );
   return (
     <>
-      <Card className="w-full min-w-0 border-0 bg-transparent shadow-none max-md:order-6">
+      <Card className={`w-full min-w-0 border-0 bg-transparent shadow-none ${state?.savedRun ? "max-md:order-first" : "max-md:order-6"}`}>
         <HomeSectionHeader title={t("Recent activity")} onViewAll={onViewAll} />
         <CardContent className="p-0 max-md:!p-0">
           <Feedback error={actionError} />
@@ -214,7 +217,7 @@ export const ActivityFeed = ({
               tabIndex={0}
             >
               {pagination.items.map((entry) => (
-                <article className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4 md:p-5" key={`${entry.kind}-${entry.id}`}>
+                <article className="flex min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-line bg-surface p-4 md:p-5" key={`${entry.kind}-${entry.id}`}>
                   <div className="mb-1 flex min-w-0 items-center gap-2.5">
                     <span className="size-9 shrink-0"><Avatar id={user?.avatarId} /></span>
                     <div className="min-w-0 flex-1">
@@ -242,6 +245,7 @@ export const ActivityFeed = ({
                     <div><h3 className="mt-0.5 text-lg font-semibold leading-snug tracking-tight"><button className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss" type="button" onClick={() => setSelected(entry)}>{entry.title}</button></h3></div>
                   </div>
                   {statList(entry, true)}
+                  {entry.recordKind === "run" && entry.hasRoute && <div className="-mx-4 md:-mx-5"><FeedRunMap id={entry.id} /></div>}
                   {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && (
                     <details className="group/exercises min-w-0">
                       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">{t("Exercise details")}<ChevronDown size={15} className="transition-transform group-open/exercises:rotate-180" aria-hidden="true" /></summary>

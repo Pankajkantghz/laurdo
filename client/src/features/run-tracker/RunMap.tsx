@@ -119,7 +119,7 @@ function FitRoute({ points, preview }: { points: RoutePoint[]; preview: boolean 
   useEffect(() => {
     if (!points.length) return;
     const bounds = L.latLngBounds(points.map(p => [p.latitude, p.longitude] as [number, number]));
-    const fit = () => map.fitBounds(bounds, { padding: [24, 24], maxZoom: preview ? 23 : 17, animate: false });
+    const fit = () => map.fitBounds(bounds, { padding: [24, 24], maxZoom: preview ? 23 : 20, animate: false });
     fit();
     if (!preview) return;
     const observer = new ResizeObserver(() => {

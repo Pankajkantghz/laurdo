@@ -129,7 +129,7 @@ export function RunTrackerPage({ ownerId }: { ownerId: string }) {
         elapsedSeconds: run.elapsedSeconds, elevationM: run.elevationM, routePoints: run.points,
         ranAt: new Date(run.startedAt).toISOString(),
       }) }, false);
-      clearRunDetailsDraft(detailsKey); run.clear(); returnToRuns();
+      clearRunDetailsDraft(detailsKey); run.clear(); navigate("/", { replace: true, state: { savedRun: true } });
     } catch (e) {
       setSaveError(!navigator.onLine ? "Run kept on this device. Reconnect and tap Save run again." :
         e instanceof Error ? e.message : "Could not save run. Your draft is still available.");
