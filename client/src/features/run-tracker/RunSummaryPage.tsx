@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { RunSpeedChart } from "./RunSpeedChart";
 import { RunRoutePreview } from "./RunRoutePreview";
-import { clockText, paceText } from "./gps-utils";
+import { clockText, paceText, runDistanceText } from "./gps-utils";
 import type { RoutePoint } from "./types";
 
 export function RunSummaryPage({ points, average, peak, splits, distanceKm, seconds, elevationM, onContinue, onLeave, onDiscard }: {
@@ -31,8 +31,8 @@ export function RunSummaryPage({ points, average, peak, splits, distanceKm, seco
           <h2 className="mb-3 text-base font-semibold">Run summary</h2>
           <div className="grid grid-cols-3 gap-y-3 text-center">
             {[
-              [distanceKm.toFixed(2) + " km", "Distance"],
-              [paceText(seconds, distanceKm), "Pace /km"],
+              [runDistanceText(distanceKm) + " km", "Distance"],
+              [paceText(seconds, distanceKm), "Avg pace (/km)"],
               [clockText(seconds), "Time"],
               [elevationM == null ? "—" : Math.round(elevationM) + " m", "Elevation gain"],
             ].map(([value, label]) => <div key={label}>

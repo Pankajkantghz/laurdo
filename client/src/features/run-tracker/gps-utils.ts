@@ -76,7 +76,13 @@ export function clockText(seconds: number) {
   return (hours ? String(hours) + ":" : "") + String(Math.floor(s / 60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
 }
 export function paceText(seconds: number, km: number) {
-  return km >= 0.01 ? clockText(Math.round(seconds / km)) : "—";
+  if (seconds <= 0 || km <= 0) return "—";
+  const pace = seconds / km;
+  return Number.isFinite(pace) ? clockText(Math.round(pace)) : "—";
+}
+
+export function runDistanceText(km: number) {
+  return km.toFixed(km > 0 && km < 0.01 ? 3 : 2);
 }
 
 export function kilometreSplits(points: RoutePoint[]) {
