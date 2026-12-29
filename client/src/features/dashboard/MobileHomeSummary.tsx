@@ -3,7 +3,7 @@ import { localDateKey } from "../../lib/dates";
 import { Check, Flame } from "lucide-react";
 import type { TrainingEntry } from "./TrainingTracker";
 
-export const MobileHomeSummary = ({ entries, onView }: { entries: TrainingEntry[]; onView: () => void }) => {
+export const MobileHomeSummary = ({ entries }: { entries: TrainingEntry[] }) => {
   const { t, locale } = useLanguage();
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const monday = new Date(today); monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
@@ -24,13 +24,12 @@ export const MobileHomeSummary = ({ entries, onView }: { entries: TrainingEntry[
     const key = localDateKey(date);
     return { key, day: date.getDate(), active: weekly.some((entry) => localDateKey(entry.date) === key), today: key === localDateKey(today) };
   });
-  return <section className="hidden w-full border-b border-line bg-transparent pb-5 max-md:order-first max-md:block">
+  return <section className="home-streak hidden w-full border-b border-line bg-transparent pb-5 max-md:order-first max-md:block">
     <header className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-2"><Flame className="text-moss" size={18} aria-hidden="true" /><h2 className="text-sm font-semibold">{t("Weekly streak")}</h2></div>
-      <button type="button" onClick={onView} className="min-h-10 px-2 text-xs font-medium text-moss">{t("View log")}</button>
+      <span className="text-xs font-medium text-muted">{streak} {t(streak === 1 ? "week" : "weeks")}</span>
     </header>
     <div className="mt-3 flex items-end gap-3">
-      <div className="w-11 shrink-0"><strong className="block text-2xl leading-none tabular-nums">{streak}</strong><span className="text-[10px] text-muted">{t(streak === 1 ? "week" : "weeks")}</span></div>
       <div className="grid min-w-0 flex-1 grid-cols-7 gap-1.5">{days.map(day => <div className="flex min-w-0 flex-col items-center gap-1.5" key={day.key}>
         <span className="text-[10px] text-muted">{new Intl.DateTimeFormat(locale, { weekday: "narrow" }).format(new Date(`${day.key}T12:00:00`))}</span>
         <span className={`grid aspect-square w-full max-w-9 place-items-center rounded-md border text-xs tabular-nums ${day.active ? "border-moss bg-action text-on-bright" : day.today ? "border-moss text-ink" : "border-line text-muted"}`}
