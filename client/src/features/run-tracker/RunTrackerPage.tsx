@@ -11,16 +11,17 @@ import { RunSummaryPage } from "./RunSummaryPage";
 import { kilometreSplits } from "./gps-utils";
 import type { RunActivityDetails } from "./types";
 import { downloadOfflineMap, locateMapCenter, readOfflineMap, type OfflineMap } from "./offline-map";
+import { enableOfflineTracker, readOfflineTrackerOwner } from "../../lib/offline-tracker";
 import "./run-theme.css";
 
-export function RunTrackerPage() {
+export function RunTrackerPage({ ownerId }: { ownerId: string }) {
   const { api, user } = useApi();
   const navigate = useNavigate();
   const location = useLocation();
   const fromHome = location.state?.fromRunningHome === true;
   const autoStart = useNavigationType() === "PUSH" && (fromHome || location.state?.startRun === true);
   const returnToRuns = () => fromHome ? navigate(-1) : navigate("/insights/runs", { replace: true });
-  const run = useRunTracker(user?.id ?? "anonymous", {
+  const run = useRunTracker(ownerId, {
     plannedWorkoutId: location.state?.plannedWorkoutId, goalKm: location.state?.goalKm, planTitle: location.state?.planTitle,
   });
   const { state, start } = run;
@@ -41,6 +42,7 @@ export function RunTrackerPage() {
   const [downloadedMap, setDownloadedMap] = useState<OfflineMap | null>(null);
   const [mapDownloading, setMapDownloading] = useState(false);
   const [mapDownloadMessage, setMapDownloadMessage] = useState("");
+  const [offlineReopenEnabled, setOfflineReopenEnabled] = useState(() => readOfflineTrackerOwner() === ownerId);
   const mapDownload = useRef<AbortController | null>(null);
   useEffect(() => {
     let active = true;
@@ -52,27 +54,39 @@ export function RunTrackerPage() {
       mapDownload.current?.abort();
     };
   }, []);
-  const downloadMap = async () => {
+  const downloadMap = async (prepareOnly = false) => {
     if (mapDownload.current) return;
     if (!navigator.onLine) {
       setMapDownloadMessage("Connect to the internet to download a map.");
       return;
     }
+    if (user?.id !== ownerId) {
+      setMapDownloadMessage("Sign in while connected to prepare the tracker for offline use.");
+      return;
+    }
     const controller = new AbortController();
     mapDownload.current = controller;
     setMapDownloading(true);
-    setMapDownloadMessage("Finding your location…");
+    let mapSaved = prepareOnly;
     const timeout = window.setTimeout(() => controller.abort(), 55_000);
     try {
-      const center = await locateMapCenter();
-      controller.signal.throwIfAborted();
-      setMapDownloadMessage("Downloading streets and paths…");
-      const area = await downloadOfflineMap(center, controller.signal);
-      setDownloadedMap(area);
-      setOfflineGrid(false);
-      setMapDownloadMessage("Map saved for offline use.");
+      if (!prepareOnly) {
+        setMapDownloadMessage("Finding your location…");
+        const center = await locateMapCenter();
+        controller.signal.throwIfAborted();
+        setMapDownloadMessage("Downloading streets and paths…");
+        const area = await downloadOfflineMap(center, controller.signal);
+        mapSaved = true;
+        setDownloadedMap(area);
+        setOfflineGrid(false);
+      }
+      setMapDownloadMessage("Preparing the tracker to reopen offline…");
+      await enableOfflineTracker(ownerId);
+      setOfflineReopenEnabled(true);
+      setMapDownloadMessage("Offline map ready. You can close and reopen this tracker offline.");
     } catch (error) {
-      setMapDownloadMessage(controller.signal.aborted ? "Map download timed out. Try again."
+      setMapDownloadMessage(mapSaved ? "Map saved. Couldn’t prepare offline reopening. Try Enable offline reopening while connected."
+        : controller.signal.aborted ? "Map download timed out. Try again."
         : error instanceof Error ? error.message : "Couldn’t download the map. Try again.");
     } finally {
       window.clearTimeout(timeout);
@@ -98,9 +112,13 @@ export function RunTrackerPage() {
     if (run.state === "tracking") run.pause();
     setConfirm(true);
   };
-  const detailsKey = `laurdo.run-details.${user?.id ?? "anonymous"}.${run.trackingId}`;
+  const detailsKey = `laurdo.run-details.${ownerId}.${run.trackingId}`;
   const save = async (activityDetails: RunActivityDetails) => {
     if (saving) return;
+    if (user?.id !== ownerId) {
+      setSaveError("Run kept on this device. Reconnect or sign in to save it to your account.");
+      return;
+    }
     if (run.distanceKm < 0.01 || run.seconds < 1) { setSaveError("At least 10 m of valid GPS distance and 1 second are needed to save."); return; }
     setSaving(true); setSaveError("");
     try {
@@ -162,6 +180,10 @@ export function RunTrackerPage() {
           <Download size={16} aria-hidden="true" />
           {mapDownloading ? "Downloading map…" : downloadedMap ? "Replace offline map" : "Download map"}
         </button>
+        {downloadedMap && !offlineReopenEnabled && !mapDownloading && <button type="button"
+          className="mx-auto block min-h-11 text-sm underline" onClick={() => void downloadMap(true)}>
+          Enable offline reopening
+        </button>}
         <p role="status" className="run-muted text-xs">
           {mapDownloadMessage || (downloadedMap ? "Offline map saved on this device." : "Save streets and paths within about 2 km of you.")}
         </p>

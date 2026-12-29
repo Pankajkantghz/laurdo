@@ -4,9 +4,10 @@ import { notify } from "./notifications";
 import { useDataRevision } from "./data-sync";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ApiClient, type ApiError } from "./api";
+import { clearOfflineTrackerOwner, readOfflineTrackerOwner } from "./offline-tracker";
 
 export type User = { preferredLanguage?: string | null; trainingPreferences?: TrainingPreferences | null; id: string; email: string; name: string; avatarId?: string; heightCm?: number | null; weightKg?: number | null; targetWeightKg?: number | null; goalStartWeightKg?: number | null; weightGoalDate?: string | null; goalDurationDays?: number; goalStartedAt?: string | null; age?: number | null; nutritionGoal?: string | null; nutritionSex?: string | null; activityLevel?: string | null };
-type ApiContextValue = { api: ApiClient; user: User | null; sessionLoading: boolean; baseUrl: string; setBaseUrl: (url: string) => void; setSession: (user: User) => void; logout: () => Promise<void>; saveLanguage: (locale: Locale) => void };
+type ApiContextValue = { api: ApiClient; user: User | null; offlineRunOwner: string | null; sessionLoading: boolean; baseUrl: string; setBaseUrl: (url: string) => void; setSession: (user: User) => void; logout: () => Promise<void>; saveLanguage: (locale: Locale) => void };
 const ApiContext = createContext<ApiContextValue | null>(null);
 const STORAGE_URL = "laurdo.api.url";
 
@@ -16,6 +17,7 @@ export const ApiProvider = ({ children }: { children: ReactNode }) => {
   const lastUserId = useRef<string | null>(null);
   const languageQueue = useRef<Promise<void>>(Promise.resolve());
   const [user, setUser] = useState<User | null>(null);
+  const [offlineRunOwner, setOfflineRunOwner] = useState(() => navigator.onLine ? null : readOfflineTrackerOwner());
   const activeUserId = useRef<string | null>(null);
   activeUserId.current = user?.id ?? null;
   const [sessionLoading, setSessionLoading] = useState(true);
@@ -24,10 +26,35 @@ export const ApiProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => { localStorage.removeItem("laurdo.session.token"); localStorage.removeItem("laurdo.session.user"); }, []);
   useEffect(() => {
     let active = true;
-    api.request<{ data: User }>("/auth/me").then(result => { if (active) setUser(result.data); }).catch((error: ApiError) => {
-      if (active && error.status === 401) setUser(null);
-    }).finally(() => { if (active) setSessionLoading(false); });
-    return () => { active = false; };
+    const refreshSession = async () => {
+      if (!navigator.onLine) {
+        setOfflineRunOwner(readOfflineTrackerOwner());
+        setSessionLoading(false);
+        return;
+      }
+      try {
+        const { data } = await api.request<{ data: User }>("/auth/me");
+        if (active) setSession(data);
+      } catch (error) {
+        if (!active) return;
+        const status = (error as ApiError).status;
+        if (status === 401 || status === 403) {
+          clearOfflineTrackerOwner();
+          setOfflineRunOwner(null);
+          setUser(null);
+        } else if (status === undefined) {
+          setOfflineRunOwner(readOfflineTrackerOwner());
+        }
+      } finally {
+        if (active) setSessionLoading(false);
+      }
+    };
+    void refreshSession();
+    window.addEventListener("online", refreshSession);
+    return () => {
+      active = false;
+      window.removeEventListener("online", refreshSession);
+    };
   }, [api, dataRevision]);
   useEffect(() => {
     if (!user) { lastUserId.current = null; return; }
@@ -45,16 +72,30 @@ export const ApiProvider = ({ children }: { children: ReactNode }) => {
       setUser(current => current?.id === userId ? { ...current, preferredLanguage: locale } : current);
     }).catch(() => notify.error("Language was saved on this device, but could not be synced to your account."));
   };
-  const setSession = (nextUser: User) => setUser(nextUser);
+  const setSession = (nextUser: User) => {
+    if (readOfflineTrackerOwner() !== nextUser.id) clearOfflineTrackerOwner();
+    setOfflineRunOwner(null);
+    setUser(nextUser);
+  };
   const logout = async () => {
     try {
       await api.request("/auth/logout", { method: "POST" });
       activeUserId.current = null;
+      clearOfflineTrackerOwner();
+      setOfflineRunOwner(null);
       setUser(null);
       notify.clear(); notify.success("You’ve been logged out.");
     } catch { notify.error("Could not log out. Check your connection and try again."); }
   };
-  const updateBaseUrl = (url: string) => { const next = url.trim().replace(/\/$/, ""); localStorage.setItem(STORAGE_URL, next); setBaseUrl(next); };
-  return <ApiContext.Provider value={{ api, user, sessionLoading, baseUrl, setSession, logout, saveLanguage, setBaseUrl: updateBaseUrl }}>{children}</ApiContext.Provider>;
+  const updateBaseUrl = (url: string) => {
+    const next = url.trim().replace(/\/$/, "");
+    if (next !== baseUrl) {
+      clearOfflineTrackerOwner();
+      setOfflineRunOwner(null);
+    }
+    localStorage.setItem(STORAGE_URL, next);
+    setBaseUrl(next);
+  };
+  return <ApiContext.Provider value={{ api, user, offlineRunOwner, sessionLoading, baseUrl, setSession, logout, saveLanguage, setBaseUrl: updateBaseUrl }}>{children}</ApiContext.Provider>;
 };
 export const useApi = () => { const context = useContext(ApiContext); if (!context) throw new Error("useApi must be used within ApiProvider"); return context; };

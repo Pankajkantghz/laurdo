@@ -63,7 +63,7 @@ const pagePaths: Record<PageId, string> = {
 };
 
 const Shell = () => {
-  const { user, sessionLoading } = useApi();
+  const { user, offlineRunOwner, sessionLoading } = useApi();
   const { t } = useLanguage();
   useVisitTracking();
   useToday();
@@ -75,6 +75,12 @@ const Shell = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
+  const trackerOwner = user?.id ?? offlineRunOwner;
+  if (/^\/run-tracker\/?$/.test(pathname) && trackerOwner) {
+    return <Suspense fallback={<p role="status">Loading tracker…</p>}>
+      <RunTrackerPage key={trackerOwner} ownerId={trackerOwner} />
+    </Suspense>;
+  }
   if (sessionLoading) return <p role="status" className="mx-auto w-full max-w-7xl px-6 max-md:px-4 max-[359px]:px-3">Loading…</p>;
   if (!user) {
     if (pathname === "/login" || pathname === "/register")
@@ -153,7 +159,6 @@ const Shell = () => {
               }
             />
             <Route path="/running" element={<Suspense fallback={<p>Loading runs…</p>}><RunningHome /></Suspense>} />
-            <Route path="/run-tracker" element={<Suspense fallback={<p>Loading tracker…</p>}><RunTrackerPage /></Suspense>} />
             <Route path="/runs" element={<Navigate to="/insights/runs" replace />} />
             <Route path="/activities" element={<ActivityPage />} />
             <Route path="/insights" element={<ProgressPage />} />
