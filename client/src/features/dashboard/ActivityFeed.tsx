@@ -12,7 +12,7 @@ import { Avatar } from "../auth/Avatar";
 import { useApi } from "../../lib/api-context";
 import { usePagination } from "../../lib/use-pagination";
 import { Pagination } from "../../components/common/Pagination";
-import { ChevronDown, ClipboardList, Pencil, Trash2, MoreHorizontal, ArrowUpRight } from "lucide-react";
+import { ChevronDown, ClipboardList, Pencil, Trash2, MoreHorizontal, ArrowUpRight, MessageCircle } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -56,7 +56,6 @@ const metrics = (entry: TrainingEntry) => {
             unit: entry.distanceKm > 0 ? "km" : "",
           },
         ]),
-    { label: "Duration", value: duration(entry.durationSeconds), unit: "" },
     ...(type === "RUN"
       ? [
           {
@@ -69,6 +68,7 @@ const metrics = (entry: TrainingEntry) => {
           },
         ]
       : []),
+    { label: "Duration", value: duration(entry.durationSeconds), unit: "" },
   ];
 };
 const timeLabel = (date: string) =>
@@ -208,7 +208,6 @@ export const ActivityFeed = ({
     <>
       <Card className={`w-full min-w-0 border-0 bg-transparent shadow-none ${state?.savedRun ? "max-md:order-first" : "max-md:order-6"}`}>
         <div className="max-md:hidden"><HomeSectionHeader title={t("Recent activity")} onViewAll={onViewAll} /></div>
-        <h2 className="mb-3 hidden text-xl font-bold max-md:block">Activity feed</h2>
         <CardContent className="p-0 max-md:!p-0">
           <Feedback error={actionError} />
           {activities.length ? (
@@ -273,9 +272,16 @@ export const ActivityFeed = ({
                       </ol>
                     </details>
                   )}
-                  <footer className="flex justify-end border-0 pt-0">
-                    <div className="flex w-full items-center justify-end gap-2">
-                      <div className="ml-auto flex items-center gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:[&_.activity-share-control]:w-full max-md:[&_.activity-share-control>button]:w-full">
+                  <footer className="flex justify-end border-0 pt-0 max-md:border-t max-md:border-line max-md:pt-2">
+                    <div className="grid w-full grid-cols-3 gap-2 md:hidden">
+                      <button type="button" onClick={() => setSelected(entry)} aria-label={`View details for ${entry.title}`}
+                        className="flex min-h-11 items-center justify-center gap-1.5 text-xs text-muted hover:text-ink"><MessageCircle size={18} />Details</button>
+                      <ShareActivity disabled={Boolean(removing)} showIcon buttonClassName="flex min-h-11 w-full items-center justify-center gap-1.5 text-xs text-muted hover:text-ink disabled:opacity-50" activity={entry} text={shareText(entry)} />
+                      <button type="button" onClick={() => setEditing(entry)} aria-label={`Edit ${entry.title}`}
+                        className="flex min-h-11 items-center justify-center gap-1.5 text-xs text-muted hover:text-ink"><Pencil size={17} />Edit</button>
+                    </div>
+                    <div className="hidden w-full items-center justify-end gap-2 md:flex">
+                      <div className="ml-auto flex items-center gap-2">
                         <ShareActivity disabled={Boolean(removing)} showIcon buttonClassName="inline-flex h-11 w-31 items-center justify-center rounded-lg border border-line text-xs font-medium text-muted hover:bg-soft hover:text-ink disabled:opacity-50" activity={entry} text={shareText(entry)} />
                         <button className="inline-flex h-11 w-31 items-center justify-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium text-ink hover:bg-soft max-md:w-full" type="button" onClick={() => setSelected(entry)} aria-label={`View details for ${entry.title}`}>{t("View details")}<ArrowUpRight size={15} aria-hidden="true" /></button>
                       </div>
