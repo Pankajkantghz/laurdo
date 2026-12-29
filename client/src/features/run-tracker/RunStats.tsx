@@ -4,11 +4,11 @@ type Props = { seconds: number; distanceKm: number; elevationM: number | null; s
 
 export function RunStats({ seconds, distanceKm, elevationM, speedKmh, averageSpeedKmh, maxSpeedKmh, finished, status }: Props) {
   if (!finished) return <div className="text-center">
-    {status !== "Run paused" && <p className="mb-5 text-sm">Run</p>}
+    {status !== "Run paused" && <p className="mb-3 text-sm">Run</p>}
     <div className="grid grid-cols-3 gap-2">
       {[
         ["Time", clockText(seconds)],
-        ["Split /km", paceText(seconds, distanceKm).replace(/^0(?=\d:)/, "")],
+        [status === "Run paused" ? "Avg pace /km" : "Split /km", paceText(seconds, distanceKm).replace(/^0(?=\d:)/, "")],
         ["Distance km", distanceKm.toFixed(2)],
       ].map(([label, value]) => <div key={label}>
         <p className="text-[clamp(22px,7vw,30px)] leading-none font-bold tabular-nums">{value}</p>
