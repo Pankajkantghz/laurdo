@@ -14,6 +14,7 @@ import { WorkoutPrograms } from "./programs/WorkoutPrograms";
 import { SavedWorkouts, type WorkoutTemplate } from "./routines/SavedWorkouts";
 import { RoutineEditor } from "./routines/RoutineEditor";
 import { WorkoutCard } from "./WorkoutCard";
+import { ActivityIntro } from "./ActivityIntro";
 import { useLanguage } from "../../lib/language";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, X, CalendarDays, CalendarPlus, Bookmark, Layers3, Check, CirclePlus, Pencil, Play, Plus, Search, Copy, Trash2, ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
@@ -94,6 +95,12 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
   const [open, setOpen] = useState(false);
   const [quickLog, setQuickLog] = useState(false);
   const [choosingActivity, setChoosingActivity] = useState(false);
+  const [introActivity, setIntroActivity] = useState<ActivityType | null>(null);
+  const introAction = useRef<(() => void) | null>(null);
+  const playWorkoutIntro = (action: () => void) => {
+    introAction.current = action;
+    setIntroActivity("GYM");
+  };
   const [selectedLogActivity, setSelectedLogActivity] = useState<ActivityType | null>(null);
   const [quickStartSplit, setQuickStartSplit] = useState<QuickWorkoutSplit | WorkoutTemplate | null>(null);
   const [reusing, setReusing] = useState<Workout | null>(null);
@@ -302,9 +309,13 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       setPageError("Replace deleted exercises before starting this workout.");
       return;
     }
-    directWorkout.current = true;
-    setStartingScheduledWorkout(true);
-    setEditingReview(false); setQuickStartSplit(null); setReusing(null); setEditing(workout); setSelected(null); setError(null); setChoosingActivity(false); setSelectedLogActivity("GYM"); setQuickLog(true); setOpen(true);
+    const begin = () => {
+      directWorkout.current = true;
+      setStartingScheduledWorkout(true);
+      setEditingReview(false); setQuickStartSplit(null); setReusing(null); setEditing(workout); setSelected(null); setError(null); setChoosingActivity(false); setSelectedLogActivity("GYM"); setQuickLog(true); setOpen(true);
+    };
+    if (!workout.activityType || workout.activityType === "GYM") playWorkoutIntro(begin);
+    else begin();
   };
   const reuseWorkout = (workout: Workout) => {
     if (workout.workoutExercises.some((item) => !item.exerciseId)) {
@@ -391,10 +402,12 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     setQuickStartSplit(null); setQuickLog(quick); setReusing(null); setEditing(null); setSelectedLogActivity(null); setChoosingActivity(quick && isMobile()); setError(null); setOpen(true);
   };
   const startWorkout = () => {
-    updateWorkflowHistory({ kind: "new", draftId: createWorkoutDraftId() });
+    playWorkoutIntro(() => updateWorkflowHistory({ kind: "new", draftId: createWorkoutDraftId() }));
   };
   const startQuickWorkout = (split: QuickWorkoutSplit | WorkoutTemplate) => {
-    updateWorkflowHistory({ kind: "quick", quickStartSplit: split, draftId: createWorkoutDraftId() });
+    const begin = () => updateWorkflowHistory({ kind: "quick", quickStartSplit: split, draftId: createWorkoutDraftId() });
+    if (!("activityType" in split) || !split.activityType || split.activityType === "GYM") playWorkoutIntro(begin);
+    else begin();
   };
   const openRoutineEditor = (routine?: WorkoutTemplate) => {
     updateWorkflowHistory({ kind: "routine", ...(routine ? { routine } : {}) });
@@ -420,7 +433,30 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     }
     if (value) setOpen(true); else cancelWorkoutEdit();
   };
+  const openChosenActivity = (activity: ActivityType) => {
+    setIntroActivity(null);
+    if (activity === "RUN" && locationState?.logChooser) {
+      closeLogDialog();
+      navigate("/running");
+      return;
+    }
+    if (activity === "GYM") {
+      closeLogDialog();
+      setSearch("");
+      navigate("/workouts/gym/discover", { state: { fromLog: true } });
+      return;
+    }
+    setSelectedLogActivity(activity);
+    setChoosingActivity(false);
+    setError(null);
+  };
   return <div className="workouts-page grid min-w-0 gap-5 [&_button:not(:disabled)]:cursor-pointer [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-moss [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-[.45]">
+    {introActivity && <ActivityIntro activity={introActivity} onComplete={() => {
+      const action = introAction.current;
+      introAction.current = null;
+      if (action) { setIntroActivity(null); action(); }
+      else openChosenActivity(introActivity);
+    }} />}
     {logScheduledView && <header className="flex items-center gap-2">
       <button type="button" onClick={() => navigate(-1)} aria-label={t("Back to workout")} className="grid size-10 shrink-0 place-items-center rounded-lg text-ink hover:bg-soft"><ArrowLeft size={21} aria-hidden="true" /></button><h1 className="text-xl font-semibold tracking-tight">{t('Scheduled workouts')}</h1>
     </header>}
@@ -437,7 +473,7 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       }}
       onSchedule={routine => routine ? reuseWorkout(scheduledSession(routine, exercises)) : navigate("/workouts/gym/scheduled", { state: { fromLog: true, scheduleList: true } })}
       onCreateRoutine={() => openRoutineEditor()} onEditRoutine={routine => openRoutineEditor(routine)} exercises={exercises} />
-    {routineEditor && <RoutineEditor exercises={exercises} activityType="GYM" activityTypeLocked routine={routineEditor === "new" ? undefined : routineEditor} onClose={closeRoutineEditor} onStart={routine => updateWorkflowHistory({ kind: "quick", quickStartSplit: routine, draftId: createWorkoutDraftId() })} exercisePickerOpen={workoutFlow?.kind === "routine" ? Boolean(workoutFlow.exercisePicker) : undefined} onExercisePickerOpenChange={setExercisePickerHistory} />}
+    {routineEditor && <RoutineEditor exercises={exercises} activityType="GYM" activityTypeLocked routine={routineEditor === "new" ? undefined : routineEditor} onClose={closeRoutineEditor} onStart={startQuickWorkout} exercisePickerOpen={workoutFlow?.kind === "routine" ? Boolean(workoutFlow.exercisePicker) : undefined} onExercisePickerOpenChange={setExercisePickerHistory} />}
     </> : <>
     {logPrograms && !locationState?.logProgram && <header className="flex items-center gap-2">
       <button type="button" onClick={() => navigate(-1)} aria-label={t("Back to workout")} className="-ml-2 grid size-11 place-items-center rounded-lg hover:bg-soft"><ArrowLeft size={21} /></button>
@@ -509,20 +545,8 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
           return (
             <button key={activity.id} type="button"
               onClick={() => {
-                if (activity.id === "RUN" && locationState?.logChooser) {
-                  closeLogDialog();
-                  navigate("/running");
-                  return;
-                }
-                if (activity.id === "GYM") {
-                  closeLogDialog();
-                  setSearch("");
-                  navigate("/workouts/gym/discover", { state: { fromLog: true } });
-                  return;
-                }
-                setSelectedLogActivity(activity.id);
-                setChoosingActivity(false);
-                setError(null);
+                if (activity.id === "RUN" || activity.id === "GYM") openChosenActivity(activity.id);
+                else setIntroActivity(activity.id);
               }}
               className={`group flex min-w-0 items-center gap-2 rounded-xl border border-line bg-surface px-3 py-3 text-left min-[440px]:gap-3 transition-colors hover:border-accent/45 hover:bg-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${activity.id === "OTHER" ? "col-span-2" : ""}`}>
               <span className={`grid size-8 shrink-0 place-items-center rounded-lg min-[440px]:size-10 ${activity.id === "OTHER" ? "bg-soft text-muted" : "bg-accent-soft text-accent"}`}>

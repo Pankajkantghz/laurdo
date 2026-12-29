@@ -13,9 +13,10 @@ function readDraft(key: string): RunDraft | null {
   } catch { return null; }
 }
 
-export function useRunTracker(userId: string) {
+export function useRunTracker(userId: string, plan?: { plannedWorkoutId?: string; goalKm?: number; planTitle?: string }) {
   const key = "laurdo.run-draft." + userId;
   const [initial] = useState(() => readDraft(key));
+  const planRef = useRef(initial ? { plannedWorkoutId: initial.plannedWorkoutId, goalKm: initial.goalKm, planTitle: initial.planTitle } : plan);
   const [state, setState] = useState<TrackerState>(initial?.state ?? "ready");
   const stateRef = useRef(state);
   const [points, setPoints] = useState<RoutePoint[]>(initial?.points ?? []);
@@ -45,7 +46,7 @@ export function useRunTracker(userId: string) {
   const persist = useCallback(() => {
     if (stateRef.current === "ready") return;
     try {
-      const draft: RunDraft = { maxSpeedKmh: maxSpeedKmh.current, trackingId: trackingId.current, startedAt: startedAt.current,
+      const draft: RunDraft = { ...planRef.current, maxSpeedKmh: maxSpeedKmh.current, trackingId: trackingId.current, startedAt: startedAt.current,
         endedAt: endedAt.current || undefined, activeMs: elapsed(), points: pointsRef.current, segment: segment.current,
         state: stateRef.current === "finished" ? "finished" : "paused" };
       localStorage.setItem(key, JSON.stringify(draft)); setStorageError(false);
@@ -138,7 +139,7 @@ export function useRunTracker(userId: string) {
     return () => { clearInterval(timer); persist(); stopWatch(); document.removeEventListener("visibilitychange", visibility); window.removeEventListener("pagehide", unload); };
   }, [elapsed, persist, pause, stopWatch]);
   const stats = useMemo(() => routeStats(points), [points]);
-  return { state, points, position: position ?? points.at(-1) ?? null, seconds, speedKmh, error, storageError,
+  return { state, points, plan: planRef.current, position: position ?? points.at(-1) ?? null, seconds, speedKmh, error, storageError,
     averageSpeedKmh: state === "finished" ? averageSpeedKmh(stats.distanceKm, activeMs.current) : null,
     activeMs: activeMs.current, maxSpeedKmh: maxSpeedKmh.current,
     ...stats, start, pause, finish, clear, trackingId: trackingId.current, startedAt: startedAt.current,

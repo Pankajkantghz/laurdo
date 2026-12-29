@@ -31,7 +31,7 @@ export function RunSpeedChart({ points, average }: { points: RoutePoint[]; avera
     }
     setIndex(lo > 0 && time - readings[lo - 1].seconds < readings[lo].seconds - time ? lo - 1 : lo);
   };
-  return <section className="mb-3 rounded-[20px] bg-canvas p-4 tabular-nums">
+  return <section className="run-chart mb-3 p-4 tabular-nums">
     <div className="flex flex-wrap items-center justify-between gap-1">
       <h3 className="text-sm font-bold">Speed <span className="text-xs font-normal text-muted">km/h</span></h3>
       <span className="text-xs text-accent">{selected ? clockText(selected.seconds) + " · " + selected.kmh.toFixed(1) + " km/h" : "Tap to inspect"}</span>

@@ -8,7 +8,13 @@ export type RoutePoint = {
   segment: number;
 };
 export type TrackerState = "ready" | "tracking" | "paused" | "finished";
+export type RunActivityDetails = {
+  title: string; description?: string; activityTag?: string; effort?: number; privateNotes?: string; gear?: string;
+};
 export type RunDraft = {
+  plannedWorkoutId?: string;
+  goalKm?: number;
+  planTitle?: string;
   trackingId: string;
   startedAt: number;
   endedAt?: number;

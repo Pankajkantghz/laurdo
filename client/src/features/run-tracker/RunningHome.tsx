@@ -1,86 +1,90 @@
-import { lazy, Suspense, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowLeft, Play, Plus, ArrowRight } from "lucide-react";
 import { useApi } from "../../lib/api-context";
-import { useToday } from "../../lib/date-context";
-import { localDateKey } from "../../lib/dates";
 import { prettyDate } from "../../lib/api";
-import { paceText } from "./gps-utils";
-import { runningWeek, type RunEntry } from "./running-week";
+import { RunPlanDialog, runPrograms, type PlanChoice } from "./RunPlanDialog";
+import { ActivityIntro } from "../workouts/ActivityIntro";
+import "./run-theme.css";
 
-const RouteDialog = lazy(() => import("./RunRouteDialog").then(m => ({ default: m.RunRouteDialog })));
-
-function weeklyGoal(userId?: string) {
-  try {
-    const goal = JSON.parse(localStorage.getItem("laurdo.training-goals." + userId) ?? "{}").distance;
-    if (Number.isFinite(goal) && goal > 0) return goal;
-  } catch { /* Use the default when storage is unavailable. */ }
-  return 20;
-}
+type PlannedRun = { id: string; title: string; scheduledAt: string; distanceKm: number | null; activityType?: string };
 
 export default function RunningHome() {
-  const { api, user } = useApi();
-  const today = useToday();
-  const [entries, setEntries] = useState<RunEntry[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [retry, setRetry] = useState(0);
-  const [route, setRoute] = useState<RunEntry>();
+  const { api } = useApi();
+  const navigate = useNavigate();
+  const [plans, setPlans] = useState<PlannedRun[] | null>(null);
+  const [planError, setPlanError] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const [choice, setChoice] = useState<PlanChoice>();
+  const [pendingRun, setPendingRun] = useState<{ goalKm?: number; plannedWorkoutId?: string; planTitle?: string }>();
+  const [notice, setNotice] = useState("");
+
   useEffect(() => {
     const controller = new AbortController();
-    setFailed(false);
-    api.request<{ data: { runSummary: { entries: RunEntry[] } } }>("/reports/progress?date=" + today, { signal: controller.signal })
-      .then(({ data }) => setEntries([...data.runSummary.entries].sort((a,b) => b.ranAt.localeCompare(a.ranAt))))
-      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    setPlanError(false);
+    api.request<{ data: PlannedRun[] }>("/workouts?status=PENDING", { signal: controller.signal })
+      .then(({ data }) => { if (!controller.signal.aborted) setPlans(data.filter(w => w.activityType === "RUN")); })
+      .catch(() => { if (!controller.signal.aborted) setPlanError(true); });
     return () => controller.abort();
-  }, [api, today, retry]);
+  }, [api, revision]);
 
-  const { days, week, distance, duration, streak } = runningWeek(entries ?? [], today);
-  const goal = weeklyGoal(user?.id);
-  const minutes = Math.round(duration / 60);
-  const stats = [
-    ["Runs", week.length, "this week", "bg-lavender"],
-    ["Avg pace", paceText(duration, distance).replace(/^0(?=\d:)/, ""), "min/km", "bg-butter"],
-    ["Time", Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0"), "h:mm", "bg-blush"],
-    ["Streak", streak, streak === 1 ? "week" : "weeks", "bg-mint"],
-  ];
-  return <div className="fixed inset-0 flex flex-col bg-canvas">
-    <div className="mx-auto w-full max-w-[450px] flex-1 overflow-y-auto px-5 pt-[max(30px,env(safe-area-inset-top))] pb-4">
-      <h1 className="text-[28px] font-bold leading-tight tracking-tight">Running</h1>
-      {failed ? <p role="alert" className="mt-5">Couldn’t load runs. <button className="text-accent underline" onClick={() => setRetry(n => n + 1)}>Retry</button></p> :
-      !entries ? <p role="status" className="mt-5 text-muted">Loading runs…</p> : <>
-        <div className="my-3 flex justify-between">
-          {days.map(day => {
-            const logged = week.some(run => localDateKey(run.ranAt) === day.key);
-            return <div key={day.key} aria-current={today === day.key ? "date" : undefined} aria-label={prettyDate(day.key) + (logged ? ", run logged" : "")} className="grid justify-items-center gap-1 text-xs">
-              {day.label[0]}<span className={"size-7 rounded-full border-2 " + (logged ? "bg-accent " : "") + (today === day.key ? "border-dashed border-white" : logged ? "border-accent" : "border-white/50")} />
-            </div>;
-          })}
+  const start = (goalKm?: number, plannedWorkoutId?: string, planTitle?: string) => setPendingRun({ goalKm, plannedWorkoutId, planTitle });
+  const playButton = (label: string, action: () => void) =>
+    <button type="button" aria-label={label} onClick={action} className="grid size-11 shrink-0 place-items-center bg-white text-black hover:bg-[#dedede]"><Play size={17} fill="currentColor" /></button>;
+
+  return <div className="run-theme fixed inset-0 z-40 overflow-y-auto">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
+      <header className="mb-[22px] flex items-center gap-3">
+        <button type="button" aria-label="Back" onClick={() => navigate(-1)} className="run-secondary grid size-[46px] place-items-center"><ArrowLeft size={19} /></button>
+        <h1 className="text-[28px] font-normal tracking-tight">Running</h1>
+      </header>
+      <section aria-labelledby="quick-run-heading">
+        <h2 id="quick-run-heading" className="sr-only">Quick run</h2>
+        <button type="button" onClick={() => start()} className="mb-5 flex min-h-[94px] w-full items-center justify-between bg-[#fafafa] px-5 text-left text-[#131414]">
+          <span><strong className="block text-[25px] leading-tight">Free run</strong><small className="text-sm text-[#555]">No distance goal</small></span>
+          <Play size={25} fill="currentColor" />
+        </button>
+        <p className="run-muted mb-2 text-[11px] uppercase tracking-[.08em]">Or pick a distance</p>
+        <div className="grid grid-cols-4 gap-2">
+          {[3, 5, 10, 21.1].map(km => <button type="button" key={km} aria-label={"Start " + km + " km run"} onClick={() => start(km)}
+            className="run-rule flex min-h-[68px] flex-col items-center justify-center border hover:bg-white/5">
+            <strong className="text-xl leading-tight">{km === 21.1 ? "Half" : km + "K"}</strong><small className="run-muted text-xs">{km} km</small>
+          </button>)}
         </div>
-        <section className="rounded-[26px] bg-accent p-5 text-sm text-on-bright">
-          This week
-          <p className="my-1 text-[clamp(42px,14vw,60px)] font-extrabold leading-none tracking-tight">{Number(distance.toFixed(distance < 1 ? 2 : 1))} km</p>
-          <div role="progressbar" aria-label="Weekly distance" aria-valuenow={Math.min(distance, goal)} aria-valuemax={goal} className="mt-3 mb-2 h-2.5 overflow-hidden rounded-full bg-white/45">
-            <div className="h-full rounded-full bg-on-bright" style={{ width: Math.min(100, distance / goal * 100) + "%" }} />
-          </div>
-          of {goal} km goal
-        </section>
-        <div className="mt-3 grid grid-cols-2 gap-3 text-on-bright">
-          {stats.map(([label, value, unit, color]) => <div key={label} className={"rounded-[20px] px-4 py-3 text-sm " + color}>
-            {label}<p className="my-1 text-[28px] leading-none font-bold tracking-tight">{value}</p><small className="text-xs">{unit}</small>
-          </div>)}
+      </section>
+      <section className="mt-5" aria-labelledby="planned-run-heading">
+        <h2 id="planned-run-heading" className="run-muted mb-2 text-[11px] font-normal uppercase tracking-[.08em]">Planned runs</h2>
+        {notice && <p role="status" className="mb-2 text-sm text-[#ff9470]">{notice}</p>}
+        <div className="flex items-start justify-between gap-3">
+        {planError ? <p role="alert" className="run-muted text-sm">Couldn’t load plans. <button className="underline" onClick={() => setRevision(n => n + 1)}>Retry</button></p>
+          : !plans ? <p className="run-muted text-sm">Loading planned runs…</p>
+          : !plans.length ? <p className="run-muted self-center text-sm">No planned runs yet</p>
+          : <div className="grid gap-1">{plans.map(plan => <article key={plan.id} className="run-rule flex items-center justify-between gap-3 border-b py-2">
+            <div className="min-w-0"><strong className="block break-words">{plan.title}</strong><small className="run-muted">{prettyDate(plan.scheduledAt)}{plan.distanceKm ? " · " + Number(plan.distanceKm) + " km" : ""}</small></div>
+            {playButton("Start " + plan.title, () => start(plan.distanceKm ? Number(plan.distanceKm) : undefined, plan.id, plan.title))}
+          </article>)}</div>}
+          <button type="button" onClick={() => setChoice({ kind: "single", distance: 5 })} className="run-secondary inline-flex min-h-11 shrink-0 items-center gap-1 px-3 text-sm"><Plus size={14} /> Plan run</button>
         </div>
-        <h2 className="mt-3 mb-2 text-xl font-bold">Recent runs</h2>
-        {!entries.length && <p className="text-sm text-muted">No runs yet</p>}
-        {entries.slice(0, 2).map(run => {
-          const label = new Date(run.ranAt).toLocaleDateString("en", { weekday: "long" });
-          const row = <><strong>{label}</strong><span>{Number(run.distanceKm).toFixed(2)} km</span></>;
-          const style = "mb-2 flex min-h-12 w-full items-center justify-between rounded-[20px] bg-white px-5 text-sm text-on-bright";
-          return <button key={run.id} className={style} onClick={() => setRoute(run)}>{row}</button>;
-        })}
-      </>}
+      </section>
+      <section className="mt-6" aria-labelledby="run-program-heading">
+        <h2 id="run-program-heading" className="run-muted mb-1 text-[11px] font-normal uppercase tracking-[.08em]">Running programs</h2>
+        <div>{runPrograms.map(program => <button type="button" key={program.id}
+          className="run-rule flex min-h-[70px] w-full items-center justify-between gap-3 border-b text-left hover:bg-white/5"
+          onClick={() => setChoice({ kind: "program", id: program.id })}>
+          <span><strong className="block text-base">{program.title}</strong><small className="run-muted text-xs">{program.level} · 4 weeks</small></span>
+          <ArrowRight size={15} />
+        </button>)}</div>
+      </section>
+      <footer className="mt-auto pt-8 text-center">
+        <Link to="/workouts/run/programs" className="run-secondary flex min-h-12 items-center justify-center text-xs uppercase tracking-[.1em]">Explore training library</Link>
+        <p className="run-muted mt-2 text-[11px]">Further reading · <a href="https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/" target="_blank" rel="noreferrer">NHS Couch to 5K</a> · <a href="https://www.baa.org/races/boston-10k/info-for-athletes/b-a-a-10k-training/" target="_blank" rel="noreferrer">B.A.A. 10K</a></p>
+      </footer>
     </div>
-    <div className="mx-auto w-full max-w-[450px] px-5 pt-2 pb-[max(24px,env(safe-area-inset-bottom))]">
-      <Link to="/run-tracker" state={{ fromRunningHome: true }} className="flex min-h-14 items-center justify-center rounded-full bg-accent font-bold text-on-bright">Start run</Link>
-    </div>
-    {route && <Suspense fallback={null}><RouteDialog run={route} close={() => setRoute(undefined)} /></Suspense>}
+    {choice && <RunPlanDialog choice={choice} close={() => setChoice(undefined)} saved={() => {
+      setChoice(undefined); setNotice("Added to planned runs."); setRevision(n => n + 1);
+    }} />}
+    {pendingRun && <ActivityIntro activity="RUN" onComplete={() => {
+      navigate("/run-tracker", { state: { fromRunningHome: true, startRun: true, ...pendingRun } });
+    }} />}
   </div>;
 }
