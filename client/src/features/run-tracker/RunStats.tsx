@@ -1,8 +1,8 @@
 import { clockText, paceText } from "./gps-utils";
 
-type Props = { seconds: number; distanceKm: number; elevationM: number | null; finished: boolean; status: string };
+type Props = { seconds: number; distanceKm: number; elevationM: number | null; speedKmh: number | null; finished: boolean; status: string };
 
-export function RunStats({ seconds, distanceKm, elevationM, finished, status }: Props) {
+export function RunStats({ seconds, distanceKm, elevationM, speedKmh, finished, status }: Props) {
   const metrics = [
     ["Time", clockText(seconds), seconds >= 3600 ? "h:min:sec" : "min:sec", "bg-lavender"],
     [finished ? "Avg pace" : "Split avg", paceText(seconds, distanceKm).replace(/^0(?=\d:)/, ""), "min/km", "bg-butter"],
@@ -22,5 +22,9 @@ export function RunStats({ seconds, distanceKm, elevationM, finished, status }: 
           <p className="text-xs">{unit}</p>
         </div>)}
     </div>
+    {!finished && <div className="rounded-[20px] bg-mint px-4 py-3">
+      <p>Current speed</p>
+      <p className="my-1 text-[clamp(21px,6.8vw,28px)] leading-none font-bold tabular-nums">{speedKmh == null ? "—" : speedKmh.toFixed(1)} <span className="text-sm font-medium">km/h</span></p>
+    </div>}
   </div>;
 }

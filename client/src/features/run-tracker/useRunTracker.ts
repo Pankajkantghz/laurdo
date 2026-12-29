@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { classifyPoint, routeStats } from "./gps-utils";
+import { classifyPoint, currentSpeedKmh, routeStats, type SpeedSample } from "./gps-utils";
 import type { RoutePoint, RunDraft, TrackerState } from "./types";
 
 function readDraft(key: string): RunDraft | null {
@@ -21,6 +21,9 @@ export function useRunTracker(userId: string) {
   const [points, setPoints] = useState<RoutePoint[]>(initial?.points ?? []);
   const pointsRef = useRef(points);
   const [position, setPosition] = useState<RoutePoint | null>(null);
+  const [speedKmh, setSpeedKmh] = useState<number | null>(null);
+  const speedSamples = useRef<SpeedSample[]>([]);
+  const lastSpeedFix = useRef(0);
   const [seconds, setSeconds] = useState(Math.floor((initial?.activeMs ?? 0) / 1000));
   const activeMs = useRef(initial?.activeMs ?? 0);
   const activeSince = useRef<number | null>(null);
@@ -51,6 +54,7 @@ export function useRunTracker(userId: string) {
     if (stateRef.current !== "tracking") return;
     activeMs.current = elapsed(); activeSince.current = null;
     stopWatch(); previous.current = undefined;
+    speedSamples.current = []; lastSpeedFix.current = 0; setSpeedKmh(null);
     setSeconds(Math.floor(activeMs.current / 1000)); changeState("paused"); persist();
   }, [elapsed, stopWatch, changeState, persist]);
   const start = useCallback(() => {
@@ -71,6 +75,13 @@ export function useRunTracker(userId: string) {
         accuracy: fix.coords.accuracy, altitude: fix.coords.altitude, timestamp: Math.round(fix.timestamp), segment: segment.current };
       const lastRecorded = pointsRef.current.at(-1);
       if (lastRecorded && p.timestamp <= lastRecorded.timestamp) return;
+      if (classifyPoint(undefined, p) === "accept" &&
+          (!speedSamples.current.length || p.timestamp > speedSamples.current[speedSamples.current.length - 1].timestamp)) {
+        const sample: SpeedSample = { ...p, speed: fix.coords.speed };
+        speedSamples.current = [...speedSamples.current.filter(s => p.timestamp - s.timestamp <= 6000), sample];
+        lastSpeedFix.current = Date.now();
+        setSpeedKmh(currentSpeedKmh(speedSamples.current));
+      }
       const decision = classifyPoint(previous.current, p);
       if (decision === "reject") { setError("Waiting for a more accurate GPS signal."); return; }
       if (pointsRef.current.length >= 10000) { setError("Route limit reached. Finish and save this run."); pause(); return; }
@@ -93,12 +104,19 @@ export function useRunTracker(userId: string) {
   const clear = useCallback(() => {
     stopWatch(); activeSince.current = null; activeMs.current = 0; previous.current = undefined;
     pointsRef.current = []; setPoints([]); setPosition(null); setSeconds(0); setError("");
+    speedSamples.current = []; lastSpeedFix.current = 0; setSpeedKmh(null);
     changeState("ready");
     try { localStorage.removeItem(key); } catch { setStorageError(true); }
   }, [key, stopWatch, changeState]);
   useEffect(() => {
     const timer = window.setInterval(() => {
-      if (stateRef.current === "tracking") { setSeconds(Math.floor(elapsed() / 1000)); if (Math.floor(elapsed() / 1000) % 10 === 0) persist(); }
+      if (stateRef.current === "tracking") {
+        setSeconds(Math.floor(elapsed() / 1000));
+        if (lastSpeedFix.current && Date.now() - lastSpeedFix.current > 10000) {
+          speedSamples.current = []; lastSpeedFix.current = 0; setSpeedKmh(null);
+        }
+        if (Math.floor(elapsed() / 1000) % 10 === 0) persist();
+      }
     }, 1000);
     const visibility = () => { if (document.hidden && stateRef.current === "tracking") pause(); };
     const unload = () => persist();
@@ -106,7 +124,7 @@ export function useRunTracker(userId: string) {
     return () => { clearInterval(timer); persist(); stopWatch(); document.removeEventListener("visibilitychange", visibility); window.removeEventListener("pagehide", unload); };
   }, [elapsed, persist, pause, stopWatch]);
   const stats = useMemo(() => routeStats(points), [points]);
-  return { state, points, position: position ?? points.at(-1) ?? null, seconds, error, storageError,
+  return { state, points, position: position ?? points.at(-1) ?? null, seconds, speedKmh, error, storageError,
     ...stats, start, pause, finish, clear, trackingId: trackingId.current, startedAt: startedAt.current,
     elapsedSeconds: Math.max(seconds, Math.floor(((endedAt.current || Date.now()) - startedAt.current) / 1000)) };
 }

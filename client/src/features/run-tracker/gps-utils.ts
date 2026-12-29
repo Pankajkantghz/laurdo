@@ -7,6 +7,28 @@ export function haversineMeters(a: Pick<RoutePoint, "latitude" | "longitude">, b
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(radians(a.latitude)) * Math.cos(radians(b.latitude)) * Math.sin(dLon / 2) ** 2;
   return 6371000 * 2 * Math.asin(Math.sqrt(Math.min(1, h)));
 }
+
+export type SpeedSample = Pick<RoutePoint, "latitude" | "longitude" | "timestamp" | "accuracy"> & { speed: number | null };
+
+// GPS speed is in metres per second. A short window reduces jitter in both
+// device readings and the position-based fallback.
+export function currentSpeedKmh(samples: SpeedSample[]): number | null {
+  const latest = samples.at(-1);
+  if (!latest) return null;
+  const window = samples.filter(s => s.timestamp <= latest.timestamp && latest.timestamp - s.timestamp <= 6000);
+  const speeds = window.flatMap(s => s.speed != null && Number.isFinite(s.speed) && s.speed >= 0 && s.speed <= 12 ? [s.speed] : []);
+  if (speeds.length) {
+    speeds.sort((a, b) => a - b);
+    const middle = Math.floor(speeds.length / 2);
+    return (speeds.length % 2 ? speeds[middle] : (speeds[middle - 1] + speeds[middle]) / 2) * 3.6;
+  }
+  const first = window.find(s => latest.timestamp - s.timestamp >= 2000);
+  if (!first) return null;
+  const seconds = (latest.timestamp - first.timestamp) / 1000;
+  const distance = haversineMeters(first, latest);
+  if (distance / seconds > 12) return null;
+  return distance < 3 ? 0 : distance / seconds * 3.6;
+}
 export function classifyPoint(previous: RoutePoint | undefined, point: RoutePoint): "accept" | "reject" | "new-segment" {
   if (!Number.isFinite(point.latitude) || !Number.isFinite(point.longitude) || !Number.isFinite(point.timestamp) ||
       !Number.isFinite(point.accuracy) || Math.abs(point.latitude) > 90 || Math.abs(point.longitude) > 180 ||
