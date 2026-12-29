@@ -179,3 +179,70 @@ body.scientific-portal-theme [role="dialog"] :where(input, textarea, select):foc
     padding-top: 20px;
   }
 }
+
+/* Home activity feed */
+.home-dashboard {
+  --feed-line: #333637;
+  --surface: #202223;
+  --soft: #232627;
+  --line: #333637;
+  --accent: #f4f4f4;
+  --subtle: #a5a7a8;
+}
+.home-dashboard .home-streak header svg { color: #f4f4f4; }
+.home-dashboard .home-streak [aria-label$="activity completed"] {
+  background: #f4f4f4;
+  border-color: #f4f4f4;
+  color: #151616;
+}
+.home-dashboard .feed-entry { border-color: var(--feed-line); }
+.home-dashboard .feed-avatar { border-radius: .5rem; overflow: hidden; }
+.home-dashboard .feed-entry h3 { color: #fafafa; }
+.home-dashboard .feed-metrics dd, .home-dashboard .feed-entry footer svg { color: #f4f4f4; }
+.home-dashboard .feed-metrics dd small { color: var(--subtle); }
+.home-dashboard .feed-map {
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+}
+.home-dashboard .feed-map .run-street-tiles { filter: brightness(.82) saturate(.8); }
+body:has(.home-dashboard) main > header {
+  background: #080909;
+  border-bottom: 0;
+  box-shadow: none;
+  --accent: #f4f4f4;
+}
+body:has(.home-dashboard) main > header img[src*="favicon.svg"] {
+  content: url("/home-mark.svg");
+}
+body:has(.home-dashboard) nav.fixed {
+  --action: #f4f4f4;
+  --accent: #f4f4f4;
+  background: #080909;
+  border-color: #333637;
+}
+body.scientific-portal-theme nav.fixed[aria-label] {
+  border-block: 0;
+  box-shadow: none;
+}
+body:has(.home-dashboard) .scientific-app:has(.home-dashboard) {
+  --canvas: #080909;
+  --surface: #111314;
+  --soft: #1a1c1d;
+  --line: #333637;
+  --accent: #f4f4f4;
+  --action: #f4f4f4;
+  --accent-soft: #292b2c;
+  --subtle: #a5a7a8;
+}
+@media (max-width: 767px) {
+  .home-dashboard .home-streak { padding-bottom: 1rem; }
+  .home-dashboard .home-streak [aria-label] { max-width: 2rem; border-color: transparent; }
+  .home-dashboard .feed-entry { padding-inline: 0; }
+  .home-dashboard .feed-metrics { margin-block: .25rem; }
+  .home-dashboard .feed-entry footer { border-top: 1px solid var(--feed-line); padding-top: .25rem; }
+  .home-dashboard .feed-entry footer > .grid { display: grid; }
+  .home-dashboard .feed-entry footer > .grid > * { width: 100%; }
+  .home-dashboard .home-feed-heading { border-bottom: 1px solid var(--feed-line); margin-bottom: .25rem; }
+  .home-dashboard .feed-entry:last-of-type { border-bottom: 0; }
+}
