@@ -69,7 +69,8 @@ export function RunTrackerPage() {
     average={run.averageSpeedKmh} peak={run.maxSpeedKmh} splits={splits}
     onContinue={() => setShowSaveForm(true)} onLeave={returnToRuns}
     onDiscard={() => { clearRunDetailsDraft(detailsKey); run.clear(); returnToRuns(); }} />;
-  if (state === "finished") return <RunSavePage distanceKm={run.distanceKm} seconds={run.seconds}
+  if (state === "finished") return <RunSavePage points={run.points} elevationM={run.elevationM}
+    averageSpeedKmh={run.averageSpeedKmh} distanceKm={run.distanceKm} seconds={run.seconds}
     draftKey={detailsKey} initialTitle={run.plan?.planTitle} saving={saving} error={saveError}
     onSave={details => void save(details)} onBack={() => setShowSaveForm(false)}
     onDiscard={() => { clearRunDetailsDraft(detailsKey); run.clear(); returnToRuns(); }} />;

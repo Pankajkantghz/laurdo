@@ -1,25 +1,34 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft } from "lucide-react";
-import { clockText } from "./gps-utils";
-import type { RunActivityDetails } from "./types";
+import { clockText, paceText } from "./gps-utils";
+import { RunMap } from "./RunMap";
+import { RunSpeedChart } from "./RunSpeedChart";
+import type { RoutePoint, RunActivityDetails } from "./types";
 
 export function clearRunDetailsDraft(key: string) {
   try { localStorage.removeItem(key); } catch { /* Storage may be unavailable. */ }
 }
 
-export function RunSavePage({ distanceKm, seconds, draftKey, initialTitle, saving, error, onSave, onBack, onDiscard }: {
+export function RunSavePage({ points, elevationM, averageSpeedKmh, distanceKm, seconds, draftKey, initialTitle, saving, error, onSave, onBack, onDiscard }: {
+  points: RoutePoint[]; elevationM: number | null; averageSpeedKmh: number | null;
   distanceKm: number; seconds: number; draftKey: string; initialTitle?: string;
   saving: boolean; error: string; onSave: (details: RunActivityDetails) => void;
   onBack: () => void; onDiscard: () => void;
 }) {
-  const [details, setDetails] = useState<Pick<RunActivityDetails, "title" | "description">>(() => {
+  const [details, setDetails] = useState<RunActivityDetails>(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(draftKey) ?? "null") as RunActivityDetails | null;
-      if (saved && typeof saved.title === "string") return { title: saved.title, description: saved.description ?? "" };
+      if (saved && typeof saved.title === "string") return {
+        title: saved.title, description: saved.description ?? "", activityTag: saved.activityTag,
+        effort: saved.effort, gear: saved.gear,
+      };
     } catch { /* Start with defaults when storage is unavailable. */ }
     return { title: initialTitle || "Run", description: "" };
   });
   const [confirm, setConfirm] = useState(false);
+  const [plain, setPlain] = useState(false);
+  const altitudes = points.flatMap(p => p.altitude != null && Number.isFinite(p.altitude) ? [p.altitude] : []);
+  const maxAltitude = altitudes.length ? altitudes.reduce((a, b) => Math.max(a, b)) : null;
   useEffect(() => {
     try { localStorage.setItem(draftKey, JSON.stringify(details)); } catch { /* The route draft remains independent. */ }
   }, [details, draftKey]);
@@ -29,21 +38,62 @@ export function RunSavePage({ distanceKm, seconds, draftKey, initialTitle, savin
     event.preventDefault();
     if (details.title.trim() && !saving) onSave({ ...details, title: details.title.trim() });
   };
-  const field = "min-h-[52px] w-full border border-[#4a4a4a] bg-transparent px-3.5 text-sm text-white placeholder:text-[#909090] focus:border-white focus:outline-none";
+  const field = "min-h-[52px] w-full border border-[#4a4a4a] bg-[#1b1b1b] px-3.5 text-base text-white placeholder:text-[#909090] focus:border-white focus:outline-none";
   return <section className="run-theme fixed inset-0 z-50 overflow-y-auto" aria-label="Save activity">
-    <form onSubmit={submit} className="mx-auto grid w-full max-w-[480px] gap-3 px-5 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
-      <header className="flex items-center gap-3">
+    <form onSubmit={submit} className="mx-auto flex min-h-full w-full max-w-[480px] flex-col px-5 pt-[max(24px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
+      <header className="mb-3 flex items-center gap-3">
         <button type="button" aria-label="Back to run summary" disabled={saving} onClick={onBack} className="run-map-control"><ArrowLeft size={18} /></button>
         <h1 className="text-2xl font-normal">Save activity</h1>
       </header>
-      <label className="sr-only" htmlFor="run-title">Activity title</label>
-      <input id="run-title" className={field} required maxLength={200} placeholder="Title your run" value={details.title} onChange={event => update("title", event.target.value)} />
-      <label className="sr-only" htmlFor="run-description">Activity description</label>
-      <textarea id="run-description" className={field + " min-h-[92px] py-3"} maxLength={2000} placeholder="How’d it go? Describe your activity." value={details.description ?? ""} onChange={event => update("description", event.target.value)} />
-      <div className="run-muted text-sm">Run · {distanceKm.toFixed(2)} km · {clockText(seconds)}</div>
-      {error && <p role="alert" className="text-sm text-[#ff9470]">{error}</p>}
-      <button type="button" className="min-h-12 border border-[#ff9470] text-[#ff9470]" disabled={saving} onClick={() => setConfirm(true)}>Discard activity</button>
-      <button type="submit" disabled={saving} className="run-primary min-h-[58px] font-semibold disabled:opacity-50">{saving ? "Saving…" : "Save activity"}</button>
+      <div className="grid gap-2">
+        <label className="sr-only" htmlFor="run-title">Activity title</label>
+        <input id="run-title" className={field} required maxLength={200} placeholder="Title your run" value={details.title} onChange={event => update("title", event.target.value)} />
+        <label className="sr-only" htmlFor="run-description">Description</label>
+        <textarea id="run-description" className={field + " min-h-[60px] resize-y py-3"} maxLength={2000} placeholder="+ Add note" value={details.description ?? ""} onChange={event => update("description", event.target.value)} />
+      </div>
+      <div className="relative isolate mt-3 h-28 overflow-hidden border border-[#3c3c3c]">
+        {points.length > 0 ? <RunMap points={points} position={null} history plain={plain} /> : <p className="run-muted grid h-full place-items-center text-sm">No GPS route available</p>}
+        {points.length > 0 && <button type="button" onClick={() => setPlain(v => !v)} className="run-secondary absolute right-2 bottom-2 z-[1000] min-h-9 bg-[#131414] px-2 text-xs" aria-label={plain ? "Show grid map" : "Show plain map"}>{plain ? "Grid map" : "Plain map"}</button>}
+      </div>
+      <details open className="run-rule mt-4 border-y py-3">
+        <summary className="cursor-pointer text-base font-semibold">Run summary</summary>
+        <div className="mt-3 grid grid-cols-3 gap-y-3 text-center tabular-nums">
+          {[
+            [distanceKm.toFixed(2) + " km", "Distance"],
+            [paceText(seconds, distanceKm), "Pace /km"],
+            [clockText(seconds), "Time"],
+            [elevationM == null ? "—" : Math.round(elevationM) + " m", "Elevation gain"],
+            [maxAltitude == null ? "—" : Math.round(maxAltitude) + " m", "Max elevation"],
+            [averageSpeedKmh == null ? "—" : averageSpeedKmh.toFixed(1) + " km/h", "Avg speed"],
+          ].map(([value, label]) => <div key={label}><p className="text-base font-semibold">{value}</p><p className="run-muted text-[10px] uppercase">{label}</p></div>)}
+        </div>
+      </details>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <label className="grid gap-1 text-xs">Activity tag
+          <select className={field} value={details.activityTag ?? ""} onChange={e => update("activityTag", e.target.value || undefined)}>
+            <option value="">None</option>
+            {["Easy", "Long run", "Tempo", "Intervals", "Race", "Other"].map(tag => <option key={tag}>{tag}</option>)}
+          </select>
+        </label>
+        <label className="grid gap-1 text-xs">Effort
+          <select className={field} value={details.effort ?? ""} onChange={e => update("effort", e.target.value ? Number(e.target.value) : undefined)}>
+            <option value="">Optional</option>
+            {Array.from({ length: 10 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1} / 10</option>)}
+          </select>
+        </label>
+        <label className="col-span-2 grid gap-1 text-xs">Gear · Optional
+          <input className={field} maxLength={200} placeholder="e.g. Running shoes" value={details.gear ?? ""} onChange={e => update("gear", e.target.value || undefined)} />
+        </label>
+      </div>
+      <details open className="run-rule mt-4 border-y py-3">
+        <summary className="cursor-pointer text-base font-semibold">Speed graph</summary>
+        <div className="mt-3"><RunSpeedChart points={points} average={averageSpeedKmh} initialInspect /></div>
+      </details>
+      <div className="mt-auto grid gap-2 pt-6">
+        {error && <p role="alert" className="text-sm text-[#ff9470]">{error}</p>}
+        <button type="submit" disabled={saving} className="run-primary min-h-[54px] font-semibold disabled:opacity-50">{saving ? "Saving…" : "Save activity"}</button>
+        <button type="button" className="run-muted min-h-11 text-sm" disabled={saving} onClick={() => setConfirm(true)}>Discard activity</button>
+      </div>
     </form>
     {confirm && <div className="fixed inset-0 z-[1100] grid place-items-center bg-black/70 p-5">
       <div role="dialog" aria-modal="true" aria-label="Leave activity" className="w-full max-w-sm border border-[#555] bg-[#131414] p-5">
