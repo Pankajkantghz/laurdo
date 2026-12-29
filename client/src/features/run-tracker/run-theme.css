@@ -71,6 +71,16 @@
   background-size: 100% 100%, 92px 66px, 92px 66px;
 }
 .run-theme .run-map-surface.run-map-plain::before { display: none; }
+.run-theme .run-street-tiles {
+  filter: grayscale(1) invert(.86) brightness(.88);
+}
+.run-theme .run-map-surface .leaflet-control-attribution {
+  background: #202121;
+  color: #ddd;
+}
+.run-theme .run-map-surface .leaflet-control-attribution a {
+  color: #fff;
+}
 .run-theme .run-map-control {
   display: grid;
   width: 48px;
