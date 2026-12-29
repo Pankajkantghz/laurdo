@@ -21,6 +21,6 @@ export function FeedRunMap({ id }: { id: string }) {
     {failed ? "Couldn’t load the route." : points ? "No GPS route recorded." : "Loading route…"}
   </p>;
   return <div role="region" aria-label="Run route map" className="run-theme relative isolate h-[clamp(160px,42vw,260px)] w-full overflow-hidden">
-    <RunMap points={points} position={null} history staticMap routeColor="#ffffff" />
+    <RunMap points={points} position={null} history staticMap routeColor="#ff702c" />
   </div>;
 }
