@@ -85,7 +85,7 @@ export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
     <div className="max-md:hidden"><TrainingTracker entries={trainingEntries} navigate={navigate} /></div>
 
       {!completed.length && !loading && <button type="button" onClick={() => navigateTo("/welcome")} className="flex min-h-16 w-full items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 text-left"><span><strong className="block text-sm">{t("Find your starting plan")}</strong><span className="mt-1 block text-xs text-muted">{t("Choose your goal and training style")}</span></span><Plus size={18} className="shrink-0 text-accent" aria-hidden="true" /></button>}
-      <div className="max-md:hidden"><NutritionSummary nutrition={progress?.dailyNutrition} loading={loading} onOpen={() => navigate("nutrition")} /></div>
+      <div className="nutrition-unchanged max-md:hidden"><NutritionSummary nutrition={progress?.dailyNutrition} loading={loading} onOpen={() => navigate("nutrition")} /></div>
     </aside>
     <section className="col-span-1 col-start-2 row-start-2 min-w-0 max-[1199px]:lg:col-start-2 max-[1199px]:lg:row-start-2 md:max-lg:col-span-full md:max-lg:col-start-1 md:max-lg:row-start-3 max-md:contents lg:pt-2.5">
       <Feedback error={error} loading={loading} />
