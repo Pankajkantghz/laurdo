@@ -29,6 +29,15 @@ export function currentSpeedKmh(samples: SpeedSample[]): number | null {
   if (distance / seconds > 12) return null;
   return distance < 3 ? 0 : distance / seconds * 3.6;
 }
+export function averageSpeedKmh(distanceKm: number, activeMs: number) {
+  return activeMs > 0 && distanceKm > 0 ? distanceKm * 3_600_000 / activeMs : null;
+}
+
+export function peakSpeedKmh(peak: number | null, reading: number | null) {
+  if (reading == null || !Number.isFinite(reading) || reading < 0 || reading > 12 * 3.6) return peak;
+  return peak == null ? reading : Math.max(peak, reading);
+}
+
 export function classifyPoint(previous: RoutePoint | undefined, point: RoutePoint): "accept" | "reject" | "new-segment" {
   if (!Number.isFinite(point.latitude) || !Number.isFinite(point.longitude) || !Number.isFinite(point.timestamp) ||
       !Number.isFinite(point.accuracy) || Math.abs(point.latitude) > 90 || Math.abs(point.longitude) > 180 ||

@@ -12,6 +12,7 @@ export type RunDraft = {
   startedAt: number;
   endedAt?: number;
   activeMs: number;
+  maxSpeedKmh?: number | null;
   points: RoutePoint[];
   segment: number;
   state: "paused" | "finished";

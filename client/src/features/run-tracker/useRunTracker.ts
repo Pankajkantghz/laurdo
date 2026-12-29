@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { classifyPoint, currentSpeedKmh, routeStats, type SpeedSample } from "./gps-utils";
+import { averageSpeedKmh, classifyPoint, currentSpeedKmh, peakSpeedKmh, routeStats, type SpeedSample } from "./gps-utils";
 import type { RoutePoint, RunDraft, TrackerState } from "./types";
 
 function readDraft(key: string): RunDraft | null {
@@ -22,6 +22,7 @@ export function useRunTracker(userId: string) {
   const pointsRef = useRef(points);
   const [position, setPosition] = useState<RoutePoint | null>(null);
   const [speedKmh, setSpeedKmh] = useState<number | null>(null);
+  const maxSpeedKmh = useRef(peakSpeedKmh(null, initial?.maxSpeedKmh ?? null));
   const speedSamples = useRef<SpeedSample[]>([]);
   const lastSpeedFix = useRef(0);
   const [seconds, setSeconds] = useState(Math.floor((initial?.activeMs ?? 0) / 1000));
@@ -44,7 +45,7 @@ export function useRunTracker(userId: string) {
   const persist = useCallback(() => {
     if (stateRef.current === "ready") return;
     try {
-      const draft: RunDraft = { trackingId: trackingId.current, startedAt: startedAt.current,
+      const draft: RunDraft = { maxSpeedKmh: maxSpeedKmh.current, trackingId: trackingId.current, startedAt: startedAt.current,
         endedAt: endedAt.current || undefined, activeMs: elapsed(), points: pointsRef.current, segment: segment.current,
         state: stateRef.current === "finished" ? "finished" : "paused" };
       localStorage.setItem(key, JSON.stringify(draft)); setStorageError(false);
@@ -80,7 +81,9 @@ export function useRunTracker(userId: string) {
         const sample: SpeedSample = { ...p, speed: fix.coords.speed };
         speedSamples.current = [...speedSamples.current.filter(s => p.timestamp - s.timestamp <= 6000), sample];
         lastSpeedFix.current = Date.now();
-        setSpeedKmh(currentSpeedKmh(speedSamples.current));
+        const speed = currentSpeedKmh(speedSamples.current);
+        maxSpeedKmh.current = peakSpeedKmh(maxSpeedKmh.current, speed);
+        setSpeedKmh(speed);
       }
       const decision = classifyPoint(previous.current, p);
       if (decision === "reject") { setError("Waiting for a more accurate GPS signal."); return; }
@@ -105,6 +108,7 @@ export function useRunTracker(userId: string) {
     stopWatch(); activeSince.current = null; activeMs.current = 0; previous.current = undefined;
     pointsRef.current = []; setPoints([]); setPosition(null); setSeconds(0); setError("");
     speedSamples.current = []; lastSpeedFix.current = 0; setSpeedKmh(null);
+    maxSpeedKmh.current = null;
     changeState("ready");
     try { localStorage.removeItem(key); } catch { setStorageError(true); }
   }, [key, stopWatch, changeState]);
@@ -125,6 +129,8 @@ export function useRunTracker(userId: string) {
   }, [elapsed, persist, pause, stopWatch]);
   const stats = useMemo(() => routeStats(points), [points]);
   return { state, points, position: position ?? points.at(-1) ?? null, seconds, speedKmh, error, storageError,
+    averageSpeedKmh: state === "finished" ? averageSpeedKmh(stats.distanceKm, activeMs.current) : null,
+    maxSpeedKmh: maxSpeedKmh.current,
     ...stats, start, pause, finish, clear, trackingId: trackingId.current, startedAt: startedAt.current,
     elapsedSeconds: Math.max(seconds, Math.floor(((endedAt.current || Date.now()) - startedAt.current) / 1000)) };
 }

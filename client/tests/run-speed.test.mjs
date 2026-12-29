@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { currentSpeedKmh } from "../src/features/run-tracker/gps-utils.ts";
+import { averageSpeedKmh, currentSpeedKmh, peakSpeedKmh } from "../src/features/run-tracker/gps-utils.ts";
 
 const sample = (timestamp, latitude = 0, speed = null) => ({ timestamp, latitude, longitude: 0, accuracy: 5, speed });
 
@@ -18,4 +18,20 @@ test("handles missing, stationary and implausible readings", () => {
   assert.equal(currentSpeedKmh([sample(1000)]), null);
   assert.equal(currentSpeedKmh([sample(1000), sample(4000)]), 0);
   assert.equal(currentSpeedKmh([sample(1000), sample(4000, 1)]), null);
+});
+
+test("average speed uses active milliseconds and excludes pause time", () => {
+  assert.equal(averageSpeedKmh(5, 1_800_000), 10);
+  assert.equal(averageSpeedKmh(0.01, 2_500), 14.4);
+  assert.equal(averageSpeedKmh(0, 1000), null);
+  assert.equal(averageSpeedKmh(1, 0), null);
+});
+
+test("peak survives a pause and draft recovery, ignoring invalid readings", () => {
+  const maxSpeedKmh = [9, 16, 11, null].reduce(peakSpeedKmh, null);
+  const draft = JSON.parse(JSON.stringify({ maxSpeedKmh }));
+  assert.equal([10, NaN, 80, null].reduce(peakSpeedKmh, draft.maxSpeedKmh), 16);
+  assert.equal(peakSpeedKmh(draft.maxSpeedKmh, 18), 18);
+  assert.equal(peakSpeedKmh(null, null), null);
+  assert.equal(peakSpeedKmh(null, 0), 0);
 });
