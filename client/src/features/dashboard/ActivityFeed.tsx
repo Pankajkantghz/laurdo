@@ -191,9 +191,9 @@ export const ActivityFeed = ({
       "Logged with Laurdo",
     ].join("\n");
   const statList = (entry: TrainingEntry, centered = false) => (
-    <dl className={`grid grid-cols-3 items-start gap-3 ${centered ? "rounded-xl bg-soft/50 px-3 py-3" : "my-5"}`}>
+    <dl className={`grid grid-cols-3 items-start gap-3 ${centered ? "rounded-xl bg-soft/50 px-3 py-3 max-md:rounded-none max-md:bg-transparent max-md:p-0" : "my-5"}`}>
       {metrics(entry).map((stat) => (
-        <div key={stat.label} className={`min-w-0 ${centered ? "grid content-center justify-items-center gap-1.5 text-center" : "pl-3 first:pl-0"}`}>
+        <div key={stat.label} className={`min-w-0 ${centered ? "grid content-center justify-items-center gap-1.5 text-center max-md:justify-items-start max-md:gap-0.5 max-md:text-left" : "pl-3 first:pl-0"}`}>
           <dt className="text-[10px] text-muted">{t(stat.label as "Exercises" | "Sets" | "Duration" | "Distance" | "Average pace")}</dt>
           <dd className={`${centered ? "mt-0 leading-8.5" : "mt-1.5"} text-[clamp(16px,2vw,24px)] font-semibold tabular-nums tracking-tight`}>
             {stat.value}
@@ -206,18 +206,19 @@ export const ActivityFeed = ({
   return (
     <>
       <Card className={`w-full min-w-0 border-0 bg-transparent shadow-none ${state?.savedRun ? "max-md:order-first" : "max-md:order-6"}`}>
-        <HomeSectionHeader title={t("Recent activity")} onViewAll={onViewAll} />
+        <div className="max-md:hidden"><HomeSectionHeader title={t("Recent activity")} onViewAll={onViewAll} /></div>
+        <h2 className="mb-3 hidden text-xl font-bold max-md:block">Activity feed</h2>
         <CardContent className="p-0 max-md:!p-0">
           <Feedback error={actionError} />
           {activities.length ? (
             <div
-              className="flex flex-col gap-3.5"
+              className="flex flex-col gap-3.5 max-md:gap-0"
               role="region"
               aria-label="Recent activities"
               tabIndex={0}
             >
               {pagination.items.map((entry) => (
-                <article className="flex min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-line bg-surface p-4 md:p-5" key={`${entry.kind}-${entry.id}`}>
+                <article className="flex min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-line bg-surface p-4 md:p-5 max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-b max-md:border-t-0 max-md:bg-transparent max-md:px-1 max-md:py-5" key={`${entry.kind}-${entry.id}`}>
                   <div className="mb-1 flex min-w-0 items-center gap-2.5">
                     <span className="size-9 shrink-0"><Avatar id={user?.avatarId} /></span>
                     <div className="min-w-0 flex-1">
@@ -241,11 +242,11 @@ export const ActivityFeed = ({
                     </details>
                   </div>
                   <div className="flex items-start gap-2.5">
-                    <span className="flex size-8 shrink-0 items-center justify-center self-center text-moss [&>svg]:block"><ActivityTypeIcon type={sport(entry)} size={20} /></span>
+                    <span className="flex size-8 shrink-0 items-center justify-center self-center text-moss max-md:hidden [&>svg]:block"><ActivityTypeIcon type={sport(entry)} size={20} /></span>
                     <div><h3 className="mt-0.5 text-lg font-semibold leading-snug tracking-tight"><button className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss" type="button" onClick={() => setSelected(entry)}>{entry.title}</button></h3></div>
                   </div>
                   {statList(entry, true)}
-                  {entry.recordKind === "run" && entry.hasRoute && <div className="-mx-4 md:-mx-5"><FeedRunMap id={entry.id} /></div>}
+                  {entry.recordKind === "run" && entry.hasRoute && <div className="-mx-4 md:-mx-5 max-md:-mx-1"><FeedRunMap id={entry.id} /></div>}
                   {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && (
                     <details className="group/exercises min-w-0">
                       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">{t("Exercise details")}<ChevronDown size={15} className="transition-transform group-open/exercises:rotate-180" aria-hidden="true" /></summary>
