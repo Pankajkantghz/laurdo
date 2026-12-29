@@ -1,14 +1,14 @@
 .run-theme {
-  --run-paper: #131414;
+  --run-paper: #080909;
   --run-ink: #ffffff;
   --run-orange: #ff7949;
   --run-muted: #b9b9b9;
-  --run-line: #3c3c3c;
+  --run-line: #292b2c;
   background: var(--run-paper);
   color: var(--run-ink);
   color-scheme: dark;
 }
-.run-theme .run-hero { background: #303030; color: #fff; }
+.run-theme .run-hero { background: #111314; color: #fff; }
 .run-theme .run-rule { border-color: var(--run-line); }
 .run-theme .run-muted { color: var(--run-muted); }
 .run-theme .run-primary {
@@ -33,7 +33,7 @@
 }
 .run-theme .run-metric.run-rule { border-bottom: 1px solid var(--run-line); }
 .run-theme .run-feature {
-  background: #242424;
+  background: #111314;
   color: var(--run-ink);
   border-radius: 0;
 }
@@ -87,7 +87,7 @@
   height: 48px;
   place-items: center;
   border: 1px solid #929292;
-  background: #131414;
+  background: #111314;
   color: white;
 }
 .run-theme .run-map-control[aria-pressed="true"] { background: #fff; color: #131414; }
