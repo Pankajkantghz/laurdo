@@ -70,7 +70,7 @@ public final class RunService extends Service implements LocationListener {
         lastFixNanos = tick;
         double seconds = anchor == null ? 0 : (tick - anchor.getElapsedRealtimeNanos()) / 1e9;
         boolean newSegment = anchor == null || tick - lastAccurateFixNanos > 15_000_000_000L;
-        double meters = newSegment ? 0 : anchor.distanceTo(fix);
+        double meters = newSegment ? 0 : RunStore.distanceMeters(anchor, fix);
         if (!newSegment && (seconds <= 0 || meters / seconds > 12)) return;
         double speed = fix.hasSpeed() ? fix.getSpeed() : newSegment ? 0 : meters / seconds;
         if (fix.hasSpeedAccuracy() && fix.getSpeedAccuracyMetersPerSecond() > 2) speed = 0;
@@ -90,6 +90,7 @@ public final class RunService extends Service implements LocationListener {
     private void finish() {
         if (runId != 0) {
             store.finish(runId);
+            RunSync.schedule(this);
             runId = 0;
             status = "Run saved on this phone";
         }
@@ -101,7 +102,10 @@ public final class RunService extends Service implements LocationListener {
 
     @Override public void onDestroy() {
         gps.removeUpdates(this);
-        if (runId != 0) store.finish(runId);
+        if (runId != 0) {
+            store.finish(runId);
+            RunSync.schedule(this);
+        }
         recording = false;
         store.close();
         super.onDestroy();

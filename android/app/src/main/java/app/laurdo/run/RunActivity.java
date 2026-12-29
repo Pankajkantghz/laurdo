@@ -2,6 +2,7 @@ package app.laurdo.run;
 
 import android.Manifest;
 import android.app.*;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.*;
@@ -18,6 +19,7 @@ public final class RunActivity extends Activity {
     private RunStore store;
     private TextView stats;
     private Button action;
+    private TextView syncStatus;
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
             updateStats();
@@ -48,7 +50,44 @@ public final class RunActivity extends Activity {
         history.setText("Run history");
         history.setOnClickListener(v -> showHistory());
         layout.addView(history);
+        Button connect = new Button(this);
+        connect.setText("Sign in to Laurdo");
+        connect.setOnClickListener(v -> signIn());
+        layout.addView(connect);
+        syncStatus = label("", 14);
+        layout.addView(syncStatus);
         setContentView(layout);
+        RunSync.schedule(this);
+    }
+
+    private void signIn() {
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(20), 0, dp(20), 0);
+        EditText email = new EditText(this);
+        email.setHint("Email");
+        email.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        EditText password = new EditText(this);
+        password.setHint("Password");
+        password.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        form.addView(email);
+        form.addView(password);
+        new AlertDialog.Builder(this).setTitle("Sign in to Laurdo Staging")
+            .setMessage("Finished runs will sync to this account when you’re online.")
+            .setView(form).setNegativeButton("Cancel", null)
+            .setPositiveButton("Sign in", (dialog, which) -> {
+                String address = email.getText().toString().trim();
+                String secret = password.getText().toString();
+                password.getText().clear();
+                Context app = getApplicationContext();
+                RunSync.IO.submit(() -> {
+                    try {
+                        RunSync.login(app, address, secret);
+                    } catch (Exception error) {
+                        runOnUiThread(() -> Toast.makeText(this, "Couldn’t sign in. Check your details and connection.", Toast.LENGTH_LONG).show());
+                    }
+                });
+            }).show();
     }
 
     private TextView label(String text, int size) {
@@ -80,6 +119,7 @@ public final class RunActivity extends Activity {
     }
 
     private void updateStats() {
+        syncStatus.setText(RunSync.status(this));
         RunStore.Run latest = store.latest();
         action.setText(RunService.recording ? "Finish run" : "Start run");
         String summary = latest == null ? "Ready to run" : summarize(latest);
