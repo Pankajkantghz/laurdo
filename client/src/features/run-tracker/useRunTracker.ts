@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { averageSpeedKmh, classifyPoint, currentSpeedKmh, peakSpeedKmh, routeStats, type SpeedSample } from "./gps-utils";
+import { averageSpeedKmh, classifyPoint, currentSpeedKmh, haversineMeters, peakSpeedKmh, routeStats, type SpeedSample } from "./gps-utils";
 import type { RoutePoint, RunDraft, TrackerState } from "./types";
 
 function readDraft(key: string): RunDraft | null {
@@ -76,7 +76,11 @@ export function useRunTracker(userId: string) {
         accuracy: fix.coords.accuracy, altitude: fix.coords.altitude, timestamp: Math.round(fix.timestamp), segment: segment.current };
       const lastRecorded = pointsRef.current.at(-1);
       if (lastRecorded && p.timestamp <= lastRecorded.timestamp) return;
-      if (classifyPoint(undefined, p) === "accept" &&
+      const speedAnchor = speedSamples.current.at(-1);
+      const speedDelta = speedAnchor ? (p.timestamp - speedAnchor.timestamp) / 1000 : 0;
+      const plausibleSpeedFix = !speedAnchor || speedDelta > 6 ||
+        (speedDelta > 0 && haversineMeters(speedAnchor, p) / speedDelta <= 12);
+      if (plausibleSpeedFix && classifyPoint(undefined, p) === "accept" &&
           (!speedSamples.current.length || p.timestamp > speedSamples.current[speedSamples.current.length - 1].timestamp)) {
         const sample: SpeedSample = { ...p, speed: fix.coords.speed };
         speedSamples.current = [...speedSamples.current.filter(s => p.timestamp - s.timestamp <= 6000), sample];
@@ -87,7 +91,12 @@ export function useRunTracker(userId: string) {
         setSpeedKmh(speed);
       }
       const decision = classifyPoint(previous.current, p);
-      if (decision === "reject") { setError("Waiting for a more accurate GPS signal."); return; }
+      if (decision === "reject") {
+        if (previous.current && classifyPoint(undefined, p) === "accept" && haversineMeters(previous.current, p) < 3) {
+          setError("");
+        } else setError("Waiting for a more accurate GPS signal.");
+        return;
+      }
       if (pointsRef.current.length >= 10000) { setError("Route limit reached. Finish and save this run."); pause(); return; }
       if (decision === "new-segment") { segment.current += 1; p.segment = segment.current; }
       previous.current = p; setPosition(p); setError("");

@@ -48,7 +48,10 @@ export function RunTrackerPage() {
         ranAt: new Date(run.startedAt).toISOString(),
       }) }, false);
       run.clear(); returnToRuns();
-    } catch (e) { setSaveError(e instanceof Error ? e.message : "Could not save run. Your draft is still available."); }
+    } catch (e) {
+      setSaveError(!navigator.onLine ? "Run kept on this device. Reconnect and tap Save run again." :
+        e instanceof Error ? e.message : "Could not save run. Your draft is still available.");
+    }
     finally { setSaving(false); }
   };
   return <section className="fixed inset-0 z-50 flex flex-col bg-canvas text-white" aria-label="Live run tracker">
@@ -66,7 +69,7 @@ export function RunTrackerPage() {
         {splits.map((s, i) => <div key={i} className="mb-1 flex justify-between rounded-full bg-[#303038] px-4 py-2 text-xs"><span>Km {i + 1}</span><strong>{clockText(Math.round(s))}</strong></div>)}
       </div>}
       {(run.error || run.storageError || saveError) && <p role="alert" className="mt-3 text-sm text-[#ffb298]">{run.error || (run.storageError ? "Local draft storage is unavailable. Keep this page open." : saveError)}</p>}
-      <p className="my-4 text-center text-xs text-muted">Screen lock or switching apps pauses tracking.</p>
+      <p className="my-4 text-center text-xs text-muted">Keep the tracker open for offline GPS. Saving needs a connection. Screen lock or switching apps pauses tracking.</p>
       <RunControls state={state} onStart={start} onPause={run.pause} onFinish={run.finish} onSave={() => void save()} saving={saving} />
     </div>
     {confirm && <div className="absolute inset-0 z-[700] grid place-items-center bg-black/65 p-5">

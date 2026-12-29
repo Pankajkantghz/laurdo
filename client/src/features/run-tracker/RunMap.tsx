@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
-import { MapContainer, TileLayer, Polyline, Marker, useMap } from "react-leaflet";
+import { MapContainer, Circle, Polyline, Marker, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { RoutePoint } from "./types";
 
-type Position = { latitude: number; longitude: number };
+type Position = Pick<RoutePoint, "latitude" | "longitude" | "accuracy">;
 const locationIcon = L.divIcon({ className: "", html: '<div style="width:18px;height:18px;border:3px solid white;border-radius:50%;background:#d9cdff;box-shadow:0 1px 6px #2228"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
 function MapFocus({ position, focusKey, fit }: { position: Position | null; focusKey: number; fit: boolean }) {
   const map = useMap();
@@ -35,8 +35,8 @@ export function RunMap({ points, position, focusKey = 0, history = false }: { po
     segments[segments.length - 1].push([point.latitude, point.longitude]);
   }
   const center: [number, number] = position ? [position.latitude, position.longitude] : [20, 0];
-  return <MapContainer center={center} zoom={position ? 16 : 2} className={history ? "h-full w-full" : "h-full w-full !bg-[#34323b] [&_.leaflet-tile-pane]:[filter:grayscale(1)_invert(1)_brightness(.72)_contrast(.65)] [&_.leaflet-bottom]:bottom-11! [&_.leaflet-control-attribution]:bg-black/60! [&_.leaflet-control-attribution]:text-white! [&_.leaflet-control-attribution_a]:text-white!"} zoomControl={false}>
-    <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
+  return <MapContainer center={center} zoom={position ? 16 : 2} className="h-full w-full !bg-[#34323b] [background-image:linear-gradient(#ffffff14_1px,transparent_1px),linear-gradient(90deg,#ffffff14_1px,transparent_1px)] [background-size:32px_32px]" zoomControl={false} attributionControl={false}>
+    {position && <Circle center={center} radius={position.accuracy} pathOptions={{ color: "#d9cdff", weight: 1, fillOpacity: 0.15 }} />}
     <MapFocus position={position} focusKey={focusKey} fit={history} />
     {history && <FitRoute points={points} />}
     {segments.map((segment, index) => <Polyline key={index} positions={segment} pathOptions={{ color: "#ff8855", weight: 7, opacity: 0.95 }} />)}
