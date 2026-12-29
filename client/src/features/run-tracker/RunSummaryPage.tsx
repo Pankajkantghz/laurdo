@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { RunSpeedChart } from "./RunSpeedChart";
+import { RunRoutePreview } from "./RunRoutePreview";
 import { clockText, paceText } from "./gps-utils";
 import type { RoutePoint } from "./types";
 
@@ -17,6 +18,7 @@ export function RunSummaryPage({ points, average, peak, splits, distanceKm, seco
           <button type="button" onClick={() => setConfirm(true)} aria-label="Back" className="run-map-control"><ArrowLeft size={17} /></button>
           <h1 className="text-2xl font-semibold">Run complete</h1>
         </header>
+        <div className="mb-4"><RunRoutePreview points={points} /></div>
         <div className="grid grid-cols-2 gap-4 border-b border-[#3c3c3c] pb-3">
           {[["Average speed", average], ["Max speed", peak]].map(([label, value]) => <div key={String(label)}>
             <p className="run-muted text-[11px] uppercase tracking-wider">{label}</p>

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft } from "lucide-react";
-import { RunMap } from "./RunMap";
+import { RunRoutePreview } from "./RunRoutePreview";
 import type { RoutePoint, RunActivityDetails } from "./types";
 
 export function clearRunDetailsDraft(key: string) {
@@ -38,9 +38,8 @@ export function RunSavePage({ points, draftKey, initialTitle, saving, error, onS
         <button type="button" aria-label="Back to review" disabled={saving} onClick={onBack} className="run-map-control"><ArrowLeft size={18} /></button>
         <h1 className="text-2xl font-bold">Save run</h1>
       </header>
-      <div className="relative isolate mb-4 h-[clamp(200px,34dvh,320px)] shrink-0 overflow-hidden border border-[#3c3c3c]">
-        {points.length > 1 ? <RunMap points={points} position={null} history /> :
-          <p className="run-muted grid h-full place-items-center text-sm">No GPS route available</p>}
+      <div className="mb-4">
+        <RunRoutePreview points={points} />
       </div>
       <div className="grid gap-2">
         <label className="sr-only" htmlFor="run-title">Activity title</label>
