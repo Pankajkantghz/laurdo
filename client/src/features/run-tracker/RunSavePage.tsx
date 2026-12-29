@@ -55,8 +55,8 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, distanceKm, s
         {points.length > 0 ? <RunMap points={points} position={null} history plain={plain} /> : <p className="run-muted grid h-full place-items-center text-sm">No GPS route available</p>}
         {points.length > 0 && <button type="button" onClick={() => setPlain(v => !v)} className="run-secondary absolute right-2 bottom-2 z-[1000] min-h-9 bg-[#131414] px-2 text-xs" aria-label={plain ? "Show grid map" : "Show plain map"}>{plain ? "Grid map" : "Plain map"}</button>}
       </div>
-      <details open className="run-rule mt-4 border-y py-3">
-        <summary className="cursor-pointer text-base font-semibold">Run summary</summary>
+      <section className="run-rule mt-4 border-y py-3" aria-label="Run summary">
+        <h2 className="text-base font-semibold">Run summary</h2>
         <div className="mt-3 grid grid-cols-3 gap-y-3 text-center tabular-nums">
           {[
             [distanceKm.toFixed(2) + " km", "Distance"],
@@ -67,7 +67,7 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, distanceKm, s
             [averageSpeedKmh == null ? "—" : averageSpeedKmh.toFixed(1) + " km/h", "Avg speed"],
           ].map(([value, label]) => <div key={label}><p className="text-base font-semibold">{value}</p><p className="run-muted text-[10px] uppercase">{label}</p></div>)}
         </div>
-      </details>
+      </section>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <label className="grid gap-1 text-xs">Activity tag
           <select className={field} value={details.activityTag ?? ""} onChange={e => update("activityTag", e.target.value || undefined)}>
@@ -85,10 +85,9 @@ export function RunSavePage({ points, elevationM, averageSpeedKmh, distanceKm, s
           <input className={field} maxLength={200} placeholder="e.g. Running shoes" value={details.gear ?? ""} onChange={e => update("gear", e.target.value || undefined)} />
         </label>
       </div>
-      <details open className="run-rule mt-4 border-y py-3">
-        <summary className="cursor-pointer text-base font-semibold">Speed graph</summary>
-        <div className="mt-3"><RunSpeedChart points={points} average={averageSpeedKmh} initialInspect /></div>
-      </details>
+      <section className="run-rule mt-4 border-y py-3" aria-label="Speed graph">
+        <RunSpeedChart points={points} average={averageSpeedKmh} initialInspect />
+      </section>
       <div className="mt-auto grid gap-2 pt-6">
         {error && <p role="alert" className="text-sm text-[#ff9470]">{error}</p>}
         <button type="submit" disabled={saving} className="run-primary min-h-[54px] font-semibold disabled:opacity-50">{saving ? "Saving…" : "Save activity"}</button>

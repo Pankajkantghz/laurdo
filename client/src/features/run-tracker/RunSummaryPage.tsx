@@ -28,10 +28,10 @@ export function RunSummaryPage({ points, average, peak, splits, onContinue, onLe
           </div>)}
         </div>
         <div className="mt-3"><RunSpeedChart points={points} average={average} initialInspect /></div>
-        {splits.length > 0 && <details className="run-rule border-y py-3">
-          <summary className="cursor-pointer text-sm font-semibold">Kilometre splits</summary>
+        {splits.length > 0 && <section className="run-rule border-y py-3" aria-label="Kilometre splits">
+          <h2 className="text-sm font-semibold">Kilometre splits</h2>
           {splits.map((seconds, index) => <div key={index} className="flex justify-between py-1 text-sm"><span>Km {index + 1}</span><span>{clockText(Math.round(seconds))}</span></div>)}
-        </details>}
+        </section>}
       </div>
     </div>
     <footer className="mx-auto w-full max-w-[480px] shrink-0 px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-3">
