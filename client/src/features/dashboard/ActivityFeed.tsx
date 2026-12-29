@@ -12,7 +12,7 @@ import { Avatar } from "../auth/Avatar";
 import { useApi } from "../../lib/api-context";
 import { usePagination } from "../../lib/use-pagination";
 import { Pagination } from "../../components/common/Pagination";
-import { ChevronDown, ClipboardList, Pencil, Trash2, MoreHorizontal, ArrowUpRight, MessageCircle } from "lucide-react";
+import { ChevronDown, ClipboardList, Pencil, Trash2, MoreHorizontal, MessageCircle } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -212,7 +212,7 @@ export const ActivityFeed = ({
           <Feedback error={actionError} />
           {activities.length ? (
             <div
-              className="flex flex-col gap-3.5 max-md:gap-0"
+              className="home-feed-list flex flex-col gap-3.5 max-md:gap-4"
               role="region"
               aria-label="Recent activities"
               tabIndex={0}
@@ -272,19 +272,13 @@ export const ActivityFeed = ({
                       </ol>
                     </details>
                   )}
-                  <footer className="flex justify-end border-0 pt-0 max-md:border-t max-md:border-line max-md:pt-2">
-                    <div className="grid w-full grid-cols-3 gap-2 md:hidden">
+                  <footer className="feed-actions grid w-full grid-cols-3 gap-2 pt-2">
+                    <div className="contents">
                       <button type="button" onClick={() => setSelected(entry)} aria-label={`View details for ${entry.title}`}
-                        className="flex min-h-11 items-center justify-center gap-1.5 text-xs text-muted hover:text-ink"><MessageCircle size={18} />Details</button>
-                      <ShareActivity disabled={Boolean(removing)} showIcon buttonClassName="flex min-h-11 w-full items-center justify-center gap-1.5 text-xs text-muted hover:text-ink disabled:opacity-50" activity={entry} text={shareText(entry)} />
+                        title="View details" className="flex min-h-11 items-center justify-center text-ink hover:text-accent"><MessageCircle size={24} aria-hidden="true" /></button>
+                      <ShareActivity disabled={Boolean(removing)} iconOnly buttonClassName="flex min-h-11 w-full items-center justify-center text-ink hover:text-accent disabled:opacity-50" activity={entry} text={shareText(entry)} />
                       <button type="button" onClick={() => setEditing(entry)} aria-label={`Edit ${entry.title}`}
-                        className="flex min-h-11 items-center justify-center gap-1.5 text-xs text-muted hover:text-ink"><Pencil size={17} />Edit</button>
-                    </div>
-                    <div className="hidden w-full items-center justify-end gap-2 md:flex">
-                      <div className="ml-auto flex items-center gap-2">
-                        <ShareActivity disabled={Boolean(removing)} showIcon buttonClassName="inline-flex h-11 w-31 items-center justify-center rounded-lg border border-line text-xs font-medium text-muted hover:bg-soft hover:text-ink disabled:opacity-50" activity={entry} text={shareText(entry)} />
-                        <button className="inline-flex h-11 w-31 items-center justify-center gap-1.5 rounded-lg border border-line px-3 text-xs font-medium text-ink hover:bg-soft max-md:w-full" type="button" onClick={() => setSelected(entry)} aria-label={`View details for ${entry.title}`}>{t("View details")}<ArrowUpRight size={15} aria-hidden="true" /></button>
-                      </div>
+                        title="Edit activity" className="flex min-h-11 items-center justify-center text-ink hover:text-accent"><Pencil size={24} aria-hidden="true" /></button>
                     </div>
                   </footer>
                 </article>
