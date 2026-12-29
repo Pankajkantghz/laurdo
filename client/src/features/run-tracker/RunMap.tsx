@@ -28,9 +28,9 @@ function MapFocus({ position, focusKey, fit }: { position: Position | null; focu
   useEffect(() => { const observer = new ResizeObserver(() => map.invalidateSize()); observer.observe(map.getContainer()); return () => observer.disconnect(); }, [map]);
   return null;
 }
-export function RunMap({ points, position, focusKey = 0, history = false, preview = false, plain = false, downloadedMap }: {
+export function RunMap({ points, position, focusKey = 0, history = false, preview = false, staticMap = false, plain = false, downloadedMap }: {
   points: RoutePoint[]; position: Position | null; focusKey?: number; history?: boolean; plain?: boolean;
-  preview?: boolean;
+  preview?: boolean; staticMap?: boolean;
   downloadedMap?: OfflineMap | null;
 }) {
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -60,8 +60,8 @@ export function RunMap({ points, position, focusKey = 0, history = false, previe
   const offlineMap = !online && !plain ? (downloadedMap === undefined ? savedMap : downloadedMap) : null;
   return <MapContainer center={center} zoom={position || preview ? 16 : 2} className="run-map-surface h-full w-full"
     zoomControl={false} attributionControl preferCanvas zoomSnap={preview ? 0 : 1}
-    dragging={!preview} scrollWheelZoom={!preview} doubleClickZoom={!preview}
-    touchZoom={!preview} boxZoom={!preview} keyboard={!preview}>
+    dragging={!preview && !staticMap} scrollWheelZoom={!preview && !staticMap} doubleClickZoom={!preview && !staticMap}
+    touchZoom={!preview && !staticMap} boxZoom={!preview && !staticMap} keyboard={!preview && !staticMap}>
     {!plain && online && <TileLayer
       className={preview ? undefined : "run-street-tiles"}
       maxNativeZoom={19}

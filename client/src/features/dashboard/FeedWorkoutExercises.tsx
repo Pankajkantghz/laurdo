@@ -26,10 +26,10 @@ export function FeedWorkoutExercises({ entry }: { entry: TrainingEntry }) {
       <div><span className="block text-[11px] text-muted">Time</span><strong className="text-base">{entry.durationSeconds ? `${Math.floor(entry.durationSeconds / 60)}m ${entry.durationSeconds % 60}s` : "—"}</strong></div>
       <div><span className="block text-[11px] text-muted">Logged volume</span><strong className="text-base">{volume > 0 ? `${Math.round(volume).toLocaleString()} kg` : "—"}</strong></div>
     </div>
-    <ol className="space-y-2">
-      {visible.map((exercise, index) => <li key={`${exercise.exerciseName}-${index}`} className="flex min-h-14 items-center gap-3 border-l-[3px] border-[#9c62ed] pl-2">
+    <ol className="space-y-1">
+      {visible.map((exercise, index) => <li key={`${exercise.exerciseName}-${index}`} className="flex min-h-14 items-center gap-3 rounded-lg bg-soft/60 px-2 py-1.5">
         <ExerciseGif name={exercise.exerciseName} compact />
-        <span className="min-w-0 text-sm"><strong className="font-semibold">{exercise.sets} {exercise.sets === 1 ? "set" : "sets"}</strong> {exercise.exerciseName}</span>
+        <span className="min-w-0 text-sm"><strong className="font-semibold text-moss">{exercise.sets} {exercise.sets === 1 ? "set" : "sets"}</strong> {exercise.exerciseName}</span>
       </li>)}
     </ol>
     {exercises.length > 3 && <button type="button" onClick={() => setExpanded(value => !value)}
