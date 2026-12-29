@@ -10,7 +10,7 @@ import { WeightPage } from "../features/nutrition/WeightPage";
 import { Footer } from "../components/common/Footer";
 import { ProfilePage } from "../features/auth/ProfilePage";
 import { ProfileButton } from "../features/auth/ProfileButton";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
 import {
   BrowserRouter,
   NavLink,
@@ -70,6 +70,11 @@ const Shell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { pathname } = location;
+  const nutritionRoute = pathname === "/nutrition" || pathname.startsWith("/nutrition/") || pathname === "/insights/nutrition";
+  useLayoutEffect(() => {
+    document.body.classList.toggle("scientific-portal-theme", !nutritionRoute);
+    return () => document.body.classList.remove("scientific-portal-theme");
+  }, [nutritionRoute]);
   const routeState = location.state as { fromLog?: boolean; logChooser?: boolean } | null;
   const hideWorkoutAppNav = pathname === "/running" || pathname === "/run-tracker" || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
   useEffect(() => {
@@ -85,7 +90,7 @@ const Shell = () => {
   if (!user) {
     if (pathname === "/login" || pathname === "/register")
       return (
-        <AuthPage
+        <div className="scientific-app"><AuthPage
           mode={pathname === "/login" ? "login" : "register"}
           onModeChange={(mode) => navigate(`/${mode}`, { state: location.state })}
           onHome={() => navigate("/")}
@@ -94,13 +99,13 @@ const Shell = () => {
             const from: unknown = location.state?.from;
             navigate(typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/", { replace: true });
           }}
-        />
+        /></div>
       );
     if (pathname !== "/") return <Navigate to="/login" replace state={{ from: pathname + location.search + location.hash }} />;
-    return <LandingPage onAuth={(mode) => navigate(`/${mode}`)} />;
+    return <div className="scientific-app"><LandingPage onAuth={(mode) => navigate(`/${mode}`)} /></div>;
   }
 
-  if (pathname === "/welcome") return <OnboardingPage />;
+  if (pathname === "/welcome") return <div className="scientific-app"><OnboardingPage /></div>;
 
   const closeMobile = (id: PageId) => {
     navigate(pagePaths[id]);
@@ -110,7 +115,7 @@ const Shell = () => {
   };
 
   return (
-    <div className={`flex min-h-dvh flex-col bg-paper text-ink ${hideWorkoutAppNav ? "pb-0" : "pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-0"}`}>
+    <div className={`flex min-h-dvh flex-col bg-paper text-ink ${nutritionRoute ? "" : "scientific-app"} ${hideWorkoutAppNav ? "pb-0" : "pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-0"}`}>
       <main className="min-w-0 flex-1">
         {!hideWorkoutAppNav && <header className={`sticky top-0 z-30 border-b border-line bg-surface ${pathname === "/nutrition" ? "max-lg:border-0 max-lg:bg-canvas" : ""}`}>
           <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-7 xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 max-[1279px]:px-5 max-lg:h-14.5 max-lg:px-6 max-md:px-4 max-[359px]:px-3 lg:grid lg:grid-cols-[1fr_auto_1fr]">
