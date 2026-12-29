@@ -6,7 +6,7 @@ export function RunSpeedChart({ points, average }: { points: RoutePoint[]; avera
   const [index, setIndex] = useState<number | null>(null);
   const { readings, end, ceiling, line, singletons } = useMemo(() => {
     const readings = routeSpeeds(points);
-    const end = Math.max(1, (points[points.length - 1].timestamp - points[0].timestamp) / 1000);
+    const end = Math.max(1, ((points.at(-1)?.timestamp ?? 0) - (points[0]?.timestamp ?? 0)) / 1000);
     const high = readings.reduce((max, r) => Math.max(max, r.kmh), average ?? 0);
     const ceiling = Math.max(4, Math.ceil(high / 4) * 4);
     const singletons: number[] = [];

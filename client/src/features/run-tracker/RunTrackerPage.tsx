@@ -5,6 +5,7 @@ import { ArrowLeft, LocateFixed } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { RunMap } from "./RunMap";
 import { RunStats } from "./RunStats";
+import { RunSpeedChart } from "./RunSpeedChart";
 import { RunControls } from "./RunControls";
 import { useRunTracker } from "./useRunTracker";
 
@@ -60,6 +61,7 @@ export function RunTrackerPage() {
     </div>
     <div className="relative z-10 mx-auto -mt-10 max-h-[65dvh] w-full max-w-[450px] overflow-y-auto px-5 pb-[max(24px,env(safe-area-inset-bottom))]">
       <RunStats seconds={run.seconds} distanceKm={run.distanceKm} elevationM={run.elevationM} speedKmh={run.speedKmh} averageSpeedKmh={run.averageSpeedKmh} maxSpeedKmh={run.maxSpeedKmh} finished={state === "finished"} status={status} />
+      {state === "finished" && <div className="mt-3"><RunSpeedChart points={run.points} average={run.averageSpeedKmh} /></div>}
       {splits.length > 0 && <div className="mt-3"><h2 className="mb-2 text-sm font-bold">Kilometre splits</h2>
         {splits.map((s, i) => <div key={i} className="mb-1 flex justify-between rounded-full bg-[#303038] px-4 py-2 text-xs"><span>Km {i + 1}</span><strong>{clockText(Math.round(s))}</strong></div>)}
       </div>}
