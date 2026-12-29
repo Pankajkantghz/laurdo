@@ -186,7 +186,7 @@ const Shell = () => {
         </div>
       </main>
       {!hideWorkoutAppNav && <Footer />}
-      {!hideWorkoutAppNav && <nav className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(78px+env(safe-area-inset-bottom))] grid-cols-5 items-center border-t border-line bg-surface px-1 pt-0 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_22px_#00000009] lg:hidden" aria-label={t("Main navigation")}>
+      {!hideWorkoutAppNav && <nav className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(78px+env(safe-area-inset-bottom))] grid-cols-5 items-center border-0 bg-surface px-1 pt-0 pb-[env(safe-area-inset-bottom)] shadow-none lg:hidden" aria-label={t("Main navigation")}>
         {navigation.map(({ id, label, icon: Icon }) =>
           id === "activity" ? (
             <button
