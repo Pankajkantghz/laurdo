@@ -43,7 +43,11 @@ export function RunMap({ points, position, focusKey = 0, history = false, plain 
   }
   const center: [number, number] = position ? [position.latitude, position.longitude] : [20, 0];
   return <MapContainer center={center} zoom={position ? 16 : 2} className="run-map-surface h-full w-full" zoomControl={false} attributionControl>
-    {!plain && online && <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />}
+    {!plain && online && <TileLayer
+      className="run-street-tiles"
+      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+      attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    />}
     <MapAttribution />
     {position && <Circle center={center} radius={position.accuracy} pathOptions={{ color: "#ffffff", weight: 1, fillOpacity: 0.08 }} />}
     <MapFocus position={position} focusKey={focusKey} fit={history} />
