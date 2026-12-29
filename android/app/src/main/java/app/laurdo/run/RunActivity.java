@@ -1,0 +1,156 @@
+package app.laurdo.run;
+
+import android.Manifest;
+import android.app.*;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.*;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import java.text.DateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+public final class RunActivity extends Activity {
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private RunStore store;
+    private TextView stats;
+    private Button action;
+    private final Runnable refresh = new Runnable() {
+        @Override public void run() {
+            updateStats();
+            handler.postDelayed(this, 1000);
+        }
+    };
+
+    @Override protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        store = new RunStore(this);
+        if (!RunService.recording) store.recoverInterrupted();
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp(20), dp(56), dp(20), dp(24));
+        layout.setBackgroundColor(0xff1c1a1f);
+        TextView title = label("Laurdo Run", 30);
+        layout.addView(title);
+        stats = label("", 19);
+        stats.setPadding(0, dp(24), 0, dp(20));
+        layout.addView(stats);
+        action = new Button(this);
+        action.setOnClickListener(v -> {
+            if (RunService.recording) startService(new Intent(this, RunService.class).setAction(RunService.STOP));
+            else startRun();
+        });
+        layout.addView(action);
+        Button history = new Button(this);
+        history.setText("Run history");
+        history.setOnClickListener(v -> showHistory());
+        layout.addView(history);
+        setContentView(layout);
+    }
+
+    private TextView label(String text, int size) {
+        TextView view = new TextView(this);
+        view.setText(text);
+        view.setTextColor(Color.WHITE);
+        view.setTextSize(size);
+        return view;
+    }
+
+    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+
+    private void startRun() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
+        } else if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                && !getPreferences(MODE_PRIVATE).getBoolean("notificationPromptShown", false)) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("notificationPromptShown", true).apply();
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
+        } else {
+            startForegroundService(new Intent(this, RunService.class));
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) startRun();
+        else RunService.status = "Allow precise location to record a run.";
+    }
+
+    private void updateStats() {
+        RunStore.Run latest = store.latest();
+        action.setText(RunService.recording ? "Finish run" : "Start run");
+        String summary = latest == null ? "Ready to run" : summarize(latest);
+        String status = RunService.status;
+        if (RunService.recording && status.startsWith("GPS accuracy") &&
+                SystemClock.elapsedRealtimeNanos() - RunService.lastAccurateFixNanos > 10_000_000_000L) {
+            status = "Waiting for a fresh GPS fix";
+        }
+        stats.setText(summary + (status.isEmpty() ? "" : "\n\n" + status));
+    }
+
+    private String summarize(RunStore.Run run) {
+        long ms = run.activeMs();
+        double average = ms > 0 ? run.meters() * 3600 / ms : 0;
+        return String.format(Locale.getDefault(), "%.2f km   %d:%02d\nAverage %.1f km/h   Max %.1f km/h",
+            run.meters() / 1000, ms / 60000, ms / 1000 % 60, average, run.peak());
+    }
+
+    private void showHistory() {
+        List<RunStore.Run> runs = store.readRuns(null).stream().filter(RunStore.Run::finished).collect(java.util.stream.Collectors.toList());
+        if (runs.isEmpty()) {
+            new AlertDialog.Builder(this).setTitle("Run history").setMessage("Finished runs will appear here.").setPositiveButton("Close", null).show();
+            return;
+        }
+        String[] titles = runs.stream().map(run -> DateFormat.getDateTimeInstance().format(new Date(run.started()))
+            + String.format(Locale.getDefault(), "  ·  %.2f km", run.meters() / 1000)).toArray(String[]::new);
+        new AlertDialog.Builder(this).setTitle("Run history").setItems(titles, (dialog, index) -> showRoute(runs.get(index)))
+            .setNegativeButton("Close", null).show();
+    }
+
+    private void showRoute(RunStore.Run run) {
+        List<RunStore.Point> points = store.route(run.id());
+        View map = new View(this) {
+            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(Canvas canvas) {
+                super.onDraw(canvas);
+                if (points.isEmpty()) return;
+                double minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+                for (RunStore.Point point : points) {
+                    minLat = Math.min(minLat, point.lat()); maxLat = Math.max(maxLat, point.lat());
+                    minLon = Math.min(minLon, point.lon()); maxLon = Math.max(maxLon, point.lon());
+                }
+                double longitudeScale = Math.max(0.01, Math.cos(Math.toRadians((minLat + maxLat) / 2)));
+                double scale = Math.min((getWidth() - dp(32)) / Math.max(0.00001, (maxLon - minLon) * longitudeScale),
+                    (getHeight() - dp(32)) / Math.max(0.00001, maxLat - minLat));
+                Path path = new Path();
+                float x = 0, y = 0;
+                for (RunStore.Point point : points) {
+                    x = (float) (getWidth() / 2.0 + (point.lon() - (minLon + maxLon) / 2) * longitudeScale * scale);
+                    y = (float) (getHeight() / 2.0 - (point.lat() - (minLat + maxLat) / 2) * scale);
+                    if (point.startsSegment()) path.moveTo(x, y);
+                    else path.lineTo(x, y);
+                }
+                paint.setColor(0xffff895b);
+                paint.setStrokeWidth(dp(4));
+                paint.setStyle(Paint.Style.STROKE);
+                canvas.drawPath(path, paint);
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(x, y, dp(4), paint);
+            }
+        };
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(20), dp(12), dp(20), 0);
+        panel.addView(label(summarize(run), 16));
+        if (points.isEmpty()) panel.addView(label("No GPS route recorded", 14));
+        else panel.addView(map, new LinearLayout.LayoutParams(-1, dp(200)));
+        new AlertDialog.Builder(this).setTitle("Run details").setView(panel).setPositiveButton("Close", null).show();
+    }
+
+    @Override protected void onStart() { super.onStart(); handler.post(refresh); }
+    @Override protected void onStop() { handler.removeCallbacks(refresh); super.onStop(); }
+    @Override protected void onDestroy() { store.close(); super.onDestroy(); }
+}
