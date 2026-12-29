@@ -68,9 +68,11 @@ export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
   const now = Date.now();
   const scheduledWorkouts = workouts.filter((workout) => workout.status === "PENDING").sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
   const nextWorkout = scheduledWorkouts.find((workout) => new Date(workout.scheduledAt).getTime() >= now);
-  const runs = (progress?.runSummary?.entries ?? []).filter(run => run.source !== "WORKOUT");
+  const reportedRuns = progress?.runSummary?.entries ?? [];
+  const runs = reportedRuns.filter(run => run.source !== "WORKOUT");
+  const linkedRuns = new Map(reportedRuns.filter(run => run.source === "WORKOUT").map(run => [run.id, run]));
   const trainingEntries: TrainingEntry[] = [
-    ...completed.filter(workout => !runs.some(run => run.id === workout.id)).map((workout): TrainingEntry => ({ recordKind: "workout", id: workout.id, date: workout.scheduledAt, kind: workout.activityType === "RUN" ? "run" : "workout", activityType: workout.activityType, title: workout.title, distanceKm: workout.distanceKm ?? 0, durationSeconds: workout.durationSeconds ?? undefined, comments: workout.comments, exerciseCount: workout.workoutExercises?.length ?? 0, exercises: workout.workoutExercises, sets: workout.workoutExercises?.reduce((sum, item) => sum + item.sets, 0) ?? 0 })),
+    ...completed.filter(workout => !runs.some(run => run.id === workout.id)).map((workout): TrainingEntry => ({ recordKind: "workout", hasRoute: linkedRuns.get(workout.id)?.hasRoute, id: workout.id, date: workout.scheduledAt, kind: workout.activityType === "RUN" ? "run" : "workout", activityType: workout.activityType, title: workout.title, distanceKm: workout.distanceKm ?? 0, durationSeconds: workout.durationSeconds ?? undefined, comments: workout.comments, exerciseCount: workout.workoutExercises?.length ?? 0, exercises: workout.workoutExercises, sets: workout.workoutExercises?.reduce((sum, item) => sum + item.sets, 0) ?? 0 })),
     ...runs.map((run): TrainingEntry => ({ recordKind: "run", hasRoute: run.hasRoute, id: run.id, date: run.ranAt, kind: "run", title: completed.find(workout => workout.id === run.id)?.title ?? "Run", distanceKm: Number(run.distanceKm), durationSeconds: run.durationSeconds, sets: 0 })),
   ];
   const firstName = user?.name?.split(" ")[0] ?? t("athlete");

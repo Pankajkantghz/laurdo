@@ -65,7 +65,7 @@ export function RunMap({ points, position, focusKey = 0, history = false, previe
     {!plain && online && <TileLayer
       className={preview ? undefined : "run-street-tiles"}
       maxNativeZoom={19}
-      maxZoom={preview ? 23 : 19}
+      maxZoom={preview || history ? 23 : 19}
       url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     />}

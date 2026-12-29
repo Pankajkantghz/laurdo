@@ -22,6 +22,7 @@ import { prettyDate } from "../../lib/api";
 import type { TrainingEntry } from "./TrainingTracker";
 import { HomeSectionHeader } from "./HomeSectionHeader";
 import { FeedRunMap } from "./FeedRunMap";
+import { FeedWorkoutExercises } from "./FeedWorkoutExercises";
 import { useLocation } from "react-router-dom";
 
 const sport = (entry: TrainingEntry) =>
@@ -245,10 +246,11 @@ export const ActivityFeed = ({
                     <span className="flex size-8 shrink-0 items-center justify-center self-center text-moss max-md:hidden [&>svg]:block"><ActivityTypeIcon type={sport(entry)} size={20} /></span>
                     <div><h3 className="mt-0.5 text-lg font-semibold leading-snug tracking-tight"><button className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss" type="button" onClick={() => setSelected(entry)}>{entry.title}</button></h3></div>
                   </div>
-                  {statList(entry, true)}
-                  {entry.recordKind === "run" && entry.hasRoute && <div className="-mx-4 md:-mx-5 max-md:-mx-1"><FeedRunMap id={entry.id} /></div>}
+                  <div className={sport(entry) === "GYM" && Boolean(entry.exercises?.length) ? "max-md:hidden" : ""}>{statList(entry, true)}</div>
+                  {sport(entry) === "RUN" && entry.hasRoute && <div className="-mx-4 md:-mx-5 max-md:-mx-1"><FeedRunMap id={entry.id} /></div>}
+                  {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && <FeedWorkoutExercises entry={entry} />}
                   {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && (
-                    <details className="group/exercises min-w-0">
+                    <details className="group/exercises min-w-0 max-md:hidden">
                       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">{t("Exercise details")}<ChevronDown size={15} className="transition-transform group-open/exercises:rotate-180" aria-hidden="true" /></summary>
                       <ol className="m-0 flex list-none flex-col p-0">
                         {entry.exercises?.map((exercise, index) => {
