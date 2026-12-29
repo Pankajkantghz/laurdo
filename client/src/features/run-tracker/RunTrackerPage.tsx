@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
-import { ArrowLeft, LocateFixed, Layers, SlidersHorizontal } from "lucide-react";
+import { ArrowLeft, LocateFixed } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { RunMap } from "./RunMap";
 import { RunStats } from "./RunStats";
@@ -33,9 +33,6 @@ export function RunTrackerPage() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [confirm, setConfirm] = useState(false);
-  const [settings, setSettings] = useState(false);
-  const [plain, setPlain] = useState(false);
-  const [tilted, setTilted] = useState(false);
   const introShown = useRef(false);
   const [showIntro, setShowIntro] = useState(false);
   useEffect(() => {
@@ -81,27 +78,19 @@ export function RunTrackerPage() {
     onDiscard={() => { clearRunDetailsDraft(detailsKey); run.clear(); returnToRuns(); }} />;
   return <section className="run-theme fixed inset-0 z-50 flex flex-col" aria-label="Live run tracker">
     <div className="relative isolate min-h-0 flex-1 overflow-hidden">
-      <div className={"absolute inset-0 " + (tilted ? "run-map-perspective" : "")}>
-        <RunMap points={run.points} position={run.position} focusKey={focusKey} plain={plain} />
-      </div>
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] flex justify-between px-4 pt-[max(24px,env(safe-area-inset-top))]">
-        <button onClick={leave} disabled={saving} className="run-map-control pointer-events-auto" aria-label="Back"><ArrowLeft size={17} /></button>
-        <div className="pointer-events-auto grid gap-3">
-          <button onClick={() => setSettings(v => !v)} aria-label="Run settings" aria-expanded={settings} className="run-map-control"><SlidersHorizontal size={19} /></button>
-          <button onClick={() => { setTilted(false); setFocusKey(k => k + 1); }} className="run-map-control" aria-label="Reset map to north">N</button>
-        </div>
-      </div>
-      <div className="absolute right-4 bottom-8 z-[1000] grid gap-3">
-        <button onClick={() => setPlain(v => !v)} aria-label={plain ? "Show street map" : "Show offline grid"} title={plain ? "Street map" : "Offline grid"} aria-pressed={plain} className="run-map-control"><Layers size={19} /></button>
-        <button onClick={() => setTilted(v => !v)} aria-label="Toggle perspective view" aria-pressed={tilted} className="run-map-control">{tilted ? "2D" : "3D"}</button>
-        <button onClick={() => setFocusKey(k => k + 1)} disabled={!run.position} aria-label="Recenter map" className="run-map-control"><LocateFixed size={20} /></button>
-      </div>
-      {settings && <aside className="absolute top-[max(84px,calc(env(safe-area-inset-top)+60px))] right-4 left-4 z-[1001] max-w-xs border border-[#555] bg-[#131414] p-4 text-sm">
-        <h2 className="font-semibold">Run details</h2>
-        <p className="mt-2">Current speed · {run.speedKmh == null ? "—" : run.speedKmh.toFixed(1)} km/h</p>
-        <p className="run-muted mt-1">{status}</p>
-        <p className="run-muted mt-3 text-xs">Street maps need internet. GPS can record offline using the grid. Keep this page open because screen lock or switching apps may pause web tracking.</p>
-      </aside>}
+      <RunMap points={run.points} position={run.position} focusKey={focusKey} />
+      <button onClick={leave} disabled={saving} className="run-map-control absolute top-[max(24px,env(safe-area-inset-top))] left-4 z-[1000]" aria-label="Back">
+        <ArrowLeft size={17} />
+      </button>
+      {state === "tracking" && <div className="pointer-events-none absolute top-[max(44px,env(safe-area-inset-top))] left-1/2 z-[1000] min-w-28 -translate-x-1/2 border border-[#929292] bg-[#131414] px-3 py-2 text-center">
+        <p className="run-muted text-[11px] uppercase">Speed km/h</p>
+        <p className="text-[44px] leading-tight font-bold tabular-nums">{run.speedKmh?.toFixed(1) ?? "—"}</p>
+        {!run.position && <p className="run-muted text-xs">{status}</p>}
+      </div>}
+      <button onClick={() => setFocusKey(k => k + 1)} disabled={!run.position} aria-label="Recenter map" className="run-map-control absolute right-4 bottom-8 z-[1000]">
+        <LocateFixed size={20} />
+      </button>
+      {state === "ready" && <p className="absolute bottom-8 left-4 z-[900] max-w-[65%] bg-[#131414] p-2 text-xs">Keep this screen open. Locking your phone or switching apps pauses tracking.</p>}
     </div>
     <div className="relative z-10 max-h-[65dvh] w-full overflow-y-auto border-t border-[#3c3c3c] bg-[#131414]">
       {state === "paused" && <div className="bg-[#fafafa] py-2 text-center text-base font-semibold text-[#131414]" role="status">Stopped</div>}
@@ -112,7 +101,7 @@ export function RunTrackerPage() {
         <div role="progressbar" aria-label="Distance goal" aria-valuenow={Math.min(run.distanceKm, run.plan.goalKm)} aria-valuemax={run.plan.goalKm} className="h-1.5 bg-[#3c3c3c]"><div className="h-full bg-[#ff7949]" style={{ width: Math.min(100, run.distanceKm / run.plan.goalKm * 100) + "%" }} /></div>
       </div> : null}
       {(run.error || run.storageError || saveError) && <p role="alert" className="mt-3 text-sm text-[#ff9470]">{run.error || (run.storageError ? "Local draft storage is unavailable. Keep this page open." : saveError)}</p>}
-      <div className="mt-6"><RunControls state={state} onStart={start} onPause={run.pause} onFinish={run.finish} onSave={() => {}} saving={saving} /></div>
+      <div className="mt-4"><RunControls state={state} onStart={start} onPause={run.pause} onFinish={run.finish} onSave={() => {}} saving={saving} /></div>
       </div>
     </div>
     {showIntro && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1200] grid place-items-center bg-black">
