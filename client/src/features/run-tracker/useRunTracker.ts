@@ -83,6 +83,7 @@ export function useRunTracker(userId: string) {
         lastSpeedFix.current = Date.now();
         const speed = currentSpeedKmh(speedSamples.current);
         maxSpeedKmh.current = peakSpeedKmh(maxSpeedKmh.current, speed);
+        if (speed != null) p.speedKmh = speed;
         setSpeedKmh(speed);
       }
       const decision = classifyPoint(previous.current, p);

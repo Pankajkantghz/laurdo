@@ -7,6 +7,11 @@ const point = (longitude: number, timestamp: number, segment = 0, altitude: numb
   ({ latitude: 0, longitude, timestamp, accuracy: 5, altitude, segment });
 
 describe("GPS tracking", () => {
+  it("keeps speed on saved route points and rejects implausible speeds", () => {
+    const fix = { ...point(0, 1000), speedKmh: 10.8 };
+    expect(routePointSchema.parse(fix)).toEqual(fix);
+    expect(routePointSchema.safeParse({ ...fix, speedKmh: 90 }).success).toBe(false);
+  });
   it("calculates distance and agrees with server validation", () => {
     const points = [point(0, 1000), point(.0001, 3000), point(.0002, 5000)];
     expect(haversineMeters(points[0], points[1])).toBeCloseTo(11.1195, 3);

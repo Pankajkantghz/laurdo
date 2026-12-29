@@ -6,6 +6,7 @@ export const routePointSchema = z.object({
   timestamp: z.number().int().positive(),
   accuracy: z.number().min(0).max(50),
   altitude: z.number().finite().nullable(),
+  speedKmh: z.number().min(0).max(43.2).optional(),
   segment: z.number().int().min(0).max(10000),
 });
 export type TrackedPoint = z.infer<typeof routePointSchema>;

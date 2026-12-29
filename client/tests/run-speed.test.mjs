@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { averageSpeedKmh, estimateRoutePeakKmh, currentSpeedKmh, peakSpeedKmh } from "../src/features/run-tracker/gps-utils.ts";
+import { routeSpeeds, averageSpeedKmh, estimateRoutePeakKmh, currentSpeedKmh, peakSpeedKmh } from "../src/features/run-tracker/gps-utils.ts";
 
 const sample = (timestamp, latitude = 0, speed = null) => ({ timestamp, latitude, longitude: 0, accuracy: 5, speed });
 
@@ -43,4 +43,13 @@ test("saved route peak ignores pauses, gaps and impossible jumps", () => {
   assert.equal(estimateRoutePeakKmh([route[1], route[2]]), null);
   assert.equal(estimateRoutePeakKmh([route[0], point(8000, .0002, 0)]), null);
   assert.equal(estimateRoutePeakKmh([route[0], point(2000, 1, 0)]), null);
+});
+
+test("speed graph preserves live readings, elapsed time, pauses and signal gaps", () => {
+  const point = (timestamp, segment, speedKmh) => ({ ...sample(timestamp), segment, speedKmh });
+  const readings = routeSpeeds([point(1000, 0, 0), point(3000, 0, 8), point(5000, 1, 7), point(15000, 1, 9)]);
+  assert.deepEqual(readings.map(r => [r.seconds, r.kmh, r.start]), [[0, 0, true], [2, 8, false], [4, 7, true], [14, 9, true]]);
+  assert.ok(readings.every(r => !r.estimated));
+  assert.deepEqual(routeSpeeds([]), []);
+  assert.deepEqual(routeSpeeds([point(1000, 0, 80)]), []);
 });

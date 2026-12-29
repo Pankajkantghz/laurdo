@@ -105,16 +105,30 @@ export function kilometreSplits(points: RoutePoint[]) {
   return splits;
 }
 
-// Older runs only stored positions. Never measure across pauses or GPS gaps.
-export function estimateRoutePeakKmh(points: RoutePoint[]) {
-  let peak: number | null = null;
-  let samples: (SpeedSample & { segment: number })[] = [];
-  for (const point of points) {
-    const previous = samples.at(-1);
-    if (previous && (previous.segment !== point.segment || point.timestamp - previous.timestamp > 6000)) samples = [];
+// Keep elapsed time on the x-axis, with breaks across pauses and GPS gaps.
+export function routeSpeeds(points: RoutePoint[]) {
+  const readings: { seconds: number; kmh: number; start: boolean; estimated: boolean }[] = [];
+  let samples: SpeedSample[] = [];
+  let start = true;
+  for (const [i, point] of points.entries()) {
+    const previous = points[i - 1];
+    if (previous && (previous.segment !== point.segment || point.timestamp - previous.timestamp > 6000)) {
+      samples = [];
+      start = true;
+    }
     samples = samples.filter(s => point.timestamp - s.timestamp <= 6000);
     samples.push({ ...point, speed: null });
-    peak = peakSpeedKmh(peak, currentSpeedKmh(samples));
+    const kmh = point.speedKmh ?? currentSpeedKmh(samples);
+    if (kmh == null || !Number.isFinite(kmh) || kmh < 0 || kmh > 43.2) {
+      start = true;
+      continue;
+    }
+    readings.push({ seconds: (point.timestamp - points[0].timestamp) / 1000, kmh, start, estimated: point.speedKmh == null });
+    start = false;
   }
-  return peak;
+  return readings;
+}
+
+export function estimateRoutePeakKmh(points: RoutePoint[]) {
+  return routeSpeeds(points).reduce<number | null>((peak, reading) => peakSpeedKmh(peak, reading.kmh), null);
 }

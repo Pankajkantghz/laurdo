@@ -5,6 +5,7 @@ import { prettyDate } from "../../lib/api";
 import { averageSpeedKmh, clockText, estimateRoutePeakKmh } from "./gps-utils";
 import type { RunEntry } from "./running-week";
 import type { RoutePoint } from "./types";
+import { RunSpeedChart } from "./RunSpeedChart";
 import { RunMap } from "./RunMap";
 
 type RouteDetails = {
@@ -44,6 +45,7 @@ export function RunRouteDialog({ run, close }: { run: RunEntry; close: () => voi
         <p className="text-2xl font-bold tabular-nums">{peak?.toFixed(1) ?? "—"} <span className="text-xs">km/h</span></p>
       </div>
     </div>
+    {points?.length ? <RunSpeedChart key={run.id} points={points} average={average} /> : null}
     {points?.length ? <div className="relative z-0 h-[min(55dvh,440px)] overflow-hidden rounded-xl">
       <RunMap points={points} position={null} history />
     </div> : <p role="status" className="text-sm text-muted">{error || (run.hasRoute && !route ? "Loading route…" : "No GPS route recorded.")}</p>}

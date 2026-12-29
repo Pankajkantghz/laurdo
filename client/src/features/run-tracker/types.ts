@@ -4,6 +4,7 @@ export type RoutePoint = {
   timestamp: number;
   accuracy: number;
   altitude: number | null;
+  speedKmh?: number;
   segment: number;
 };
 export type TrackerState = "ready" | "tracking" | "paused" | "finished";
