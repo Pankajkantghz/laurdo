@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Play, Pause, Dumbbell } from "lucide-react";
 
+import { CardioDemo, hasCardioDemo } from "./CardioDemo";
 import photoPairs from "../../lib/exercise-photo-pairs.json";
 import licensed from "../../lib/licensed-exercise-media.json";
 import corrections from "../../lib/exercise-gif-corrections.json";
@@ -58,7 +59,7 @@ export function ExerciseGif({ name, compact = false, medium = false, prominent =
 
 export function hasExerciseGif(name: string) {
   const key = name.trim().toLowerCase();
-  return demonstrations.has(key) || photos.has(key) || databaseImages.has(key) || exercises.has(key) || correctedGifs.has(key);
+  return hasCardioDemo(name) || demonstrations.has(key) || photos.has(key) || databaseImages.has(key) || exercises.has(key) || correctedGifs.has(key);
 }
 
 export function MovementPreview({ name, animationUrl, detail = false }: MediaProps & { detail?: boolean }) {
@@ -79,16 +80,18 @@ export function MovementPreview({ name, animationUrl, detail = false }: MediaPro
     thumbnailUrl: `${preview.base}.thumb.webp`,
   } : undefined;
   const [failedPhoto, setFailedPhoto] = useState("");
-  const [failedVideo, setFailedVideo] = useState("");
+  const [failedVideos, setFailedVideos] = useState<string[]>([]);
   const [failedPreview, setFailedPreview] = useState("");
   const [failedAnimation, setFailedAnimation] = useState("");
   const photo = photos.get(name.trim().toLowerCase());
-  const showLicensed = Boolean(media && failedVideo !== media.animationUrl);
-  const showPhoto = !showLicensed && Boolean(photo && failedPhoto !== photo.pairUrl);
-  const showDatabase = !showLicensed && !showPhoto && databaseFrames && !failedDatabaseImages;
-  const showLocal = Boolean(!showLicensed && !showPhoto && !showDatabase && localMedia && failedVideo !== localMedia.animationUrl);
-  const showPreview = !showLicensed && !showPhoto && !showDatabase && !showLocal && preview && failedPreview !== preview.base;
-  const selectedVideo = showLicensed ? media : showLocal ? localMedia : undefined;
+  const selectedVideo = [media, localMedia].find(video =>
+    video && (!failedVideos.includes(video.animationUrl) || !failedVideos.includes(video.fallbackUrl))
+  );
+  const videoSource = selectedVideo && (failedVideos.includes(selectedVideo.animationUrl)
+    ? selectedVideo.fallbackUrl : selectedVideo.animationUrl);
+  const showDatabase = !selectedVideo && databaseFrames && !failedDatabaseImages;
+  const showPhoto = !selectedVideo && !showDatabase && Boolean(photo && failedPhoto !== photo.pairUrl);
+  const showPreview = !selectedVideo && !showPhoto && !showDatabase && preview && failedPreview !== preview.base;
   const active = playing && visible && pageVisible;
 
   useEffect(() => {
@@ -113,25 +116,24 @@ export function MovementPreview({ name, animationUrl, detail = false }: MediaPro
     return () => window.clearInterval(timer);
   }, [active, databaseFrames, showDatabase]);
 
-  if (!showPreview && !showDatabase && !selectedVideo && !showPhoto) return null;
+  const showCardio = hasCardioDemo(name);
+  if (!showCardio && !showPreview && !showDatabase && !selectedVideo && !showPhoto) return null;
   const mediaClass = "block w-full object-contain";
   const frameClass = detail ? "aspect-[3/2] max-h-[44dvh]" : "aspect-[4/3] max-h-72";
 
   return (
     <div ref={containerRef} className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className={`relative grid place-items-center overflow-hidden bg-soft ${frameClass}`}>
-      {selectedVideo && active ? (
+      {showCardio ? <CardioDemo name={name} active={active} /> : selectedVideo && videoSource && active ? (
         <video
-          key={selectedVideo.animationUrl}
+          key={videoSource}
+          src={mediaUrl(videoSource)}
           autoPlay muted loop playsInline preload="none"
           aria-label={`${name} demonstration`}
           poster={mediaUrl(selectedVideo.thumbnailUrl)}
           className={`${mediaClass} ${frameClass}`}
-          onError={() => setFailedVideo(selectedVideo.animationUrl)}
-        >
-          <source src={mediaUrl(selectedVideo.animationUrl)} type="video/webm" />
-          <source src={mediaUrl(selectedVideo.fallbackUrl)} type="video/mp4" />
-        </video>
+          onError={() => setFailedVideos(current => [...current, videoSource])}
+        />
       ) : selectedVideo ? (
         <img className={`${mediaClass} ${frameClass}`} alt={`${name} demonstration still`} src={mediaUrl(selectedVideo.thumbnailUrl)} />
       ) : showDatabase && databaseFrames ? (
