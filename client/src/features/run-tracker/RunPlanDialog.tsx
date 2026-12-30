@@ -61,7 +61,7 @@ export function RunPlanDialog({ choice, close, saved }: { choice: PlanChoice; cl
       </div>
       {choice.kind === "single" && <label className="grid gap-2 text-sm">Distance
         <select value={distance} disabled={busy || ids.current.length > 0} onChange={event => setDistance(Number(event.target.value))}
-          className="min-h-12 border border-[#555] bg-[#242424] px-3 text-white">
+          className="min-h-12 border border-(--control-line) bg-surface px-3 text-ink">
           {[3, 5, 10, 21.1, 42.2].map(km => <option key={km} value={km}>{km} km</option>)}
         </select>
       </label>}
@@ -71,7 +71,7 @@ export function RunPlanDialog({ choice, close, saved }: { choice: PlanChoice; cl
       <label className="grid gap-2 text-sm"> {program ? "Start date" : "Run date"}
         <input type="date" required min={localDateKey(new Date())} value={date} disabled={busy || ids.current.length > 0}
           onChange={event => setDate(event.target.value)}
-          className="min-h-12 border border-[#555] bg-[#242424] px-3 text-white" />
+          className="min-h-12 border border-(--control-line) bg-surface px-3 text-ink" />
       </label>
       {program && <p className="run-muted text-xs">12 sessions, spaced across four weeks. Adjust individual runs in Scheduled after adding.</p>}
       {error && <p role="alert" className="text-sm text-[#ff9470]">{error}</p>}
