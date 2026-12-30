@@ -195,6 +195,48 @@
 .workout-live-form .workout-form-actions > div > button { border-radius: 0; }
 .workout-live-form .workout-form-actions > div > button[type="button"] { display: none; }
 .workout-live-form .workout-form-actions button[type="submit"] { color: var(--accent); border-color: var(--accent); }
+.workout-live-form .exercise-edit-card {
+  background: var(--surface);
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+}
+.workout-live-form .exercise-edit-card > div:first-of-type { gap: 8px; margin-bottom: 10px; border: 0; padding: 0; }
+.workout-live-form .exercise-edit-card > div:first-of-type > button { width: 44px; height: 44px; padding: 0; }
+.workout-live-form .exercise-edit-card [role="group"] { background: var(--canvas); border-radius: 0; padding: 3px; }
+.workout-live-form .exercise-edit-card [role="group"] button {
+  min-height: 38px;
+  min-width: clamp(54px, 18vw, 84px);
+  justify-content: center;
+  font-size: .8125rem;
+  font-weight: 600;
+  border-radius: 0;
+}
+.workout-live-form .exercise-edit-card [aria-pressed="true"] { background: var(--action); color: var(--on-bright); }
+.workout-live-form .exercise-edit-card label { font-size: .8125rem; }
+.workout-live-form .exercise-edit-card input[type="checkbox"] { width: 20px; height: 20px; }
+.workout-live-form .workout-set-grid { padding: 0; column-gap: 6px; border: 0; letter-spacing: 0; }
+.workout-live-form .workout-set-grid > span:first-child { text-align: center; background: transparent; }
+.workout-live-form .workout-set-grid input[type="number"] {
+  background: var(--canvas);
+  border-radius: 0;
+  border: 0;
+  height: 44px;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.workout-live-form .workout-set-grid input[type="number"]:focus-visible { outline: 2px solid var(--accent); }
+.workout-live-form .workout-add-set { background: var(--canvas); color: var(--accent); border: 0; border-radius: 0; font-weight: 700; }
+.workout-live-form .workout-add-exercise button { border: 1px solid currentColor; border-radius: 0; min-height: 48px; }
+.workout-live-form .workout-add-exercise svg { color: inherit; }
+.workout-live-form:has(.exercise-edit-card) .workout-form-actions button[type="submit"] {
+  background: var(--action);
+  color: var(--on-bright);
+  border: 0;
+  min-height: 48px;
+  font-weight: 700;
+}
 .workout-live-form .workout-session-fields input { border-radius: 0; background: var(--surface); }
 .home-theme .workout-exercise-picker .exercise-picker-header { padding-top: max(16px, env(safe-area-inset-top)); }
 .home-theme .workout-exercise-picker .exercise-picker-header > button { margin-left: 0; border: 1px solid var(--accent); border-radius: 0; color: var(--accent); flex-shrink: 0; }
