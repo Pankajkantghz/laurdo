@@ -549,10 +549,10 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       title={choosingActivity ? t("Choose an activity") : editingReview ? t("Edit workout") : editing ? scheduling ? t("Edit scheduled session") : t("Edit activity")
         : scheduling ? initial.activityType === "GYM" ? t("Schedule workout") : t("Schedule session")
         : quickStartTitle || (selectedLogActivity === "GYM" ? t("New workout") : t("Log activity"))}
-      titleClassName={choosingActivity ? "!text-2xl !font-bold tracking-tight" : ""}
-      headerBackClassName={choosingActivity ? "!ml-0 !size-[44px] !border-accent !text-accent" : ""}
+      titleClassName={choosingActivity || (selectedLogActivity === "GYM" && !scheduling && !editingReview) ? "!text-2xl !font-bold tracking-tight" : ""}
+      headerBackClassName={choosingActivity || (selectedLogActivity === "GYM" && !scheduling && !editingReview) ? "!ml-0 !size-[44px] !rounded-none !border !border-accent !text-accent" : ""}
       contentClassName={`${compactDialog ? "!mt-4" : ""} ${choosingActivity ? "" : "!flex !min-h-0 !flex-1 !flex-col !overflow-hidden"}`}
-      description={choosingActivity ? t("Pick what you want to track today") : compactDialog ? undefined : t("Choose your activity and record your session.")}>
+      description={selectedLogActivity === "GYM" && !scheduling && !editingReview ? undefined : choosingActivity ? t("Pick what you want to track today") : compactDialog ? undefined : t("Choose your activity and record your session.")}>
       {choosingActivity ? <div className="grid gap-2" aria-label={t("Activity types")}>
         <label className="mb-1 flex h-13 items-center gap-3 border border-accent px-4 text-accent">
           <Search size={20} aria-hidden="true" /><input type="search" value={activityQuery} onChange={event => setActivityQuery(event.target.value)} className="w-full min-w-0 bg-transparent text-sm text-ink outline-none" placeholder={t("Search activities")} aria-label={t("Search activities")} />
