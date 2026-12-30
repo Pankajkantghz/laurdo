@@ -1,6 +1,7 @@
 export type GuidedExercise = {
   name: string;
   displayName?: string;
+  canonicalName?: string;
   aliases?: string[];
   guide?: {
     equipment: string[];
