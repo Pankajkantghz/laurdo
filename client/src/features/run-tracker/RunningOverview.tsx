@@ -13,7 +13,7 @@ export function RunningOverview({ entries, until, onRoute }: { entries: RunEntry
       <div className="mt-1 text-4xl font-extrabold tabular-nums">{distance.toFixed(2)} <span className="text-xl">km</span></div>
       <div className="mt-3 flex justify-between">
         {days.map(day => <div key={day.key} className="flex flex-col items-center gap-1 text-[11px]">
-          <span>{day.label}</span><span className={"grid size-7 place-items-center " + (week.some(run => localDateKey(run.ranAt) === day.key) ? "bg-[#ff7949] text-black" : "bg-white/10")}>{Number(day.key.slice(-2))}</span>
+          <span>{day.label}</span><span className={"grid size-7 place-items-center " + (week.some(run => localDateKey(run.ranAt) === day.key) ? "bg-action text-on-bright" : "bg-white/10")}>{Number(day.key.slice(-2))}</span>
         </div>)}
       </div>
     </div>
@@ -26,7 +26,7 @@ export function RunningOverview({ entries, until, onRoute }: { entries: RunEntry
     {entries.length ? [...entries].sort((a, b) => b.ranAt.localeCompare(a.ranAt)).slice(0, 10).map(run =>
       <button type="button" key={run.id} onClick={() => onRoute(run)} className="run-rule flex w-full min-h-12 items-center justify-between gap-2 border-b py-2">
         <span className="text-sm">{prettyDate(run.ranAt)}</span><strong className="text-sm">{Number(run.distanceKm).toFixed(2)} km</strong>
-        <span className="text-xs font-semibold text-[#ff9470]">Details</span>
+        <span className="text-xs font-semibold text-accent">Details</span>
       </button>) : <p className="text-sm text-muted">No runs recorded yet.</p>}
   </section>;
 }
