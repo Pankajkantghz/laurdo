@@ -1,5 +1,12 @@
 // Laurdo interface copy. User-created titles, notes and catalog content are never translated here.
 const entries: [string, string, string][] = [
+  ["Add your first exercise to start logging sets.", "सेट दर्ज करने के लिए पहली एक्सरसाइज़ जोड़ें।", "Añade tu primer ejercicio para registrar series."],
+  ["Finish workout", "वर्कआउट पूरा करें", "Finalizar entrenamiento"],
+  ["Add exercises as you go", "आगे बढ़ते हुए एक्सरसाइज़ जोड़ें", "Añade ejercicios sobre la marcha"],
+  ["See {count} more", "{count} और देखें", "Ver {count} más"],
+  ["No saved routines yet. Tap New routine to build one.", "अभी कोई सेव रूटीन नहीं है। नया रूटीन बनाने के लिए टैप करें।", "Aún no hay rutinas guardadas. Toca Nueva rutina para crear una."],
+  ["Next scheduled workout", "अगला निर्धारित वर्कआउट", "Próximo entrenamiento programado"],
+  ["View all scheduled workouts", "सभी निर्धारित वर्कआउट देखें", "Ver todos los entrenamientos programados"],
   ["Sending request…", "अनुरोध भेजा जा रहा है…", "Enviando solicitud…"],
   ["Your daily intake and targets, at a glance.", "आज के पोषण और लक्ष्यों की एक झलक।", "Tu consumo y objetivos diarios de un vistazo."],
   ["Daily log", "दैनिक विवरण", "Registro diario"], ["Daily log date", "दैनिक विवरण की तारीख", "Fecha del registro diario"],
