@@ -31,7 +31,7 @@ export function RunSavePage({ points, draftKey, initialTitle, saving, error, onS
     event.preventDefault();
     if (details.title.trim() && !saving) onSave({ ...details, title: details.title.trim() });
   };
-  const field = "min-h-[52px] w-full border border-[#4a4a4a] bg-[#1b1b1b] px-3.5 text-base text-white placeholder:text-[#909090] focus:border-white focus:outline-none";
+  const field = "min-h-[52px] w-full border border-(--control-line) bg-surface px-3.5 text-base text-ink placeholder:text-muted focus:border-accent focus:outline-none";
   return <section className="run-theme fixed inset-0 z-50 overflow-y-auto" aria-label="Save activity">
     <form onSubmit={submit} className="mx-auto flex min-h-full w-full max-w-[480px] flex-col px-5 pt-[max(24px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
       <header className="mb-3 flex items-center gap-3">
