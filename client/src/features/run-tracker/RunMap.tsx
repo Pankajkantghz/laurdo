@@ -6,7 +6,8 @@ import type { RoutePoint } from "./types";
 import { offlineMapAttribution, readOfflineMap, type OfflineMap } from "./offline-map";
 
 type Position = Pick<RoutePoint, "latitude" | "longitude" | "accuracy">;
-const locationIcon = L.divIcon({ className: "", html: '<div style="width:22px;height:22px;border:4px solid white;border-radius:50%;background:#ff694f"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+const mapAccent = "#ff8b5c";
+const locationIcon = L.divIcon({ className: "", html: '<div style="width:22px;height:22px;border:4px solid white;border-radius:50%;background:var(--accent)"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
 function MapFocus({ position, focusKey, fit }: { position: Position | null; focusKey: number; fit: boolean }) {
   const map = useMap();
   const lat = position?.latitude;
@@ -28,11 +29,10 @@ function MapFocus({ position, focusKey, fit }: { position: Position | null; focu
   useEffect(() => { const observer = new ResizeObserver(() => map.invalidateSize()); observer.observe(map.getContainer()); return () => observer.disconnect(); }, [map]);
   return null;
 }
-export function RunMap({ points, position, focusKey = 0, history = false, preview = false, staticMap = false, plain = false, downloadedMap, routeColor }: {
+export function RunMap({ points, position, focusKey = 0, history = false, preview = false, staticMap = false, plain = false, downloadedMap }: {
   points: RoutePoint[]; position: Position | null; focusKey?: number; history?: boolean; plain?: boolean;
   preview?: boolean; staticMap?: boolean;
   downloadedMap?: OfflineMap | null;
-  routeColor?: string;
 }) {
   const [online, setOnline] = useState(() => navigator.onLine);
   const [savedMap, setSavedMap] = useState<OfflineMap | null>(null);
@@ -76,12 +76,12 @@ export function RunMap({ points, position, focusKey = 0, history = false, previe
     {!preview && <MapFocus position={position} focusKey={focusKey} fit={history} />}
     {(history || preview) && <FitRoute points={points} preview={preview} />}
     {preview && <Polyline positions={segments} pathOptions={{ color: "#202121", weight: 8, opacity: 0.85, interactive: false }} />}
-    <Polyline positions={segments} pathOptions={{ color: routeColor ?? (history && !preview ? "#ff694f" : "#ffffff"), weight: 5, opacity: 1, interactive: false }} />
+    <Polyline positions={segments} pathOptions={{ color: history && !preview ? mapAccent : "#ffffff", weight: 5, opacity: 1, interactive: false }} />
     {position && <Marker position={center} icon={locationIcon} />}
     {preview && start && <CircleMarker center={[start.latitude, start.longitude]} radius={4}
       pathOptions={{ color: "#202121", weight: 2, fillColor: "#fff", fillOpacity: 1, interactive: false }} />}
     {preview && finish && <CircleMarker center={[finish.latitude, finish.longitude]} radius={5}
-      pathOptions={{ color: "#fff", weight: 2, fillColor: "#ff694f", fillOpacity: 1, interactive: false }} />}
+      pathOptions={{ color: "#fff", weight: 2, fillColor: mapAccent, fillOpacity: 1, interactive: false }} />}
   </MapContainer>;
 }
 function OfflineStreetLayer({ area, centerOnArea, light }: { area: OfflineMap; centerOnArea: boolean; light: boolean }) {
