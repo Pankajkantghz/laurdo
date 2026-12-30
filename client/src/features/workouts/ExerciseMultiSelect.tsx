@@ -1,3 +1,4 @@
+import { Dialog } from "../../components/ui/dialog";
 import { ArrowDownUp, ArrowLeft, Check, ChevronDown, Clock3, Dumbbell, ListFilter, Plus, Search, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import armsMuscleIcon from "../../assets/muscle-arms.svg";
@@ -66,6 +67,7 @@ export const ExerciseMultiSelect = ({ exercises, onCancel, onCreate, actionLabel
   const browseScroll = useRef(0);
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState(emptyExerciseFilters);
+  const [sortOpen, setSortOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>(() => readSelectedIds(selectedStorageKey));
   const [recentIds] = useState<string[]>(getRecentIds);
@@ -215,21 +217,13 @@ export const ExerciseMultiSelect = ({ exercises, onCancel, onCreate, actionLabel
                 {t("Filter")}
                 {hasAppliedFilters && <span className="bg-canvas px-1.5 py-0.5 text-xs tabular-nums">{activeFilters.length.toLocaleString(locale)}</span>}
               </button>
-              <div className="relative min-w-0">
-                <ArrowDownUp size={16} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-accent" aria-hidden="true" />
-                <select aria-label={t("Sort exercises")}
-                  className="min-h-12 w-full appearance-none truncate rounded-lg border border-transparent bg-surface py-2 pr-6 pl-8 text-[13px] font-semibold text-ink hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent"
-                  value={sort} onChange={event => {
-                    const next = event.target.value as ExerciseSort;
-                    setSortPreference(next === "relevance" ? null : next);
-                    setShownCount(24);
-                  }}>
-                  {exerciseSorts.filter(option => isSearching || option.id !== "relevance").map(option =>
-                    <option key={option.id} value={option.id}>{t(option.label)}</option>
-                  )}
-                </select>
-                <ChevronDown size={14} className="pointer-events-none absolute top-1/2 right-1.5 -translate-y-1/2 text-muted" aria-hidden="true" />
-              </div>
+              <button type="button" aria-haspopup="dialog" aria-expanded={sortOpen}
+                aria-label={t("Sort exercises")} onClick={() => setSortOpen(true)}
+                className="flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-lg bg-surface px-2 text-sm font-semibold text-ink hover:bg-soft focus-visible:ring-2 focus-visible:ring-accent">
+                <ArrowDownUp size={16} className="shrink-0 text-accent" aria-hidden="true" />
+                <span className="truncate">{t(exerciseSorts.find(option => option.id === sort)!.label)}</span>
+                <ChevronDown size={14} className="shrink-0 text-muted" aria-hidden="true" />
+              </button>
             </div>
             {hasAppliedFilters && <div role="group" aria-label={t("Applied filters")} className="mt-2 flex flex-wrap items-center gap-1.5">
               {activeFilters.map(({ label, remove }, position) => <button key={`${Object.keys(remove)[0]}:${label}`} type="button"
@@ -315,6 +309,21 @@ export const ExerciseMultiSelect = ({ exercises, onCancel, onCreate, actionLabel
         </div>
       </footer>
   </div>
+  <Dialog popup open={sortOpen} onOpenChange={setSortOpen} title={t("Sort exercises")}
+    className="!rounded-none !bg-canvas text-ink md:max-w-sm" contentClassName="!mt-3 grid gap-1.5">
+    {exerciseSorts.filter(option => isSearching || option.id !== "relevance").map(option =>
+      <button key={option.id} type="button" aria-pressed={sort === option.id}
+        className="flex min-h-12 items-center justify-between gap-3 bg-surface px-4 py-2 text-left text-sm font-semibold hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent aria-pressed:bg-action aria-pressed:text-on-bright"
+        onClick={() => {
+          setSortPreference(option.id === "relevance" ? null : option.id);
+          setShownCount(24);
+          setSortOpen(false);
+        }}>
+        {t(option.label)}
+        {sort === option.id && <Check size={18} aria-hidden="true" />}
+      </button>
+    )}
+  </Dialog>
   {filtersOpen && <ExerciseFilterDialog initialFilters={filters} index={index} results={results}
     workoutStyle={workoutStyle}
     onClose={() => setFiltersOpen(false)}
