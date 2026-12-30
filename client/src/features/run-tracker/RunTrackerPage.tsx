@@ -162,15 +162,15 @@ export function RunTrackerPage({ ownerId }: { ownerId: string }) {
         className="run-map-control absolute right-4 bottom-24 z-[1000]">
         <Layers size={19} />
       </button>
-      {state === "ready" && <p className="absolute bottom-8 left-4 z-[900] max-w-[65%] bg-[#131414] p-2 text-xs">Keep this screen open. Locking your phone or switching apps pauses tracking.</p>}
+      {state === "ready" && <p className="absolute bottom-8 left-4 z-[900] max-w-[65%] bg-canvas p-2 text-xs">Keep this screen open. Locking your phone or switching apps pauses tracking.</p>}
     </div>
-    <div className="relative z-10 max-h-[65dvh] w-full overflow-y-auto border-t border-[#3c3c3c] bg-[#131414]">
-      {state === "paused" && <div className="bg-[#fafafa] py-2 text-center text-base font-semibold text-[#131414]" role="status">Stopped</div>}
+    <div className="relative z-10 max-h-[65dvh] w-full overflow-y-auto border-t border-line bg-canvas">
+      {state === "paused" && <div className="bg-ink py-2 text-center text-base font-semibold text-on-bright" role="status">Stopped</div>}
       <div className="mx-auto w-full max-w-[480px] px-5 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">
       <RunStats seconds={run.seconds} distanceKm={run.distanceKm} elevationM={run.elevationM} speedKmh={run.speedKmh} averageSpeedKmh={run.averageSpeedKmh} maxSpeedKmh={run.maxSpeedKmh} finished={false} status={status} />
       {run.plan?.goalKm && run.plan.goalKm > 0 ? <div className="run-muted mt-3 text-sm">
         <div className="mb-1 flex justify-between"><span>Distance goal</span><span>{run.distanceKm.toFixed(2)} / {run.plan.goalKm} km</span></div>
-        <div role="progressbar" aria-label="Distance goal" aria-valuenow={Math.min(run.distanceKm, run.plan.goalKm)} aria-valuemax={run.plan.goalKm} className="h-1.5 bg-[#3c3c3c]"><div className="h-full bg-[#ff7949]" style={{ width: Math.min(100, run.distanceKm / run.plan.goalKm * 100) + "%" }} /></div>
+        <div role="progressbar" aria-label="Distance goal" aria-valuenow={Math.min(run.distanceKm, run.plan.goalKm)} aria-valuemax={run.plan.goalKm} className="h-1.5 bg-line"><div className="h-full bg-action" style={{ width: Math.min(100, run.distanceKm / run.plan.goalKm * 100) + "%" }} /></div>
       </div> : null}
       {(run.error || run.storageError || saveError) && <p role="alert" className="mt-3 text-sm text-[#ff9470]">{run.error || (run.storageError ? "Local draft storage is unavailable. Keep this page open." : saveError)}</p>}
       <div className="mt-4"><RunControls state={state} onStart={start} onPause={run.pause} onFinish={run.finish} onSave={() => {}} saving={saving} /></div>
@@ -194,7 +194,7 @@ export function RunTrackerPage({ ownerId }: { ownerId: string }) {
       <span className="text-center text-3xl leading-none font-semibold tracking-widest">RUN<br />/ON</span>
     </div>}
     {confirm && <div className="absolute inset-0 z-[700] grid place-items-center bg-black/65 p-5">
-      <div role="dialog" aria-modal="true" aria-label="Discard run" className="w-full max-w-sm bg-[#101010] p-5">
+      <div role="dialog" aria-modal="true" aria-label="Discard run" className="w-full max-w-sm border border-line bg-canvas p-5">
         <h2 className="text-lg font-bold">Leave this run?</h2>
         <p className="run-muted my-3 text-sm">Your run is paused. Keep it as a draft or discard it.</p>
         <div className="flex flex-col gap-2">
