@@ -40,8 +40,8 @@ export default function RunningHome() {
       </header>
       <section aria-labelledby="quick-run-heading">
         <h2 id="quick-run-heading" className="sr-only">Quick run</h2>
-        <button type="button" onClick={() => start()} className="run-brand-button mb-5 flex min-h-[94px] w-full items-center justify-between px-5 text-left text-[#131414]">
-          <span><strong className="block text-[25px] leading-tight">Free run</strong><small className="text-sm text-[#555]">No distance goal</small></span>
+        <button type="button" onClick={() => start()} className="run-brand-button mb-5 flex min-h-[94px] w-full items-center justify-between px-5 text-left text-on-bright">
+          <span><strong className="block text-[25px] leading-tight">Free run</strong><small className="text-sm text-on-bright/85">No distance goal</small></span>
           <Play size={25} fill="currentColor" />
         </button>
         <p className="run-muted mb-2 text-[11px] uppercase tracking-[.08em]">Or pick a distance</p>
