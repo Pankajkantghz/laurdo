@@ -19,7 +19,7 @@ export function RunSummaryPage({ points, average, peak, splits, distanceKm, seco
           <h1 className="text-2xl font-semibold">Run complete</h1>
         </header>
         <div className="mb-4"><RunRoutePreview points={points} /></div>
-        <div className="grid grid-cols-2 gap-4 border-b border-[#3c3c3c] pb-3">
+        <div className="grid grid-cols-2 gap-4 border-b border-line pb-3">
           {[["Average speed", average], ["Max speed", peak]].map(([label, value]) => <div key={String(label)}>
             <p className="run-muted text-[11px] uppercase tracking-wider">{label}</p>
             <p className="text-[38px] leading-tight font-semibold tabular-nums">{typeof value === "number" ? value.toFixed(1) : "—"}</p>
@@ -51,7 +51,7 @@ export function RunSummaryPage({ points, average, peak, splits, distanceKm, seco
       <button type="button" onClick={onContinue} className="run-primary min-h-[52px] w-full text-sm font-semibold">Review and save</button>
     </footer>
     {confirm && <div className="fixed inset-0 z-[1100] grid place-items-center bg-black/70 p-5">
-      <div role="dialog" aria-modal="true" aria-label="Leave run" className="w-full max-w-sm border border-[#555] bg-[#131414] p-5">
+      <div role="dialog" aria-modal="true" aria-label="Leave run" className="w-full max-w-sm border border-line bg-canvas p-5">
         <h2 className="text-lg font-semibold">Leave this run?</h2>
         <p className="run-muted my-3 text-sm">Keep the draft to save later or discard the recording.</p>
         <div className="grid gap-2">
