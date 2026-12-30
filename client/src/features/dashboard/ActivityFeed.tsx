@@ -147,6 +147,7 @@ export const ActivityFeed = ({
   const { state } = useLocation();
   const { t } = useLanguage();
   const [editing, setEditing] = useState<TrainingEntry | null>(null);
+  const [editingFromDetails, setEditingFromDetails] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const remove = async (entry: TrainingEntry) => {
@@ -300,11 +301,13 @@ export const ActivityFeed = ({
       {selected && (
         <ActivityDetailsPage
           entry={selected}
+          shareText={shareText(selected)}
           onClose={() => setSelected(null)}
           onEdit={() => {
             const entry = selected;
             setSelected(null);
             setActionError(null);
+            setEditingFromDetails(true);
             setEditing(entry);
           }}
         />
@@ -312,9 +315,14 @@ export const ActivityFeed = ({
       {editing && (
         <LogEditor
           entry={{ id: editing.id, kind: editing.recordKind ?? editing.kind }}
-          onClose={() => setEditing(null)}
+          onClose={() => {
+            if (editingFromDetails) setSelected(editing);
+            setEditingFromDetails(false);
+            setEditing(null);
+          }}
           onSaved={(workout) => {
             const previous = editing;
+            setEditingFromDetails(false);
             setEditing(null);
             if (workout) setSelected(entryFromSavedWorkout(workout, previous));
             void reload().catch((error) =>
