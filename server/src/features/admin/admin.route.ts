@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { isAuth } from "../../api/middlewares/isAuth";
+import { indexSharedExercise } from "../exercises/exercise.service.js";
 import { prisma } from "../../loaders/prisma";
 import { adminAnalytics, adminActivityHistory, isAdminUser, recordActiveDay } from "./admin.service";
 import { authenticateToken } from "../auth/auth.service";
@@ -31,6 +32,7 @@ export default (app: Router) => {
       return existing ? null : tx.exercise.create({ data: { userId: null, name: input.name, description: input.description || null, category: input.category } });
     });
     if (!exercise) { res.status(409).json({ message: "A shared exercise with this name already exists." }); return; }
+    void indexSharedExercise(exercise);
     res.status(201).json({ data: exercise });
   } catch (error) { next(error); } });
   router.get("/analytics", async (_req, res, next) => { try { res.json({ data: await adminAnalytics() }); } catch (error) { next(error); } });
