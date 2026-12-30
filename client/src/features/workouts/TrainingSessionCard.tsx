@@ -8,6 +8,7 @@ import { ExerciseGif } from "../exercises/ExerciseGif";
 import { ExerciseDetailsDialog } from "./ExerciseDetailsDialog";
 import type { ExerciseOption } from "./WorkoutForm";
 import type { Workout } from "./WorkoutsPage";
+import { FeedRunMap } from "../dashboard/FeedRunMap";
 
 export function TrainingSessionCard({ workout, busy, view, edit, reuse, save, remove, shareText, exercisesCatalog }: {
   workout: Workout; busy: boolean; view: () => void; edit: () => void; reuse: () => void;
@@ -24,6 +25,10 @@ export function TrainingSessionCard({ workout, busy, view, edit, reuse, save, re
     return sum + item.sets * item.reps * (Number(item.weight) || 0);
   }, 0);
   const duration = workout.durationSeconds == null ? "—" : `${Math.floor(workout.durationSeconds / 60)}m ${Math.floor(workout.durationSeconds % 60)}s`;
+  const isRun = workout.activityType === "RUN";
+  const distance = Number(workout.distanceKm ?? 0);
+  const paceSeconds = distance > 0 && workout.durationSeconds ? Math.round(workout.durationSeconds / distance) : null;
+  const pace = paceSeconds == null ? "—" : `${Math.floor(paceSeconds / 60)}:${String(paceSeconds % 60).padStart(2, "0")}`;
   const actionClass = "grid min-h-11 w-full place-items-center text-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent";
   const menuAction = (label: string, icon: React.ReactNode, action: () => void) => <button type="button" disabled={busy} className="flex min-h-10 w-full items-center gap-2 px-3 text-left text-xs hover:bg-soft" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); action(); }}>{icon}{label}</button>;
   return <><article className="grid min-w-0 gap-3 bg-surface p-3 md:hidden">
@@ -39,8 +44,18 @@ export function TrainingSessionCard({ workout, busy, view, edit, reuse, save, re
         </div>
       </details>
     </div>
-    <dl className="grid grid-cols-2 gap-2 text-xs"><div><dt className="text-muted">{t("Time")}</dt><dd className="mt-0.5 text-base font-bold leading-tight tabular-nums">{duration}</dd></div>
+    {isRun ? <>
+      <dl className="grid grid-cols-3 gap-2 text-xs">
+        {[
+          { label: "Distance", value: distance > 0 ? `${distance.toFixed(2)} km` : "—" },
+          { label: "Average pace", value: paceSeconds == null ? pace : `${pace} /km` },
+          { label: "Duration", value: duration },
+        ].map(stat => <div key={stat.label} className="min-w-0"><dt className="text-muted">{t(stat.label)}</dt><dd className="mt-0.5 wrap-anywhere text-base font-bold leading-tight tabular-nums">{stat.value}</dd></div>)}
+      </dl>
+      {workout.hasRoute && <FeedRunMap id={workout.id} />}
+    </> : <dl className="grid grid-cols-2 gap-2 text-xs"><div><dt className="text-muted">{t("Time")}</dt><dd className="mt-0.5 text-base font-bold leading-tight tabular-nums">{duration}</dd></div>
       <div><dt className="text-muted">{t(gym ? "Logged volume" : "Distance")}</dt><dd className="mt-0.5 text-base font-bold leading-tight tabular-nums">{gym ? volume > 0 ? `${Math.round(volume).toLocaleString(locale)} kg` : "—" : workout.distanceKm == null ? "—" : `${Number(workout.distanceKm).toFixed(2)} km`}</dd></div></dl>
+    }
     {gym && exercises.length > 0 && <><ul className="grid gap-1">{(expanded ? exercises : exercises.slice(0, 4)).map(item => <li key={item.id} className="flex min-h-11 items-center gap-2.5 bg-canvas px-1.5 py-1">
       <button type="button" aria-label={`View ${item.exerciseName} animation and details`}
         onClick={() => setDetailExercise(exercisesCatalog.find(exercise => exercise.id === item.exerciseId) ?? { id: item.exerciseId ?? item.id, name: item.exerciseName })}
