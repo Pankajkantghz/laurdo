@@ -26,6 +26,14 @@ Choose the workout activity type and select **Log workout**. Give the session a 
 
 Exercise records in completed workouts are used in the strength reports. For weight charts, record the weight lifted; for repetition charts, record sets and reps. A bodyweight exercise can be marked as such. For a weighted pull-up, enter the added weight and leave Bodyweight unchecked if you want to track that added weight.
 
+### Optional Elasticsearch for exercise search
+
+The exercise picker searches immediately using its local catalog. The server can supplement results using Elasticsearch with fuzzy matches on exercise names, aliases, muscles, and equipment. PostgreSQL stores the catalog and checks access to every returned exercise. Only shared exercises are indexed in Elasticsearch.
+
+For local development, start the loopback-only test service with `docker compose -f compose.local.yaml up -d elasticsearch`, set `ELASTICSEARCH_URL=http://127.0.0.1:9200` in `server/.env`, and start the API. The API indexes the shared catalog on startup and adds new shared exercises when an administrator creates them.
+
+For a hosted cluster, set `ELASTICSEARCH_URL` to the HTTPS endpoint and `ELASTICSEARCH_API_KEY` to the encoded API key in the API environment. Grant the key permission to create, write, search, and refresh the exercise index. Set `ELASTICSEARCH_EXERCISE_INDEX` to a distinct name per environment if deployments share a cluster. The default is `laurdo-exercises-v1`.
+
 ### Schedule a session
 
 Select **Scheduled**, choose **Schedule**, and enter the date and session details. Scheduled sessions help you plan ahead; they appear in completed activity reports after you mark them completed. You can review and edit a scheduled session before completing it.
