@@ -1,6 +1,6 @@
 import { useLanguage } from "../../lib/language";
 import { useEffect, useRef, useState } from "react";
-import { CalendarPlus, ChevronDown, ChevronRight, ClipboardPlus, Layers3, MoreVertical, Pencil, Play, Plus, Trash2 } from "lucide-react";
+import { CalendarPlus, ChevronDown, ClipboardPlus, Layers3, MoreVertical, Pencil, Play, Trash2 } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { notify } from "../../lib/notifications";
 import { Button } from "../../components/ui/button";
@@ -223,37 +223,34 @@ export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart,
     <div className="grid gap-6">
       <div className="grid grid-cols-2 gap-2.5">
         <button type="button" onClick={onStart}
-          className="col-span-full flex min-h-14 items-center gap-3 rounded-xl border border-line bg-surface px-3.5 text-left text-sm font-semibold transition-colors hover:border-accent/45 hover:bg-soft">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent"><Plus size={20} aria-hidden="true" /></span>
-          <span className="min-w-0 flex-1">{t("Start empty workout")}</span>
-          <ChevronRight size={16} className="shrink-0 text-muted" aria-hidden="true" />
+          className="col-span-full flex min-h-[94px] items-center justify-between gap-3 bg-action px-5 py-4 text-left text-on-bright transition-colors hover:bg-action-hover">
+          <strong className="min-w-0 text-[clamp(1.25rem,5.7vw,1.5625rem)] leading-tight wrap-anywhere">{t("Start empty workout")}</strong>
+          <Play size={26} fill="currentColor" className="shrink-0" aria-hidden="true" />
         </button>
-        <button type="button" onClick={() => onPrograms()} className="flex min-h-12 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 text-[13px] font-semibold transition-colors hover:border-accent/45 hover:bg-soft">
+        <button type="button" onClick={() => onPrograms()} className="flex min-h-12 items-center justify-center gap-2 border border-ink px-2 text-[13px] font-medium wrap-anywhere transition-colors hover:bg-soft">
           <Layers3 size={17} className="text-accent" aria-hidden="true" />{t("Programs")}
-          <ChevronRight size={15} className="ml-auto text-muted" aria-hidden="true" />
         </button>
-        <button type="button" onClick={() => onSchedule()} className="flex min-h-12 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 text-[13px] font-semibold transition-colors hover:border-accent/45 hover:bg-soft">
+        <button type="button" onClick={() => onSchedule()} className="flex min-h-12 items-center justify-center gap-2 border border-ink px-2 text-[13px] font-medium wrap-anywhere transition-colors hover:bg-soft">
           <CalendarPlus size={17} className="text-accent" aria-hidden="true" />{t("Schedule")}
-          <ChevronRight size={15} className="ml-auto text-muted" aria-hidden="true" />
         </button>
       </div>
 
-      <section aria-labelledby="saved-routines" className="grid gap-2">
+      <section aria-labelledby="saved-routines" className="grid">
         <div className="flex flex-wrap items-center justify-between gap-x-3">
-          <h2 id="saved-routines" className="text-base font-semibold">{t("Saved routines")}</h2>
+          <h2 id="saved-routines" className="section-label">{t("Saved routines")}</h2>
           <button type="button" onClick={onCreateRoutine}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-accent hover:bg-soft">
+            className="inline-flex min-h-11 items-center gap-2 border border-ink px-3 text-xs hover:bg-soft">
             <ClipboardPlus size={17} aria-hidden="true" />{t("New routine")}
           </button>
         </div>
         {error && <p className="text-xs text-muted" role="status">{error}</p>}
-        {!loading && !error && routines.length === 0 && <p className="rounded-xl border border-line bg-surface px-4 py-4 text-xs leading-relaxed text-muted">Your saved routines will appear here.</p>}
+        {!loading && !error && routines.length === 0 && <p className="mt-3 text-sm leading-relaxed text-muted">Your saved routines will appear here.</p>}
         {(showAllRoutines ? routines : routines.slice(0, 3)).map(routine => {
           const estimate = estimatedWorkoutMinutes(routine.exercises);
           return (
-            <article key={routine.id} className="flex min-h-[72px] w-full items-center justify-between gap-1.5 rounded-xl border border-line bg-surface px-3 py-2.5">
+            <article key={routine.id} className="flex min-h-[72px] w-full items-center justify-between gap-1.5 border-b border-line py-3">
               <div className="min-w-0 flex-1">
-                <h3 className="line-clamp-2 text-sm font-semibold leading-tight wrap-anywhere">{routine.title}</h3>
+                <h3 className="line-clamp-2 text-base font-semibold leading-tight wrap-anywhere">{routine.title}</h3>
                 <p className="mt-1.5 text-[11px] leading-snug text-muted">
                   {routine.exercises.length} {routine.exercises.length === 1 ? "exercise" : "exercises"}{estimate !== null && <> · {formatWorkoutTime(estimate)}</>}
                 </p>
@@ -265,8 +262,8 @@ export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart,
                 <button type="button" onClick={() => onStartRoutine(routine)}
                   disabled={!exercisesReady || Boolean(removing)} aria-label={`Start ${routine.title}`}
                   title="Start routine"
-                  className="grid size-10 shrink-0 place-items-center rounded-full text-white disabled:cursor-wait disabled:opacity-50">
-                  <span className="grid size-8 place-items-center rounded-full bg-action text-on-bright hover:bg-action-hover"><Play size={12} fill="currentColor" aria-hidden="true" /></span>
+                  className="grid size-11 shrink-0 place-items-center bg-action text-on-bright hover:bg-action-hover disabled:cursor-wait disabled:opacity-50">
+                  <Play size={17} fill="currentColor" aria-hidden="true" />
                 </button>
               </div>
             </article>
@@ -281,23 +278,23 @@ export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart,
       </section>
 
       <section aria-labelledby="quick-start-splits">
-        <h2 id="quick-start-splits" className="mb-4 text-base font-semibold">{t("Quick start")}</h2>
+        <h2 id="quick-start-splits" className="section-label mb-2">{t("Quick start")}</h2>
         <ul id="quick-start-grid" className="m-0 grid list-none grid-cols-2 gap-2 p-0">
           {(showAllQuickStarts ? quickCards : quickCards.slice(0, 8)).map(card => <li key={card.id}>
             <button type="button" onClick={card.onSelect} disabled={card.disabled} aria-label={card.ariaLabel}
-              className="flex h-full min-h-20 w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-3 text-left transition-colors hover:border-accent/45 hover:bg-soft disabled:opacity-50">
+              className="flex h-full min-h-20 w-full items-center justify-between gap-2 border border-line p-3 text-left transition-colors enabled:hover:border-accent enabled:hover:bg-surface disabled:opacity-50">
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold leading-tight">{card.title}</span>
                 <span className="mt-1 block text-[11px] leading-snug text-muted">{card.subtitle}</span>
                 <span className="mt-0.5 block whitespace-nowrap text-[11px] leading-snug tabular-nums text-muted">{card.detail}</span>
               </span>
-              <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-action text-on-bright"><Play size={11} fill="currentColor" /></span>
+              <Play size={15} className="shrink-0 text-accent" fill="currentColor" aria-hidden="true" />
             </button>
           </li>)}
         </ul>
         {quickCards.length > 8 && <button type="button" aria-expanded={showAllQuickStarts} aria-controls="quick-start-grid"
           onClick={() => setShowAllQuickStarts(current => !current)}
-          className="mt-2 flex min-h-11 w-full items-center justify-center gap-1 rounded-lg text-xs font-semibold text-accent hover:bg-soft">
+          className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 border border-ink text-xs font-medium uppercase tracking-[.08em] hover:bg-soft">
           {showAllQuickStarts ? t("Show less") : `${t("Show more")} (${quickCards.length - 8})`}
           <ChevronDown size={15} className={showAllQuickStarts ? "rotate-180" : ""} aria-hidden="true" />
         </button>}
