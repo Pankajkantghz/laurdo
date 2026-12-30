@@ -87,9 +87,9 @@ const loadImage = (src: string) => new Promise<HTMLImageElement | null>((resolve
 });
 
 export async function storyAssets(icon: SVGSVGElement) {
-  const svg = new XMLSerializer().serializeToString(icon).replaceAll("currentColor", orange);
+  const svg = new XMLSerializer().serializeToString(icon).replaceAll("currentColor", blue);
   const [logo, sport] = await Promise.all([
-    loadImage("/favicon.svg?v=7"),
+    loadImage("/laurdo-blue.svg?v=1"),
     loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`),
   ]);
   return { logo, sport };
@@ -99,24 +99,24 @@ type StoryData = ReturnType<typeof storyData>;
 type StoryAssets = Awaited<ReturnType<typeof storyAssets>>;
 
 type Context = CanvasRenderingContext2D;
-const orange = "#ff8b5c";
-const white = "#fffaf4";
-const black = "#0a0a0b";
-const muted = "#cbc9c7";
+const blue = "#7784ff";
+const white = "#f5f6ff";
+const black = "#101114";
+const muted = "#c2c5d5";
 const font = 'Inter, system-ui, -apple-system, "Segoe UI", "Liberation Sans", sans-serif';
 
 // The two edges trade places across the canvas, twisting the strands into a ribbon.
 function ribbon(ctx: Context, alpha = 1) {
   ctx.save();
   const paint = ctx.createLinearGradient(0, 0, 1080, 0);
-  paint.addColorStop(0, "#dc5429");
-  paint.addColorStop(0.26, orange);
-  paint.addColorStop(0.52, "#ef6538");
-  paint.addColorStop(0.79, "#ffad7c");
-  paint.addColorStop(1, "#ef6435");
+  paint.addColorStop(0, "#404ac3");
+  paint.addColorStop(0.26, blue);
+  paint.addColorStop(0.52, "#5968e8");
+  paint.addColorStop(0.79, "#a3adff");
+  paint.addColorStop(1, "#6374fa");
   for (let i = 0; i <= 48; i++) {
     const t = i / 48;
-    ctx.strokeStyle = i === 48 ? "#ffdfaa" : paint;
+    ctx.strokeStyle = i === 48 ? "#d3d9ff" : paint;
     ctx.globalAlpha = (0.42 + 0.58 * t) * alpha;
     ctx.lineWidth = 3.5 + 3 * t;
     ctx.beginPath();
@@ -137,7 +137,7 @@ function dial(ctx: Context) {
     const sweep = (1 + Math.sin(3 * a)) / 2;
     ctx.rotate(2 * Math.PI / spokes);
     ctx.lineWidth = 9;
-    ctx.strokeStyle = `hsl(${12 + 11 * sweep}, 95%, ${52 + 20 * sweep}%)`;
+    ctx.strokeStyle = `hsl(${234 - 7 * sweep}, 85%, ${56 + 19 * sweep}%)`;
     ctx.beginPath();
     ctx.moveTo(306 + sweep * 56, 0);
     ctx.lineTo(400 + 52 * sweep, 65);
@@ -155,19 +155,19 @@ function split(ctx: Context) {
   ctx.lineTo(0, 786);
   ctx.closePath();
   ctx.clip();
-  ctx.fillStyle = orange;
+  ctx.fillStyle = blue;
   ctx.fillRect(0, 0, 1080, 786);
   // Slanted cuts follow the angle of the two strokes in Laurdo's mark.
   ctx.transform(1, 0, -0.51, 1, 0, 0);
   ctx.fillStyle = black;
   ctx.fillRect(836, 0, 72, 302);
   ctx.fillRect(934, 0, 164, 302);
-  ctx.fillStyle = "#ff9d54";
+  ctx.fillStyle = "#a3adff";
   ctx.fillRect(1124, 0, 72, 302);
   ctx.restore();
 }
 
-const echoColors = [orange, "#f37143", "#d7542d", "#a93e1d", "#752712"];
+const echoColors = [blue, "#5868e8", "#414dc5", "#303b99", "#232967"];
 
 // Small artwork swatches share the poster's actual linework and palette.
 export function drawStyleSample(canvas: HTMLCanvasElement, style: StoryStyle) {
@@ -190,7 +190,7 @@ export function drawStyleSample(canvas: HTMLCanvasElement, style: StoryStyle) {
     ctx.translate(-80, -55);
     ctx.scale(1.1, 0.8);
     ctx.globalAlpha = 0.9;
-    ctx.strokeStyle = orange;
+    ctx.strokeStyle = blue;
     ctx.lineWidth = 24;
     ctx.beginPath();
     ctx.moveTo(0, 320);
@@ -200,7 +200,7 @@ export function drawStyleSample(canvas: HTMLCanvasElement, style: StoryStyle) {
     ctx.stroke();
     ctx.restore();
   } else if (style === "wide-grid") {
-    ctx.fillStyle = "#171514";
+    ctx.fillStyle = "#191b27";
     ctx.fillRect(0, 0, 1080, 432);
     echoColors.forEach((color, i) => {
       ctx.fillStyle = color;
@@ -209,7 +209,7 @@ export function drawStyleSample(canvas: HTMLCanvasElement, style: StoryStyle) {
     });
     ctx.globalAlpha = 1;
     for (let i = 0; i < 4; i++) {
-      ctx.strokeStyle = "#393431";
+      ctx.strokeStyle = "#393e58";
       ctx.strokeRect(58 + i * 245, 284, 218, 96);
     }
   } else {
@@ -331,7 +331,7 @@ export function drawStory(
       ctx.restore();
 
       sport(left, 490, 56);
-      text(main.label.toUpperCase(), 198, 490, 35, 700, orange);
+      text(main.label.toUpperCase(), 198, 490, 35, 700, blue);
       text(main.value, left, 670, 154, 900, white, "left", 690);
       others.slice(0, 3).forEach((stat, index) => {
         const column = index % 2;
@@ -365,7 +365,7 @@ export function drawStory(
           ctx.fillRect(x, 470, 2, 390);
         }
         text(stat.label.toUpperCase(), x + 28, 520, 28, 600, muted, "left", cellWidth - 56);
-        text(stat.value, x + 28, 650, stat === main ? 79 : 67, 800, stat === main ? orange : white, "left", cellWidth - 56);
+        text(stat.value, x + 28, 650, stat === main ? 79 : 67, 800, stat === main ? blue : white, "left", cellWidth - 56);
         if (stat === main) sport(x + 28, 770, 50);
       });
       brand(left, 964);
@@ -382,7 +382,7 @@ export function drawStory(
     ribbon(ctx);
     const base = data.stats.length === 1 ? 1350 : 1260;
     sport(left, base - 104, 58);
-    text(main.label.toUpperCase(), assets.sport ? 158 : left, base - 104, 41, 700, orange);
+    text(main.label.toUpperCase(), assets.sport ? 158 : left, base - 104, 41, 700, blue);
     text(main.value, left - 6, base + 50, 206, 900);
     if (data.stats.length > 1) rule(1466);
     summary(main, 1576);
@@ -418,7 +418,7 @@ export function drawStory(
     ctx.save();
     ctx.translate(center, 925);
     ctx.rotate(-0.12);
-    text(main.label.toUpperCase(), 0, -170, 44, 700, orange, "center");
+    text(main.label.toUpperCase(), 0, -170, 44, 700, blue, "center");
     fit(main.value, 314, 900, 926);
     ctx.lineWidth = 8;
     ctx.strokeStyle = black;
