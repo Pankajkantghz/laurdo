@@ -29,7 +29,7 @@ import { prettyDate } from "../../lib/api";
 import { WorkoutForm, type ExerciseOption, type WorkoutInput, type WorkoutSetInput } from "./WorkoutForm";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
-export type Workout = { id: string; title: string; scheduledAt: string; status: string; wasScheduled?: boolean; comments?: string | null; activityType?: ActivityType; distanceKm?: number | null; durationSeconds?: number | null; workoutExercises: { id: string; exerciseId: string | null; exerciseName: string; isCompleted?: boolean; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight: number | string | null; isBodyweight?: boolean; setEntries?: WorkoutSetInput[] | null; restSeconds?: number | null; notes?: string | null }[] };
+export type Workout = { id: string; title: string; scheduledAt: string; status: string; wasScheduled?: boolean; hasRoute?: boolean; comments?: string | null; activityType?: ActivityType; distanceKm?: number | null; durationSeconds?: number | null; workoutExercises: { id: string; exerciseId: string | null; exerciseName: string; isCompleted?: boolean; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight: number | string | null; isBodyweight?: boolean; setEntries?: WorkoutSetInput[] | null; restSeconds?: number | null; notes?: string | null }[] };
 const workoutSetCount = (workout: Workout) => workout.workoutExercises.reduce((total, item) => total + (item.setEntries?.length || item.sets), 0);
 type WorkoutFlowHistory = { kind: "new" | "quick" | "routine" | "schedule"; draftId?: string; quickStartSplit?: QuickWorkoutSplit | WorkoutTemplate; routine?: WorkoutTemplate; scheduledWorkout?: Workout; exercisePicker?: boolean };
 
