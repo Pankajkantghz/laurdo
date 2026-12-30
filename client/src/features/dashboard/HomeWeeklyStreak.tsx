@@ -1,6 +1,7 @@
 import { useToday } from "../../lib/date-context";
 import { localDateKey } from "../../lib/dates";
 import { useLanguage } from "../../lib/language";
+import { Flame } from "lucide-react";
 import type { TrainingEntry } from "./TrainingTracker";
 
 export const weekOf = (date: Date) => {
@@ -39,8 +40,9 @@ export const HomeWeeklyStreak = ({ entries, highlightedEntries = entries }: Prop
   const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
 
   return (
-    <section aria-label={t("Weekly streak")} className="grid min-w-0 gap-2 md:py-5">
+    <section aria-label={t("Weekly streak")} className="home-streak grid min-w-0 gap-2 md:py-5">
       <header className="flex items-center justify-between gap-2">
+        <Flame className="home-streak-flame hidden text-accent" size={28} aria-hidden="true" />
         <h2 className="text-sm font-bold">{t("Weekly streak")}</h2>
         <span className="text-sm font-bold tabular-nums text-action">
           {streak.toLocaleString(locale)} {t(streak === 1 ? "week" : "weeks")}
