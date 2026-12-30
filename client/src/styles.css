@@ -14,18 +14,22 @@
   --color-accent-soft: var(--accent-soft);
   --color-muted: var(--subtle);
   --color-subtle: var(--subtle);
-  --color-on-bright: #211c24;
+  --color-on-bright: var(--on-bright);
   --color-list-row: #fcfbfd;
   --color-lavender: #d9cdff;
   --color-butter: #ffe0a0;
   --color-blush: #ffc9d9;
   --color-mint: #c2edd2;
-  --radius-panel: 1.375rem;
+  --radius-panel: var(--panel-radius);
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --shadow-card: 0 12px 40px rgb(25 43 34 / 5.5%);
+  --shadow-card: var(--panel-shadow);
 }
 
-:root {
+:root,
+.nutrition-unchanged {
+  --on-bright: #211c24;
+  --panel-radius: 1.375rem;
+  --panel-shadow: 0 12px 40px rgb(25 43 34 / 5.5%);
   color-scheme: dark;
   --canvas: #1c1a1f;
   --surface: #29262d;
@@ -65,194 +69,141 @@
   .nutrition-shell { padding-inline: 14px !important; }
 }
 
-/* Activity, training, progress, profile, and supporting pages share one
-   restrained visual system. Nutrition routes never receive these styles. */
-body.scientific-portal-theme,
-.scientific-app {
-  --canvas: #101112;
-  --surface: #1b1d20;
-  --soft: #24272b;
-  --line: #3c4146;
-  --accent: #ff8b5c;
-  --action: #ff8b5c;
-  --action-hover: #ffa07b;
-  --accent-soft: #352721;
-  --fg: #fafafa;
-  --subtle: #a9adb1;
-  --chart-surface: #1b1d20;
-  --radius-panel: .75rem;
-  --shadow-card: none;
+/* Running and the rest of the training app use the same palette, including
+   overlays mounted outside the page. Embedded Nutrition restores the defaults. */
+:root.scientific-portal-theme {
+  --canvas: #242329;
+  --surface: #302e36;
+  --soft: #393640;
+  --line: #494650;
+  --control-line: #515556;
+  --accent-soft: #342018;
+  --fg: #f6f6f6;
+  --subtle: #a5a7a8;
+  --on-bright: #131414;
+  --panel-radius: 0px;
+  --panel-shadow: none;
 }
 
-.scientific-app :where(header, nav, footer) {
+.nutrition-unchanged { color: var(--fg); }
+.nutrition-unchanged :where(h1, h2, h3) { letter-spacing: normal; }
+
+/* Square controls and panels. Keep circular avatars, progress markers, switches
+   and map overlays independent of the control shape. */
+.scientific-portal-theme :where(
+  button, a, summary, .input, .textarea, select, [role="tablist"], [role="group"],
+  section, article, nav, aside, details, .border, .bg-action, .bg-soft, .bg-surface, .bg-accent-soft,
+  .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl
+):not(:where(
+  .nutrition-unchanged, .nutrition-unchanged *, .leaflet-container *, [role="switch"],
+  button:has(> [role="img"]:only-child), .rounded-full:not(button, a, [role="group"], [role="tablist"])
+)) {
+  border-radius: 0;
+}
+
+/* Mobile sheets and some legacy controls set important radius utilities. */
+@layer components {
+  .scientific-portal-theme :where(
+    [role="dialog"], [role="dialog"] .field input, [role="dialog"] .field textarea,
+    .themed-select-trigger, .button
+  ):not(:where(.nutrition-unchanged *)) {
+    border-radius: 0 !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .scientific-portal-theme [data-mobile-layout="page"]:not(:where(.nutrition-unchanged *, .run-theme)) {
+    background: var(--canvas);
+  }
+}
+
+.scientific-app > main > header,
+.scientific-app > nav {
+  background: var(--canvas);
+  border-block: 0;
   box-shadow: none;
 }
 
-.scientific-app :where(.rounded-panel, .rounded-xl, .rounded-2xl, .rounded-3xl):not(.nutrition-unchanged *) {
-  border-radius: .75rem;
+.scientific-app > nav :where(button, a) > span,
+.scientific-app > main > header nav {
+  border-radius: 0;
 }
 
-.scientific-app :where(.input, .textarea, select, .themed-select-trigger),
-body.scientific-portal-theme [role="dialog"] :where(.input, .textarea, select, .themed-select-trigger) {
-  border-radius: .5rem;
-}
-
-body.scientific-portal-theme .button:not(.nutrition-unchanged *),
-.scientific-app .button:not(.nutrition-unchanged *),
-body.scientific-portal-theme [role="dialog"] .button {
-  border-radius: .5rem;
-  box-shadow: none;
-}
-
-body.scientific-portal-theme .button-default:not(.nutrition-unchanged *),
-.scientific-app .button-default:not(.nutrition-unchanged *),
-body.scientific-portal-theme [role="dialog"] .button-default {
-  background: #f7f7f5;
-  color: #101112;
-}
-body.scientific-portal-theme .button-default:not(.nutrition-unchanged *):hover,
-.scientific-app .button-default:not(.nutrition-unchanged *):hover,
-body.scientific-portal-theme [role="dialog"] .button-default:hover {
-  background: #dedfdd;
-}
-body.scientific-portal-theme .button-outline:not(.nutrition-unchanged *),
-.scientific-app .button-outline:not(.nutrition-unchanged *),
-body.scientific-portal-theme [role="dialog"] .button-outline {
+.scientific-portal-theme :where(.button-outline, button:has(> svg.lucide-arrow-left:only-child)):not(:where(.nutrition-unchanged *, .run-theme *)) {
   background: transparent;
-  border-color: var(--line);
+  border: 1px solid var(--fg);
+  color: var(--fg);
+
+  &:enabled:hover { background: var(--soft); }
 }
 
-body.scientific-portal-theme :where(button.bg-action, a.bg-action):not(.nutrition-unchanged *) {
-  background: #f7f7f5;
-  color: #101112;
-  border-radius: .5rem;
-}
-body.scientific-portal-theme :where(button.bg-action, a.bg-action):not(.nutrition-unchanged *):hover {
-  background: #dedfdd;
+.scientific-portal-theme :where(.button-default, .button-outline):not(:where(.nutrition-unchanged *, .button-icon)) {
+  font-weight: 650;
+  letter-spacing: .025em;
 }
 
-.scientific-app .app-page :where(h1, h2, h3):not(.nutrition-unchanged *) {
-  letter-spacing: -.025em;
+.scientific-portal-theme :where(.input, .textarea, select, .themed-select-trigger):not(:where(.nutrition-unchanged *)) {
+  border-color: var(--control-line);
 }
 
-.scientific-app .app-page .rounded-panel.bg-surface {
-  border: 1px solid var(--line);
-}
-
-.scientific-app nav[aria-label="Main navigation"] a {
-  border-radius: .5rem;
-}
-
-/* The Nutrition summary on Home retains its existing colors and shape. */
-.scientific-app .nutrition-unchanged {
-  --canvas: #1c1a1f;
-  --surface: #29262d;
-  --soft: #36323b;
-  --line: #49454f;
-  --accent: #ff8b5c;
-  --action: #ff8b5c;
-  --action-hover: #ffa27e;
-  --accent-soft: #47302b;
-  --fg: #faf9fb;
-  --subtle: #bcb7c2;
-  --chart-surface: #29262d;
-  --radius-panel: 1.375rem;
-  --shadow-card: 0 12px 40px rgb(25 43 34 / 5.5%);
-}
-.scientific-app .nutrition-unchanged .rounded-panel { border-radius: 1.375rem; }
-.scientific-app .nutrition-unchanged .rounded-2xl { border-radius: 1rem; }
-.scientific-app .app-page .nutrition-unchanged .rounded-panel.bg-surface { border: 0; }
-.scientific-app .nutrition-unchanged :where(h1, h2, h3) { letter-spacing: normal; }
-
-.scientific-app .app-page :where(.text-muted, .text-subtle):not(.nutrition-unchanged *) {
-  color: var(--subtle);
-}
-
-.scientific-app .app-page :where(input, textarea, select):focus-visible,
-body.scientific-portal-theme [role="dialog"] :where(input, textarea, select):focus-visible {
+.scientific-portal-theme :where(input, textarea, select, .themed-select-trigger):not(:where(.nutrition-unchanged *)):focus-visible {
+  border-color: var(--accent);
   outline-color: var(--accent);
   outline-offset: 2px;
 }
 
-@media (max-width: 767px) {
-  .scientific-app .app-page {
-    padding-top: 20px;
-  }
+.scientific-app .app-page .rounded-panel.bg-surface:not(:where(.nutrition-unchanged *)) {
+  border: 1px solid var(--line);
+}
+
+.scientific-app .app-page :where(h1, h2, h3):not(:where(.nutrition-unchanged *, .run-theme *)) {
+  letter-spacing: -.025em;
+}
+
+.scientific-app .app-page .section-label {
+  color: var(--subtle);
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .08em;
 }
 
 /* Home activity feed */
-.home-dashboard {
-  --feed-line: #333637;
-  --surface: #202223;
-  --soft: #232627;
-  --line: #333637;
-  --accent: #f4f4f4;
-  --subtle: #a5a7a8;
+.feed-metrics > div {
+  min-width: 0;
+  padding: .625rem .75rem;
+  background: color-mix(in srgb, var(--surface) 70%, var(--canvas));
 }
-.home-dashboard .home-streak header svg { color: #f4f4f4; }
-.home-dashboard .home-streak [aria-label$="activity completed"] {
-  background: #f4f4f4;
-  border-color: #f4f4f4;
-  color: #151616;
+.feed-metrics dt {
+  font-size: .6875rem;
+  color: var(--subtle);
 }
-.home-dashboard .feed-entry { border-color: var(--feed-line); }
-.home-dashboard .feed-avatar { border-radius: .5rem; overflow: hidden; }
-.home-dashboard .feed-entry h3 { color: #fafafa; }
-.home-dashboard .feed-metrics dd, .home-dashboard .feed-entry footer svg { color: #f4f4f4; }
-.home-dashboard .feed-metrics dd small { color: var(--subtle); }
-.home-dashboard .feed-map {
-  overflow: hidden;
-  border: 0;
-  border-radius: 0;
+.feed-metrics dd {
+  font-size: clamp(1rem, 4.6vw, 1.125rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
+.feed-workout-metrics > div {
+  padding: 0;
+  background: transparent;
+}
+.feed-workout-metrics dt { font-size: .625rem; }
+.feed-workout-metrics dd { font-size: .9375rem; }
+.home-dashboard .feed-map { overflow: hidden; }
 .home-dashboard .feed-map .run-street-tiles { filter: brightness(.82) saturate(.8); }
-body:has(.home-dashboard) main > header {
-  background: #080909;
-  border-bottom: 0;
-  box-shadow: none;
-  --accent: #f4f4f4;
-}
-body:has(.home-dashboard) main > header img[src*="favicon.svg"] {
-  content: url("/home-mark.svg");
-}
-body:has(.home-dashboard) main > header a:has(img[src*="favicon.svg"]) {
-  color: #ff702c;
-}
-body:has(.home-dashboard) nav.fixed {
-  --action: #ff702c;
-  --accent: #ff702c;
-  --accent-soft: #352217;
-  background: #080909;
-  border-color: #333637;
-}
-body.scientific-portal-theme nav.fixed[aria-label] {
-  border-block: 0;
-  box-shadow: none;
-}
-body:has(.home-dashboard) .scientific-app:has(.home-dashboard) {
-  --canvas: #080909;
-  --surface: #111314;
-  --soft: #1a1c1d;
-  --line: #333637;
-  --accent: #f4f4f4;
-  --action: #f4f4f4;
-  --accent-soft: #292b2c;
-  --subtle: #a5a7a8;
-}
-@media (max-width: 767px) {
-  .home-dashboard .home-streak { padding-bottom: 1rem; }
-  .home-dashboard .home-streak [aria-label] { max-width: 2rem; border-color: transparent; }
-  .home-dashboard .feed-entry { padding-inline: 0; }
-  .home-dashboard .feed-metrics { margin-block: .25rem; }
-  .home-dashboard .feed-entry footer { border: 0; padding-top: .25rem; }
-  .home-dashboard .feed-entry footer > .grid { display: grid; }
-  .home-dashboard .feed-entry footer > .grid > * { width: 100%; }
-  .home-dashboard .home-feed-heading { margin-bottom: .25rem; }
-  .home-dashboard .feed-entry:last-of-type { border-bottom: 0; }
-}
 
-.home-dashboard .feed-entry { border: 0; }
-.home-dashboard .feed-actions { margin-top: .5rem; }
-.home-dashboard .feed-entry [aria-label="Workout exercises"] .border-b { border-bottom: 0; }
-.home-dashboard .feed-actions svg { width: 24px; height: 24px; stroke-width: 2.25; }
-.home-dashboard .feed-actions .activity-share-control { width: 100%; }
+@media (max-width: 767px) {
+  .home-feed-list .feed-entry {
+    --feed-gutter: 1rem;
+    margin-inline: calc(-1 * var(--feed-gutter));
+    padding-inline: var(--feed-gutter);
+    border-top: .5rem solid color-mix(in srgb, var(--surface) 70%, var(--canvas));
+  }
+}
+@media (max-width: 359px) {
+  .home-feed-list .feed-entry { --feed-gutter: .75rem; }
+  .feed-metrics > div { padding-inline: .5rem; }
+}
