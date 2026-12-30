@@ -81,7 +81,7 @@ export const ExercisesPage = () => {
                 <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-semibold tracking-wide [&>span]:rounded-full [&>span]:px-2 [&>span]:py-1">
                   <span className="bg-soft text-muted">{exercise.category.replaceAll("_", " ")}</span>
                   {exercise.guide && <span className="bg-accent-soft text-accent">{exercise.guide.difficulty}</span>}
-                  {exercise.userId && <span className="bg-[#f9eee2] text-[#9a6334]">Yours</span>}
+                  {exercise.userId && <span className="bg-accent-soft text-accent">Yours</span>}
                 </div>
                 {hasExerciseGif(exercise.name) && (
                   <button
