@@ -13,7 +13,6 @@ import { Footer } from "../../components/common/Footer";
 const features = [
   {
     icon: Dumbbell,
-    surface: "bg-lavender",
     number: "01",
     title: "Train with purpose",
     description:
@@ -21,7 +20,6 @@ const features = [
   },
   {
     icon: Footprints,
-    surface: "bg-butter",
     number: "02",
     title: "Make movement count",
     description:
@@ -29,7 +27,6 @@ const features = [
   },
   {
     icon: UtensilsCrossed,
-    surface: "bg-blush",
     number: "03",
     title: "Fuel your progress",
     description:
@@ -37,7 +34,6 @@ const features = [
   },
   {
     icon: ChartNoAxesColumnIncreasing,
-    surface: "bg-mint",
     number: "04",
     title: "See the bigger picture",
     description:
@@ -52,13 +48,13 @@ export function LandingPage({
 }) {
   return (
     <div className="bg-canvas text-ink ">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto grid min-h-19 w-[min(1120px,calc(100%_-_64px))] grid-cols-[1fr_auto_1fr] items-center gap-8 max-[800px]:flex max-[800px]:min-h-17 max-[800px]:w-full max-[800px]:gap-3 max-[800px]:px-4 max-[359px]:px-3">
+      <header className="bg-canvas">
+        <div className="mx-auto grid min-h-19 w-[min(1120px,calc(100%_-_64px))] grid-cols-[1fr_auto_1fr] items-center gap-8 max-[800px]:flex max-[800px]:min-h-17 max-[800px]:w-full max-[800px]:gap-2 max-[800px]:px-4 max-[359px]:px-3">
           <a
-            className="inline-flex shrink-0 items-center gap-2 text-[28px] font-[850] leading-none tracking-[-.07em] text-accent no-underline focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[800px]:text-[26px]"
+            className="inline-flex shrink-0 items-center gap-2 text-[28px] font-[850] leading-none tracking-[-.07em] text-accent no-underline focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[800px]:text-[26px] max-[480px]:text-[22px]"
             href="#top"
           >
-            <LaurdoMark className="size-9 max-[800px]:size-8" /> laurdo
+            <LaurdoMark className="size-9 max-[800px]:size-8 max-[480px]:size-6" /> <span className="max-[380px]:sr-only">laurdo</span>
           </a>
           <nav
             className="flex items-center justify-center gap-8 max-[800px]:hidden"
@@ -77,15 +73,15 @@ export function LandingPage({
               How it works
             </a>
           </nav>
-          <div className="ml-auto flex min-w-0 shrink-0 items-center justify-end gap-3 max-[800px]:gap-1 max-[359px]:gap-0"><LanguageSelector />
+          <div className="ml-auto flex min-w-0 shrink-0 items-center justify-end gap-3 max-[800px]:gap-1 max-[480px]:gap-0 max-[480px]:[&>label>svg]:hidden"><LanguageSelector />
             <button
-              className="min-h-11 whitespace-nowrap rounded-[7px] border-0 bg-transparent px-3 text-[13px] font-semibold text-subtle hover:text-ink focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[359px]:px-2"
+              className="min-h-11 whitespace-nowrap rounded-[7px] border-0 bg-transparent px-3 text-[13px] font-semibold text-subtle hover:text-ink focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2 max-[480px]:text-[11px]"
               onClick={() => onAuth("login")}
             >
               Sign in
             </button>
             <button
-              className="inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-action px-4.5 py-3 text-[13px] font-bold text-on-bright hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2.75"
+              className="inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-action px-4.5 py-3 text-[13px] font-bold text-on-bright hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2 max-[480px]:text-[11px]"
               onClick={() => onAuth("register")}
             >
               Create account
@@ -148,7 +144,7 @@ export function LandingPage({
                   <em className="not-italic text-accent">adds up.</em>
                 </h2>
               </div>
-              <span className="grid h-11 w-11 place-items-center rounded-[9px] bg-accent-soft text-accent">
+              <span className="grid h-11 w-11 place-items-center bg-accent-soft text-accent">
                 <ChartNoAxesColumnIncreasing size={23} />
               </span>
             </div>
@@ -222,21 +218,21 @@ export function LandingPage({
               </p>
             </div>
             <div className="mt-12.5 grid grid-cols-4 gap-3.5 max-[800px]:grid-cols-2 max-[480px]:grid-cols-1">
-              {features.map(({ icon: Icon, number, title, description, surface }) => (
+              {features.map(({ icon: Icon, number, title, description }) => (
                 <article
-                  className={`rounded-panel p-5.75 text-on-bright ${surface}`}
+                  className="border border-line bg-canvas p-5.75 text-ink"
                   key={number}
                 >
                   <div className="flex items-start justify-between text-[10px] font-bold">
-                    <span className="grid h-11 w-11 place-items-center rounded-full bg-on-bright/10">
+                    <span className="grid size-11 place-items-center border border-line text-accent">
                       <Icon size={21} />
                     </span>
-                    <span>{number} / 04</span>
+                    <span className="font-normal tracking-widest text-muted">{number} / 04</span>
                   </div>
                   <h3 className="mt-8.75 text-base font-[750] max-[480px]:mt-5.5">
                     {title}
                   </h3>
-                  <p className="mt-2.5 text-[13px] leading-[1.7]">
+                  <p className="mt-2.5 text-[13px] leading-[1.7] text-muted">
                     {description}
                   </p>
                 </article>
