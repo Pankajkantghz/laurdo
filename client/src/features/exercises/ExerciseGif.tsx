@@ -57,6 +57,11 @@ export function ExerciseGif({ name, compact = false, medium = false, prominent =
   </span>;
 }
 
+export function hasHumanDemonstration(name: string) {
+  const key = name.trim().toLowerCase();
+  return demonstrations.has(key) || databaseImages.has(key) || photos.has(key);
+}
+
 export function hasExerciseGif(name: string) {
   const key = name.trim().toLowerCase();
   return hasCardioDemo(name) || demonstrations.has(key) || photos.has(key) || databaseImages.has(key) || exercises.has(key) || correctedGifs.has(key);
@@ -116,7 +121,7 @@ export function MovementPreview({ name, animationUrl, detail = false }: MediaPro
     return () => window.clearInterval(timer);
   }, [active, databaseFrames, showDatabase]);
 
-  const showCardio = hasCardioDemo(name);
+  const showCardio = hasCardioDemo(name) && !media && !showDatabase && !showPhoto && !selectedVideo;
   if (!showCardio && !showPreview && !showDatabase && !selectedVideo && !showPhoto) return null;
   const mediaClass = "block w-full object-contain";
   const frameClass = detail ? "aspect-[3/2] max-h-[44dvh]" : "aspect-[4/3] max-h-72";
