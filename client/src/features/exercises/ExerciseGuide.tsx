@@ -4,11 +4,11 @@ import { Dumbbell, Signal } from "lucide-react";
 import type { GuidedExercise } from "./exercise-search";
 export { exerciseDisplayName, exerciseMatchScore, exercisePickerSearchScore, matchesExercise, type GuidedExercise } from "./exercise-search";
 
-export function ExerciseGuide({ guide }: Pick<GuidedExercise, "guide">) {
+export function ExerciseGuide({ guide, detail = false }: Pick<GuidedExercise, "guide"> & { detail?: boolean }) {
   const { t } = useLanguage();
   if (!guide) return null;
   return (
-    <div className="mt-4 grid gap-4 text-sm leading-relaxed">
+    <div className={detail ? "exercise-detail-guide grid gap-3 text-sm leading-relaxed" : "mt-4 grid gap-4 text-sm leading-relaxed"}>
       <div className="flex flex-wrap gap-2 text-xs font-medium">
         <span className="inline-flex items-center gap-2 rounded-lg bg-accent-soft px-2.5 py-2 text-accent">
           <Signal size={15} aria-hidden="true" />{t(guide.difficulty)}
