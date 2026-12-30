@@ -139,11 +139,18 @@ export const getWorkoutsForUser = async (
   userId: string,
   status: "PENDING" | "COMPLETED" | "CANCELLED" = "PENDING",
 ) => {
-  return prisma.workout.findMany({
+  const workouts = await prisma.workout.findMany({
     where: { userId, status },
     orderBy: { scheduledAt: "asc" },
     include: workoutDetails,
   });
+  const runIds = workouts.filter(workout => workout.activityType === "RUN").map(workout => workout.id);
+  const trackedRuns = runIds.length ? await prisma.run.findMany({
+    where: { userId, id: { in: runIds }, trackingId: { not: null } },
+    select: { id: true },
+  }) : [];
+  const trackedIds = new Set(trackedRuns.map(run => run.id));
+  return workouts.map(workout => ({ ...workout, hasRoute: trackedIds.has(workout.id) }));
 };
 
 export const getWorkoutForUser = async (userId: string, workoutId: string) => {
