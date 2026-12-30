@@ -220,11 +220,11 @@ export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart,
   ];
 
   return (
-    <div className="grid gap-6">
+    <div className="workout-discover grid gap-6">
       <div className="grid grid-cols-2 gap-2.5">
         <button type="button" onClick={onStart}
           className="col-span-full flex min-h-[94px] items-center justify-between gap-3 bg-action px-5 py-4 text-left text-on-bright transition-colors hover:bg-action-hover">
-          <strong className="min-w-0 text-[clamp(1.25rem,5.7vw,1.5625rem)] leading-tight wrap-anywhere">{t("Start empty workout")}</strong>
+          <strong className="min-w-0 text-lg leading-tight wrap-anywhere">{t("Start empty workout")}</strong>
           <Play size={26} fill="currentColor" className="shrink-0" aria-hidden="true" />
         </button>
         <button type="button" onClick={() => onPrograms()} className="flex min-h-12 items-center justify-center gap-2 border border-ink px-2 text-[13px] font-medium wrap-anywhere transition-colors hover:bg-soft">
