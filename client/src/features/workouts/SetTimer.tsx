@@ -1,11 +1,18 @@
 import { formatMessage } from "../../lib/format-count";
 import { useLanguage } from "../../lib/language";
-import { SkipForward, Timer, X } from "lucide-react";
+import { Dialog } from "../../components/ui/dialog";
 import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 import { Field } from "../../components/common/Field";
-import { Button } from "../../components/ui/button";
 
-export function SetTimer({ setNumber, seconds, rest = false, autoStart = false, audioRef, unlockAudio, onComplete, onClose, onStartNext }: {
+
+function formatClock(seconds: number) {
+  return [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, "0")).join(":");
+}
+
+export function SetTimer({ stopwatch, timed, exerciseName, setNumber, seconds, rest = false, autoStart = false, audioRef, unlockAudio, onComplete, onClose, onStartNext }: {
+  stopwatch?: boolean;
+  timed?: boolean;
+  exerciseName?: string;
   setNumber: number;
   seconds: number;
   rest?: boolean;
@@ -20,7 +27,7 @@ export function SetTimer({ setNumber, seconds, rest = false, autoStart = false, 
   const [duration, setDuration] = useState(String(seconds));
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
   const [deadline, setDeadline] = useState<number | null>(null);
-  const [countdownTotalSeconds, setCountdownTotalSeconds] = useState(seconds);
+
   const durationSeconds = Number(duration);
   const validDuration = Number.isInteger(durationSeconds) && durationSeconds >= 1 && durationSeconds <= 100000;
 
@@ -64,18 +71,18 @@ export function SetTimer({ setNumber, seconds, rest = false, autoStart = false, 
   const startCountdown = (seconds: number) => {
     const remaining = seconds * 1000;
     finishedDeadline.current = null;
-    setCountdownTotalSeconds(seconds);
+
     setRemainingMs(remaining);
     setDeadline(Date.now() + remaining);
   };
   useEffect(() => {
     setDuration(String(seconds));
-    if (rest || autoStart) startCountdown(seconds);
+    if (autoStart) startCountdown(seconds);
     else {
       setDeadline(null);
       setRemainingMs(null);
     }
-  }, [autoStart, rest, seconds]);
+  }, [autoStart, seconds]);
 
   const start = () => {
     if (!validDuration) return;
@@ -99,67 +106,71 @@ export function SetTimer({ setNumber, seconds, rest = false, autoStart = false, 
     setRemainingMs(null);
   };
   const shownSeconds = Math.ceil((remainingMs ?? (validDuration ? durationSeconds * 1000 : 0)) / 1000);
-  const countdown = `${String(Math.floor(shownSeconds / 60)).padStart(2, "0")}:${String(shownSeconds % 60).padStart(2, "0")}`;
-  const restProgress = countdownTotalSeconds > 0 ? Math.min(100, Math.max(0, (remainingMs ?? 0) / (countdownTotalSeconds * 10))) : 0;
-
-  if (rest) return (
-    <section aria-label={formatMessage(t("Rest after set {number}"), { number: setNumber })} className="rounded-xl border border-line bg-surface p-3.5">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent"><Timer size={16} aria-hidden="true" /></span>
-          <span className="text-xs font-semibold leading-tight text-ink">{formatMessage(t("Rest after set {number}"), { number: setNumber })}</span>
-        </div>
-        <span role="timer" aria-label={formatMessage(t("{count} seconds remaining"), { count: shownSeconds })} className="shrink-0 font-mono text-[27px] font-semibold leading-none tabular-nums tracking-tight text-accent">{countdown}</span>
-      </div>
-      <div className="mt-3 h-1 overflow-hidden rounded-full bg-soft" aria-hidden="true"><div className="h-full rounded-full bg-accent transition-[width] duration-200 ease-linear" style={{ width: `${restProgress}%` }} /></div>
-      {remainingMs === 0 ? <div className="mt-3 flex items-center justify-between gap-2">
-        <span role="status" className="text-xs text-muted">{t("Rest complete")}</span>
-        <Button type="button" variant="ghost" size="sm" onClick={onStartNext ?? onClose}>{onStartNext ? t("Next set") : t("Done")}</Button>
-      </div> : <div className="mt-3 grid grid-cols-3 gap-2">
-        {[-15, 15].map(change => <button key={change} type="button" className="min-h-11 rounded-lg border border-line bg-soft text-xs font-semibold text-ink transition-colors hover:border-accent/40 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent"
-          aria-label={t(change < 0 ? "Subtract 15 seconds of rest" : "Add 15 seconds of rest")} onClick={() => startCountdown(Math.max(1, Math.ceil((deadline ? deadline - Date.now() : remainingMs ?? seconds * 1000) / 1000) + change))}>
-          {change > 0 ? "+15s" : "−15s"}
-        </button>)}
-        <button type="button" className="flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-line bg-transparent px-1.5 text-center text-[11px] font-semibold leading-tight text-ink transition-colors hover:border-accent/40 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent" onClick={onClose}>
-          <SkipForward size={14} className="shrink-0 text-accent" aria-hidden="true" />
-          <span>{t("Skip rest")}</span>
-        </button>
-      </div>}
-    </section>
-  );
-
-  return (
-    <section aria-label={formatMessage(t(rest ? "Rest after set {number}" : "Set {number} timer"), { number: setNumber })} className={rest ? "grid gap-3 border-t border-line/70 pt-3" : "mx-1 grid gap-3 rounded-xl border border-line bg-soft p-3"}>
-      <div className="flex items-center justify-between gap-2">
-        <h5 className="flex items-center gap-2 text-sm font-semibold"><Timer size={16} className="text-accent" aria-hidden="true" />{rest ? `Rest after set ${setNumber}` : `Set ${setNumber} timer`}</h5>
-        {!rest && <button type="button" aria-label={t("Close set timer")} onClick={onClose}
-          className="grid size-10 place-items-center rounded-lg text-muted hover:bg-surface focus-visible:outline-2 focus-visible:outline-accent">
-          <X size={17} aria-hidden="true" />
-        </button>}
-      </div>
-      <div className="text-center">
-        <p role="timer" aria-label={formatMessage(t("{count} seconds remaining"), { count: shownSeconds })} className="font-mono text-3xl font-semibold tabular-nums text-accent">{countdown}</p>
-        {remainingMs === 0 && <p role="status" className="mt-1 text-xs text-ink">{rest ? "Rest complete" : "Set complete"}</p>}
-      </div>
-      {(!rest || remainingMs !== 0) && <Field label={t(rest ? "Rest time (seconds)" : "Duration (seconds)")} type="number" inputMode="numeric" min="1" max="100000" step="1"
-        value={duration} disabled={!rest && remainingMs !== null} onChange={event => setDuration(event.target.value)} />}
-      {rest && remainingMs === 0 ? (
-        <Button type="button" className="min-h-11 justify-center" onClick={onStartNext ?? onClose}>
-          {onStartNext ? "Start next set" : "Done"}
-        </Button>
-      ) : (
+  const countdown = formatClock(shownSeconds);
+  const context = setNumber ? [exerciseName, formatMessage(t("Set {number}"), { number: setNumber })].filter(Boolean).join(" · ") : "";
+  const primary = "min-h-12 bg-action text-on-bright font-semibold disabled:opacity-40";
+  const secondary = "min-h-12 border border-line font-semibold disabled:opacity-40";
+  const display = "text-center text-6xl font-bold tabular-nums text-accent";
+  const [elapsed, setElapsed] = useState(0);
+  const [started, setStarted] = useState<number | null>(null);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (started === null) return;
+    const interval = window.setInterval(() => setNow(Date.now()), 100);
+    return () => window.clearInterval(interval);
+  }, [started]);
+  const elapsedSeconds = Math.floor((elapsed + (started === null ? 0 : Math.max(0, now - started))) / 1000);
+  const title = t(stopwatch ? "Stopwatch" : rest ? "Rest timer" : "Set timer");
+  return <Dialog open popup title={title} onOpenChange={() => onClose()}
+    className="!rounded-none !bg-canvas !border-t !border-accent md:max-w-md" contentClassName="!mt-3 grid gap-3 text-sm">
+    <p role="timer" className={display}>
+      {stopwatch ? formatClock(elapsedSeconds) : countdown}
+    </p>
+    {context && <p className="text-center text-xs text-muted">{context}</p>}
+    {stopwatch ? <>
+      <button type="button" className={primary} onClick={() => {
+        const time = Date.now();
+        setNow(time);
+        if (started === null) setStarted(time);
+        else {
+          setElapsed(elapsed + Math.max(0, time - started));
+          setStarted(null);
+        }
+      }}>{t(started !== null ? "Pause" : elapsed ? "Resume" : "Start")}</button>
       <div className="grid grid-cols-2 gap-2">
-        {rest ? <>
-          <Button type="button" variant="outline" className="min-h-11 justify-center" onClick={onClose}>{t("Skip rest")}</Button>
-          <Button type="button" className="min-h-11 justify-center" disabled={!validDuration} onClick={() => startCountdown(durationSeconds)}>{t("Set rest time")}</Button>
-        </> : <>
-          <Button type="button" variant="outline" className="min-h-11 justify-center" disabled={remainingMs === null} onClick={reset}>{t("Reset")}</Button>
-          <Button type="button" className="min-h-11 justify-center" disabled={!validDuration} onClick={deadline === null ? start : pause}>
-            {deadline !== null ? t("Pause") : remainingMs === 0 ? t("Restart") : remainingMs !== null ? t("Resume") : t("Start")}
-          </Button>
-        </>}
+        <button type="button" className={secondary} onClick={() => { setStarted(null); setElapsed(0); }}>{t("Reset")}</button>
+        {setNumber ? <button type="button" className={secondary} disabled={!elapsedSeconds || elapsedSeconds > 100000}
+          onClick={() => { unlockAudio(); onComplete(elapsedSeconds); }}>{t(timed ? "Save time" : "Complete set")}</button>
+          : <button type="button" className={secondary} onClick={onClose}>{t("Done")}</button>}
       </div>
-      )}
-    </section>
-  );
+    </> : rest && remainingMs === 0 ? <>
+      <p role="status" className="text-center text-muted">{t("Rest complete")}</p>
+      <button type="button" className={primary} onClick={onStartNext ?? onClose}>{t(onStartNext ? "Next set" : "Done")}</button>
+    </> : <>
+      {rest ? <div className="grid grid-cols-4 gap-2">
+        {[30, 60, 90, 120].map(value => <button key={value} type="button"
+          className="min-h-11 bg-surface font-semibold aria-pressed:bg-action aria-pressed:text-on-bright"
+          aria-pressed={remainingMs === null ? durationSeconds === value : deadline !== null && durationSeconds === value} onClick={() => {
+            setDuration(String(value));
+            if (deadline !== null) startCountdown(value);
+            else reset();
+          }}>{value === 120 ? "2 min" : value + " s"}</button>)}
+      </div> : <Field label={t("Duration (seconds)")} type="number" inputMode="numeric" min="1" max="100000" step="1"
+        value={duration} disabled={remainingMs !== null} onChange={event => setDuration(event.target.value)} />}
+      <button type="button" className={primary} disabled={!validDuration} onClick={deadline === null ? start : pause}>
+        {t(deadline !== null ? "Pause" : remainingMs ? "Resume" : "Start")}
+      </button>
+      {rest ? <div className="grid grid-cols-3 gap-2">
+        {[-15, 15].map(change => <button key={change} type="button" className={secondary}
+          aria-label={t(change < 0 ? "Subtract 15 seconds of rest" : "Add 15 seconds of rest")}
+          onClick={() => {
+            const adjusted = Math.max(1000, (deadline === null ? remainingMs ?? durationSeconds * 1000 : deadline - Date.now()) + change * 1000);
+            if (remainingMs === null) setDuration(String(adjusted / 1000));
+            else setRemainingMs(adjusted);
+            if (deadline !== null) setDeadline(Date.now() + adjusted);
+          }}>{change > 0 ? "+15 s" : "−15 s"}</button>)}
+        <button type="button" className={secondary} onClick={onClose}>{t("Skip rest")}</button>
+      </div> : <button type="button" className={secondary} disabled={remainingMs === null} onClick={reset}>{t("Reset")}</button>}
+    </>}
+  </Dialog>;
 }
