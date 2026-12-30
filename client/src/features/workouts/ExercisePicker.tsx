@@ -1,9 +1,10 @@
-import { ExerciseGuide, exerciseDisplayName, exerciseMatchScore } from "../exercises/ExerciseGuide";
+import { ExerciseGuide, exerciseDisplayName } from "../exercises/ExerciseGuide";
+import { indexExercises } from "../exercises/exercise-search";
 import { ExerciseGif, MovementPreview, hasExerciseGif } from "../exercises/ExerciseGif";
 import { notify } from "../../lib/notifications";
 import { usePagination } from "../../lib/use-pagination";
 import { Pagination } from "../../components/common/Pagination";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Input } from "../../components/ui/input";
 import type { ExerciseOption } from "./WorkoutForm";
 import { useApi } from "../../lib/api-context";
@@ -27,8 +28,8 @@ export const ExercisePicker = ({ exercises, value, onChange }: {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [customExercises, setCustomExercises] = useState<ExerciseOption[]>([]);
-  const options = [...exercises, ...customExercises];
-  const selected = options.find((exercise) => exercise.id === value);
+  const { byId, findByName, search } = useMemo(() => indexExercises([...exercises, ...customExercises]), [exercises, customExercises]);
+  const selected = byId.get(value);
   const selectedName = selected ? exerciseDisplayName(selected) : "";
   const [query, setQuery] = useState(selectedName);
   const [customCategory, setCustomCategory] = useState("AUTO");
@@ -40,18 +41,10 @@ export const ExercisePicker = ({ exercises, value, onChange }: {
     inputRef.current?.setCustomValidity(value ? "" : "Select a result or add this as a custom exercise.");
   }, [value]);
 
-  const matches = options
-    .map(exercise => ({ exercise, score: exerciseMatchScore(exercise, query) }))
-    .filter(({ score }) => score > 0)
+  const matches = useMemo(() => search(query)
     .sort((a, b) => b.score - a.score)
-    .map(({ exercise }) => exercise);
+    .map(({ exercise }) => exercise), [search, query]);
   const pagination = usePagination(matches, 10, query);
-  const findByName = (name: string) => {
-    const key = name.trim().toLowerCase();
-    return options.find(exercise => exercise.name.toLowerCase() === key)
-      ?? options.find(exercise => exerciseDisplayName(exercise).toLowerCase() === key)
-      ?? options.find(exercise => exercise.aliases?.some(alias => alias.toLowerCase() === key));
-  };
   const exactMatch = findByName(query);
   const createCustom = async () => {
     setCreating(true);
