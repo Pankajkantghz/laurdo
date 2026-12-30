@@ -196,6 +196,24 @@
 .home-dashboard .feed-map .run-street-tiles { filter: brightness(.82) saturate(.8); }
 
 @media (max-width: 767px) {
+  .home-feed-list .feed-run-metrics > div {
+    min-width: 0;
+    padding: .5rem .625rem;
+    background: var(--surface);
+  }
+  .home-feed-list .feed-run-metrics dt {
+    font-size: .625rem;
+    line-height: 1.4;
+  }
+  .home-feed-list .feed-run-metrics dd {
+    margin-top: .125rem;
+    font-size: clamp(.875rem, 4vw, 1rem);
+    line-height: 1.25;
+  }
+  .home-feed-list .feed-run-metrics dd small {
+    margin-left: .125rem;
+    font-size: .625rem;
+  }
   .home-feed-list .feed-entry {
     --feed-gutter: 1rem;
     margin-inline: calc(-1 * var(--feed-gutter));

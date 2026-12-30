@@ -194,7 +194,7 @@ export const ActivityFeed = ({
       "Logged with Laurdo",
     ].join("\n");
   const statList = (entry: TrainingEntry) => (
-    <dl className="feed-metrics grid auto-cols-fr grid-flow-col gap-0.5">
+    <dl className={`feed-metrics grid auto-cols-fr grid-flow-col gap-0.5 ${sport(entry) === "RUN" ? "feed-run-metrics" : ""}`}>
       {metrics(entry).map((stat) => (
         <div key={stat.label}>
           <dt>{t(stat.label)}</dt>
