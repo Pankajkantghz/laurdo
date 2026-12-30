@@ -21,7 +21,7 @@ export function ActivityIntro({ activity, onComplete }: { activity: ActivityType
       className="fixed inset-0 z-[300] grid place-items-center bg-canvas text-ink">
       <div aria-hidden="true" className="select-none text-[30px] font-semibold leading-[0.98] tracking-[0.045em] sm:text-[34px]">
         <span className="block">{introNames[activity]}</span>
-        <span className="block">/ON</span>
+        <span className={`block ${activity === "GYM" ? "text-[#4b5ae8]" : ""}`}>/ON</span>
       </div>
     </div>, document.body,
   );
