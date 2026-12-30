@@ -84,8 +84,7 @@ const Shell = () => {
     };
   }, [nutritionRoute]);
   useLayoutEffect(() => {
-    const state = location.state as { logChooser?: boolean; fromLog?: boolean } | null;
-    if (pathname !== "/" && !(pathname.startsWith("/workouts") && (state?.logChooser || state?.fromLog))) return;
+    if (pathname !== "/" && !/^\/workouts(?:\/|$)/.test(pathname)) return;
     document.documentElement.classList.add("home-theme");
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const original = meta?.content;
@@ -98,7 +97,7 @@ const Shell = () => {
       document.documentElement.classList.remove("home-theme");
       if (meta && original !== undefined) meta.content = original;
     };
-  }, [pathname, location.state]);
+  }, [pathname]);
   const routeState = location.state as { fromLog?: boolean; logChooser?: boolean } | null;
   const hideWorkoutAppNav = pathname === "/running" || pathname === "/run-tracker" || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
   useEffect(() => {
@@ -144,7 +143,7 @@ const Shell = () => {
         {!hideWorkoutAppNav && <header className={`sticky top-0 z-30 border-b border-line bg-surface ${pathname === "/nutrition" ? "max-lg:border-0 max-lg:bg-canvas" : ""}`}>
           <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-7 xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 max-[1279px]:px-5 max-lg:h-14.5 max-lg:px-6 max-md:px-4 max-[359px]:px-3 lg:grid lg:grid-cols-[1fr_auto_1fr]">
             <NavLink className="inline-flex shrink-0 items-center gap-2 text-[28px] leading-none font-extrabold tracking-[-.07em] text-accent no-underline max-lg:text-[26px] max-md:text-[28px] max-[360px]:text-2xl" to="/">
-              <LaurdoMark home={pathname === "/"} className="size-8 max-md:size-7" /> laurdo
+              <LaurdoMark className="size-8 max-md:size-7" /> laurdo
             </NavLink>
             <nav className="hidden items-center gap-1 rounded-full bg-canvas p-1 lg:flex" aria-label={t("Main navigation")}>
               {navigation.map(({ id, label }) => (
