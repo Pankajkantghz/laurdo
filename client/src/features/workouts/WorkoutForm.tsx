@@ -1,4 +1,4 @@
-import { CalendarDays, Clock3, Dumbbell, FilePlus, MoreVertical, Pause, Play, Plus, Save, Timer, Trash2 } from "lucide-react";
+import { CalendarDays, Clock3, Dumbbell, FilePlus, MoreVertical, Pause, Play, Plus, Save, Timer, Trash2, X } from "lucide-react";
 import { exerciseDisplayName, type GuidedExercise } from "../exercises/ExerciseGuide";
 import { ExerciseGif } from "../exercises/ExerciseGif";
 import { useLanguage } from "../../lib/language";
@@ -318,6 +318,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
     return row.measurementType === "REPS" && Number.isFinite(weight) && weight > 0 && Number.isFinite(reps) && reps > 0 ? setTotal + weight * reps : setTotal;
   }, 0), 0);
   const canTimeSets = showWorkoutTimer && !templateMode && !scheduleMode && !editLogMode;
+  const liveWorkout = fullWidthActions && exerciseBuilder && canTimeSets;
   const startRest = (row: Row, setKey: string) => {
     const seconds = row.restSeconds === "" ? defaultRestSeconds : Number(row.restSeconds);
     if (canTimeSets && Number.isInteger(seconds) && seconds > 0 && seconds <= 100000) {
@@ -432,7 +433,16 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
             aria-expanded={Boolean(row.noteOpen)} className="shrink-0 text-accent" onClick={toggleExerciseNote}>
             <FilePlus size={16} aria-hidden="true" />
           </Button>}
-          {exerciseBuilder ? <details name={exerciseActionsName} className="relative shrink-0">
+          {liveWorkout ? <div className="flex shrink-0 text-accent">
+            <button type="button" className="grid size-10 place-items-center" aria-expanded={Boolean(row.noteOpen)}
+              aria-label={t(row.noteOpen ? "Hide note" : row.notes?.trim() ? "Edit note" : "Add note")} onClick={toggleExerciseNote}>
+              <FilePlus size={18} />
+            </button>
+            <button type="button" className="grid size-10 place-items-center" aria-label={t("Delete exercise")}
+              onClick={() => setRows(current => current.filter(item => item.key !== row.key))}>
+              <X size={19} />
+            </button>
+          </div> : exerciseBuilder ? <details name={exerciseActionsName} className="relative shrink-0">
             <summary tabIndex={0} aria-label={formatMessage(t("Exercise {number} options"), { number: index + 1 })} className="grid size-11 cursor-pointer list-none place-items-center rounded-xl text-muted hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden"><MoreVertical size={19} aria-hidden="true" /></summary>
             <div className="absolute top-full right-0 z-20 mt-1 grid w-44 rounded-xl border border-line bg-surface p-1 shadow-[0_8px_24px_#0005]">
               <button type="button" disabled={!row.exerciseId}
@@ -458,19 +468,19 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
           {!exerciseBuilder && <div className="col-span-full"><ExercisePicker exercises={allExercises} value={row.exerciseId} onChange={(id) => updateRow(index, "exerciseId", id)} /></div>}
           {exerciseBuilder ? <div className="col-span-full">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium text-muted">{t("Set type")}</span>
+              {liveWorkout ? <label className="inline-flex items-center gap-2 text-[11px] text-muted"><input className="size-4 accent-accent" type="checkbox" checked={row.isBodyweight} onChange={event => setRows(current => current.map(item => item.key === row.key ? { ...item, isBodyweight: event.target.checked, setEntries: item.setEntries.map(set => ({ ...set, isBodyweight: event.target.checked })) } : item))} />{t("Bodyweight")}</label> : <span className="text-[11px] font-medium text-muted">{t("Set type")}</span>}
               <div className="flex rounded-lg bg-soft p-0.5" role="group" aria-label={t("Exercise set type")}>
                 <button type="button" aria-pressed={row.measurementType === "REPS"} onClick={() => updateMeasurementType(row.key, "REPS")} className="min-h-8 rounded-md px-2.5 text-[11px] font-medium text-muted aria-pressed:bg-surface aria-pressed:text-ink">{t("Reps")}</button>
                 <button type="button" aria-pressed={row.measurementType === "TIME"} onClick={() => updateMeasurementType(row.key, "TIME")} className="inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-muted aria-pressed:bg-surface aria-pressed:text-ink"><Timer size={13} aria-hidden="true" />{t("Time")}</button>
               </div>
             </div>
-            <div className={`grid ${setGridColumns} items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-[.06em] text-subtle max-[380px]:gap-1`}>
+            <div className={`workout-set-grid grid ${setGridColumns} items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-[.06em] text-subtle max-[380px]:gap-1`}>
               <span>{t("Set")}</span><span>{row.isBodyweight ? t("Added kg") : t("Weight (kg)")}</span><span>{row.measurementType === "TIME" ? t("Time (sec)") : t("Reps")}</span>{!planning && <span className="sr-only">{t("Done")}</span>}<span className="sr-only">{canTimeSets ? t("Options") : t("Remove")}</span>
             </div>
             <div className="mt-2 grid gap-2">
               {row.setEntries.map((set, setIndex) => {
                 const nextSet = row.setEntries.slice(setIndex + 1).find(entry => !entry.isCompleted);
-                return <Fragment key={set.key}><div className={`grid ${setGridColumns} items-center gap-2 border-b border-line/60 py-2 last:border-0 max-[380px]:gap-1.5`}>
+                return <Fragment key={set.key}><div className={`workout-set-grid grid ${setGridColumns} items-center gap-2 border-b border-line/60 py-2 last:border-0 max-[380px]:gap-1.5`}>
                 <span className="grid size-7 place-items-center rounded-lg bg-soft text-xs font-bold tabular-nums text-ink max-[380px]:size-6.5">{setIndex + 1}</span>
                 <input className="h-9 min-w-0 w-full rounded-lg border border-line bg-surface px-1.5 text-center text-sm font-medium text-ink outline-none transition-colors placeholder:text-subtle focus-visible:border-accent/70 focus-visible:ring-2 focus-visible:ring-accent/10" type="number" inputMode="decimal" min="0" max="9999.99" step="0.01" aria-label={formatMessage(t(set.isBodyweight ? "Set {number} added weight in kilograms" : "Set {number} weight in kilograms"), { number: setIndex + 1 })} placeholder={set.isBodyweight ? "+ kg" : "—"} value={set.weight} onChange={event => updateSetEntry(index, setIndex, { weight: event.target.value })} />
                 <input className="h-9 min-w-0 w-full rounded-lg border border-line bg-surface px-1.5 text-center text-sm font-medium text-ink outline-none transition-colors placeholder:text-subtle focus-visible:border-accent/70 focus-visible:ring-2 focus-visible:ring-accent/10" id={`quantity-${set.key}`} type="number" inputMode="numeric" min="1" max="100000" step="1" aria-label={formatMessage(t(row.measurementType === "TIME" ? "Set {number} duration in seconds" : "Set {number} reps"), { number: setIndex + 1 })} placeholder="—" value={set.reps} required onChange={event => updateSetEntry(index, setIndex, { reps: event.target.value })} />
@@ -533,8 +543,8 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
               </Fragment>;
               })}
             </div>
-            <div className="mt-2.5 flex min-h-8 flex-wrap items-center justify-between gap-2 px-1">
-              <label className="inline-flex items-center gap-2 text-[11px] text-muted"><input className="size-4 accent-accent" type="checkbox" checked={row.isBodyweight} onChange={event => setRows(current => current.map(item => item.key === row.key ? { ...item, isBodyweight: event.target.checked, setEntries: item.setEntries.map(set => ({ ...set, isBodyweight: event.target.checked })) } : item))} />{t("Bodyweight")}</label>
+            <div className="empty:hidden mt-2.5 flex min-h-8 flex-wrap items-center justify-between gap-2 px-1">
+              {!liveWorkout && <label className="inline-flex items-center gap-2 text-[11px] text-muted"><input className="size-4 accent-accent" type="checkbox" checked={row.isBodyweight} onChange={event => setRows(current => current.map(item => item.key === row.key ? { ...item, isBodyweight: event.target.checked, setEntries: item.setEntries.map(set => ({ ...set, isBodyweight: event.target.checked })) } : item))} />{t("Bodyweight")}</label>}
               {suggestions[row.exerciseId] && <button type="button" className="text-[11px] text-muted hover:text-ink" onClick={() => { const last = suggestions[row.exerciseId]; if (last) setRows(current => current.map(item => item.key === row.key ? { ...item, prefillWeight: false, weight: last.weight == null ? "" : String(last.weight), isBodyweight: last.isBodyweight, setEntries: item.setEntries.map(set => ({ ...set, weight: last.weight == null ? "" : String(last.weight), isBodyweight: last.isBodyweight })) } : item)); }}>{t("Use last")}: {exerciseWeightLabel(suggestions[row.exerciseId] ?? {}, locale, t)}</button>}
             </div>
           </div> : <>
@@ -551,12 +561,12 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
             <Field label={t("Rest (seconds)")} type="number" inputMode="numeric" min="0" step="1" placeholder={t("Optional")} value={row.restSeconds} onChange={(event) => updateRow(index, "restSeconds", event.target.value)} />
           </>}
         </div>
-        {exerciseBuilder && <Button className="mt-2.5 min-h-11 w-full justify-center rounded-xl border-line bg-transparent text-sm text-ink hover:bg-soft" variant="outline" type="button" disabled={submitting || row.setEntries.length >= 100} onClick={() => addSetEntry(index)}><Plus className="text-accent" size={17} />{t("Add set")}</Button>}
+        {exerciseBuilder && <Button className="workout-add-set mt-2.5 min-h-11 w-full justify-center rounded-xl border-line bg-transparent text-sm text-ink hover:bg-soft" variant="outline" type="button" disabled={submitting || row.setEntries.length >= 100} onClick={() => addSetEntry(index)}><Plus className="text-accent" size={17} />{t("Add set")}</Button>}
         {!templateMode && !exerciseBuilder && <label className="mt-3 flex min-h-10 cursor-pointer items-center gap-2 border-t border-line pt-2.5 text-[11px] text-muted"><input type="checkbox" className="h-4 w-4 accent-moss" checked={row.isCompleted} onChange={(event) => setRows((current) => current.map((item) => item.key === row.key ? { ...item, isCompleted: event.target.checked, setEntries: item.setEntries.map(set => ({ ...set, isCompleted: event.target.checked })) } : item))} />{row.isCompleted ? "Exercise completed" : "Mark exercise complete"}</label>}
       </fieldset>;
       })}
       {exerciseBuilder && (
-        <div className={rows.length ? "" : "workout-empty-exercises grid gap-3 rounded-xl border border-line bg-surface p-3.5"}>
+        <div className={rows.length ? "workout-add-exercise" : "workout-empty-exercises grid gap-3 rounded-xl border border-line bg-surface p-3.5"}>
           {rows.length === 0 && <div className="flex items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent"><Dumbbell size={19} aria-hidden="true" /></span>
             <p className="text-sm text-muted">{t("No exercises added yet.")}<span className="workout-empty-hint">{t("Add your first exercise to start logging sets.")}</span></p>
