@@ -15,9 +15,10 @@ import { SavedWorkouts, type WorkoutTemplate } from "./routines/SavedWorkouts";
 import { RoutineEditor } from "./routines/RoutineEditor";
 import { WorkoutCard } from "./WorkoutCard";
 import { ActivityIntro } from "./ActivityIntro";
+import { ProfileButton } from "../auth/ProfileButton";
 import { useLanguage } from "../../lib/language";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, X, CalendarDays, CalendarPlus, Bookmark, Layers3, Check, CirclePlus, Pencil, Play, Plus, Search, Copy, Trash2, ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import { ArrowLeft, X, CalendarDays, CalendarPlus, Bookmark, Layers3, Check, CirclePlus, Pencil, Play, Plus, Search, Copy, Trash2, ChevronLeft, ChevronRight, MoreHorizontal, Utensils } from "lucide-react";
 import { Field } from "../../components/common/Field";
 import { Feedback } from "../../components/common/Feedback";
 import { Card, CardContent } from "../../components/ui/card";
@@ -58,7 +59,7 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
   const navigate = useNavigate();
   const location = useLocation();
   const { sport: sportPath, view: viewPath } = useParams();
-  const locationState = location.state as { workoutFlow?: WorkoutFlowHistory; logChooser?: boolean; fromLog?: boolean; logProgram?: WorkoutProgram } | null;
+  const locationState = location.state as { workoutFlow?: WorkoutFlowHistory; logChooser?: boolean; fromLog?: boolean; logProgram?: WorkoutProgram; startScheduledId?: string } | null;
   const workoutFlow = locationState?.workoutFlow;
   const workoutDraftKey = user && workoutFlow && workoutFlow.kind !== "routine" && !workoutFlow.scheduledWorkout
     ? `laurdo:workout-draft:${user.id}:${location.pathname}:${workoutFlow.draftId ?? `${workoutFlow.kind}:${workoutFlow.quickStartSplit?.id ?? "new"}`}`
@@ -95,6 +96,8 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
   const [open, setOpen] = useState(false);
   const [quickLog, setQuickLog] = useState(false);
   const [choosingActivity, setChoosingActivity] = useState(false);
+  const [activityQuery, setActivityQuery] = useState("");
+  const [showMoreActivities, setShowMoreActivities] = useState(false);
   const [introActivity, setIntroActivity] = useState<ActivityType | null>(null);
   const introAction = useRef<(() => void) | null>(null);
   const playWorkoutIntro = (action: () => void) => {
@@ -144,7 +147,7 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     if (handledLogChooser.current === location.key) return;
     handledLogChooser.current = location.key;
     directWorkout.current = false;
-    setReusing(null); setEditing(null); setQuickStartSplit(null); setSelected(null); setError(null); setQuickLog(true); setSelectedLogActivity(null); setChoosingActivity(true); setOpen(true);
+    setReusing(null); setEditing(null); setQuickStartSplit(null); setSelected(null); setError(null); setActivityQuery(""); setShowMoreActivities(false); setQuickLog(true); setSelectedLogActivity(null); setChoosingActivity(true); setOpen(true);
     if (openLogRequest) onLogOpened?.();
   }, [openLogRequest, onLogOpened, location.key]);
 
@@ -317,6 +320,15 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     if (!workout.activityType || workout.activityType === "GYM") playWorkoutIntro(begin);
     else begin();
   };
+  const handledScheduledStart = useRef("");
+  useEffect(() => {
+    const id = locationState?.startScheduledId;
+    if (!id || handledScheduledStart.current === location.key) return;
+    const workout = workouts.find(item => item.id === id);
+    if (!workout) return;
+    handledScheduledStart.current = location.key;
+    startScheduledWorkout(workout);
+  }, [location.key, locationState?.startScheduledId, workouts]);
   const reuseWorkout = (workout: Workout) => {
     if (workout.workoutExercises.some((item) => !item.exerciseId)) {
       setPageError("This workout contains a deleted exercise. Edit it and replace the missing exercise before using it again.");
@@ -463,7 +475,8 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     {discoverView ? <>
       <header className="mb-0.5 flex items-center gap-3">
         {fromLogFlow && <button type="button" onClick={() => navigate(-1)} aria-label={t("Back to activity selection")} className="grid size-[46px] shrink-0 place-items-center border border-ink text-ink hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent"><ArrowLeft size={21} aria-hidden="true" /></button>}
-        <h1 className="text-[28px] font-normal leading-tight tracking-tight">{t('Workout')}</h1>
+        <h1 className="flex-1 text-2xl font-bold leading-tight tracking-tight">{t('Workout')}</h1>
+        {fromLogFlow && <ProfileButton />}
       </header>
     <Feedback error={pageError} />
     <WorkoutDiscover onStart={startWorkout} onQuickStart={startQuickWorkout} onStartRoutine={startQuickWorkout}
@@ -536,12 +549,15 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       title={choosingActivity ? t("Choose an activity") : editingReview ? t("Edit workout") : editing ? scheduling ? t("Edit scheduled session") : t("Edit activity")
         : scheduling ? initial.activityType === "GYM" ? t("Schedule workout") : t("Schedule session")
         : quickStartTitle || (selectedLogActivity === "GYM" ? t("New workout") : t("Log activity"))}
-      titleClassName={choosingActivity ? "!text-[clamp(21px,6.4vw,28px)] !font-normal tracking-tight" : ""}
-      headerBackClassName={choosingActivity ? "!ml-0 !size-[46px]" : ""}
+      titleClassName={choosingActivity ? "!text-2xl !font-bold tracking-tight" : ""}
+      headerBackClassName={choosingActivity ? "!ml-0 !size-[44px] !border-accent !text-accent" : ""}
       contentClassName={`${compactDialog ? "!mt-4" : ""} ${choosingActivity ? "" : "!flex !min-h-0 !flex-1 !flex-col !overflow-hidden"}`}
       description={choosingActivity ? t("Pick what you want to track today") : compactDialog ? undefined : t("Choose your activity and record your session.")}>
-      {choosingActivity ? <div className="grid grid-cols-2 auto-rows-[minmax(clamp(4.5rem,12dvh,5.75rem),auto)] gap-2.5 sm:gap-3" aria-label={t("Activity types")}>
-        {activityTypes.map(activity => {
+      {choosingActivity ? <div className="grid gap-2" aria-label={t("Activity types")}>
+        <label className="mb-1 flex h-13 items-center gap-3 border border-accent px-4 text-accent">
+          <Search size={20} aria-hidden="true" /><input type="search" value={activityQuery} onChange={event => setActivityQuery(event.target.value)} className="w-full min-w-0 bg-transparent text-sm text-ink outline-none" placeholder={t("Search activities")} aria-label={t("Search activities")} />
+        </label>
+        {activityTypes.filter((activity, index) => (showMoreActivities || activityQuery.trim() || index < 5) && `${activityChoiceDetails[activity.id].title} ${activityChoiceDetails[activity.id].subtitle}`.toLowerCase().includes(activityQuery.trim().toLowerCase())).map(activity => {
           const detail = activityChoiceDetails[activity.id];
           return (
             <button key={activity.id} type="button"
@@ -549,18 +565,20 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
                 if (activity.id === "RUN" || activity.id === "GYM") openChosenActivity(activity.id);
                 else setIntroActivity(activity.id);
               }}
-              className={`group flex min-w-0 items-center gap-2 border border-line bg-canvas p-3 text-left min-[440px]:gap-3 transition-colors hover:border-accent hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${activity.id === "OTHER" ? "col-span-2" : ""}`}>
-              <span className={`grid shrink-0 place-items-center min-[440px]:size-9 ${activity.id === "OTHER" ? "text-muted" : "text-accent"}`}>
-                <ActivityTypeIcon type={activity.id} size={21} className="max-[439px]:!size-[18px]" />
+              className="group flex min-h-16 min-w-0 items-center gap-3 bg-surface px-3.5 py-2 text-left transition-colors hover:bg-soft">
+              <span className="grid size-10 shrink-0 place-items-center bg-action text-on-bright">
+                <ActivityTypeIcon type={activity.id} size={21} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block wrap-anywhere text-sm font-semibold leading-tight text-ink">{t(detail.title)}</span>
                 <span className="mt-1 block wrap-anywhere text-[11px] leading-tight text-muted">{t(detail.subtitle)}</span>
               </span>
-              <ChevronRight size={15} aria-hidden="true" className={`shrink-0 text-muted transition-transform group-hover:translate-x-0.5 ${activity.id === "OTHER" ? "" : "max-[439px]:hidden"}`} />
+              <ChevronRight size={19} aria-hidden="true" className="shrink-0 text-muted" />
             </button>
           );
         })}
+        {!activityQuery.trim() && <button type="button" aria-expanded={showMoreActivities} onClick={() => setShowMoreActivities(current => !current)} className="min-h-12 text-sm font-semibold text-accent">{showMoreActivities ? t("Show less") : t("See more")}</button>}
+        {(!activityQuery.trim() || "nutrition add food".includes(activityQuery.trim().toLowerCase())) && <button type="button" onClick={() => { closeLogDialog(); navigate("/nutrition"); }} className="flex min-h-16 items-center gap-3 bg-surface px-3.5 text-left"><span className="grid size-10 place-items-center bg-action text-on-bright"><Utensils size={20} /></span><span className="flex-1"><strong className="block text-sm">{t("Nutrition")}</strong><span className="block text-xs text-muted">{t("Add food")}</span></span><ChevronRight size={19} className="text-muted" /></button>}
       </div> : <WorkoutForm onCancel={cancelWorkoutEdit} exercises={exercises} initial={initial} draftKey={workoutDraftKey}
         onSubmit={saveWorkout} submitting={loading} error={error} fullWidthActions
         activityTypeLocked={Boolean(selectedLogActivity) || editingReview}
