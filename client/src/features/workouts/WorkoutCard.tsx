@@ -6,8 +6,10 @@ import { Bookmark, CalendarPlus, Check, MoreHorizontal, Pencil, Play, Trash2 } f
 import { prettyDate, todayKey } from "../../lib/api";
 import { activityLabel } from "../../lib/activity-types";
 import type { Workout } from "./WorkoutsPage";
+import { TrainingSessionCard } from "./TrainingSessionCard";
+import type { ExerciseOption } from "./WorkoutForm";
 
-export const WorkoutCard = ({ workout, busy, view, edit, reuse, save, complete, remove, start, compact = false, missed = false }: { workout: Workout; busy: boolean; view: () => void; edit: () => void; reuse: () => void; save: () => void; complete: () => void; remove: () => void; start: () => void; compact?: boolean; missed?: boolean }) => {
+export const WorkoutCard = ({ workout, busy, view, edit, reuse, save, complete, remove, start, exercisesCatalog = [], compact = false, missed = false }: { workout: Workout; busy: boolean; view: () => void; edit: () => void; reuse: () => void; save: () => void; complete: () => void; remove: () => void; start: () => void; exercisesCatalog?: ExerciseOption[]; compact?: boolean; missed?: boolean }) => {
   const canComplete = workout.status === "PENDING" && localDateKey(workout.scheduledAt) <= todayKey();
   const gym = !workout.activityType || workout.activityType === "GYM";
   const exercises = workout.workoutExercises;
@@ -48,7 +50,9 @@ export const WorkoutCard = ({ workout, busy, view, edit, reuse, save, complete, 
     </article>;
   }
   const menuItem = (label: string, icon: React.ReactNode, action: () => void, className = "") => <button type="button" disabled={busy} onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); action(); }} className={`flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-xs text-muted transition-colors hover:bg-soft hover:text-ink disabled:opacity-40 ${className}`}>{icon}{label}</button>;
-  return <article className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-center gap-x-8 gap-y-3.5 rounded-[10px] border border-line bg-surface px-6 pt-5.5 pb-4 max-md:grid-cols-1 max-md:gap-3 max-md:rounded-xl max-md:px-4 max-md:py-3.5">
+  return <>
+    {workout.status === "COMPLETED" && <TrainingSessionCard workout={workout} busy={busy} view={view} edit={edit} reuse={reuse} save={save} remove={remove} shareText={shareText} exercisesCatalog={exercisesCatalog} />}
+    <article className={`${workout.status === "COMPLETED" ? "max-md:hidden" : ""} grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-center gap-x-8 gap-y-3.5 rounded-[10px] border border-line bg-surface px-6 pt-5.5 pb-4 max-md:grid-cols-1 max-md:gap-3 max-md:rounded-xl max-md:px-4 max-md:py-3.5`}>
     <div className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent [&>svg]:block"><ActivityTypeIcon type={workout.activityType ?? "GYM"} size={19} /></span><div className="min-w-0 flex-1"><h2 className="wrap-break-word text-[16px] font-semibold leading-tight tracking-[-.02em]"><button className="text-left hover:text-accent" type="button" onClick={view}>{workout.title}</button></h2><p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] leading-4 text-muted">{prettyDate(workout.scheduledAt)}<span aria-hidden="true">·</span>{new Date(workout.scheduledAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p></div>
       <details className="group relative shrink-0"><summary className="grid size-10 cursor-pointer list-none place-items-center rounded-lg text-muted transition-colors hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden" aria-label={`More actions for ${workout.title}`} title="More actions"><MoreHorizontal size={19} aria-hidden="true" /></summary><div className="absolute right-0 top-full z-30 mt-1.5 grid w-48 gap-0.5 rounded-xl border border-line bg-surface p-1.5 shadow-xl" role="group" aria-label={`Actions for ${workout.title}`}>
         {canComplete && menuItem("Mark complete", <Check size={15} aria-hidden="true" />, complete, "text-accent hover:text-accent")}
@@ -63,5 +67,5 @@ export const WorkoutCard = ({ workout, busy, view, edit, reuse, save, complete, 
       {stats.map(stat => <div className="grid min-w-0 content-center justify-items-center gap-1 px-1.5 py-2.5" key={stat.label}><dt className="text-[10px] font-medium text-muted">{stat.label}</dt><dd className="whitespace-nowrap text-[20px] font-semibold leading-6 tracking-tight">{stat.value}{stat.unit && <small className="ml-1 text-[10px] font-normal text-muted">{stat.unit}</small>}</dd></div>)}
     </dl>
     {exercises.length > 0 && <details className="group w-full min-w-0 self-start md:pl-13"><summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg text-[11px] font-medium text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden before:grid before:size-6 before:shrink-0 before:place-items-center before:border before:border-line before:text-sm before:leading-none before:transition-colors before:content-['+'] group-open:before:content-['−'] group-open:before:border-accent group-open:before:bg-accent-soft group-open:before:text-accent">Exercise details <span className="text-subtle">· {exercises.length}</span></summary><ol className="my-2 grid min-w-0 gap-3 border-t border-line pt-2.5 pl-0 [list-style:none]">{exercises.map(item => <li className="grid min-w-0 grid-cols-1 gap-1 text-xs leading-relaxed" key={item.id}><span className="min-w-0 break-words font-medium">{item.exerciseName}</span><small className="block min-w-0 max-w-full whitespace-normal break-words text-left text-[10px] leading-relaxed text-muted">{exerciseSets(item)}</small></li>)}</ol></details>}
-  </article>;
+  </article></>;
 };
