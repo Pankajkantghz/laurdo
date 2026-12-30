@@ -204,7 +204,7 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     navigate(`${location.pathname}${location.search}`, { state: { ...locationState, workoutFlow: flow } });
   };
   const setExercisePickerHistory = (isOpen: boolean) => {
-    if (!workoutFlow) return;
+    if (!workoutFlow || editing) return;
     if (isOpen && !workoutFlow.exercisePicker) {
       updateWorkflowHistory({ ...workoutFlow, exercisePicker: true });
     } else if (!isOpen && workoutFlow.exercisePicker) {
@@ -260,9 +260,8 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       }
       if (justFinished) {
         closeLogDialog();
-        setSelected(null);
-        notify.success("Workout saved.");
-        navigate("/workouts/gym/discover", { replace: true });
+        setSelected(result.data, true);
+        setReviewReturnTo("home");
         return;
       }
       notify.success(value.status === "COMPLETED" ? "Activity saved. Progress has been updated." : value.status === "CANCELLED" ? "Cancelled activity saved." : `Workout scheduled for ${prettyDate(result.data.scheduledAt)}.`);
@@ -544,13 +543,15 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       {workoutToDelete && <div className="space-y-4"><div className="rounded-xl border border-line bg-soft px-3.5 py-3"><span className="block break-words text-sm font-semibold">{workoutToDelete.title}</span></div><Feedback error={deleteError} /><div className="grid grid-cols-2 gap-2.5"><Button variant="outline" type="button" disabled={loading} onClick={() => setWorkoutToDelete(null)}>{t('Cancel')}</Button><Button type="button" disabled={loading} onClick={() => void confirmRemove()}>{loading ? t("Deleting…") : t("Delete workout")}</Button></div></div>}
     </Dialog>
     <Dialog open={Boolean(routineSource)} onOpenChange={value => { if (!value && !loading) setRoutineSource(null); }} title={t("Save as routine")} description="Keep this workout as your own reusable session, like Push day or Pull day."><form className="space-y-5" onSubmit={event => { event.preventDefault(); if (routineSource) void saveRoutine(routineSource); }}><Field label={t("Routine name")} value={routineName} onChange={event => setRoutineName(event.target.value)} placeholder="e.g. Push day" required maxLength={200} /><p className="text-xs text-muted">Exercises, sets, reps, weights, rest and notes are copied. The original workout and its progress stay unchanged. Open Saved routines to start or schedule it.</p><Feedback error={routineError} /><Button className="max-md:w-full max-md:justify-center" type="submit" disabled={loading}>{t('Save routine')}</Button></form></Dialog>
-    <Dialog open={open} onOpenChange={handleLogDialogChange} compactMobileHeader={compactDialog}
+    <Dialog open={open} onOpenChange={handleLogDialogChange}
+      page={Boolean(editing && !scheduling && (editing.activityType ?? "GYM") === "GYM")}
+      compactMobileHeader={compactDialog}
       className={`${compactDialog ? "!bg-canvas" : ""} ${choosingActivity ? "max-md:!pt-[max(24px,env(safe-area-inset-top))]" : "!flex !flex-col !overflow-hidden !pb-0 max-md:!pb-0 [&>div:first-child]:shrink-0"}`}
-      title={choosingActivity ? t("Choose an activity") : editingReview ? t("Edit workout") : editing ? scheduling ? t("Edit scheduled session") : t("Edit activity")
+      title={choosingActivity ? t("Choose an activity") : editing && !scheduling && (editing.activityType ?? "GYM") === "GYM" ? t("Edit workout") : editingReview ? t("Edit workout") : editing ? scheduling ? t("Edit scheduled session") : t("Edit activity")
         : scheduling ? initial.activityType === "GYM" ? t("Schedule workout") : t("Schedule session")
         : quickStartTitle || (selectedLogActivity === "GYM" ? t("New workout") : t("Log activity"))}
-      titleClassName={choosingActivity || (selectedLogActivity === "GYM" && !scheduling && !editingReview) ? "!text-2xl !font-bold tracking-tight" : ""}
-      headerBackClassName={choosingActivity || (selectedLogActivity === "GYM" && !scheduling && !editingReview) ? "!ml-0 !size-[44px] !rounded-none !border !border-accent !text-accent" : ""}
+      titleClassName={editing || choosingActivity || (selectedLogActivity === "GYM" && !scheduling && !editingReview) ? "!text-2xl !font-bold tracking-tight" : ""}
+      headerBackClassName={editing || choosingActivity || (selectedLogActivity === "GYM" && !scheduling && !editingReview) ? "!ml-0 !size-[44px] !rounded-none !border !border-accent !text-accent" : ""}
       contentClassName={`${compactDialog ? "!mt-4" : ""} ${choosingActivity ? "" : "!flex !min-h-0 !flex-1 !flex-col !overflow-hidden"}`}
       description={selectedLogActivity === "GYM" && !scheduling && !editingReview ? undefined : choosingActivity ? t("Pick what you want to track today") : compactDialog ? undefined : t("Choose your activity and record your session.")}>
       {choosingActivity ? <div className="grid gap-2" aria-label={t("Activity types")}>
@@ -582,21 +583,22 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       </div> : <WorkoutForm onCancel={cancelWorkoutEdit} exercises={exercises} initial={initial} draftKey={workoutDraftKey}
         onSubmit={saveWorkout} submitting={loading} error={error} fullWidthActions
         activityTypeLocked={Boolean(selectedLogActivity) || editingReview}
-        scheduleMode={scheduling ? editing ? "edit" : "create" : undefined} showWorkoutTimer={!editingReview && !scheduling}
+        scheduleMode={scheduling ? editing ? "edit" : "create" : undefined} showWorkoutTimer={!editing && !editingReview && !scheduling} editLogMode={Boolean(editing && !scheduling)}
         startTimerOnOpen={!scheduling && !editingReview && (Boolean(quickStartSplit) || startingScheduledWorkout || (!editing && selectedLogActivity === "GYM"))}
-        exercisePickerOpen={workoutFlow && workoutFlow.kind !== "routine" ? Boolean(workoutFlow.exercisePicker) : undefined}
+        exercisePickerOpen={!editing && workoutFlow && workoutFlow.kind !== "routine" ? Boolean(workoutFlow.exercisePicker) : undefined}
         onExercisePickerOpenChange={setExercisePickerHistory}
         submitLabel={startingScheduledWorkout ? "Finish" : editing ? "Save changes" : selectedLogActivity === "GYM" ? "Finish" : "Save activity"}
         scheduledSubmitLabel={editing ? "Save changes" : "Schedule"} />}
     </Dialog>
-    <Dialog open={Boolean(selected)} onOpenChange={(value) => { if (!value) closeWorkoutReview(); }} className={showWorkoutSaved ? "!flex !flex-col !overflow-hidden !pb-0 max-md:!pb-0 [&>div:first-child]:shrink-0" : ""} contentClassName={showWorkoutSaved ? "!flex !min-h-0 !flex-1 !flex-col !overflow-hidden" : ""} title={selected?.title ?? "Session"} description={selected ? `${activityLabel(selected.activityType)} · ${prettyDate(selected.scheduledAt)}${selected.status === "PENDING" ? ` · ${new Date(selected.scheduledAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""} · ${selected.status === "PENDING" ? "Scheduled" : selected.status === "COMPLETED" ? "Completed" : "Cancelled"}` : undefined}>
+    <Dialog page={showWorkoutSaved} open={Boolean(selected)} onOpenChange={(value) => { if (!value) closeWorkoutReview(); }} className={showWorkoutSaved ? "!flex !flex-col !overflow-hidden !pb-0 max-md:!pb-0 [&>div:first-child]:shrink-0" : ""} contentClassName={showWorkoutSaved ? "!flex !min-h-0 !flex-1 !flex-col !overflow-hidden" : ""} title={selected?.title ?? "Session"} description={!showWorkoutSaved && selected ? `${activityLabel(selected.activityType)} · ${prettyDate(selected.scheduledAt)}${selected.status === "PENDING" ? ` · ${new Date(selected.scheduledAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""} · ${selected.status === "PENDING" ? "Scheduled" : selected.status === "COMPLETED" ? "Completed" : "Cancelled"}` : undefined}>
       {selected && <div className={showWorkoutSaved ? "flex min-h-0 flex-1 flex-col" : ""}>
-        <div className={showWorkoutSaved ? "min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain pb-4" : "space-y-5"}>
-        {showWorkoutSaved && <div role="status" className="flex items-center gap-3 rounded-xl border border-line bg-soft p-3.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent">{selected.status === "PENDING" ? <CalendarDays size={18} aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}</span>
+        <div className={showWorkoutSaved ? "min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain pb-4" : "space-y-5"}>
+        {showWorkoutSaved && <p className="text-xs text-muted">{t(activityLabel(selected.activityType))} · {prettyDate(selected.scheduledAt)} · {t(selected.status === "PENDING" ? "Scheduled" : "Completed")}</p>}
+        {showWorkoutSaved && <div role="status" className="flex items-center gap-3 bg-action p-4 text-on-bright">
+          <span className="grid size-11 shrink-0 place-items-center bg-canvas text-accent">{selected.status === "PENDING" ? <CalendarDays size={18} aria-hidden="true" /> : <Check size={18} aria-hidden="true" />}</span>
           <div>
-            <p className="text-sm font-semibold">{selected.status === "PENDING" ? "Workout scheduled" : "Workout saved"}</p>
-            <p className="mt-1 text-xs text-muted">
+            <p className="text-lg font-bold">{selected.status === "PENDING" ? t("Workout scheduled") : t("Workout saved")}</p>
+            <p className="mt-1 text-xs">
               {selected.workoutExercises.length} {selected.workoutExercises.length === 1 ? "exercise" : "exercises"}
               {selected.durationSeconds != null ? <> · {selected.status === "PENDING" && "Planned "}{Math.floor(selected.durationSeconds / 60)}m {selected.durationSeconds % 60}s</> : selected.status === "PENDING" ? "" : " · No duration recorded"}
             </p>
@@ -609,7 +611,7 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
           const amount = timed ? "sec" : "reps";
 
           return (
-            <section key={item.id} className="rounded-xl border border-line bg-surface p-3.5">
+            <section key={item.id} className={showWorkoutSaved ? "bg-surface p-3" : "rounded-xl border border-line bg-surface p-3.5"}>
               <h3 className="flex items-baseline gap-2 text-sm font-semibold">
                 <span className="shrink-0 tabular-nums text-muted">{index + 1}.</span>
                 <span className="min-w-0 wrap-anywhere">{item.exerciseName}</span>
@@ -660,10 +662,10 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
         </details>
         )}
         </div>
-        <div className={`grid gap-3 ${showWorkoutSaved ? "-mx-5 shrink-0 bg-surface px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] md:-mx-7 md:px-7" : "mt-5 border-t border-line pt-4"} ${selected.status === "COMPLETED" ? "grid-cols-2" : ""}`}>
-          {showWorkoutSaved && <Button className="col-span-full w-full justify-center" variant="outline" type="button" disabled={loading} onClick={() => startEdit(selected, true)}>{selected.status === "PENDING" ? "Edit schedule" : "Edit workout"}</Button>}
-          {selected.status === "COMPLETED" && <ShareActivity activity={selected} showIcon={!showWorkoutSaved} buttonClassName="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50" text={[selected.title, `${activityLabel(selected.activityType)} · ${prettyDate(selected.scheduledAt)} · Completed`, ...(selected.distanceKm == null ? [] : [`Distance: ${selected.distanceKm} km`]), ...(selected.durationSeconds == null ? [] : [`Duration: ${Math.floor(selected.durationSeconds / 60)}m ${selected.durationSeconds % 60}s`]), ...selected.workoutExercises.map((item) => `${item.exerciseName}: ${item.sets} × ${item.reps} ${item.measurementType === "TIME" ? "sec" : "reps"} · ${exerciseWeightLabel(item)}`), "Logged with Laurdo"].join("\n")} />}
-          <Button className="min-h-11 w-full justify-center" variant={selected.status === "PENDING" ? "outline" : "default"} onClick={closeWorkoutReview}>{reviewReturnTo === "scheduled" ? "Go to Schedule" : reviewReturnTo === "home" ? "Go to Home" : "Done"}</Button>
+        <div className={`grid gap-3 ${showWorkoutSaved ? "shrink-0 bg-canvas pt-3 pb-[max(12px,env(safe-area-inset-bottom))]" : "mt-5 border-t border-line pt-4"} ${selected.status === "COMPLETED" ? "grid-cols-2" : ""}`}>
+          {showWorkoutSaved && <Button className="col-span-full w-full justify-center" variant="outline" type="button" disabled={loading} onClick={() => startEdit(selected, true)}>{selected.status === "PENDING" ? t("Edit schedule") : t("Edit workout")}</Button>}
+          {selected.status === "COMPLETED" && <ShareActivity activity={selected} showIcon={!showWorkoutSaved} buttonClassName="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-surface px-3 text-sm font-semibold text-ink hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50" text={[selected.title, `${activityLabel(selected.activityType)} · ${prettyDate(selected.scheduledAt)} · Completed`, ...(selected.distanceKm == null ? [] : [`Distance: ${selected.distanceKm} km`]), ...(selected.durationSeconds == null ? [] : [`Duration: ${Math.floor(selected.durationSeconds / 60)}m ${selected.durationSeconds % 60}s`]), ...selected.workoutExercises.map((item) => `${item.exerciseName}: ${item.sets} × ${item.reps} ${item.measurementType === "TIME" ? "sec" : "reps"} · ${exerciseWeightLabel(item)}`), "Logged with Laurdo"].join("\n")} />}
+          <Button className="min-h-11 w-full justify-center" variant={selected.status === "PENDING" ? "outline" : "default"} onClick={closeWorkoutReview}>{reviewReturnTo === "scheduled" ? "Go to Schedule" : reviewReturnTo === "home" ? t("Go to Home") : "Done"}</Button>
         </div>
       </div>}
     </Dialog>
