@@ -8,7 +8,7 @@ import { ActivityFeed } from "./ActivityFeed";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { CalendarDays, Plus } from "lucide-react";
 import { HomeSectionHeader } from "./HomeSectionHeader";
-import { MobileHomeSummary } from "./MobileHomeSummary";
+import { HomeWeeklyStreak } from "./HomeWeeklyStreak";
 import { NutritionSummary } from "./NutritionSummary";
 import { Feedback } from "../../components/common/Feedback";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
@@ -81,7 +81,9 @@ export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
     <aside ref={leftColumn} style={{ "--dashboard-sticky-top": `${leftTop}px` } as React.CSSProperties} className="col-start-1 row-start-2 flex min-w-0 flex-col gap-5.5 lg:sticky lg:top-(--dashboard-sticky-top) lg:self-start max-lg:w-full max-md:contents">
       <Card className="mt-5.5 rounded-lg text-center lg:mt-0 max-lg:hidden"><CardContent><div className="mt-3 mb-3.5 flex justify-center [&>button]:h-16.5 [&>button]:w-16.5 [&>button]:border-4 [&>button]:border-surface [&>button]:text-[23px] lg:[&>button]:h-14 lg:[&>button]:w-14"><ProfileButton /></div><h1 className="mb-1.5 text-xl font-bold">{user?.name ?? t("Athlete")}</h1><div className="my-5.5 grid grid-cols-3"><div><small className="block text-[10px] text-muted">{t('Workouts')}</small><strong className="mt-1.25 block text-[19px] font-semibold">{progress?.overallWorkoutTotals?.totalWorkouts ?? "—"}</strong></div><div><small className="block text-[10px] text-muted">{t('Runs')}</small><strong className="mt-1.25 block text-[19px] font-semibold">{progress?.runSummary?.runsCount ?? "—"}</strong></div><div><small className="block text-[10px] text-muted">{t('Distance')}</small><strong className="mt-1.25 block text-[19px] font-semibold">{(progress?.runSummary?.totalDistanceKm ?? 0).toFixed(1)}<em className="ml-0.75 text-[10px] not-italic">km</em></strong></div></div><button className="flex min-h-11 w-full items-center justify-center gap-2 pt-2 text-xs font-medium text-moss" onClick={() => navigate("activity")}>{t('Your training log')}</button></CardContent></Card>
 
-    <div className="hidden w-full max-md:order-first max-md:block"><MobileHomeSummary entries={trainingEntries} /></div>
+    <div className="hidden w-full max-md:order-first max-md:block"><HomeWeeklyStreak entries={trainingEntries} /></div>
+    <div className="nutrition-unchanged hidden w-full max-md:order-2 max-md:block"><NutritionSummary nutrition={progress?.dailyNutrition} loading={loading} onOpen={() => navigate("nutrition")} compact /></div>
+    <button type="button" onClick={() => navigate("workouts")} className="hidden min-h-11 w-full border border-accent text-sm font-semibold text-accent hover:bg-accent-soft max-md:order-3 max-md:block">{t("Start workout")}</button>
     <div className="max-md:hidden"><TrainingTracker entries={trainingEntries} navigate={navigate} /></div>
 
       {!completed.length && !loading && <button type="button" onClick={() => navigateTo("/welcome")} className="flex min-h-16 w-full items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 text-left"><span><strong className="block text-sm">{t("Find your starting plan")}</strong><span className="mt-1 block text-xs text-muted">{t("Choose your goal and training style")}</span></span><Plus size={18} className="shrink-0 text-accent" aria-hidden="true" /></button>}
@@ -90,7 +92,16 @@ export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
     <section className="col-span-1 col-start-2 row-start-2 min-w-0 max-[1199px]:lg:col-start-2 max-[1199px]:lg:row-start-2 md:max-lg:col-span-full md:max-lg:col-start-1 md:max-lg:row-start-3 max-md:contents lg:pt-2.5">
       <Feedback error={error} loading={loading} />
       <HomeSectionHeader title={t("Quick actions")} onViewAll={() => navigate("activity")} className="max-md:hidden" />
-    <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 max-md:hidden"><button className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-3.75 text-left md:p-5" onClick={onLogActivity}><span className="flex-1"><strong className="block text-[13px]">{t('Log strength')}</strong><small className="mt-1 block text-[10px] text-muted">{t('Plan your session')}</small></span><Plus size={20} className="shrink-0 text-moss" /></button><button className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-3.75 text-left md:p-5" onClick={onLogActivity}><span className="flex-1"><strong className="block text-[13px]">{t('Log activity')}</strong><small className="mt-1 block text-[10px] text-muted">{t('Run, ride, walk, and more')}</small></span><Plus size={20} className="shrink-0 text-moss" /></button></div>
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 max-md:hidden">
+        <button className="flex min-h-[94px] items-center gap-3 bg-action p-5 text-left text-on-bright hover:bg-action-hover" onClick={onLogActivity}>
+          <span className="flex-1"><strong className="block text-lg">{t('Log strength')}</strong><small className="mt-1 block text-xs">{t('Plan your session')}</small></span>
+          <Plus size={22} className="shrink-0" />
+        </button>
+        <button className="flex min-h-[94px] items-center gap-3 border border-ink p-5 text-left hover:bg-soft" onClick={onLogActivity}>
+          <span className="flex-1"><strong className="block text-lg">{t('Log activity')}</strong><small className="mt-1 block text-xs text-muted">{t('Run, ride, walk, and more')}</small></span>
+          <Plus size={22} className="shrink-0" />
+        </button>
+      </div>
       <ActivityFeed reload={() => load(true)} entries={trainingEntries} onViewAll={() => navigate("activity")} onLogActivity={onLogActivity} />
     </section>
     <aside ref={rightColumn} style={{ "--dashboard-sticky-top": `${rightTop}px` } as React.CSSProperties} className="col-start-3 row-start-2 flex min-w-0 flex-col gap-5.5 lg:sticky lg:top-(--dashboard-sticky-top) lg:self-start max-lg:w-full lg:max-[1199px]:col-start-1 lg:max-[1199px]:row-start-3 md:max-lg:col-start-2 md:max-lg:row-start-2 max-md:hidden">
