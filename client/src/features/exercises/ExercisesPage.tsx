@@ -1,8 +1,10 @@
-import { ExerciseGuide, exerciseDisplayName, exerciseMatchScore, type GuidedExercise } from "./ExerciseGuide";
+import { ExerciseGuide, exerciseDisplayName, type GuidedExercise } from "./ExerciseGuide";
 import { Dialog } from "../../components/ui/dialog";
 import { ExerciseGif, MovementPreview, hasExerciseGif } from "./ExerciseGif";
 import { SelectMenu } from "../../components/common/SelectMenu";
-import { useEffect, useState } from "react";
+import { useExerciseSearch } from "./use-exercise-search";
+import { indexExercises } from "./exercise-search";
+import { useEffect, useMemo, useState } from "react";
 import { CirclePlay, Search } from "lucide-react";
 import { Card, CardContent } from "../../components/ui/card";
 import { PageHeader } from "../../components/common/PageHeader";
@@ -36,13 +38,16 @@ export const ExercisesPage = () => {
   const [preview, setPreview] = useState<Exercise | null>(null);
   const equipmentTypes = [...new Set(exercises.flatMap(item => item.guide?.equipment ?? []))].sort();
   const search = query.trim().toLowerCase();
+  const index = useMemo(() => indexExercises(exercises), [exercises]);
+  const matches = useExerciseSearch(index, search);
+  const scores = useMemo(() => new Map(matches.map(match => [match.exercise, match.score])), [matches]);
   const visible = exercises.flatMap(item => {
     if (scope === "custom" && !item.userId || scope === "global" && item.userId) return [];
     if (category !== "all" && item.category !== category) return [];
     if (difficulty !== "all" && item.guide?.difficulty !== difficulty) return [];
     if (equipment !== "all" && !item.guide?.equipment.includes(equipment)) return [];
     const guide = item.guide;
-    const score = exerciseMatchScore(item, search);
+    const score = scores.get(item) ?? 0;
     const matchesMetadata = item.description?.toLowerCase().includes(search) ||
       guide && [...guide.primaryMuscles, ...guide.secondaryMuscles, ...guide.equipment]
         .some(value => value.toLowerCase().includes(search));
