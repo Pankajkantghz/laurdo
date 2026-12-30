@@ -83,16 +83,16 @@ export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
 
     <div className="hidden w-full max-md:order-first max-md:block"><HomeWeeklyStreak entries={trainingEntries} /></div>
     <div className="hidden w-full max-md:order-2 max-md:block"><NutritionSummary nutrition={progress?.dailyNutrition} loading={loading} onOpen={() => navigate("nutrition")} compact /></div>
-    {!nextWorkout && <button type="button" onClick={() => navigate("workouts")} className="hidden min-h-11 w-full border border-accent text-sm font-semibold text-accent hover:bg-accent-soft max-md:order-3 max-md:block">{t("Start workout")}</button>}
-    {!loading && nextWorkout && <div className="hidden w-full max-md:order-3 max-md:block">
+    <div className="hidden w-full max-md:order-3 max-md:block"><DailySteps homeCard /></div>
+    {!loading && !error && <div className="hidden w-full max-md:order-4 max-md:block">
       <div className="flex items-center justify-between gap-3 bg-surface p-4">
-        <div className="min-w-0"><p className="text-xs text-muted">{t("Next scheduled workout")}</p>
+        {nextWorkout ? <><div className="min-w-0"><p className="text-xs text-muted">{t("Next scheduled workout")}</p>
           <h2 className="mt-1 text-lg font-bold wrap-anywhere">{nextWorkout.title}</h2>
           <p className="mt-1 text-xs font-semibold text-accent">{prettyDate(nextWorkout.scheduledAt)}</p>
         </div>
-        <button type="button" onClick={() => navigateTo("/workouts/gym/scheduled", { state: { fromLog: true, scheduleList: true, startScheduledId: nextWorkout.id } })} aria-label={`Start ${nextWorkout.title}`} className="grid size-11 shrink-0 place-items-center bg-action text-on-bright"><Play size={20} fill="currentColor" /></button>
+        <button type="button" onClick={() => navigateTo("/workouts/gym/scheduled", { state: { fromLog: true, scheduleList: true, startScheduledId: nextWorkout.id } })} aria-label={`Start ${nextWorkout.title}`} className="grid size-11 shrink-0 place-items-center bg-action text-on-bright"><Play size={20} fill="currentColor" /></button></> : <div className="min-w-0"><p className="text-xs text-muted">{t("Next scheduled workout")}</p><h2 className="mt-1 text-lg font-bold">{t("No upcoming workouts")}</h2></div>}
       </div>
-      <button type="button" onClick={() => navigateTo("/workouts/all/scheduled")} className="min-h-11 w-full text-sm font-semibold text-accent">{t("View schedule")}</button>
+      <button type="button" onClick={() => navigateTo("/workouts/all/scheduled")} className="min-h-11 w-full text-sm font-semibold text-accent">{t("View all scheduled workouts")}</button>
     </div>}
     <div className="max-md:hidden"><TrainingTracker entries={trainingEntries} navigate={navigate} /></div>
 
