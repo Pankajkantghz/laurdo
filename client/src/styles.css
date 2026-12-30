@@ -124,6 +124,23 @@
 .home-theme .home-feed-list summary[title="Activity options"] {
   color: var(--accent);
 }
+@media (max-width: 767px) {
+  .home-theme .training-filters .themed-select-trigger,
+  .home-theme .training-filters label:has(input[aria-label^="Search "]) {
+    min-height: 44px;
+    border: 1px solid var(--accent);
+    border-radius: 0;
+    background: var(--canvas);
+  }
+  .home-theme .training-filters label:has(input[aria-label^="Search "]) > svg {
+    display: none;
+  }
+  .home-theme .training-filters .themed-select-options {
+    border-radius: 0;
+    background: var(--surface);
+  }
+  .home-theme .training-filters .themed-select-options button { border-radius: 0; }
+}
 .home-theme .workout-discover > div:first-child > button:first-child { min-height: 76px; }
 .home-theme .workout-discover > div:first-child > button:not(:first-child) {
   background: var(--surface);
