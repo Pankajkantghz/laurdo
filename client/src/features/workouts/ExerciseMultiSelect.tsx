@@ -51,12 +51,13 @@ const categories = [
 
 const MuscleCategoryIcon = ({ image, name }: { image: string; name: string }) => <img aria-hidden="true" src={image} alt="" className={`object-contain ${name === "Legs" ? "h-11 w-10" : "size-11"}`} />;
 
-export const ExerciseMultiSelect = ({ exercises, onCancel, onCreate, actionLabel = "Create workout", selectionKey, workoutStyle = false }: {
+export const ExerciseMultiSelect = ({ exercises, onCancel, onCreate, actionLabel = "Create workout", selectionKey, existingIds = [], workoutStyle = false }: {
   exercises: ExerciseOption[];
   onCancel: () => void;
   onCreate: (selected: ExerciseOption[]) => void;
   actionLabel?: string;
   selectionKey?: string;
+  existingIds?: string[];
   workoutStyle?: boolean;
 }) => {
   const { api, user } = useApi();
@@ -146,7 +147,7 @@ export const ExerciseMultiSelect = ({ exercises, onCancel, onCreate, actionLabel
     setError(null);
   };
 
-  const toggleExercise = (id: string) => setSelectedIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
+  const toggleExercise = (id: string) => existingIds.includes(id) ? undefined : setSelectedIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]);
   const recordRecent = (selected: ExerciseOption[]) => {
     const ids = selected.map(exercise => exercise.id);
     const updatedRecent = [...ids, ...recentIds.filter(id => !ids.includes(id))].slice(0, 24);
@@ -183,13 +184,13 @@ export const ExerciseMultiSelect = ({ exercises, onCancel, onCreate, actionLabel
     setDetailExercise(exercise);
   };
   const renderExerciseRow = (exercise: ExerciseOption) => {
-    const selected = selectedIds.includes(exercise.id);
+    const selected = existingIds.includes(exercise.id) || selectedIds.includes(exercise.id);
     const muscles = [...new Set([...(exercise.guide?.primaryMuscles ?? []), ...(exercise.guide?.secondaryMuscles ?? [])])].slice(0, 2);
     const equipmentLabel = exerciseEquipment(exercise)[0];
     return <li key={exercise.id} className={`exercise-picker-row flex min-h-[72px] items-center gap-3 border-b border-line/70 px-1 py-2.5 transition-colors last:border-b-0 ${selected ? "bg-accent-soft" : "hover:bg-surface"}`}>
       <button type="button" onClick={() => openDetails(exercise)} className="exercise-picker-image grid size-[52px] shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-surface focus-visible:outline-2 focus-visible:outline-accent" aria-label={`View ${exerciseDisplayName(exercise)} movement and instructions`}><ExerciseGif name={exercise.name} animationUrl={exercise.guide?.animationUrl} compact still /></button>
       <button type="button" onClick={() => openDetails(exercise)} className="min-w-0 flex-1 rounded-md text-left focus-visible:outline-2 focus-visible:outline-accent"><strong className="block break-words text-sm font-semibold leading-snug text-ink">{exerciseDisplayName(exercise)}</strong><span className="mt-1 block truncate text-[11px] text-muted">{muscles.join(" · ") || exercise.category || "Exercise"}{equipmentLabel ? ` · ${t(equipmentLabel)}` : ""}</span></button>
-      <button type="button" onClick={() => toggleExercise(exercise.id)} aria-label={`${selected ? "Remove" : "Add"} ${exerciseDisplayName(exercise)}`} aria-pressed={selected} className={`exercise-picker-add grid size-11 shrink-0 place-items-center rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${selected ? "bg-accent text-on-bright" : "bg-accent-soft text-accent hover:bg-soft"}`}>{selected ? <Check size={18} /> : <Plus size={19} />}</button>
+      <button type="button" onClick={() => toggleExercise(exercise.id)} disabled={existingIds.includes(exercise.id)} aria-label={`${existingIds.includes(exercise.id) ? "Already added" : selected ? "Remove" : "Add"} ${exerciseDisplayName(exercise)}`} aria-pressed={selected} className={`exercise-picker-add grid size-11 shrink-0 place-items-center rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${selected ? "bg-accent text-on-bright" : "bg-accent-soft text-accent hover:bg-soft"}`}>{selected ? <Check size={18} /> : <Plus size={19} />}</button>
     </li>;
   };
 
@@ -265,7 +266,7 @@ export const ExerciseMultiSelect = ({ exercises, onCancel, onCreate, actionLabel
             </h3>
             <ul className="m-0 grid list-none snap-x snap-mandatory auto-cols-[calc((100%_-_1rem)/3)] grid-flow-col gap-2 overflow-x-auto px-px pt-px pb-2 sm:auto-cols-[calc((100%_-_2rem)/5)]">
               {recent.slice(0, 8).map(exercise => {
-                const selected = selectedIds.includes(exercise.id);
+                const selected = existingIds.includes(exercise.id) || selectedIds.includes(exercise.id);
                 return <li key={exercise.id} className="min-w-0 snap-start">
                   <button type="button" onClick={() => openDetails(exercise)}
                     aria-label={`${exerciseDisplayName(exercise)}${selected ? " (selected)" : ""}`}
@@ -328,5 +329,5 @@ export const ExerciseMultiSelect = ({ exercises, onCancel, onCreate, actionLabel
     workoutStyle={workoutStyle}
     onClose={() => setFiltersOpen(false)}
     onApply={next => { updateFilters(next); setFiltersOpen(false); }} />}
-  <ExerciseDetailsDialog exercise={detailExercise} onClose={() => setDetailExercise(null)} actionLabel={detailExercise && selectedIds.includes(detailExercise.id) ? "Remove from workout" : "Add to workout"} onAction={() => { if (detailExercise) toggleExercise(detailExercise.id); setDetailExercise(null); }} /></>;
+  <ExerciseDetailsDialog exercise={detailExercise} onClose={() => setDetailExercise(null)} actionLabel={detailExercise && existingIds.includes(detailExercise.id) ? "Already added" : detailExercise && selectedIds.includes(detailExercise.id) ? "Remove from workout" : "Add to workout"} onAction={() => { if (detailExercise) toggleExercise(detailExercise.id); setDetailExercise(null); }} /></>;
 };
