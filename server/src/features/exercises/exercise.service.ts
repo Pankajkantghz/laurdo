@@ -102,7 +102,7 @@ export const createCustomExercise = async (
   userId: string,
   input: CreateCustomExerciseInput,
 ) =>
-  prisma.exercise.create({
+  exerciseWithGuide(await prisma.exercise.create({
     data: {
       userId,
       name: input.name.trim(),
@@ -110,7 +110,7 @@ export const createCustomExercise = async (
       category: input.category ?? catalogExercise(input.name)?.category ?? "OTHER",
       movementFocus: input.movementFocus ?? catalogExercise(input.name)?.movementFocus ?? "OTHER",
     },
-  });
+  }));
 
 export const listExercises = async (params: ListExercisesParams) => {
   const { userId, q, category, movementFocus, scope = "all" } = params;
@@ -166,13 +166,13 @@ export const listExercises = async (params: ListExercisesParams) => {
 };
 
 function exerciseWithGuide(row: Exercise) {
-  if (row.userId !== null) return row;
   const canonical = catalogExercise(row.name);
   if (!canonical) return row;
   const guide = exerciseGuides[canonical.name] ?? freeExerciseDbGuides[canonical.name];
   const metadata = exerciseMetadata(canonical);
   return {
     ...row,
+    canonicalName: canonical.name,
     displayName: freeExerciseDbDisplayNames[canonical.name] ?? row.name,
     ...((guide || metadata) ? { guide: { ...guide, ...metadata } } : {}),
     aliases: aliasesByName.get(canonical.name) ?? [],
