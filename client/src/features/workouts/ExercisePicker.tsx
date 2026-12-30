@@ -122,7 +122,7 @@ export const ExercisePicker = ({ exercises, value, onChange }: {
       type="button"
       disabled={creating}
       onClick={() => void createCustom()}
-      className="mt-2 text-left text-[11px] font-semibold text-[#526b18] disabled:opacity-50"
+      className="mt-2 text-left text-[11px] font-semibold text-accent disabled:opacity-50"
     >{creating ? "Adding…" : `+ Add “${query.trim()}” as custom`}</button></div>}
     {error && <p role="alert" className="mt-1 text-[11px] text-red-600">{error}</p>}
   </div>;
