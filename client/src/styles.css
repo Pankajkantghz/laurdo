@@ -85,6 +85,133 @@
   --panel-shadow: none;
 }
 
+:root.home-theme {
+  color-scheme: dark;
+  --canvas: #0d0d0d;
+  --surface: #1b1b1b;
+  --soft: #242424;
+  --line: #303030;
+  --control-line: #454545;
+  --accent: #7784ff;
+  --action: #3b47c4;
+  --action-hover: #4956d3;
+  --accent-soft: #252b55;
+  --fg: #f5f5f5;
+  --subtle: #a6a6a6;
+  --on-bright: #ffffff;
+}
+@media (prefers-color-scheme: light) {
+  :root.home-theme {
+    color-scheme: light;
+  --canvas: #ffffff;
+  --surface: #edf1fb;
+    --soft: #dfe4f3;
+    --line: #dce0e8;
+    --control-line: #b8bfd0;
+    --accent: #3b47c4;
+    --action-hover: #303cae;
+    --accent-soft: #dce1f4;
+    --fg: #171b2d;
+    --subtle: #565d70;
+  }
+}
+.home-theme .home-calorie-card {
+  background: #3b47c4;
+  color: #fff;
+}
+.home-theme .home-calorie-card:hover { background: #414ecb; }
+.home-theme .home-feed-list .feed-actions button,
+.home-theme .home-feed-list summary[title="Activity options"] {
+  color: var(--accent);
+}
+.home-theme .workout-discover > div:first-child > button:first-child { min-height: 76px; }
+.home-theme .workout-discover > div:first-child > button:not(:first-child),
+.home-theme .workout-discover [aria-labelledby="saved-routines"] > div:first-child > button {
+  background: var(--surface);
+  border-color: transparent;
+}
+.home-theme .workout-discover [aria-labelledby="saved-routines"] h2 {
+  color: var(--fg);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.home-theme .workout-discover #quick-start-splits {
+  color: var(--subtle);
+  font-size: .8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.home-theme .workout-discover #quick-start-grid button {
+  background: var(--surface);
+  border: 0;
+}
+.home-theme .workout-discover > section[aria-labelledby="saved-routines"] > p {
+  display: none;
+}
+.home-theme .workout-discover button[aria-controls="quick-start-grid"] {
+  border: 0;
+  color: var(--accent);
+  font-size: .875rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.home-theme .workouts-page header button:has(> svg.lucide-arrow-left:only-child),
+.home-theme [role="dialog"] button:has(> svg.lucide-arrow-left:only-child) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.home-calorie-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 19vw, 84px);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.home-calorie-ring::after {
+  content: "";
+  position: absolute;
+  inset: 10%;
+  background: #3b47c4;
+  border-radius: 50%;
+}
+.home-calorie-ring > span {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+.home-calorie-ring > span::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
+}
+@media (max-width: 767px) {
+  .home-theme .home-streak {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .625rem;
+  }
+  .home-theme .home-streak header {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .125rem;
+  }
+  .home-theme .home-streak header h2 { display: none; }
+  .home-theme .home-streak header .home-streak-flame { display: block; }
+  .home-theme .home-streak header span { font-size: .6875rem; }
+  .home-theme .home-streak ol { gap: .5rem; }
+  .home-theme .home-streak time[aria-current="date"] { color: white; }
+}
+
 .nutrition-unchanged { color: var(--fg); }
 .nutrition-unchanged :where(h1, h2, h3) { letter-spacing: normal; }
 
