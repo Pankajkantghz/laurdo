@@ -6,7 +6,7 @@ import { TrainingTracker, type TrainingEntry } from "./TrainingTracker";
 import { ProfileButton } from "../auth/ProfileButton";
 import { ActivityFeed } from "./ActivityFeed";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarDays, Plus, Play } from "lucide-react";
 import { HomeSectionHeader } from "./HomeSectionHeader";
 import { HomeWeeklyStreak } from "./HomeWeeklyStreak";
 import { NutritionSummary } from "./NutritionSummary";
@@ -18,7 +18,7 @@ import { prettyDate } from "../../lib/api";
 import { useNavigate as useRouterNavigate } from "react-router-dom";
 
 type Props = { navigate: (page: "workouts" | "runs" | "activity" | "progress" | "nutrition") => void; onLogActivity: () => void };
-type Progress = { weeklyTrainingVolume?: { totalSets: number; from: string; to: string }; overallWorkoutTotals?: { totalWorkouts: number; totalSets: number; totalVolume: number }; runSummary?: { runsCount: number; totalDistanceKm: number; entries: { source?: string; hasRoute?: boolean; id: string; ranAt: string; distanceKm: number; durationSeconds: number }[] }; habitSummary?: { completedToday: number; totalHabits: number }; dailyNutrition?: { calories: number; protein: number; waterMl: number }; movementFocusAnalytics?: Record<string, { label: string; progression: { workoutId: string; date: string; totalVolume: number; maxWeight: number }[] }>; };
+type Progress = { weeklyTrainingVolume?: { totalSets: number; from: string; to: string }; overallWorkoutTotals?: { totalWorkouts: number; totalSets: number; totalVolume: number }; runSummary?: { runsCount: number; totalDistanceKm: number; entries: { source?: string; hasRoute?: boolean; id: string; ranAt: string; distanceKm: number; durationSeconds: number }[] }; habitSummary?: { completedToday: number; totalHabits: number }; dailyNutrition?: { calories: number; protein: number; carbs?: number; fat?: number; fibre?: number; waterMl: number; missingNutrients?: string[] }; movementFocusAnalytics?: Record<string, { label: string; progression: { workoutId: string; date: string; totalVolume: number; maxWeight: number }[] }>; };
 type Workout = { activityType?: string; distanceKm?: number | null; durationSeconds?: number | null; id: string; title: string; scheduledAt: string; status: string; comments?: string | null; workoutExercises?: { exerciseName: string; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight?: number | string | null; isBodyweight?: boolean; restSeconds?: number | null; notes?: string | null; setEntries?: { reps: number; weight?: number | string | null; isBodyweight?: boolean; isCompleted?: boolean }[] | null }[] };
 
 // Keep short columns below the header; let taller columns scroll until their bottom is visible.
@@ -82,12 +82,22 @@ export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
       <Card className="mt-5.5 rounded-lg text-center lg:mt-0 max-lg:hidden"><CardContent><div className="mt-3 mb-3.5 flex justify-center [&>button]:h-16.5 [&>button]:w-16.5 [&>button]:border-4 [&>button]:border-surface [&>button]:text-[23px] lg:[&>button]:h-14 lg:[&>button]:w-14"><ProfileButton /></div><h1 className="mb-1.5 text-xl font-bold">{user?.name ?? t("Athlete")}</h1><div className="my-5.5 grid grid-cols-3"><div><small className="block text-[10px] text-muted">{t('Workouts')}</small><strong className="mt-1.25 block text-[19px] font-semibold">{progress?.overallWorkoutTotals?.totalWorkouts ?? "—"}</strong></div><div><small className="block text-[10px] text-muted">{t('Runs')}</small><strong className="mt-1.25 block text-[19px] font-semibold">{progress?.runSummary?.runsCount ?? "—"}</strong></div><div><small className="block text-[10px] text-muted">{t('Distance')}</small><strong className="mt-1.25 block text-[19px] font-semibold">{(progress?.runSummary?.totalDistanceKm ?? 0).toFixed(1)}<em className="ml-0.75 text-[10px] not-italic">km</em></strong></div></div><button className="flex min-h-11 w-full items-center justify-center gap-2 pt-2 text-xs font-medium text-moss" onClick={() => navigate("activity")}>{t('Your training log')}</button></CardContent></Card>
 
     <div className="hidden w-full max-md:order-first max-md:block"><HomeWeeklyStreak entries={trainingEntries} /></div>
-    <div className="nutrition-unchanged hidden w-full max-md:order-2 max-md:block"><NutritionSummary nutrition={progress?.dailyNutrition} loading={loading} onOpen={() => navigate("nutrition")} compact /></div>
-    <button type="button" onClick={() => navigate("workouts")} className="hidden min-h-11 w-full border border-accent text-sm font-semibold text-accent hover:bg-accent-soft max-md:order-3 max-md:block">{t("Start workout")}</button>
+    <div className="hidden w-full max-md:order-2 max-md:block"><NutritionSummary nutrition={progress?.dailyNutrition} loading={loading} onOpen={() => navigate("nutrition")} compact /></div>
+    {!nextWorkout && <button type="button" onClick={() => navigate("workouts")} className="hidden min-h-11 w-full border border-accent text-sm font-semibold text-accent hover:bg-accent-soft max-md:order-3 max-md:block">{t("Start workout")}</button>}
+    {!loading && nextWorkout && <div className="hidden w-full max-md:order-3 max-md:block">
+      <div className="flex items-center justify-between gap-3 bg-surface p-4">
+        <div className="min-w-0"><p className="text-xs text-muted">{t("Next scheduled workout")}</p>
+          <h2 className="mt-1 text-lg font-bold wrap-anywhere">{nextWorkout.title}</h2>
+          <p className="mt-1 text-xs font-semibold text-accent">{prettyDate(nextWorkout.scheduledAt)}</p>
+        </div>
+        <button type="button" onClick={() => navigateTo("/workouts/gym/scheduled", { state: { fromLog: true, scheduleList: true, startScheduledId: nextWorkout.id } })} aria-label={`Start ${nextWorkout.title}`} className="grid size-11 shrink-0 place-items-center bg-action text-on-bright"><Play size={20} fill="currentColor" /></button>
+      </div>
+      <button type="button" onClick={() => navigateTo("/workouts/all/scheduled")} className="min-h-11 w-full text-sm font-semibold text-accent">{t("View schedule")}</button>
+    </div>}
     <div className="max-md:hidden"><TrainingTracker entries={trainingEntries} navigate={navigate} /></div>
 
       {!completed.length && !loading && <button type="button" onClick={() => navigateTo("/welcome")} className="flex min-h-16 w-full items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 text-left"><span><strong className="block text-sm">{t("Find your starting plan")}</strong><span className="mt-1 block text-xs text-muted">{t("Choose your goal and training style")}</span></span><Plus size={18} className="shrink-0 text-accent" aria-hidden="true" /></button>}
-      <div className="nutrition-unchanged max-md:hidden"><NutritionSummary nutrition={progress?.dailyNutrition} loading={loading} onOpen={() => navigate("nutrition")} /></div>
+      <div className="max-md:hidden"><NutritionSummary nutrition={progress?.dailyNutrition} loading={loading} onOpen={() => navigate("nutrition")} compact /></div>
     </aside>
     <section className="col-span-1 col-start-2 row-start-2 min-w-0 max-[1199px]:lg:col-start-2 max-[1199px]:lg:row-start-2 md:max-lg:col-span-full md:max-lg:col-start-1 md:max-lg:row-start-3 max-md:contents lg:pt-2.5">
       <Feedback error={error} loading={loading} />
