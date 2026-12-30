@@ -65,13 +65,17 @@ export function storyData(activity: ShareableActivity, locale = "en", translate:
   }
   if (!stats.length) stats.push({ label: "Activity", value: activityLabel(sport) });
 
+  // Keep the chosen stat in the same array so each layout can omit it from the supporting figures.
+  const primary = stats.find(stat => stat.label === "Distance" || stat.label === "Sets") ?? stats[0];
+  const duration = stats.find(stat => stat.label === "Time");
+  for (const stat of stats) stat.label = translate(stat.label);
   return {
     sport,
     title: activity.title.trim() || activityLabel(sport),
     day: date.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }),
-    stats: stats.map(stat => ({ ...stat, label: translate(stat.label) })),
-    primary: (() => { const stat = stats.find(item => item.label === "Distance" || item.label === "Sets") ?? stats[0]; return { ...stat, label: translate(stat.label) }; })(),
-    duration: (() => { const stat = stats.find(item => item.label === "Time"); return stat ? { ...stat, label: translate(stat.label) } : undefined; })(),
+    stats,
+    primary,
+    duration,
   };
 }
 
@@ -83,9 +87,9 @@ const loadImage = (src: string) => new Promise<HTMLImageElement | null>((resolve
 });
 
 export async function storyAssets(icon: SVGSVGElement) {
-  const svg = new XMLSerializer().serializeToString(icon).replaceAll("currentColor", "#ff641a");
+  const svg = new XMLSerializer().serializeToString(icon).replaceAll("currentColor", orange);
   const [logo, sport] = await Promise.all([
-    loadImage("/favicon.svg?v=3"),
+    loadImage("/favicon.svg?v=7"),
     loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`),
   ]);
   return { logo, sport };
@@ -95,7 +99,7 @@ type StoryData = ReturnType<typeof storyData>;
 type StoryAssets = Awaited<ReturnType<typeof storyAssets>>;
 
 type Context = CanvasRenderingContext2D;
-const orange = "#ff641a";
+const orange = "#ff8b5c";
 const white = "#fffaf4";
 const black = "#0a0a0b";
 const muted = "#cbc9c7";
@@ -105,11 +109,11 @@ const font = 'Inter, system-ui, -apple-system, "Segoe UI", "Liberation Sans", sa
 function ribbon(ctx: Context, alpha = 1) {
   ctx.save();
   const paint = ctx.createLinearGradient(0, 0, 1080, 0);
-  paint.addColorStop(0, "#ef3910");
-  paint.addColorStop(0.26, "#ff8835");
-  paint.addColorStop(0.52, "#ff3900");
-  paint.addColorStop(0.79, "#ffac47");
-  paint.addColorStop(1, "#ff4812");
+  paint.addColorStop(0, "#dc5429");
+  paint.addColorStop(0.26, orange);
+  paint.addColorStop(0.52, "#ef6538");
+  paint.addColorStop(0.79, "#ffad7c");
+  paint.addColorStop(1, "#ef6435");
   for (let i = 0; i <= 48; i++) {
     const t = i / 48;
     ctx.strokeStyle = i === 48 ? "#ffdfaa" : paint;
@@ -133,7 +137,7 @@ function dial(ctx: Context) {
     const sweep = (1 + Math.sin(3 * a)) / 2;
     ctx.rotate(2 * Math.PI / spokes);
     ctx.lineWidth = 9;
-    ctx.strokeStyle = `hsl(${9 + 24 * sweep}, 100%, ${46 + 20 * sweep}%)`;
+    ctx.strokeStyle = `hsl(${12 + 11 * sweep}, 95%, ${52 + 20 * sweep}%)`;
     ctx.beginPath();
     ctx.moveTo(306 + sweep * 56, 0);
     ctx.lineTo(400 + 52 * sweep, 65);
@@ -163,7 +167,7 @@ function split(ctx: Context) {
   ctx.restore();
 }
 
-const echoColors = ["#ff7730", "#ff5915", "#f3440d", "#be300c", "#822009"];
+const echoColors = [orange, "#f37143", "#d7542d", "#a93e1d", "#752712"];
 
 // Small artwork swatches share the poster's actual linework and palette.
 export function drawStyleSample(canvas: HTMLCanvasElement, style: StoryStyle) {
@@ -186,7 +190,7 @@ export function drawStyleSample(canvas: HTMLCanvasElement, style: StoryStyle) {
     ctx.translate(-80, -55);
     ctx.scale(1.1, 0.8);
     ctx.globalAlpha = 0.9;
-    ctx.strokeStyle = "#ff6a22";
+    ctx.strokeStyle = orange;
     ctx.lineWidth = 24;
     ctx.beginPath();
     ctx.moveTo(0, 320);
