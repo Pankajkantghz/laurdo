@@ -2248,4 +2248,7 @@ for (const [alias, canonical] of Object.entries(exerciseAliases)) {
   byName.set(key, exercise);
 }
 const freeExerciseDbByName = new Map(FREE_EXERCISE_DB_CATALOG.map(exercise => [normalizeExerciseName(exercise.name), exercise]));
-export const catalogExercise = (name: string) => byName.get(normalizeExerciseName(name)) ?? freeExerciseDbByName.get(normalizeExerciseName(name));
+export const catalogExercise = (name: string) => {
+  const key = normalizeExerciseName(name);
+  return byName.get(key) ?? freeExerciseDbByName.get(key);
+};
