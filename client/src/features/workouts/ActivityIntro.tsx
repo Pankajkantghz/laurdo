@@ -18,7 +18,7 @@ export function ActivityIntro({ activity, onComplete }: { activity: ActivityType
 
   return createPortal(
     <div role="status" aria-live="polite" aria-label={`Opening ${introNames[activity].toLowerCase()}`}
-      className={`fixed inset-0 z-[300] grid place-items-center ${activity === "RUN" || activity === "GYM" ? "bg-black text-white" : "bg-[#0d0906] text-[#fff3dd]"}`}>
+      className="fixed inset-0 z-[300] grid place-items-center bg-canvas text-ink">
       <div aria-hidden="true" className="select-none text-[30px] font-semibold leading-[0.98] tracking-[0.045em] sm:text-[34px]">
         <span className="block">{introNames[activity]}</span>
         <span className="block">/ON</span>
