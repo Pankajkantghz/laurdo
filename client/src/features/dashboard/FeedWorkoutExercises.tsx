@@ -39,7 +39,7 @@ export function FeedWorkoutExercises({ entry }: { entry: TrainingEntry }) {
       </dl>
       <ol className="mt-4 flex flex-col gap-1">
         {visible.map((exercise, index) => (
-          <li key={`${exercise.exerciseName}-${index}`} className="flex min-h-11 items-center gap-2 bg-surface p-1">
+          <li key={`${exercise.exerciseName}-${index}`} className="flex min-h-11 items-center gap-2 bg-soft p-1">
             <span className="size-9 shrink-0 overflow-hidden [&>*]:!size-full [&>*]:!rounded-none"><ExerciseGif name={exercise.exerciseName} compact /></span>
             <span className="min-w-0 flex-1 text-xs leading-snug wrap-anywhere">
               <strong className="font-semibold tabular-nums">{exercise.sets} {t(exercise.sets === 1 ? "set" : "sets")}</strong> {exercise.exerciseName}

@@ -76,7 +76,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
   const [distance, setDistance] = useState(initial?.distanceKm?.toString() ?? "");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [scheduledAt, setScheduledAt] = useState(toLocalDateTime(initial?.scheduledAt));
-  const [duration, setDuration] = useState(initial?.durationSeconds ? String(initial.durationSeconds / 60) : "");
+  const [duration, setDuration] = useState(initial?.durationSeconds ? String(Number((initial.durationSeconds / 60).toFixed(4))) : "");
   const [comments, setComments] = useState(initial?.comments ?? "");
   const [notesOpen, setNotesOpen] = useState(!scheduleMode && Boolean(initial?.comments));
   const [status, setStatus] = useState(initial?.status ?? (initial?.activityType && initial.activityType !== "GYM" ? "COMPLETED" : "PENDING"));
@@ -109,7 +109,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
     setActivityType(draft?.activityType ?? initial?.activityType ?? "GYM"); setDistance(draft?.distance ?? initial?.distanceKm?.toString() ?? "");
     setTitle(draft?.title ?? initial?.title ?? "");
     setScheduledAt(draft?.scheduledAt ?? toLocalDateTime(initial?.scheduledAt));
-    setDuration(draft?.duration ?? (initial?.durationSeconds ? String(initial.durationSeconds / 60) : ""));
+    setDuration(draft?.duration ?? (initial?.durationSeconds ? String(Number((initial.durationSeconds / 60).toFixed(4))) : ""));
     setComments(draft?.comments ?? initial?.comments ?? "");
     setNotesOpen(!scheduleMode && Boolean(initial?.comments));
     setStatus(draft?.status ?? initial?.status ?? (initial?.activityType && initial.activityType !== "GYM" ? "COMPLETED" : "PENDING"));
@@ -345,7 +345,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
     ? "grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_24px] max-[380px]:grid-cols-[26px_minmax(0,1fr)_minmax(0,1fr)_22px]"
     : "grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_30px_32px] max-[380px]:grid-cols-[26px_minmax(0,1fr)_minmax(0,1fr)_28px_30px]";
   if (exerciseSelectionOpen) return <ExerciseMultiSelect existingIds={rows.map(row => row.exerciseId).filter(Boolean)} exercises={allExercises} onCancel={closeExercisePicker} onCreate={addSelectedExercises} workoutStyle={fullWidthActions && !scheduleMode && !templateMode} actionLabel={scheduleMode ? "Add exercises" : programDay ? "Add to day" : templateMode ? "Add to routine" : undefined} selectionKey={draftKey ? `${draftKey}:selection` : undefined} />;
-  return <><form className={`${fullWidthActions && exerciseBuilder && canTimeSets ? "workout-live-form" : ""} ${fullWidthActions && exerciseBuilder && editLogMode ? "workout-edit-form" : ""} flex flex-col gap-5.5 [&_.label]:text-[11px] ${fullWidthActions ? "min-h-0 flex-1 !gap-0 overflow-hidden" : ""} ${exerciseBuilder ? "gap-4.5" : ""} ${templateMode ? "gap-6 max-md:gap-5 max-md:[&_.workout-session-fields_input]:text-base max-md:[&_.input]:text-base [&_.input]:h-12 [&_.input]:mt-2 [&_.input]:border-transparent [&_.input]:bg-soft [&_.input]:text-[15px] [&_.input:focus-visible]:outline-2 [&_.input:focus-visible]:outline-offset-2 [&_.input:focus-visible]:outline-accent [&_input[type=number]]:[appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-inner-spin-button]:m-0 [&_input[type=number]::-webkit-outer-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:m-0" : ""}`} onSubmit={submit}>
+  return <><form className={`${fullWidthActions && exerciseBuilder && canTimeSets ? "workout-live-form" : ""} ${fullWidthActions && exerciseBuilder && (editLogMode || scheduleMode) ? "workout-edit-form" : ""} flex flex-col gap-5.5 [&_.label]:text-[11px] ${fullWidthActions ? "min-h-0 flex-1 !gap-0 overflow-hidden" : ""} ${exerciseBuilder ? "gap-4.5" : ""} ${templateMode ? "gap-6 max-md:gap-5 max-md:[&_.workout-session-fields_input]:text-base max-md:[&_.input]:text-base [&_.input]:h-12 [&_.input]:mt-2 [&_.input]:border-transparent [&_.input]:bg-soft [&_.input]:text-[15px] [&_.input:focus-visible]:outline-2 [&_.input:focus-visible]:outline-offset-2 [&_.input:focus-visible]:outline-accent [&_input[type=number]]:[appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-inner-spin-button]:m-0 [&_input[type=number]::-webkit-outer-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:m-0" : ""}`} onSubmit={submit}>
     <div className={fullWidthActions ? "flex min-h-0 flex-1 flex-col gap-4.5 overflow-y-auto overscroll-contain pb-4" : "contents"}>
     <div className="flex min-w-0 flex-col gap-5.5 max-md:gap-5 max-md:[&_.field_input]:!rounded-lg max-md:[&_.field_input]:!border max-md:[&_.field_input]:!border-line max-md:[&_.field_input]:!bg-surface max-md:[&_.field_input]:!min-h-12 max-md:[&_.themed-select-trigger]:!min-h-12 max-md:[&_.themed-select-trigger]:!rounded-lg max-md:[&_.field_textarea]:!border max-md:[&_.field_textarea]:!border-line max-md:[&_.field_textarea]:!bg-surface">
     <section className={`grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-4 max-md:grid-cols-1 [&>.field:first-of-type]:col-span-full ${exerciseBuilder ? "workout-session-fields grid-cols-1 gap-4 [&_.field>label]:!text-xs [&_.field>label]:!font-medium [&_.field_input]:!h-12 [&_.field_input]:!rounded-xl" : ""} ${templateMode ? "grid-cols-1 gap-4.5" : ""}`}><h3 className="sr-only">{t("Plan your session")}</h3>
@@ -358,7 +358,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
           <Field label={t("Time")} type="time" required value={scheduledAt.split("T")[1] ?? ""}
             onChange={event => setScheduledAt(`${scheduledAt.split("T")[0]}T${event.target.value}`)} />
         </div>
-        <Field label={durationRequired ? t("Duration in minutes") : t("Duration in minutes (optional)")} required={durationRequired} type="number" inputMode="decimal" min="0.1" max="1440" step="any"
+        <Field label={durationRequired ? t("Duration in minutes") : t("Duration in minutes (optional)")} required={durationRequired} type="number" inputMode="decimal" min="0.01" max="1440" step="any"
           value={duration} onChange={event => setDuration(event.target.value)} placeholder="e.g. 45" />
       </section> : !templateMode && !exerciseBuilder && <Field label={t("Date and time")} type="datetime-local" max={status === "COMPLETED" ? toLocalDateTime() : undefined} value={scheduledAt} onChange={(event) => setScheduledAt(event.target.value)} required />}
       {(scheduleMode === "edit" || editLogMode || (!scheduleMode && !templateMode && !exerciseBuilder)) &&
@@ -432,7 +432,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
             aria-expanded={Boolean(row.noteOpen)} className="shrink-0 text-accent" onClick={toggleExerciseNote}>
             <FilePlus size={16} aria-hidden="true" />
           </Button>}
-          {liveWorkout || (fullWidthActions && editLogMode) ? <div className="flex shrink-0 text-accent">
+          {liveWorkout || (fullWidthActions && (editLogMode || Boolean(scheduleMode))) ? <div className="flex shrink-0 text-accent">
             <button type="button" className="grid size-10 place-items-center" aria-expanded={Boolean(row.noteOpen)}
               aria-label={t(row.noteOpen ? "Hide note" : row.notes?.trim() ? "Edit note" : "Add note")} onClick={toggleExerciseNote}>
               <FilePlus size={18} />
@@ -467,7 +467,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
           {!exerciseBuilder && <div className="col-span-full"><ExercisePicker exercises={allExercises} value={row.exerciseId} onChange={(id) => updateRow(index, "exerciseId", id)} /></div>}
           {exerciseBuilder ? <div className="col-span-full">
             <div className="mb-2 flex items-center justify-between gap-2">
-              {liveWorkout || (fullWidthActions && editLogMode) ? <label className="inline-flex items-center gap-2 text-[11px] text-muted"><input className="size-4 accent-accent" type="checkbox" checked={row.isBodyweight} onChange={event => setRows(current => current.map(item => item.key === row.key ? { ...item, isBodyweight: event.target.checked, setEntries: item.setEntries.map(set => ({ ...set, isBodyweight: event.target.checked })) } : item))} />{t("Bodyweight")}</label> : <span className="text-[11px] font-medium text-muted">{t("Set type")}</span>}
+              {liveWorkout || (fullWidthActions && (editLogMode || Boolean(scheduleMode))) ? <label className="inline-flex items-center gap-2 text-[11px] text-muted"><input className="size-4 accent-accent" type="checkbox" checked={row.isBodyweight} onChange={event => setRows(current => current.map(item => item.key === row.key ? { ...item, isBodyweight: event.target.checked, setEntries: item.setEntries.map(set => ({ ...set, isBodyweight: event.target.checked })) } : item))} />{t("Bodyweight")}</label> : <span className="text-[11px] font-medium text-muted">{t("Set type")}</span>}
               <div className="flex rounded-lg bg-soft p-0.5" role="group" aria-label={t("Exercise set type")}>
                 <button type="button" aria-pressed={row.measurementType === "REPS"} onClick={() => updateMeasurementType(row.key, "REPS")} className="min-h-8 rounded-md px-2.5 text-[11px] font-medium text-muted aria-pressed:bg-surface aria-pressed:text-ink">{t("Reps")}</button>
                 <button type="button" aria-pressed={row.measurementType === "TIME"} onClick={() => updateMeasurementType(row.key, "TIME")} className="inline-flex min-h-8 items-center gap-1 rounded-md px-2.5 text-[11px] font-medium text-muted aria-pressed:bg-surface aria-pressed:text-ink"><Timer size={13} aria-hidden="true" />{t("Time")}</button>
@@ -543,7 +543,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
               })}
             </div>
             <div className="empty:hidden mt-2.5 flex min-h-8 flex-wrap items-center justify-between gap-2 px-1">
-              {!liveWorkout && !(fullWidthActions && editLogMode) && <label className="inline-flex items-center gap-2 text-[11px] text-muted"><input className="size-4 accent-accent" type="checkbox" checked={row.isBodyweight} onChange={event => setRows(current => current.map(item => item.key === row.key ? { ...item, isBodyweight: event.target.checked, setEntries: item.setEntries.map(set => ({ ...set, isBodyweight: event.target.checked })) } : item))} />{t("Bodyweight")}</label>}
+              {!liveWorkout && !(fullWidthActions && (editLogMode || Boolean(scheduleMode))) && <label className="inline-flex items-center gap-2 text-[11px] text-muted"><input className="size-4 accent-accent" type="checkbox" checked={row.isBodyweight} onChange={event => setRows(current => current.map(item => item.key === row.key ? { ...item, isBodyweight: event.target.checked, setEntries: item.setEntries.map(set => ({ ...set, isBodyweight: event.target.checked })) } : item))} />{t("Bodyweight")}</label>}
               {suggestions[row.exerciseId] && <button type="button" className="text-[11px] text-muted hover:text-ink" onClick={() => { const last = suggestions[row.exerciseId]; if (last) setRows(current => current.map(item => item.key === row.key ? { ...item, prefillWeight: false, weight: last.weight == null ? "" : String(last.weight), isBodyweight: last.isBodyweight, setEntries: item.setEntries.map(set => ({ ...set, weight: last.weight == null ? "" : String(last.weight), isBodyweight: last.isBodyweight })) } : item)); }}>{t("Use last")}: {exerciseWeightLabel(suggestions[row.exerciseId] ?? {}, locale, t)}</button>}
             </div>
           </div> : <>

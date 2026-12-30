@@ -1,5 +1,6 @@
 // Laurdo interface copy. User-created titles, notes and catalog content are never translated here.
 const entries: [string, string, string][] = [
+  ["Routines", "रूटीन", "Rutinas"],
   ["Add your first exercise to start logging sets.", "सेट दर्ज करने के लिए पहली एक्सरसाइज़ जोड़ें।", "Añade tu primer ejercicio para registrar series."],
   ["Finish workout", "वर्कआउट पूरा करें", "Finalizar entrenamiento"],
   ["Add exercises as you go", "आगे बढ़ते हुए एक्सरसाइज़ जोड़ें", "Añade ejercicios sobre la marcha"],

@@ -2,15 +2,18 @@ import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { localDateKey } from "../../lib/dates";
 import { ShareActivity } from "../sharing/ShareActivity";
-import { Bookmark, CalendarPlus, Check, MoreHorizontal, Pencil, Play, Trash2 } from "lucide-react";
+import { Bookmark, CalendarPlus, Check, MoreHorizontal, MoreVertical, Pencil, Play, Trash2 } from "lucide-react";
 import { prettyDate, todayKey } from "../../lib/api";
 import { activityLabel } from "../../lib/activity-types";
 import type { Workout } from "./WorkoutsPage";
 import { TrainingSessionCard } from "./TrainingSessionCard";
+import { ExerciseGif } from "../exercises/ExerciseGif";
 import type { ExerciseOption } from "./WorkoutForm";
+import { useState } from "react";
 
 export const WorkoutCard = ({ workout, busy, view, edit, reuse, save, complete, remove, start, exercisesCatalog = [], compact = false, missed = false }: { workout: Workout; busy: boolean; view: () => void; edit: () => void; reuse: () => void; save: () => void; complete: () => void; remove: () => void; start: () => void; exercisesCatalog?: ExerciseOption[]; compact?: boolean; missed?: boolean }) => {
-  const canComplete = workout.status === "PENDING" && localDateKey(workout.scheduledAt) <= todayKey();
+  const [showAllExercises, setShowAllExercises] = useState(false);
+  const canComplete = workout.status === "PENDING" && new Date(workout.scheduledAt).getTime() <= Date.now();
   const gym = !workout.activityType || workout.activityType === "GYM";
   const exercises = workout.workoutExercises;
   const stats = gym ? [
@@ -34,19 +37,38 @@ export const WorkoutCard = ({ workout, busy, view, edit, reuse, save, complete, 
       : localDateKey(scheduledDate) === localDateKey(tomorrow)
         ? "Tomorrow"
         : new Intl.DateTimeFormat([], { month: "short", day: "numeric" }).format(scheduledDate);
-    const scheduledLabel = `${relativeDate} · ${scheduledDate.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
-    const setCount = exercises.reduce((sum, item) => sum + item.sets, 0);
-    const summary = gym ? `${exercises.length} ${exercises.length === 1 ? "exercise" : "exercises"} · ${setCount} ${setCount === 1 ? "set" : "sets"}` : workout.durationSeconds == null ? activityLabel(workout.activityType) : `${Math.round(workout.durationSeconds / 60)} min`;
-    return <article className="flex min-w-0 items-center gap-2 overflow-hidden border-b border-line py-3 text-ink">
-    <button type="button" onClick={view} aria-label={`View scheduled workout ${workout.title}`} className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 px-1 text-left transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent">
-      <span className="grid size-10 shrink-0 place-items-center bg-surface text-accent"><ActivityTypeIcon type={workout.activityType ?? "GYM"} size={19} /></span>
-      <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold">{workout.title}</strong><small className="mt-0.5 block whitespace-normal text-[11px] leading-4 text-muted">{scheduledLabel}</small><small className="block text-[10px] leading-4 text-muted">{summary}</small></span>
-    </button>
-    <div className="flex shrink-0 items-center gap-1" role="group" aria-label={`Actions for ${workout.title}`}>
-      <button type="button" title="Start workout" aria-label={`Start ${workout.title}`} disabled={busy || !gym || !exercises.length || exercises.some(item => !item.exerciseId)} onClick={start} className="grid size-10 shrink-0 place-items-center bg-action text-on-bright hover:bg-action-hover disabled:bg-soft disabled:text-muted disabled:opacity-40"><Play size={14} fill="currentColor" aria-hidden="true" /></button>
-      <button type="button" title={missed ? "Reschedule workout" : "Edit workout"} aria-label={`${missed ? "Reschedule" : "Edit"} ${workout.title}`} disabled={busy} onClick={edit} className={`grid size-10 shrink-0 place-items-center rounded-lg disabled:opacity-40 ${missed ? "text-accent hover:bg-accent-soft" : "text-muted hover:bg-soft hover:text-ink"}`}>{missed ? <CalendarPlus size={16} aria-hidden="true" /> : <Pencil size={16} aria-hidden="true" />}</button>
-      <button type="button" title="Delete workout" aria-label={`Delete ${workout.title}`} disabled={busy} onClick={remove} className="grid size-10 shrink-0 place-items-center rounded-lg text-muted hover:bg-red-500/10 hover:text-red-400 disabled:opacity-40"><Trash2 size={16} aria-hidden="true" /></button>
-    </div>
+    const scheduledLabel = missed || relativeDate === "Today" || relativeDate === "Tomorrow"
+      ? relativeDate
+      : new Intl.DateTimeFormat([], { month: "short", day: "numeric", year: "numeric" }).format(scheduledDate);
+    const scheduledTime = scheduledDate.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const summary = gym
+      ? `${exercises.length} ${exercises.length === 1 ? "exercise" : "exercises"}`
+      : workout.distanceKm != null ? `${Number(workout.distanceKm).toFixed(2)} km` : activityLabel(workout.activityType);
+    const compactAction = (label: string, icon: React.ReactNode, action: () => void) => <button type="button" disabled={busy} className="flex min-h-10 w-full items-center gap-2 px-3 text-left text-xs hover:bg-soft" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); action(); }}>{icon}{label}</button>;
+    return <article className="grid min-w-0 gap-3 rounded-lg border border-line bg-surface p-3.5 text-ink">
+      <div className="flex min-w-0 items-center gap-2.5">
+      <span className="grid size-9 shrink-0 place-items-center bg-accent-soft text-accent"><ActivityTypeIcon type={workout.activityType ?? "GYM"} size={18} /></span>
+      <button type="button" onClick={view} aria-label={`View scheduled workout ${workout.title}`} className="flex min-w-0 flex-1 flex-col text-left transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent">
+        <strong className="block w-full truncate text-sm font-semibold">{workout.title}</strong>
+        <small className="mt-0.5 block text-xs leading-4 text-muted">{scheduledLabel} · {scheduledTime}</small>
+      </button>
+      <details className="relative" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.removeAttribute("open"); }} onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.removeAttribute("open"); event.currentTarget.querySelector("summary")?.focus(); } }}>
+        <summary className="grid size-9 cursor-pointer list-none place-items-center text-muted hover:text-ink [&::-webkit-details-marker]:hidden" aria-label={`More actions for ${workout.title}`}><MoreVertical size={19} /></summary>
+        <div className="absolute top-full right-0 z-40 mt-1 w-48 border border-line bg-surface p-1 shadow-xl">
+          {compactAction("Edit session", <Pencil size={15} />, edit)}
+          {(!gym || (exercises.length > 0 && exercises.every(item => item.exerciseId))) && compactAction("Save as routine", <Bookmark size={15} />, save)}
+          {compactAction("Schedule again", <CalendarPlus size={15} />, reuse)}
+          {canComplete && compactAction("Mark complete", <Check size={15} />, complete)}
+          {compactAction("Delete", <Trash2 size={15} />, remove)}
+        </div>
+      </details>
+      </div>
+      <div className="flex min-w-0 items-center justify-between gap-3 border-t border-line pt-2.5 text-xs">
+        <span className="font-semibold">{summary}</span>
+        <button type="button" aria-expanded={gym ? showAllExercises : undefined} onClick={gym ? () => setShowAllExercises(current => !current) : view} className="shrink-0 font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent">{showAllExercises && gym ? "Hide details" : "See details"}</button>
+      </div>
+      {gym && showAllExercises && <ul className="grid gap-1.5">{exercises.map(item => <li key={item.id} className="flex min-w-0 items-center gap-2 bg-soft px-2 py-1.5 text-xs"><ExerciseGif name={item.exerciseName} compact still /><span className="min-w-0 leading-snug"><strong className="font-semibold">{item.sets} {item.sets === 1 ? "set" : "sets"}</strong> {item.exerciseName}</span></li>)}</ul>}
+      <button type="button" title={gym ? "Start workout" : "Start session"} aria-label={`Start ${workout.title}`} disabled={busy || (gym && (!exercises.length || exercises.some(item => !item.exerciseId)))} onClick={start} className="flex min-h-11 w-full items-center justify-center gap-2 bg-action px-3 text-sm font-semibold text-on-bright hover:bg-action-hover disabled:bg-soft disabled:text-muted disabled:opacity-40"><Play size={14} fill="currentColor" aria-hidden="true" />{gym ? "Start workout" : "Start session"}</button>
     </article>;
   }
   const menuItem = (label: string, icon: React.ReactNode, action: () => void, className = "") => <button type="button" disabled={busy} onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); action(); }} className={`flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-xs text-muted transition-colors hover:bg-soft hover:text-ink disabled:opacity-40 ${className}`}>{icon}{label}</button>;
@@ -55,11 +77,11 @@ export const WorkoutCard = ({ workout, busy, view, edit, reuse, save, complete, 
     <article className={`${workout.status === "COMPLETED" ? "max-md:hidden" : ""} grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-center gap-x-8 gap-y-3.5 rounded-[10px] border border-line bg-surface px-6 pt-5.5 pb-4 max-md:grid-cols-1 max-md:gap-3 max-md:rounded-xl max-md:px-4 max-md:py-3.5`}>
     <div className="flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent [&>svg]:block"><ActivityTypeIcon type={workout.activityType ?? "GYM"} size={19} /></span><div className="min-w-0 flex-1"><h2 className="wrap-break-word text-[16px] font-semibold leading-tight tracking-[-.02em]"><button className="text-left hover:text-accent" type="button" onClick={view}>{workout.title}</button></h2><p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] leading-4 text-muted">{prettyDate(workout.scheduledAt)}<span aria-hidden="true">·</span>{new Date(workout.scheduledAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</p></div>
       <details className="group relative shrink-0"><summary className="grid size-10 cursor-pointer list-none place-items-center rounded-lg text-muted transition-colors hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden" aria-label={`More actions for ${workout.title}`} title="More actions"><MoreHorizontal size={19} aria-hidden="true" /></summary><div className="absolute right-0 top-full z-30 mt-1.5 grid w-48 gap-0.5 rounded-xl border border-line bg-surface p-1.5 shadow-xl" role="group" aria-label={`Actions for ${workout.title}`}>
-        {canComplete && menuItem("Mark complete", <Check size={15} aria-hidden="true" />, complete, "text-accent hover:text-accent")}
-        {menuItem("Schedule again", <CalendarPlus size={15} aria-hidden="true" />, reuse)}
-        {menuItem("Save as routine", <Bookmark size={15} aria-hidden="true" />, save)}
-        <div onClick={event => { if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open"); }}><ShareActivity buttonClassName="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-xs text-muted transition-colors hover:bg-soft hover:text-ink disabled:opacity-40 [&>svg]:shrink-0" activity={workout} disabled={busy} text={shareText} /></div>
         {menuItem("Edit session", <Pencil size={15} aria-hidden="true" />, edit)}
+        {(!gym || (exercises.length > 0 && exercises.every(item => item.exerciseId))) && menuItem("Save as routine", <Bookmark size={15} aria-hidden="true" />, save)}
+        {menuItem("Schedule again", <CalendarPlus size={15} aria-hidden="true" />, reuse)}
+        {canComplete && menuItem("Mark complete", <Check size={15} aria-hidden="true" />, complete)}
+        {workout.status === "COMPLETED" && <div onClick={event => { if ((event.target as HTMLElement).closest("button")) event.currentTarget.closest("details")?.removeAttribute("open"); }}><ShareActivity buttonClassName="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-xs text-muted transition-colors hover:bg-soft hover:text-ink disabled:opacity-40 [&>svg]:shrink-0" activity={workout} disabled={busy} text={shareText} /></div>}
         {menuItem("Delete session", <Trash2 size={15} aria-hidden="true" />, remove, "mt-1 border-t border-line pt-1 text-red-400 hover:text-red-400")}
       </div></details>
     </div>

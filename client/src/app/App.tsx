@@ -35,6 +35,7 @@ import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { ActivityPage } from "../features/activity/ActivityPage";
 import { ProgressPage } from "../features/insights/ProgressPage";
 import { WorkoutsPage } from "../features/workouts/WorkoutsPage";
+import { ScheduledWorkoutPage } from "../features/workouts/ScheduledWorkoutPage";
 import { ApiProvider, useApi } from "../lib/api-context";
 
 const RunningHome = lazy(() => import("../features/run-tracker/RunningHome"));
@@ -99,7 +100,8 @@ const Shell = () => {
     };
   }, [pathname]);
   const routeState = location.state as { fromLog?: boolean; logChooser?: boolean } | null;
-  const hideWorkoutAppNav = pathname === "/running" || pathname === "/run-tracker" || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
+  const workoutSessionRoute = /^\/workouts\/session\/[^/]+\/?$/.test(pathname);
+  const hideWorkoutAppNav = workoutSessionRoute || pathname === "/running" || pathname === "/run-tracker" || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
@@ -164,7 +166,7 @@ const Shell = () => {
             </div>
           </div>
         </header>}
-        <div className={`app-page mx-auto w-full min-w-0 max-w-7xl px-7 pt-7 pb-8 *:min-w-0 *:max-w-full xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 xl:max-[1399px]:pt-6 max-[1279px]:px-5 max-lg:px-6 max-lg:pt-6 max-md:px-4 max-md:pt-5 max-md:pb-6 max-[359px]:px-3 ${pathname === "/nutrition" ? "nutrition-shell" : ""}`}>
+        <div className={`app-page mx-auto w-full min-w-0 max-w-7xl px-7 pt-7 pb-8 *:min-w-0 *:max-w-full xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 xl:max-[1399px]:pt-6 max-[1279px]:px-5 max-lg:px-6 max-lg:pt-6 max-md:px-4 max-md:pt-5 max-md:pb-6 max-[359px]:px-3 ${pathname === "/nutrition" ? "nutrition-shell" : ""} ${workoutSessionRoute ? "!max-w-none !p-0" : ""}`}>
           <Routes>
             <Route
               path="/"
@@ -173,6 +175,10 @@ const Shell = () => {
             <Route
               path="/profile"
               element={<ProfilePage navigate={closeMobile} />}
+            />
+            <Route
+              path="/workouts/session/:id"
+              element={<ScheduledWorkoutPage />}
             />
             <Route
               path="/workouts/:sport?/:view?"
