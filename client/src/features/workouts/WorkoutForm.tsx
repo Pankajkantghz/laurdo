@@ -1,4 +1,4 @@
-import { CalendarDays, Dumbbell, FilePlus, MoreVertical, Pause, Play, Plus, Save, Timer, Trash2 } from "lucide-react";
+import { CalendarDays, Clock3, Dumbbell, FilePlus, MoreVertical, Pause, Play, Plus, Save, Timer, Trash2 } from "lucide-react";
 import { exerciseDisplayName, type GuidedExercise } from "../exercises/ExerciseGuide";
 import { ExerciseGif } from "../exercises/ExerciseGif";
 import { useLanguage } from "../../lib/language";
@@ -84,7 +84,9 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
   const [timerElapsedMs, setTimerElapsedMs] = useState(0);
   const [timerStartedAt, setTimerStartedAt] = useState<number | null>(null);
   const [timerNow, setTimerNow] = useState(() => Date.now());
-  const [setTimer, setSetTimer] = useState<{ setKey: string; seconds: number; rest?: boolean; autoStart?: boolean } | null>(null);
+  const [tool, setTool] = useState<"stopwatch" | "rest" | null>(null);
+  const [optionsKey, setOptionsKey] = useState<string | null>(null);
+  const [setTimer, setSetTimer] = useState<{ setKey: string; seconds: number; stopwatch?: boolean; rest?: boolean; autoStart?: boolean } | null>(null);
   const timerAudioRef = useRef<AudioContext | null>(null);
   const restedSets = useRef(new Set<string>());
   const [autoRest, setAutoRest] = useState(true);
@@ -117,6 +119,8 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
     setTimerWarningOpen(false);
     restedSets.current.clear();
     setSetTimer(null);
+    setTool(null);
+    setOptionsKey(null);
     setRows(draft ? draft.rows.map(row => ({ ...row, key: nextRowKey(), setEntries: row.setEntries.map(entry => ({ ...entry, key: nextSetKey() })) })) : rowsForInitial(initial, activityTypeLocked || Boolean(scheduleMode) || editLogMode));
     setHydratedDraftKey(draftKey ?? null);
   }, [initial, activityTypeLocked, templateMode, scheduleMode, editLogMode, startTimerOnOpen, draftKey]);
@@ -317,7 +321,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
   const startRest = (row: Row, setKey: string) => {
     const seconds = row.restSeconds === "" ? defaultRestSeconds : Number(row.restSeconds);
     if (canTimeSets && Number.isInteger(seconds) && seconds > 0 && seconds <= 100000) {
-      setSetTimer({ setKey, seconds, rest: true });
+      setSetTimer({ setKey, seconds, rest: true, autoStart: true });
     }
   };
   const unlockTimerAudio = () => {
@@ -401,6 +405,16 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
         {canTimeSets && <label className="flex min-h-11 items-center gap-2 px-3.5 text-xs text-muted"><input type="checkbox" className="size-4 accent-accent" checked={autoRest} onChange={event => { setAutoRest(event.target.checked); if (!event.target.checked && setTimer?.rest) setSetTimer(null); }} />{t("Auto rest between sets")}</label>}
       </section>
     )}
+    {canTimeSets && exerciseBuilder && <div className="grid grid-cols-2 gap-2">
+      <button type="button" className="flex min-h-11 items-center justify-center gap-2 bg-surface text-sm font-semibold" onClick={() => setTool("stopwatch")}>
+        <Timer size={17} className="text-accent" />{t("Stopwatch")}
+      </button>
+      <button type="button" className="flex min-h-11 items-center justify-center gap-2 bg-surface text-sm font-semibold" onClick={() => setTool("rest")}>
+        <Clock3 size={17} className="text-accent" />{t("Rest timer")}
+      </button>
+      {tool && <SetTimer key={tool} setNumber={0} seconds={90} rest={tool === "rest"} stopwatch={tool === "stopwatch"}
+        audioRef={timerAudioRef} unlockAudio={unlockTimerAudio} onClose={() => setTool(null)} onComplete={() => setTool(null)} />}
+    </div>}
     {activityType === "GYM" && <section className={`workout-exercises flex flex-col gap-3.5 ${templateMode ? "border-0 pt-0" : ""}`}><div className={`flex flex-wrap items-center justify-between gap-3 ${exerciseBuilder ? "pt-1" : templateMode ? "mb-3.5" : "border-t border-line pt-5"}`}><div><h3 className="text-lg font-semibold tracking-tight">{t("Exercises")}</h3>{(!exerciseBuilder || rows.length > 0) && <span className="mt-1 block text-xs text-muted">{formatTrainingCount(locale, rows.filter(row => row.exerciseId).length, "exercise")} · {formatTrainingCount(locale, totalSets, "set")}</span>}</div><div className="flex items-center gap-2">{exerciseBuilder && <Button className="workout-note-toggle min-h-9 rounded-lg border-line px-3 text-xs text-ink" variant="outline" type="button" aria-expanded={notesOpen} onClick={() => setNotesOpen(open => !open)}>{fullWidthActions && canTimeSets ? <Plus size={14} /> : <FilePlus size={15} className="text-accent" />}{notesOpen ? t("Close note") : comments.trim() ? t("Edit note") : t("Note")}</Button>}{!exerciseBuilder && <Button className="min-h-10 shrink-0 rounded-lg border-accent/70 px-3 text-xs text-accent hover:bg-action/10 max-md:min-h-11" variant="outline" type="button" disabled={submitting} onClick={() => setRows((current) => [...current, newRow()])}><Plus size={17} />{t("Add exercise")}</Button>}</div></div>
       {exerciseBuilder && notesOpen && <TextField className="[&_textarea]:min-h-20" label={programDay ? t("Day note") : templateMode ? t("Routine note") : t("Session note")} value={comments} onChange={event => setComments(event.target.value)} placeholder={t("What do you want to remember?")} rows={2} maxLength={2000} />}
       {rows.map((row, index) => {
@@ -410,7 +424,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
         return <fieldset key={row.key} className={`exercise-edit-card min-w-0 ${exerciseBuilder ? "border-b border-line/80 pb-4" : ""} ${templateMode && !exerciseBuilder ? "mb-3 rounded-xl border border-line bg-surface p-4.5 max-md:p-3.5" : ""} ${row.isCompleted ? "exercise-edit-complete" : ""}`} disabled={submitting}>
         <legend className="sr-only">{formatMessage(t("Exercise {number}"), { number: index + 1 })}</legend>
         <div className={`flex items-center gap-2.5 ${exerciseBuilder ? "mb-3 border-b border-line/80 pb-3" : "mb-3"}`}>
-          {exerciseBuilder && <button type="button" disabled={!selectedExercise} onClick={() => selectedExercise && setDetailExercise(selectedExercise)} aria-label={selectedExercise ? formatMessage(t("View {name} details"), { name: exerciseDisplayName(selectedExercise) }) : t("Exercise details unavailable")} className="grid size-18 shrink-0 place-items-center overflow-hidden rounded-xl border border-line bg-canvas focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-default"><ExerciseGif name={selectedExercise ? programExamples(selectedExercise.name)[0] ?? selectedExercise.name : ""} animationUrl={selectedExercise?.guide?.animationUrl} medium /></button>}
+          {exerciseBuilder && <button type="button" disabled={!selectedExercise} onClick={() => selectedExercise && setDetailExercise(selectedExercise)} aria-label={selectedExercise ? formatMessage(t("View {name} details"), { name: exerciseDisplayName(selectedExercise) }) : t("Exercise details unavailable")} className="grid size-18 shrink-0 place-items-center overflow-hidden bg-canvas [&>img]:size-full [&>img]:rounded-none [&>img]:object-cover focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-default"><ExerciseGif name={selectedExercise ? programExamples(selectedExercise.name)[0] ?? selectedExercise.name : ""} animationUrl={selectedExercise?.guide?.animationUrl} medium /></button>}
           {!exerciseBuilder && <span className="grid size-7.5 shrink-0 place-items-center rounded-lg bg-accent-soft text-[11px] font-[750] text-moss">{String(index + 1).padStart(2, "0")}</span>}
           <div className="min-w-0 flex-1"><h4 className={`${exerciseBuilder ? "text-sm tracking-tight text-accent" : "text-sm"} wrap-anywhere font-semibold leading-tight`}>{exerciseBuilder ? selectedExercise ? exerciseDisplayName(selectedExercise) : t("Choose an exercise") : templateMode ? selectedExercise?.name ?? t("Choose an exercise") : formatMessage(t("Exercise {number}"), { number: index + 1 })}</h4><p className="mt-1 text-[11px] text-muted">{formatTrainingCount(locale, row.setEntries.length, "set")} · {row.reps ? `${row.reps} ${t(row.measurementType === "TIME" ? "sec" : "reps")}` : t(row.measurementType === "TIME" ? "Time to log" : "Reps to log")} · {exerciseWeightLabel({ weight: row.weight, isBodyweight: row.isBodyweight }, locale, t)}</p></div>
           {!exerciseBuilder && <Button type="button" variant="ghost" size="icon" disabled={!row.exerciseId} title={row.notes?.trim() ? "Edit exercise note" : "Add exercise note"}
@@ -470,39 +484,36 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
                   }
                   if (!checked && setTimer?.rest && setTimer.setKey === set.key) setSetTimer(null);
                 }} /></label>}
-                {canTimeSets ? <details className="relative">
-                  <summary aria-label={formatMessage(t("Set {number} options"), { number: setIndex + 1 })} className="grid size-8 cursor-pointer list-none place-items-center rounded-lg text-muted hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
-                    <MoreVertical size={17} aria-hidden="true" />
-                  </summary>
-                  <div className="absolute top-full right-0 z-20 grid w-36 rounded-xl border border-line bg-surface p-1 shadow-[0_8px_24px_#0005]">
-                    <button type="button" className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-left text-xs text-ink hover:bg-soft"
-                      onClick={event => {
-                        event.currentTarget.closest("details")?.removeAttribute("open");
-                        const loggedSeconds = Number(set.reps);
-                        setSetTimer({
-                          setKey: set.key,
-                          seconds: row.measurementType === "TIME" && loggedSeconds > 0 ? loggedSeconds : defaultSetSeconds,
-                        });
-                      }}>
-                      <Timer size={15} className="text-accent" aria-hidden="true" />{t("Set timer")}
+                {canTimeSets ? <>
+                  <button type="button" aria-haspopup="dialog" aria-label={formatMessage(t("Set {number} options"), { number: setIndex + 1 })}
+                    className="grid h-11 w-8 place-items-center text-muted" onClick={() => setOptionsKey(set.key)}>
+                    <MoreVertical size={18} />
+                  </button>
+                  {optionsKey === set.key && <Dialog open popup title={formatMessage(t("Set {number} options"), { number: setIndex + 1 })}
+                    onOpenChange={() => setOptionsKey(null)} className="!rounded-none !bg-canvas" contentClassName="!mt-3 grid gap-2 [&>button]:flex [&>button]:min-h-12 [&>button]:items-center [&>button]:gap-3 [&>button]:bg-surface [&>button]:px-4 [&>button]:font-semibold [&_svg]:text-accent">
+                    <button type="button" onClick={() => {
+                      setOptionsKey(null);
+                      setSetTimer({ setKey: set.key, seconds: 0, stopwatch: true });
+                    }}><Timer size={18} />{t("Stopwatch")}</button>
+                    <button type="button" onClick={() => {
+                      setOptionsKey(null);
+                      setSetTimer({ setKey: set.key, seconds: row.measurementType === "TIME" && Number(set.reps) > 0 ? Number(set.reps) : defaultSetSeconds });
+                    }}><Timer size={18} />{t("Set timer")}</button>
+                    <button type="button" onClick={() => {
+                      setOptionsKey(null);
+                      setSetTimer({ setKey: set.key, seconds: Number(row.restSeconds) || 90, rest: true });
+                    }}><Clock3 size={18} />{t("Rest timer")}</button>
+                    <button type="button" disabled={row.setEntries.length <= 1} className="disabled:opacity-40"
+                      onClick={() => { setOptionsKey(null); removeSetEntry(index, setIndex); }}>
+                      <Trash2 size={18} />{t("Remove set")}
                     </button>
-                    <button type="button" className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-left text-xs text-ink hover:bg-soft"
-                      onClick={event => {
-                        event.currentTarget.closest("details")?.removeAttribute("open");
-                        unlockTimerAudio();
-                        startRest(row, set.key);
-                      }}>
-                      <Timer size={15} className="text-accent" aria-hidden="true" />{t("Rest timer")}
-                    </button>
-                    <button type="button" disabled={row.setEntries.length <= 1}
-                      onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); removeSetEntry(index, setIndex); }}
-                      className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-left text-xs text-muted hover:bg-soft disabled:opacity-40">
-                      <Trash2 size={15} aria-hidden="true" />{t("Remove set")}
-                    </button>
-                  </div>
-                </details> : <button className="grid size-7 place-items-center rounded-lg text-subtle transition-colors hover:bg-red-500/10 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-20" type="button" aria-label={formatMessage(t("Remove set {number}"), { number: setIndex + 1 })} disabled={row.setEntries.length <= 1} onClick={() => removeSetEntry(index, setIndex)}><Trash2 size={14} /></button>}
+                  </Dialog>}
+                </> : <button className="grid size-7 place-items-center rounded-lg text-subtle transition-colors hover:bg-red-500/10 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-20" type="button" aria-label={formatMessage(t("Remove set {number}"), { number: setIndex + 1 })} disabled={row.setEntries.length <= 1} onClick={() => removeSetEntry(index, setIndex)}><Trash2 size={14} /></button>}
               </div>
               {setTimer?.setKey === set.key && <SetTimer
+                key={setTimer.stopwatch ? "stopwatch" : setTimer.rest ? "rest" : "countdown"}
+                stopwatch={setTimer.stopwatch} timed={row.measurementType === "TIME"}
+                exerciseName={selectedExercise && exerciseDisplayName(selectedExercise)}
                 setNumber={setIndex + 1} seconds={setTimer.seconds} rest={setTimer.rest} autoStart={setTimer.autoStart}
                 audioRef={timerAudioRef} unlockAudio={unlockTimerAudio} onClose={() => setSetTimer(null)}
                 onStartNext={nextSet ? () => startNextSet(row, nextSet) : undefined}
@@ -512,10 +523,11 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
                       ? { ...entry, reps: item.measurementType === "TIME" ? String(seconds) : entry.reps, isCompleted: true }
                       : entry))
                     : item));
+                  setSetTimer(null);
                   if (autoRest && !restedSets.current.has(set.key)) {
                     restedSets.current.add(set.key);
                     startRest(row, set.key);
-                  } else setSetTimer(null);
+                  }
                 }}
               />}
               </Fragment>;
