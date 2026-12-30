@@ -12,7 +12,7 @@ import { Avatar } from "../auth/Avatar";
 import { useApi } from "../../lib/api-context";
 import { usePagination } from "../../lib/use-pagination";
 import { Pagination } from "../../components/common/Pagination";
-import { ChevronDown, ClipboardList, Pencil, Trash2, MoreHorizontal, MessageCircle } from "lucide-react";
+import { ChevronDown, ClipboardList, Pencil, Trash2, MoreHorizontal, SquarePen } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -24,6 +24,8 @@ import { HomeSectionHeader } from "./HomeSectionHeader";
 import { FeedRunMap } from "./FeedRunMap";
 import { FeedWorkoutExercises } from "./FeedWorkoutExercises";
 import { useLocation } from "react-router-dom";
+
+const feedActionClass = "grid min-h-12 w-full place-items-center text-ink/90 transition-colors hover:text-accent focus-visible:text-accent active:text-accent disabled:opacity-50 [&>svg]:size-[22px] [&>svg]:stroke-[2.1]";
 
 const sport = (entry: TrainingEntry) =>
   entry.activityType ?? (entry.kind === "run" ? "RUN" : "GYM");
@@ -191,14 +193,14 @@ export const ActivityFeed = ({
       ),
       "Logged with Laurdo",
     ].join("\n");
-  const statList = (entry: TrainingEntry, centered = false) => (
-    <dl className={`feed-metrics grid grid-cols-3 items-start gap-3 ${centered ? "rounded-xl bg-soft/50 px-3 py-3 max-md:rounded-none max-md:bg-transparent max-md:p-0" : "my-5"}`}>
+  const statList = (entry: TrainingEntry) => (
+    <dl className="feed-metrics grid auto-cols-fr grid-flow-col gap-0.5">
       {metrics(entry).map((stat) => (
-        <div key={stat.label} className={`min-w-0 ${centered ? "grid content-center justify-items-center gap-1.5 text-center max-md:justify-items-start max-md:gap-0.5 max-md:text-left" : "pl-3 first:pl-0"}`}>
-          <dt className="text-[10px] text-muted">{t(stat.label as "Exercises" | "Sets" | "Duration" | "Distance" | "Average pace")}</dt>
-          <dd className={`${centered ? "mt-0 leading-8.5" : "mt-1.5"} text-[clamp(16px,2vw,24px)] font-semibold tabular-nums tracking-tight`}>
+        <div key={stat.label}>
+          <dt>{t(stat.label)}</dt>
+          <dd>
             {stat.value}
-            {stat.unit && <small className="ml-1 text-[10px] text-muted">{stat.unit}</small>}
+            {stat.unit && <small className="ml-1 text-[11px] font-normal text-muted">{stat.unit}</small>}
           </dd>
         </div>
       ))}
@@ -207,23 +209,23 @@ export const ActivityFeed = ({
   return (
     <>
       <Card className={`w-full min-w-0 border-0 bg-transparent shadow-none ${state?.savedRun ? "max-md:order-first" : "max-md:order-6"}`}>
-        <div className="home-feed-heading"><HomeSectionHeader title={t("Recent activity")} onViewAll={onViewAll} /></div>
+        <HomeSectionHeader title={t("Recent activity")} onViewAll={onViewAll} className="max-md:mb-1" />
         <CardContent className="p-0 max-md:!p-0">
           <Feedback error={actionError} />
           {activities.length ? (
             <div
-              className="home-feed-list flex flex-col gap-3.5 max-md:gap-4"
+              className="home-feed-list flex flex-col md:gap-3.5"
               role="region"
               aria-label="Recent activities"
               tabIndex={0}
             >
               {pagination.items.map((entry) => (
-                <article className="feed-entry flex min-w-0 flex-col gap-4 overflow-hidden rounded-xl border border-line bg-surface p-4 md:p-5 max-md:gap-3 max-md:rounded-none max-md:border-x-0 max-md:border-b max-md:border-t-0 max-md:bg-transparent max-md:px-1 max-md:py-5" key={`${entry.kind}-${entry.id}`}>
-                  <div className="mb-1 flex min-w-0 items-center gap-2.5">
-                    <span className="feed-avatar size-9 shrink-0"><Avatar id={user?.avatarId} /></span>
+                <article className="feed-entry flex min-w-0 flex-col gap-2.5 pt-3 md:gap-3 md:bg-surface md:p-5" key={`${entry.kind}-${entry.id}`}>
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="size-9 shrink-0 overflow-hidden rounded-lg max-md:size-8"><Avatar id={user?.avatarId} /></span>
                     <div className="min-w-0 flex-1">
-                      <strong className="block text-xs font-medium">{user?.name ?? "Your activity"}</strong>
-                      <time className="mt-1 block text-[10px] leading-normal text-muted" dateTime={entry.date}>{timeLabel(entry.date)}</time>
+                      <strong className="block truncate text-[13px] font-bold">{user?.name ?? "Your activity"}</strong>
+                      <time className="block text-[11px] leading-snug text-muted" dateTime={entry.date}>{timeLabel(entry.date)}</time>
                     </div>
                     <details className="group relative shrink-0"
                       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.removeAttribute("open"); }}
@@ -243,9 +245,9 @@ export const ActivityFeed = ({
                   </div>
                   <div className="flex items-start gap-2.5">
                     <span className="flex size-8 shrink-0 items-center justify-center self-center text-moss max-md:hidden [&>svg]:block"><ActivityTypeIcon type={sport(entry)} size={20} /></span>
-                    <div><h3 className="mt-0.5 text-lg font-semibold leading-snug tracking-tight"><button className="text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss" type="button" onClick={() => setSelected(entry)}>{entry.title}</button></h3></div>
+                    <div className="min-w-0"><h3 className="text-xl font-bold leading-tight tracking-tight max-md:text-lg"><button className="text-left wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss" type="button" onClick={() => setSelected(entry)}>{entry.title}</button></h3></div>
                   </div>
-                  <div className={sport(entry) === "GYM" && Boolean(entry.exercises?.length) ? "max-md:hidden" : ""}>{statList(entry, true)}</div>
+                  <div className={sport(entry) === "GYM" && Boolean(entry.exercises?.length) ? "max-md:hidden" : ""}>{statList(entry)}</div>
                   {sport(entry) === "RUN" && entry.hasRoute && <div className="feed-map"><FeedRunMap id={entry.id} /></div>}
                   {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && <FeedWorkoutExercises entry={entry} />}
                   {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && (
@@ -272,14 +274,12 @@ export const ActivityFeed = ({
                       </ol>
                     </details>
                   )}
-                  <footer className="feed-actions grid w-full grid-cols-3 gap-2 pt-2">
-                    <div className="contents">
-                      <button type="button" onClick={() => setSelected(entry)} aria-label={`View details for ${entry.title}`}
-                        title="View details" className="flex min-h-11 items-center justify-center text-ink hover:text-accent"><MessageCircle size={24} aria-hidden="true" /></button>
-                      <ShareActivity disabled={Boolean(removing)} iconOnly buttonClassName="flex min-h-11 w-full items-center justify-center text-ink hover:text-accent disabled:opacity-50" activity={entry} text={shareText(entry)} />
-                      <button type="button" onClick={() => setEditing(entry)} aria-label={`Edit ${entry.title}`}
-                        title="Edit activity" className="flex min-h-11 items-center justify-center text-ink hover:text-accent"><Pencil size={24} aria-hidden="true" /></button>
-                    </div>
+                  <footer className="feed-actions mx-auto grid w-full max-w-md grid-cols-3 max-md:-mt-1 max-md:pb-1">
+                    <button type="button" onClick={() => setSelected(entry)} aria-label={`View details for ${entry.title}`}
+                      title="View details" className={feedActionClass}><ClipboardList aria-hidden="true" /></button>
+                    <ShareActivity disabled={Boolean(removing)} iconOnly buttonClassName={feedActionClass} activity={entry} text={shareText(entry)} />
+                    <button type="button" onClick={() => setEditing(entry)} aria-label={`Edit ${entry.title}`}
+                      title="Edit activity" className={feedActionClass}><SquarePen aria-hidden="true" /></button>
                   </footer>
                 </article>
               ))}
