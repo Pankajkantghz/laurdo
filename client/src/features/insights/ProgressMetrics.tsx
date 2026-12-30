@@ -4,16 +4,14 @@ import type { ReactNode } from "react";
 
 export type ProgressMetric = { label: string; value: ReactNode; unit?: string; detail?: ReactNode };
 
-const metricSurfaces = ["bg-lavender", "bg-butter", "bg-blush", "bg-mint"];
-
 export const ProgressMetricGrid = ({ metrics }: { metrics: ProgressMetric[] }) => {
   const { t } = useLanguage();
   return (
   <dl className="grid min-w-0 grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-    {metrics.map((metric, index) => <div className={`min-w-0 rounded-panel px-3.5 py-3.5 text-on-bright [--accent:var(--color-on-bright)] sm:px-4 sm:py-4 ${metricSurfaces[index % metricSurfaces.length]}`} key={metric.label}>
-      <dt className="min-h-7 text-[10px] font-medium leading-[1.4] sm:text-[11px]">{t(metric.label)}</dt>
-      <dd className="mt-2 flex min-h-7 min-w-0 items-baseline gap-1 text-[20px] font-semibold leading-tight tracking-tight tabular-nums sm:text-[22px]">{metric.value}{metric.unit && <small className="shrink-0 text-[10px] font-normal">{t(metric.unit)}</small>}</dd>
-      {metric.detail && <p className="mt-1.5 text-[10px] leading-4">{metric.detail}</p>}
+    {metrics.map(metric => <div className="min-w-0 border border-line bg-surface p-3.5 text-ink sm:p-4" key={metric.label}>
+      <dt className="min-h-7 text-[10px] font-medium leading-[1.4] tracking-[.08em] text-muted uppercase sm:text-[11px]">{t(metric.label)}</dt>
+      <dd className="mt-1 flex min-h-7 min-w-0 flex-wrap items-baseline gap-x-1 text-[21px] font-semibold leading-tight tracking-tight tabular-nums sm:text-[22px]">{metric.value}{metric.unit && <small className="shrink-0 text-[11px] font-normal text-muted">{t(metric.unit)}</small>}</dd>
+      {metric.detail && <p className="mt-1.5 text-[11px] leading-4 text-muted">{metric.detail}</p>}
     </div>)}
   </dl>
   );
