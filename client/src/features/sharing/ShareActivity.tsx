@@ -292,7 +292,7 @@ export function ShareActivity({ activity, text, disabled = false, iconOnly = fal
           {(showIcon || iconOnly) && <Share2 size={15} />}{!iconOnly && t("Share")}
         </button>
       </span>
-      <Dialog open={open} onOpenChange={setOpen} title={t("Share activity")} compactMobileHeader
+      <Dialog open={open} onOpenChange={setOpen} title={t("Share activity")} compactMobileHeader elevated
         className="flex flex-col !bg-canvas md:h-[min(710px,calc(100dvh-48px))] md:!w-[min(900px,calc(100vw-48px))] md:!p-6 md:[scrollbar-gutter:auto]"
         contentClassName="!mt-3 flex flex-1 flex-col md:flex-row md:gap-6">
         <StoryEditor activity={activity} text={text} />
