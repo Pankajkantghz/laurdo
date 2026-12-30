@@ -12,6 +12,7 @@ const hindi = {
   "Today’s nutrition": "आज का पोषण", "Log food": "भोजन दर्ज करें", Calories: "कैलोरी", Protein: "प्रोटीन", Water: "पानी",
   "Log your first meal or water for today.": "आज का भोजन या पानी दर्ज करें।", "Your daily log is available in Nutrition.": "आज का विवरण पोषण में देखें।",
   "Share activity": "गतिविधि साझा करें", "Share image": "तस्वीर साझा करें", Share: "साझा करें", Save: "सेव करें", "Copy image": "तस्वीर कॉपी करें",
+  "Image preview": "तस्वीर का पूर्वावलोकन", "Image format": "तस्वीर का फ़ॉर्मैट", Story: "स्टोरी", Wide: "चौड़ा", Copy: "कॉपी करें", "Save image": "तस्वीर सेव करें",
   "Choose a design": "डिज़ाइन चुनें", "Story design": "स्टोरी डिज़ाइन", "Transparent background": "पारदर्शी बैकग्राउंड", Summary: "सारांश",
   "Preparing image…": "तस्वीर तैयार हो रही है…", "Image copied.": "तस्वीर कॉपी हो गई।", "PNG download started.": "PNG डाउनलोड शुरू हुआ।",
   "Couldn’t create this image. Try a different style.": "तस्वीर नहीं बन सकी। दूसरा डिज़ाइन आज़माएँ।",
