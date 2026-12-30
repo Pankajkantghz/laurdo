@@ -70,10 +70,18 @@ const Shell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { pathname } = location;
-  const nutritionRoute = pathname === "/nutrition" || pathname.startsWith("/nutrition/") || pathname === "/insights/nutrition";
+  const nutritionRoute = /^\/(?:nutrition|insights\/nutrition)(?:\/|$)/i.test(pathname);
   useLayoutEffect(() => {
-    document.body.classList.toggle("scientific-portal-theme", !nutritionRoute);
-    return () => document.body.classList.remove("scientific-portal-theme");
+    if (nutritionRoute) return;
+    const root = document.documentElement;
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const original = themeColor?.content;
+    root.classList.add("scientific-portal-theme");
+    if (themeColor) themeColor.content = getComputedStyle(root).getPropertyValue("--canvas").trim();
+    return () => {
+      root.classList.remove("scientific-portal-theme");
+      if (themeColor && original !== undefined) themeColor.content = original;
+    };
   }, [nutritionRoute]);
   const routeState = location.state as { fromLog?: boolean; logChooser?: boolean } | null;
   const hideWorkoutAppNav = pathname === "/running" || pathname === "/run-tracker" || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
