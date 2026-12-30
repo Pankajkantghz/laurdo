@@ -30,6 +30,9 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      ELASTICSEARCH_URL: ${ELASTICSEARCH_URL:-}
+      ELASTICSEARCH_API_KEY: ${ELASTICSEARCH_API_KEY:-}
+      ELASTICSEARCH_EXERCISE_INDEX: ${ELASTICSEARCH_EXERCISE_INDEX:-laurdo-exercises-v1}
     depends_on:
       postgresserver:
         condition: service_healthy
