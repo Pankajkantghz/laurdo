@@ -98,7 +98,7 @@ export const ActivityFeed = ({
               tabIndex={0}
             >
               {pagination.items.map((entry) => (
-                <article className={`feed-entry flex min-w-0 flex-col gap-2.5 pt-3 md:gap-3 md:bg-surface md:p-5 ${sport(entry) === "GYM" && entry.exercises?.length ? "max-md:bg-surface" : ""}`} key={`${entry.kind}-${entry.id}`}>
+                <article className={`feed-entry flex min-w-0 flex-col gap-2.5 pt-3 md:gap-3 md:bg-surface md:p-5 ${sport(entry) === "GYM" && entry.exercises?.length ? "feed-workout-entry max-md:bg-surface" : ""}`} key={`${entry.kind}-${entry.id}`}>
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span className="size-9 shrink-0 overflow-hidden rounded-lg max-md:size-8"><Avatar id={user?.avatarId} /></span>
                     <div className="min-w-0 flex-1">

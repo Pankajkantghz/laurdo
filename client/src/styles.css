@@ -128,6 +128,22 @@
 .home-theme .home-feed-list summary[title="Activity options"] {
   color: var(--accent);
 }
+.home-theme {
+  --feed-card: #191a1a;
+  --feed-row: #262727;
+}
+.home-theme .home-feed-list .feed-workout-entry {
+  background: var(--feed-card);
+}
+.home-theme .home-feed-list .feed-exercise-row {
+  background: var(--feed-row);
+}
+@media (prefers-color-scheme: light) {
+  .home-theme {
+    --feed-card: #edf1fb;
+    --feed-row: #dfe4f3;
+  }
+}
 .program-library-filters .themed-select {
   width: auto;
   border: 1px solid var(--line);
@@ -709,14 +725,19 @@
     font-size: .625rem;
   }
   .home-feed-list .feed-entry {
+    margin-inline: 0;
+    padding-inline: var(--feed-gutter);
+    background: var(--feed-card);
+  }
+  .home-theme .home-feed-list {
     --feed-gutter: 1rem;
     margin-inline: calc(-1 * var(--feed-gutter));
-    padding-inline: var(--feed-gutter);
-    border-top: .5rem solid color-mix(in srgb, var(--surface) 70%, var(--canvas));
+    gap: 0;
+    background: var(--feed-card);
   }
 }
 @media (max-width: 359px) {
-  .home-feed-list .feed-entry { --feed-gutter: .75rem; }
+  .home-theme .home-feed-list { --feed-gutter: .75rem; }
   .feed-metrics > div { padding-inline: .5rem; }
 }
 

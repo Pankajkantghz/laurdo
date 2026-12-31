@@ -41,7 +41,7 @@ export function FeedWorkoutExercises({ entry }: { entry: TrainingEntry }) {
       </dl>
       <ol className="mt-4 flex flex-col gap-1">
         {visible.map((exercise, index) => (
-          <li key={`${exercise.exerciseName}-${index}`} className="flex min-h-11 items-center gap-2 bg-soft p-1">
+          <li key={`${exercise.exerciseName}-${index}`} className="feed-exercise-row flex min-h-11 items-center gap-2 bg-soft p-1">
             <button type="button" aria-label={`View ${exercise.exerciseName} animation and details`}
               disabled={!exercise.exerciseId} onClick={() => exercise.exerciseId && panel.open(exercise.exerciseId)}
               className="size-9 shrink-0 overflow-hidden [&>*]:!size-full [&>*]:!rounded-none">
