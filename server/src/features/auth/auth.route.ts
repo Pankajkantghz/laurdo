@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { z } from "zod";
 import { prisma } from "../../loaders/prisma.js";
+import { onboardingPreferencesSchema } from "../../constants/onboarding-preferences.js";
 import { trainingPreferencesSchema } from "../../constants/training-preferences.js";
 
 import { validate } from "../../api/middlewares/validate";
@@ -85,7 +86,7 @@ export default (app: Router) => {
     try {
       const userId = req.auth?.userId;
       if (!userId) { res.status(401).json({ message: "Unauthorized" }); return; }
-      const input = z.object({ trainingPreferences: trainingPreferencesSchema.optional(), name: z.string().trim().min(1).max(100), avatarId: z.enum(AVATAR_IDS), age: z.number().int().min(1).max(120).nullable().optional(), nutritionGoal: z.enum(["LOSE", "MAINTAIN", "GAIN"]).nullable().optional(), nutritionSex: z.enum(["MALE", "FEMALE"]).nullable().optional(), activityLevel: z.enum(["INACTIVE", "LOW_ACTIVE", "ACTIVE", "VERY_ACTIVE", "EXTREMELY_ACTIVE"]).nullable().optional(), goalDurationDays: z.number().int().min(7).max(728).optional(), targetWeightKg: z.number().min(20).max(400).nullable().optional(), heightCm: z.number().min(50).max(260).nullable().optional(), weightKg: z.number().min(20).max(400).nullable().optional() }).parse(req.body);
+      const input = z.object({ onboardingPreferences: onboardingPreferencesSchema.optional(), dailyStepGoal: z.number().int().min(1).max(100000).optional(), trainingPreferences: trainingPreferencesSchema.optional(), name: z.string().trim().min(1).max(100), avatarId: z.enum(AVATAR_IDS), age: z.number().int().min(1).max(120).nullable().optional(), nutritionGoal: z.enum(["LOSE", "MAINTAIN", "GAIN"]).nullable().optional(), nutritionSex: z.enum(["MALE", "FEMALE"]).nullable().optional(), activityLevel: z.enum(["INACTIVE", "LOW_ACTIVE", "ACTIVE", "VERY_ACTIVE", "EXTREMELY_ACTIVE"]).nullable().optional(), goalDurationDays: z.number().int().min(7).max(728).optional(), targetWeightKg: z.number().min(20).max(400).nullable().optional(), heightCm: z.number().min(50).max(260).nullable().optional(), weightKg: z.number().min(20).max(400).nullable().optional() }).parse(req.body);
       res.json({ data: await updateProfile(userId, input) });
     } catch (error) { next(error); }
   });

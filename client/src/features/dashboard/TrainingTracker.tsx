@@ -15,7 +15,10 @@ import { prettyDate } from "../../lib/api";
 export type TrainingSetEntry = { reps: number; weight?: number | string | null; isBodyweight?: boolean; isCompleted?: boolean };
 export type TrainingEntry = { recordKind?: "workout" | "run"; hasRoute?: boolean; activityType?: string; id: string; date: string; kind: "workout" | "run"; title: string; distanceKm: number; sets: number; durationSeconds?: number; exerciseCount?: number; comments?: string | null; exercises?: { exerciseId?: string | null; exerciseName: string; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight?: number | string | null; isBodyweight?: boolean; restSeconds?: number | null; notes?: string | null; setEntries?: TrainingSetEntry[] | null }[] };
 
-export const TrainingTracker = ({ entries, navigate }: { entries: TrainingEntry[]; navigate: (page: "activity") => void }) => {
+export const TrainingTracker = ({ entries, navigate, selectedDate, onSelectDate, onChooseDate }: {
+  entries: TrainingEntry[]; navigate: (page: "activity") => void;
+  selectedDate?: string; onSelectDate?: (date: string) => void; onChooseDate?: () => void;
+}) => {
   const { user } = useApi();
   const [kind, setKind] = useState("all");
   const [open, setOpen] = useState(false);
@@ -47,7 +50,7 @@ export const TrainingTracker = ({ entries, navigate }: { entries: TrainingEntry[
   };
   return <Card className="rounded-[14px] max-md:order-first"><CardContent className="px-5.5 pt-5 pb-5 max-md:px-5.5 max-md:pb-5">
     <div className="border-b border-line pb-5"><p className="text-xs text-muted">Latest activity</p>{latest ? <button className="mt-3 flex w-full items-center gap-3 text-left" onClick={() => navigate("activity")}><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-moss"><ActivityTypeIcon type={latest.activityType ?? (latest.kind === "run" ? "RUN" : "GYM")} size={20} /></span><span className="min-w-0 flex-1"><strong className="block text-sm">{latest.title}</strong><span className="mt-1 block text-xs text-muted">{prettyDate(latest.date)}</span><span className="mt-2 block text-xs">{(latest.kind === "run" || (latest.activityType && latest.activityType !== "GYM")) ? `${latest.distanceKm.toFixed(2)} km · ${Math.round((latest.durationSeconds ?? 0) / 60)} min` : `${latest.exerciseCount ?? 0} exercises · ${latest.sets} sets`}</span></span></button> : <div className="mt-3.5 flex items-start gap-3"><Layers3 size={20} className="mt-0.5 shrink-0 text-moss" /><div><strong className="block text-[13px] leading-snug">Your next move starts here</strong><p className="mt-1 text-xs leading-relaxed text-muted">Complete a workout or log a run to begin.</p></div></div>}</div>
-    <HomeWeeklyStreak entries={eligible} highlightedEntries={weekly} />
+    <HomeWeeklyStreak entries={eligible} highlightedEntries={weekly} selectedDate={selectedDate} onSelectDate={onSelectDate} onChooseDate={onChooseDate} />
     <div className="mt-4 grid w-full grid-cols-3 gap-1.5">{[
       { id: "all", label: "All activity", icon: Layers3, count: eligible.length },
       { id: "workout", label: "Workout", icon: Dumbbell, count: eligible.filter((entry) => entry.kind === "workout" && (!entry.activityType || entry.activityType === "GYM")).length },

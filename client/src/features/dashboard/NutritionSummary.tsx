@@ -2,6 +2,8 @@ import { useLanguage } from "../../lib/language";
 import { Droplets, Flame, Plus, Utensils } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useApi } from "../../lib/api-context";
+import { nutritionProgress } from "../nutrition/nutrition-progress";
+import { NutritionProgressRing } from "../nutrition/NutritionProgressRing";
 
 type DailyNutrition = { calories: number; protein: number; carbs?: number; fat?: number; fibre?: number; waterMl: number; missingNutrients?: string[] };
 type HomeGoals = { calories?: number; protein?: number; carbs?: number; fat?: number; fibre?: number };
@@ -35,7 +37,6 @@ function CompactNutrition({ nutrition, loading, onOpen }: {
   const partial = nutrition?.missingNutrients?.includes("calories");
   const remaining = goal !== undefined && calories !== undefined && !partial ? goal - calories : null;
   const format = (value: number) => Math.round(value).toLocaleString(locale);
-  const progress = goal && calories !== undefined && !partial ? Math.min(100, Math.max(0, calories / goal * 100)) : 0;
   return <section aria-label={t("Today’s nutrition")} aria-busy={loading} className="w-full">
     <button type="button" onClick={onOpen} className="home-calorie-card block w-full p-4 text-left">
       <span className="flex items-center justify-between gap-2">
@@ -44,7 +45,7 @@ function CompactNutrition({ nutrition, loading, onOpen }: {
           <strong className="mt-1 block text-[clamp(32px,12vw,48px)] font-bold leading-tight tabular-nums">{loading || calories === undefined ? "—" : format(remaining === null ? calories : Math.abs(remaining))}</strong>
           <span className="mt-1 block text-xs">{calories === undefined ? "—" : format(calories)} kcal {t("eaten")}{partial ? " · " + t("Partial") : ""}</span>
         </span>
-        <span className="home-calorie-ring" aria-hidden="true" style={{ background: `conic-gradient(white ${progress}%, rgb(0 0 0 / .2) 0)` }}><span style={{ transform: `rotate(${progress * 3.6}deg)` }} /></span>
+        <NutritionProgressRing value={partial || loading ? undefined : calories} target={goal} />
       </span>
       <span className="mt-4 grid grid-cols-4 gap-2">
         {([["Protein", "protein"], ["Carbs", "carbs"], ["Fat", "fat"], ["Fibre", "fibre"]] as const).map(([label, key]) => {
@@ -54,7 +55,7 @@ function CompactNutrition({ nutrition, loading, onOpen }: {
           return <span key={key} className="min-w-0">
             <span className="block text-[11px]">{t(label)}</span>
             <strong className="mt-0.5 block text-xs tabular-nums">{value === undefined ? "—" : format(value)}{target ? ` / ${format(target)}` : ""} g{incomplete ? "*" : ""}</strong>
-            <span className="mt-1 block h-1 bg-black/20" aria-hidden="true"><span className="block h-full bg-white" style={{ width: `${target && value !== undefined ? Math.min(100, Math.max(0, value / target * 100)) : 0}%` }} /></span>
+            <span className="mt-1 block h-1 overflow-hidden bg-black/20" aria-hidden="true"><span className="block h-full bg-white" style={{ width: `${nutritionProgress(value, target)}%` }} /></span>
           </span>;
         })}
       </span>

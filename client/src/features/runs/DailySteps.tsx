@@ -4,17 +4,18 @@ import { useDataRevision } from "../../lib/data-sync";
 import { useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
 import { useApi } from "../../lib/api-context";
-import { todayKey } from "../../lib/api";
+import { useToday } from "../../lib/date-context";
 import { Feedback } from "../../components/common/Feedback";
 
 type Steps = { date: string; steps: number; goal: number | null };
-export const DailySteps = ({ onSaved, compact = false, homeCard = false, className = "" }: { onSaved?: () => void; compact?: boolean; homeCard?: boolean; className?: string }) => {
+export const DailySteps = ({ onSaved, compact = false, homeCard = false, className = "", selectedDate }: { onSaved?: () => void; compact?: boolean; homeCard?: boolean; className?: string; selectedDate?: string }) => {
   const { api } = useApi();
   const dataRevision = useDataRevision();
   const [data, setData] = useState<Steps | null>(null);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const date = todayKey();
+  const today = useToday();
+  const date = selectedDate ?? today;
   useEffect(() => {
     let active = true;
     api.request<{ data: Steps }>(`/reports/steps?date=${date}`).then((result) => { if (active) { setData(result.data); setError(null); } }).catch((err) => { if (active) setError(err instanceof Error ? err.message : "Could not load steps"); });

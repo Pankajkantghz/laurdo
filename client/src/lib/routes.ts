@@ -24,7 +24,7 @@ export function resolvePath(pathname: string): string | null {
   switch (base) {
     case "activity":
     case "activities":
-      if (!first && !second) return "/activities";
+      if (!first && !second) return "/workouts";
       return (tab === "run" || tab === "workout") && second ? `/activities/${tab}/${second}` : null;
     case "workouts": {
       if (tab === "session") return second ? `/workouts/session/${second}` : null;
@@ -63,7 +63,7 @@ export function resolvePath(pathname: string): string | null {
   }
 }
 
-export function safeReturnPath(value: unknown, fallback = "/activities") {
+export function safeReturnPath(value: unknown, fallback = "/workouts") {
   if (typeof value !== "string" || !value.startsWith("/") || /[\\\u0000-\u001f]/.test(value)) return fallback;
   try {
     const url = new URL(value, "https://app.invalid");

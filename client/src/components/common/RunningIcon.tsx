@@ -1,2 +1,9 @@
 import type { SVGProps } from "react";
-export const RunningIcon = ({ size = 20, strokeWidth = 2, ...props }: SVGProps<SVGSVGElement> & { size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><circle cx="16" cy="3.5" r="2" fill="currentColor" stroke="none" /><path d="m7 9 5-3 5 4 4-4M12 6l-3 8 6 3-4 5M9 14l-6 8M1 6h3M1 10h3M2 14h2" /></svg>;
+
+export const RunningIcon = ({ size = 20, strokeWidth = 2, ...props }: SVGProps<SVGSVGElement> & { size?: number }) =>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <path d="m15 10.42 4.8-5.07" />
+    <path d="M19 18h3" />
+    <path d="M9.5 22 21.414 9.415A2 2 0 0 0 21.2 6.4l-5.61-4.208A1 1 0 0 0 14 3v2a2 2 0 0 1-1.394 1.906L8.677 8.053A1 1 0 0 0 8 9c-.155 6.393-2.082 9-4 9a2 2 0 0 0 0 4h14" />
+  </svg>;

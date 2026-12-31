@@ -54,7 +54,7 @@ export function LandingPage({
             className="inline-flex shrink-0 items-center gap-2 text-[28px] font-[850] leading-none tracking-[-.07em] text-accent no-underline focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[800px]:text-[26px] max-[480px]:text-[22px]"
             href="#top"
           >
-            <LaurdoMark className="size-9 max-[800px]:size-8 max-[480px]:size-6" /> <span className="max-[380px]:sr-only">laurdo</span>
+            <LaurdoMark className="size-9 max-[800px]:size-8 max-[480px]:size-7" /> <span>laurdo</span>
           </a>
           <nav
             className="flex items-center justify-center gap-8 max-[800px]:hidden"
@@ -73,7 +73,9 @@ export function LandingPage({
               How it works
             </a>
           </nav>
-          <div className="ml-auto flex min-w-0 shrink-0 items-center justify-end gap-3 max-[800px]:gap-1 max-[480px]:gap-0 max-[480px]:[&>label>svg]:hidden"><LanguageSelector />
+          <div className="ml-auto flex min-w-0 items-center justify-end gap-3 max-[800px]:gap-1 max-[480px]:gap-1">
+            <div className="max-[480px]:hidden"><LanguageSelector /></div>
+            <div className="hidden max-[480px]:block"><LanguageSelector compact /></div>
             <button
               className="min-h-11 whitespace-nowrap rounded-[7px] border-0 bg-transparent px-3 text-[13px] font-semibold text-subtle hover:text-ink focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2 max-[480px]:text-[11px]"
               onClick={() => onAuth("login")}
@@ -81,7 +83,7 @@ export function LandingPage({
               Sign in
             </button>
             <button
-              className="inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-action px-4.5 py-3 text-[13px] font-bold text-on-bright hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2 max-[480px]:text-[11px]"
+              className="inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-none bg-action px-4.5 py-3 text-[13px] font-bold text-on-bright hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2 max-[480px]:text-[11px]"
               onClick={() => onAuth("register")}
             >
               Create account

@@ -33,7 +33,6 @@ import { OnboardingPage } from "../features/auth/OnboardingPage";
 import { AuthPage } from "../features/auth/AuthPage";
 import { LandingPage } from "../features/landing/LandingPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
-import { ActivityPage } from "../features/activity/ActivityPage";
 import { ActivityDetailRoute } from "../features/activity/ActivityDetailRoute";
 import { ProgressPage } from "../features/insights/ProgressPage";
 import { ExerciseRoute } from "../features/workouts/ExerciseRoute";
@@ -49,7 +48,7 @@ const MediaCreditsPage = lazy(() => import("../features/exercises/MediaCreditsPa
 const navigation = [
   { id: "overview", label: "Home", icon: House },
   { id: "workouts", label: "Training", icon: Dumbbell },
-  { id: "activity", label: "Activities", icon: ListChecks },
+  { id: "activity", label: "Log", icon: ListChecks },
   { id: "progress", label: "Insights", icon: ChartNoAxesColumnIncreasing },
   { id: "nutrition", label: "Nutrition", icon: UtensilsCrossed },
 ] as const;
@@ -59,7 +58,7 @@ type PageId = (typeof navigation)[number]["id"] | "profile" | "runs";
 const pagePaths: Record<PageId, string> = {
   overview: "/",
   workouts: "/workouts",
-  activity: "/activities",
+  activity: "/workouts",
   progress: "/insights",
   nutrition: "/nutrition",
   profile: "/profile",
@@ -147,6 +146,7 @@ const Shell = () => {
 
   if (pathname === "/login" || pathname === "/register") return <Navigate replace to={safeReturnPath(location.state?.from, "/")} />;
   if (pathname === "/welcome") return <div className="scientific-app"><OnboardingPage /></div>;
+  if (!user.onboardingPreferences?.completed) return <Navigate to="/welcome" replace />;
 
   const closeMobile = (id: PageId) => {
     navigate(pagePaths[id]);
@@ -161,10 +161,12 @@ const Shell = () => {
         {!hideWorkoutAppNav && <header className={`sticky top-0 z-30 border-b border-line bg-surface ${pathname === "/nutrition" ? "max-lg:border-0 max-lg:bg-canvas" : ""}`}>
           <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-7 xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 max-[1279px]:px-5 max-lg:h-14.5 max-lg:px-6 max-md:px-4 max-[359px]:px-3 lg:grid lg:grid-cols-[1fr_auto_1fr]">
             <NavLink className="inline-flex shrink-0 items-center gap-2 text-[28px] leading-none font-extrabold tracking-[-.07em] text-accent no-underline max-lg:text-[26px] max-md:text-[28px] max-[360px]:text-2xl" to="/">
-              <LaurdoMark className="size-8 max-md:size-7" /> laurdo
+              <LaurdoMark className="size-9 max-[800px]:size-8 max-[480px]:size-6" /> laurdo
             </NavLink>
             <nav className="hidden items-center gap-1 rounded-full bg-canvas p-1 lg:flex" aria-label={t("Main navigation")}>
-              {navigation.map(({ id, label }) => (
+              {navigation.map(({ id, label }) => id === "activity" ? (
+                <button key={id} type="button" onClick={openLog} className="inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm font-medium text-muted hover:text-ink">{t(label)}</button>
+              ) : (
                 <NavLink
                   key={id}
                   to={pagePaths[id]}
@@ -210,7 +212,6 @@ const Shell = () => {
               }
             />
             <Route path="/running" element={<Suspense fallback={<p>Loading runs…</p>}><RunningHome /></Suspense>} />
-            <Route path="/activities" element={<ActivityPage />} />
             <Route path="/activities/:kind/:id" element={<ActivityDetailRoute />} />
             <Route path="/insights" element={<ProgressPage />} />
             <Route path="/insights/nutrition/:view?" element={<NutritionInsightsPage />} />

@@ -2,6 +2,7 @@ import { useLanguage } from "../../lib/language";
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { notify } from "../../lib/notifications";
 import { useOpenActivity } from "../../lib/activity-route";
+import { usePanelParam } from "../../lib/use-panel-param";
 import { Feedback } from "../../components/common/Feedback";
 import { useState } from "react";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
@@ -21,6 +22,7 @@ import type { TrainingEntry } from "./TrainingTracker";
 import { HomeSectionHeader } from "./HomeSectionHeader";
 import { FeedRunMap } from "./FeedRunMap";
 import { FeedWorkoutExercises } from "./FeedWorkoutExercises";
+import { ExerciseRow } from "../exercises/ExerciseRow";
 import { useLocation } from "react-router-dom";
 
 const feedActionClass = "grid min-h-12 w-full place-items-center text-ink/90 transition-colors hover:text-accent focus-visible:text-accent active:text-accent disabled:opacity-50 [&>svg]:size-[22px] [&>svg]:stroke-[2.1]";
@@ -40,6 +42,7 @@ export const ActivityFeed = ({
   const { state } = useLocation();
   const { t } = useLanguage();
   const openActivity = useOpenActivity();
+  const exercisePanel = usePanelParam("exercise");
   const [removing, setRemoving] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const remove = async (entry: TrainingEntry) => {
@@ -87,18 +90,18 @@ export const ActivityFeed = ({
   return (
     <>
       <Card className={`w-full min-w-0 border-0 bg-transparent shadow-none ${state?.savedRun ? "max-md:order-first" : "max-md:order-6"}`}>
-        <HomeSectionHeader title={t("Recent activity")} onViewAll={onViewAll} className="max-md:mb-1" />
+        <HomeSectionHeader title={t("Recent activity")} onViewAll={onViewAll} className="max-md:mb-0" />
         <CardContent className="p-0 max-md:!p-0">
           <Feedback error={actionError} />
           {activities.length ? (
             <div
-              className="home-feed-list flex flex-col md:gap-3.5"
+              className="home-feed-list flex flex-col gap-2 md:gap-3.5"
               role="region"
               aria-label="Recent activities"
               tabIndex={0}
             >
               {pagination.items.map((entry) => (
-                <article className={`feed-entry flex min-w-0 flex-col gap-2.5 pt-3 md:gap-3 md:bg-surface md:p-5 ${sport(entry) === "GYM" && entry.exercises?.length ? "feed-workout-entry max-md:bg-surface" : ""}`} key={`${entry.kind}-${entry.id}`}>
+                <article className="feed-entry flex min-w-0 flex-col gap-2.5 bg-activity-card pt-3 md:gap-3 md:p-5" key={`${entry.kind}-${entry.id}`}>
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span className="size-9 shrink-0 overflow-hidden rounded-lg max-md:size-8"><Avatar id={user?.avatarId} /></span>
                     <div className="min-w-0 flex-1">
@@ -131,22 +134,21 @@ export const ActivityFeed = ({
                   {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && (
                     <details className="group/exercises min-w-0 max-md:hidden">
                       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-muted hover:text-ink [&::-webkit-details-marker]:hidden">{t("Exercise details")}<ChevronDown size={15} className="transition-transform group-open/exercises:rotate-180" aria-hidden="true" /></summary>
-                      <ol className="m-0 flex list-none flex-col p-0">
+                      <ol className="m-0 grid list-none gap-1 p-0">
                         {entry.exercises?.map((exercise, index) => {
+                          const { exerciseName, exerciseId, sets } = exercise;
                           const setEntries = variableSetEntries(exercise);
-                          return <li className="flex items-start gap-3 py-2.5 first:pt-1.5 last:pb-1" key={index}>
-                            <span className="flex min-w-8.5 shrink-0 flex-col items-center justify-center text-base font-medium tabular-nums leading-tight">{exercise.sets}<small className="mt-0.5 text-[9px] font-normal text-muted">{t("sets")}</small></span>
-                            <div className="min-w-0 flex-1">
-                              <strong className="block wrap-break-word text-xs font-medium leading-normal">{exercise.exerciseName}</strong>
+                          return <li key={`${exerciseName}-${index}`}>
+                            <ExerciseRow name={exerciseName} sets={sets} onOpen={exerciseId ? () => exercisePanel.open(exerciseId) : undefined}>
                               {setEntries ? <details className="group mt-0.5">
                                 <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-2 text-[10px] leading-snug text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss [&::-webkit-details-marker]:hidden">
                                   <span>{exerciseCompactSummary(exercise)}</span><span className="inline-flex shrink-0 items-center gap-1 font-medium text-accent">{t("Set details")}<ChevronDown size={13} className="transition-transform group-open:rotate-180" aria-hidden="true" /></span>
                                 </summary>
                                 <ul className="mt-1 flex list-none flex-wrap gap-1 p-0" aria-label={`Set details for ${exercise.exerciseName}`}>
-                                  {setEntries.map((set, setIndex) => <li key={setIndex} className="inline-flex min-h-7 items-center gap-1 rounded-md border border-line bg-soft px-2 py-1 text-[10px] leading-tight tabular-nums"><span className="text-subtle">S{setIndex + 1}</span><span>{set.reps}{exercise.measurementType === "TIME" ? "s" : ""}</span><span className="text-muted">×</span><span className="text-muted">{exerciseWeightLabel(set)}</span></li>)}
+                                  {setEntries.map((set, setIndex) => <li key={setIndex} className="inline-flex min-h-7 items-center gap-1 bg-activity-card px-2 py-1 text-[10px] leading-tight tabular-nums"><span className="text-subtle">S{setIndex + 1}</span><span>{set.reps}{exercise.measurementType === "TIME" ? "s" : ""}</span><span className="text-muted">×</span><span className="text-muted">{exerciseWeightLabel(set)}</span></li>)}
                                 </ul>
                               </details> : <span className="mt-0.5 block text-[11px] leading-normal text-muted">{exerciseSetSummary(exercise)}</span>}
-                            </div>
+                            </ExerciseRow>
                           </li>;
                         })}
                       </ol>
@@ -164,7 +166,7 @@ export const ActivityFeed = ({
               <Pagination {...pagination} label="activities" />
             </div>
           ) : (
-            <div className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-line bg-surface px-5 py-9 text-center lg:min-h-[max(360px,calc(100dvh-300px))]">
+            <div className="flex min-h-72 flex-col items-center justify-center bg-activity-card px-5 py-9 text-center lg:min-h-[max(360px,calc(100dvh-300px))]">
               <span className="mb-4 grid h-12 w-12 place-items-center rounded-full bg-soft text-muted">
                 <ClipboardList size={25} />
               </span>

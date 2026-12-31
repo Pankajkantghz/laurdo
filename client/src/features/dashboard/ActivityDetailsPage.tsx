@@ -9,6 +9,7 @@ import { prettyDate } from "../../lib/api";
 import type { TrainingEntry } from "./TrainingTracker";
 import { Check } from "lucide-react";
 import { ShareActivity } from "../sharing/ShareActivity";
+import { ExerciseRow } from "../exercises/ExerciseRow";
 
 const durationLabel = (seconds?: number) => {
   if (seconds == null || seconds <= 0) return "—";
@@ -80,7 +81,7 @@ export const ActivityDetailsPage = ({
 
         <section aria-label={t("Session summary")} className={`grid gap-2 ${stats.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
           {stats.map((stat) => (
-            <div key={stat.label} className="min-w-0 bg-surface px-3 py-3.5">
+            <div key={stat.label} className="min-w-0 bg-activity-card px-3 py-3.5">
               <p className="text-[11px] text-muted">{t(stat.label)}</p>
               <p className="mt-1.5 wrap-anywhere text-lg font-bold leading-tight tabular-nums">{stat.value}</p>
             </div>
@@ -88,7 +89,7 @@ export const ActivityDetailsPage = ({
         </section>
 
         {entry.comments?.trim() && (
-          <section className="rounded-xl border border-line bg-surface p-3.5">
+          <section className="bg-activity-card p-3.5">
             <h2 className="text-xs font-semibold">{t('Workout note')}</h2>
             <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-muted">{entry.comments}</p>
           </section>
@@ -105,14 +106,8 @@ export const ActivityDetailsPage = ({
             {exercises.length ? (
               <ol className="m-0 grid list-none gap-2.5 p-0">
                 {exercises.map((exercise, index) => (
-                  <li key={`${exercise.exerciseName}-${index}`} className="min-w-0 bg-surface px-3.5 py-4">
-                    <div className="flex min-w-0 items-start gap-3">
-                      <span className="grid size-9 shrink-0 place-items-center bg-action text-sm font-bold tabular-nums text-on-bright">{String(index + 1).padStart(2, "0")}</span>
-                      <div className="min-w-0 flex-1">
-                        <h3 className="wrap-anywhere text-[13px] font-semibold leading-snug">{exercise.exerciseName}</h3>
-                        <p className="mt-1 text-[10px] text-muted">{exercise.sets} {exercise.sets === 1 ? "set" : "sets"}</p>
-                      </div>
-                    </div>
+                  <li key={`${exercise.exerciseName}-${index}`} className="min-w-0 bg-activity-card px-3.5 py-4">
+                    <ExerciseRow name={exercise.exerciseName} sets={exercise.sets} />
 
                     {exercise.setEntries?.length ? (
                       <div className="mt-4">
@@ -121,7 +116,7 @@ export const ActivityDetailsPage = ({
                         </div>
                         <ol className="m-0 list-none p-0">
                           {exercise.setEntries.map((set, setIndex) => (
-                            <li key={setIndex} className="mt-1 grid min-h-9 grid-cols-[minmax(40px,.6fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 bg-canvas px-3 py-2 text-xs tabular-nums">
+                            <li key={setIndex} className="mt-1 grid min-h-9 grid-cols-[minmax(40px,.6fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2 bg-exercise-row px-3 py-2 text-xs tabular-nums">
                               <span className="font-semibold text-accent">{setIndex + 1}</span>
                               <span>{set.reps}{exercise.measurementType === "TIME" ? " sec" : ""}</span>
                               <span className="wrap-anywhere text-muted">{set.isBodyweight || Number(set.weight) > 0 ? exerciseWeightLabel(set) : "—"}</span>
@@ -130,7 +125,7 @@ export const ActivityDetailsPage = ({
                         </ol>
                       </div>
                     ) : (
-                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-soft px-3 py-2.5 text-xs">
+                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 bg-exercise-row px-3 py-2.5 text-xs">
                         <span>{exercise.sets} sets × {exercise.reps}{exercise.measurementType === "TIME" ? " sec" : " reps"}</span>
                         {exercise.measurementType !== "TIME" && <span className="text-muted">{exerciseWeightLabel(exercise)}</span>}
                       </div>
@@ -146,7 +141,7 @@ export const ActivityDetailsPage = ({
                 ))}
               </ol>
             ) : (
-              <div className="rounded-xl border border-line bg-surface px-4 py-8 text-center">
+              <div className="bg-activity-card px-4 py-8 text-center">
                 <p className="text-sm font-medium">{t('No exercises logged')}</p>
                 <p className="mt-1.5 text-xs text-muted">{t('This session was saved without exercise details.')}</p>
               </div>

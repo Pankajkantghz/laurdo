@@ -75,7 +75,7 @@ export const ActivityDetailRoute = () => {
 
   const close = () => returnFrom(navigate, origin, fallback);
   if (!valid || !id || (kind !== "run" && kind !== "workout")) {
-    return <div role="alert">Activity not found. <Link to="/activities">Activities</Link></div>;
+    return <div role="alert">Activity not found. <Link to="/workouts">Completed training</Link></div>;
   }
   const details = activityDetailPath(kind, id);
   if (edit) {

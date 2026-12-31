@@ -81,6 +81,7 @@ model User {
   name         String
   avatarId     AvatarId   @default(AVATAR_01) @map("avatar_id")
   trainingPreferences Json? @map("training_preferences")
+  onboardingPreferences Json? @map("onboarding_preferences")
   preferredLanguage String? @map("preferred_language")
   measurementPreferences Json? @map("measurement_preferences")
   age          Int?

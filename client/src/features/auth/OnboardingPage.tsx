@@ -1,115 +1,242 @@
-import { LaurdoMark } from "../../components/common/LaurdoMark";
-import { formatMessage, formatTrainingCount } from "../../lib/format-count";
-import { useLanguage } from "../../lib/language";
-import { LanguageSelector } from "../../components/common/LanguageSelector";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, Compass, Dumbbell, House, PersonStanding, Sparkles, Zap } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
-import { useApi, type User } from "../../lib/api-context";
-import { Feedback } from "../../components/common/Feedback";
-import { Button } from "../../components/ui/button";
+import { ArrowLeft, Check } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useApi, type OnboardingPreferences } from "../../lib/api-context";
+import { useLanguage } from "../../lib/language";
+import { LaurdoMark } from "../../components/common/LaurdoMark";
 import { recommendedPrograms, type TrainingPreferences } from "../workouts/programs/program-recommendations";
-import { CM_PER_INCH, KG_PER_LB, convertMeasurement, metricMeasurement, validOptionalNumber } from "./onboarding-values";
+import { CM_PER_INCH, KG_PER_LB, metricMeasurement, validOptionalNumber } from "./onboarding-values";
 
-const goals = [{ value: "MUSCLE", label: "Build muscle" }, { value: "STRENGTH", label: "Get stronger" }, { value: "FITNESS", label: "Improve fitness" }, { value: "CONSISTENCY", label: "Build a habit" }] as const;
-const experiences = [{ value: "BEGINNER", label: "Beginner", detail: "New to training or getting started again" }, { value: "INTERMEDIATE", label: "Intermediate", detail: "I train regularly and know the basics" }, { value: "ADVANCED", label: "Experienced", detail: "I have several years of consistent training" }] as const;
-const styles = [{ value: "GYM", label: "Gym", Icon: Dumbbell }, { value: "HOME", label: "Home workout", Icon: House }, { value: "CALISTHENICS", label: "Calisthenics", Icon: PersonStanding }, { value: "CROSSFIT", label: "CrossFit", Icon: Zap }] as const;
-const genders = [{ value: "MAN", label: "Man" }, { value: "WOMAN", label: "Woman" }, { value: "NON_BINARY", label: "Non-binary" }, { value: "ANOTHER", label: "Another identity" }, { value: "PREFER_NOT", label: "Prefer not to say" }] as const;
-const steps = ["Age", "Gender", "Height", "Weight", "Goal", "Experience", "Workout style", "Your start"] as const;
-const choiceClass = "flex min-h-15 cursor-pointer items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm transition-colors hover:border-accent/60 has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
-const inputClass = "block w-full rounded-2xl border border-line bg-surface px-5 py-5 text-center text-4xl font-semibold tabular-nums text-ink outline-none placeholder:text-muted/50 focus:border-accent focus-visible:outline-2 focus-visible:outline-accent";
+type Goal = OnboardingPreferences["goal"];
+type Training = OnboardingPreferences["training"];
+type Equipment = NonNullable<OnboardingPreferences["equipment"]>;
+type RunningLevel = NonNullable<OnboardingPreferences["runningLevel"]>;
+type Units = OnboardingPreferences["units"];
+type Activity = "INACTIVE" | "LOW_ACTIVE" | "ACTIVE" | "VERY_ACTIVE";
+type Screen = "goal" | "units" | "about" | "activity" | "training" | "gym" | "running" | "days" | "review";
+type TargetInput = {
+  weightKg: number; heightCm: number; ageYears: number; sexAtBirth: "male" | "female";
+  activityLevel: "sedentary" | "light" | "moderate" | "active"; goalType: "cut" | "maintain" | "bulk";
+  unitSystem: "metric" | "imperial"; pregnantOrBreastfeeding: false; clinicalReview: false;
+};
+type TargetResult = { dailyCalorieTarget: number; proteinG: number; carbsG: number; fatG: number; fiberG: number; warnings: string[] };
+
+const goals: [Goal, string][] = [["muscle", "Build muscle"], ["lose", "Lose weight"], ["maintain", "Maintain weight"], ["fitness", "Improve fitness"], ["running", "Improve running"]];
+const trainingOptions: [Training, string][] = [["gym", "Gym"], ["running", "Running"], ["both", "Both"], ["home", "Home workouts"], ["nutrition", "Nutrition only"]];
+const activities: [Activity, string][] = [["INACTIVE", "Mostly sitting"], ["LOW_ACTIVE", "Lightly active"], ["ACTIVE", "Moderately active"], ["VERY_ACTIVE", "Very active"]];
+const equipmentOptions: [Equipment, string][] = [["full", "Full gym"], ["barbell", "Barbell and rack"], ["dumbbells", "Dumbbells"], ["machines", "Machines only"]];
+const runningOptions: [RunningLevel, string][] = [["new", "New to running"], ["2-3", "I can run 2–3 km"], ["5", "I can run 5 km"], ["10", "I can run 10 km or more"]];
+const activityTargets = { INACTIVE: "sedentary", LOW_ACTIVE: "light", ACTIVE: "moderate", VERY_ACTIVE: "active" } as const;
+const activityLabels = { muscle: "GAIN", lose: "LOSE", maintain: "MAINTAIN", fitness: "MAINTAIN", running: "MAINTAIN" } as const;
+const fieldClass = "min-h-11 w-full min-w-0 rounded-none bg-surface px-3 text-base text-ink outline-none focus-visible:outline-2 focus-visible:outline-accent";
+const actionClass = "min-h-12 w-full rounded-none bg-action px-4 font-semibold text-on-bright disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const number = (value: number) => Number(value.toFixed(2)).toLocaleString();
 
 export const OnboardingPage = () => {
   const { api, user, setSession } = useApi();
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const navigate = useNavigate();
-  const heading = useRef<HTMLHeadingElement>(null);
-  const [step, setStep] = useState(0);
+  const saved = user?.onboardingPreferences;
+  const [screen, setScreen] = useState<Screen>("goal");
+  const [goal, setGoal] = useState<Goal>(saved?.goal ?? "muscle");
+  const [units, setUnits] = useState<Units>(saved?.units ?? { weight: "kg", height: "cm", distance: "km" });
+  const [customUnits, setCustomUnits] = useState(Boolean(saved &&
+    !(saved.units.weight === "kg" && saved.units.height === "cm" && saved.units.distance === "km") &&
+    !(saved.units.weight === "lb" && saved.units.height === "ft" && saved.units.distance === "mi")));
   const [age, setAge] = useState(user?.age?.toString() ?? "");
-  const [gender, setGender] = useState<TrainingPreferences["gender"] | "">(user?.trainingPreferences?.gender ?? "");
   const [height, setHeight] = useState(user?.heightCm?.toString() ?? "");
-  const [weight, setWeight] = useState(user?.weightKg?.toString() ?? "");
-  const [heightUnit, setHeightUnit] = useState<"cm" | "ft">("cm");
-  const [heightFeet, setHeightFeet] = useState("");
-  const [heightInches, setHeightInches] = useState("");
-  const [weightUnit, setWeightUnit] = useState<"kg" | "lb">("kg");
-  const [goal, setGoal] = useState<TrainingPreferences["goal"] | "">(user?.trainingPreferences?.goal ?? "");
-  const [experience, setExperience] = useState<TrainingPreferences["experience"] | "">(user?.trainingPreferences?.experience ?? "");
-  const [workoutType, setWorkoutType] = useState<TrainingPreferences["workoutType"] | "">(user?.trainingPreferences?.workoutType ?? "");
-  const [start, setStart] = useState<"GUIDED" | "OWN" | "">("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const recommendations = goal && experience && workoutType ? recommendedPrograms({ goal, experience, workoutType }) : [];
-  useEffect(() => { window.scrollTo(0, 0); heading.current?.focus(); }, [step]);
-  const goBack = () => { setError(null); setStep(current => Math.max(0, current - 1)); };
-  const next = async (event: FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    const parsedAge = age.trim() ? Number(age) : null;
-    const imperialHeight = heightFeet.trim() || heightInches.trim() ? String(Number(heightFeet || 0) * 12 + Number(heightInches || 0)) : "";
-    const heightCm = metricMeasurement(heightUnit === "cm" ? height : imperialHeight, heightUnit === "cm" ? 1 : CM_PER_INCH);
-    const weightKg = metricMeasurement(weight, weightUnit === "kg" ? 1 : KG_PER_LB);
-    if (step === 0 && !validOptionalNumber(parsedAge, 1, 120, true)) { setError(t("Enter an age between 1 and 120.")); return; }
-    if (step === 2 && (heightUnit === "ft" && (heightFeet.trim() || heightInches.trim()) && (!Number.isInteger(Number(heightFeet || 0)) || Number(heightInches || 0) < 0 || Number(heightInches || 0) >= 12) || !validOptionalNumber(heightCm, 50, 260))) { setError(t("Enter a height between 50 and 260 cm.")); return; }
-    if (step === 3 && !validOptionalNumber(weightKg, 20, 400)) { setError(t("Enter a weight between 20 and 400 kg.")); return; }
-    if (step === 4 && !goal || step === 5 && !experience || step === 6 && !workoutType || step === 7 && !start) { setError(t("Choose an option to continue.")); return; }
-    if (step < 7) { setStep(current => current + 1); return; }
-    if (!user || !goal || !experience || !workoutType) return;
-    setSaving(true);
-    try {
-      const result = await api.request<{ data: User }>("/auth/me", { method: "PATCH", body: JSON.stringify({
-        name: user.name, avatarId: user.avatarId ?? "AVATAR_01", age: parsedAge, heightCm, weightKg,
-        trainingPreferences: { goal, experience, workoutType, ...(gender ? { gender } : {}) },
-      }) });
-      setSession(result.data);
-      if (start === "OWN") navigate("/workouts/gym/discover", { replace: true, state: { fromLog: true } });
-      else setStep(8);
-    } catch (err) { setError(err instanceof Error ? err.message : t("Could not save your preferences. Try again.")); }
-    finally { setSaving(false); }
+  const initialInches = Math.round((user?.heightCm ?? 0) / CM_PER_INCH);
+  const [feet, setFeet] = useState(saved?.units.height === "ft" && initialInches ? String(Math.floor(initialInches / 12)) : "");
+  const [inches, setInches] = useState(saved?.units.height === "ft" && initialInches ? String(initialInches % 12) : "");
+  const [weight, setWeight] = useState(user?.weightKg == null ? "" : String(Number((user.weightKg / (saved?.units.weight === "lb" ? KG_PER_LB : 1)).toFixed(2))));
+  const [sex, setSex] = useState<"" | "MALE" | "FEMALE">(user?.nutritionSex === "MALE" ? "MALE" : user?.nutritionSex === "FEMALE" ? "FEMALE" : "");
+  const [confirmed, setConfirmed] = useState(false);
+  const [activity, setActivity] = useState<Activity>("ACTIVE");
+  const [training, setTraining] = useState<Training>(saved?.training ?? "both");
+  const [experience, setExperience] = useState<TrainingPreferences["experience"]>(user?.trainingPreferences?.experience ?? "INTERMEDIATE");
+  const [equipment, setEquipment] = useState<Equipment>(saved?.equipment ?? "full");
+  const [runningLevel, setRunningLevel] = useState<RunningLevel>(saved?.runningLevel ?? "5");
+  const [days, setDays] = useState(saved?.trainingDays ?? 3);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [target, setTarget] = useState<{ input: TargetInput; result: TargetResult } | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const gym = training === "gym" || training === "both";
+  const running = training === "running" || training === "both";
+  const flow: Screen[] = ["goal", "units", "about", "activity", "training", ...(gym ? ["gym" as const] : []), ...(running ? ["running" as const] : []), "days", "review"];
+  const index = flow.indexOf(screen);
+  const step = screen === "goal" ? 1 : screen === "units" ? 2 : screen === "about" ? 3 : screen === "activity" ? 4 : ["training", "gym", "running"].includes(screen) ? 5 : 6;
+  const heightCm = units.height === "cm" ? metricMeasurement(height, 1) :
+    feet || inches ? metricMeasurement(String(Number(feet || 0) * 12 + Number(inches || 0)), CM_PER_INCH) : null;
+  const weightKg = metricMeasurement(weight, units.weight === "kg" ? 1 : KG_PER_LB);
+  const ageYears = age.trim() ? Number(age) : null;
+  const targetInput = (): TargetInput | null => {
+    if (!confirmed || !sex || ageYears === null || ageYears < 19 || !heightCm || !weightKg ||
+      !validOptionalNumber(heightCm, 50, 260) || !validOptionalNumber(weightKg, 20, 400)) return null;
+    return { weightKg, heightCm, ageYears, sexAtBirth: sex === "MALE" ? "male" : "female",
+      activityLevel: activityTargets[activity], goalType: goal === "lose" ? "cut" : goal === "muscle" ? "bulk" : "maintain",
+      unitSystem: units.weight === "lb" ? "imperial" : "metric", pregnantOrBreastfeeding: false, clinicalReview: false };
   };
-  const titles = ["How old are you?", "How do you describe your gender?", "What is your height?", "What is your weight?", "What would you like to work on?", "How much experience do you have?", "Where do you like to train?", "How would you like to begin?", "Your starting points"];
-  const descriptions = ["Optional. This helps make your profile more useful.", "Optional. Your choice does not affect your program suggestions.", "Optional. You can update this in your profile later.", "Optional. You can update this in your profile later.", "Choose the goal that matters most to you right now.", "Choose the option that feels closest.", "Choose your preferred training style.", "Choose a starting point. You can always do both.", "Suggested from your goal, experience, and workout style."];
-  const units = (kind: "height" | "weight") => <div role="group" aria-label={t(kind === "height" ? "Height entry unit" : "Weight entry unit")} className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1">
-    {(kind === "height" ? ["cm", "ft"] : ["kg", "lb"]).map(unit => <button key={unit} type="button" aria-pressed={kind === "height" ? heightUnit === unit : weightUnit === unit} className="min-h-11 rounded-lg text-sm text-muted transition-colors aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent" onClick={() => {
-      if (kind === "height" && unit !== heightUnit) {
-        if (unit === "ft") {
-          const inches = height ? Number(height) / CM_PER_INCH : 0;
-          setHeightFeet(height ? String(Math.floor(inches / 12)) : "");
-          setHeightInches(height ? String(Number((inches % 12).toFixed(1))) : "");
-        } else setHeight(heightFeet || heightInches ? String(Number(((Number(heightFeet || 0) * 12 + Number(heightInches || 0)) * CM_PER_INCH).toFixed(1))) : "");
-        setHeightUnit(unit as "cm" | "ft");
+  useEffect(() => { window.scrollTo(0, 0); heading.current?.focus(); }, [screen]);
+  useEffect(() => {
+    if (screen !== "review") return;
+    let active = true;
+    const input = targetInput();
+    setTarget(null);
+    if (!input) { setPreviewLoading(false); return; }
+    setPreviewLoading(true);
+    api.request<{ data: TargetResult }>("/targets/calculate", { method: "POST", body: JSON.stringify(input) })
+      .then(({ data }) => { if (active) setTarget({ input, result: data }); })
+      .catch(err => { if (active) setError(err instanceof Error ? err.message : t("Could not calculate targets.")); })
+      .finally(() => { if (active) setPreviewLoading(false); });
+    return () => { active = false; };
+    // Answers are stable while the review screen is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen, api]);
+  const go = (next: Screen) => { setError(""); setScreen(next); };
+  const back = () => { if (index > 0) go(flow[index - 1]); else navigate("/"); };
+  const changeUnits = (next: Units) => {
+    const kg = weightKg;
+    if (next.weight !== units.weight && kg !== null && Number.isFinite(kg)) setWeight(String(Number((kg / (next.weight === "kg" ? 1 : KG_PER_LB)).toFixed(2))));
+    if (next.height !== units.height && heightCm !== null && Number.isFinite(heightCm)) {
+      if (next.height === "ft") {
+        const total = Math.round(heightCm / CM_PER_INCH);
+        setFeet(String(Math.floor(total / 12))); setInches(String(total % 12));
+      } else setHeight(String(heightCm));
+    }
+    setUnits(next);
+  };
+  const next = (event: FormEvent) => {
+    event.preventDefault();
+    if (screen === "about") {
+      if (!validOptionalNumber(ageYears, 1, 120, true) || !validOptionalNumber(heightCm, 50, 260) ||
+        !validOptionalNumber(weightKg, 20, 400) || (units.height === "ft" && (Number(inches) < 0 || Number(inches) >= 12 || (feet !== "" && !Number.isInteger(Number(feet)))))) {
+        setError(t("Check your age, height and weight.")); return;
       }
-      if (kind === "weight" && unit !== weightUnit) { setWeight(value => convertMeasurement(value, unit === "kg" ? KG_PER_LB : 1 / KG_PER_LB)); setWeightUnit(unit as "kg" | "lb"); }
-    }}>{unit}</button>)}
-  </div>;
-  return <main className="min-h-dvh bg-canvas px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(28px,env(safe-area-inset-bottom))] text-ink sm:px-6">
-    <div className="mx-auto flex min-h-[calc(100dvh-44px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-lg flex-col">
-      <header className="mb-8 flex items-center justify-between gap-3">
-        <Link to="/" className="inline-flex items-center gap-2 text-2xl font-extrabold tracking-tight text-accent" aria-label={t("Laurdo home")}><LaurdoMark /> <span className="max-[380px]:sr-only">laurdo</span></Link>
-        <div className="flex items-center gap-1 max-[480px]:[&>label>svg]:hidden"><LanguageSelector /><Button variant="ghost" size="sm" disabled={saving} onClick={() => navigate("/", { replace: true })}>{step === 8 ? t("Home") : t("Do this later")}</Button></div>
-      </header>
-      {step < 8 && <div className="mb-7"><div className="mb-2 flex items-center justify-between gap-2 text-xs text-muted"><span>{t("Getting started")}</span><span>{formatMessage(t("{current} of {total}"), { current: new Intl.NumberFormat(locale).format(step + 1), total: new Intl.NumberFormat(locale).format(steps.length) })}</span></div><div role="progressbar" aria-label={t("Setup progress")} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1} className="h-1.5 overflow-hidden rounded-full bg-soft"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${(step + 1) / steps.length * 100}%` }} /></div></div>}
-      <div className="mb-6 flex min-h-10 items-center gap-3">{step > 0 && <button type="button" className="grid size-10 shrink-0 place-items-center rounded-xl border border-line text-muted hover:bg-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-accent" onClick={goBack} disabled={saving} aria-label={t("Back")}><ArrowLeft size={18} aria-hidden="true" /></button>}<span className="text-xs font-semibold uppercase tracking-[.12em] text-accent">{step < 8 ? t(steps[step]) : t("Your plan")}</span></div>
-      <h1 ref={heading} tabIndex={-1} className="text-[28px] font-semibold leading-tight tracking-tight outline-none sm:text-3xl">{t(titles[step])}</h1>
-      <p className="mt-2 mb-7 text-sm leading-relaxed text-muted">{t(descriptions[step])}</p>
-      {step < 8 ? <form onSubmit={next} noValidate className="flex flex-1 flex-col gap-6">
-        <fieldset disabled={saving} className="flex-1 space-y-4">
-          {step === 0 && <div className="rounded-2xl border border-line bg-surface p-5"><label className="mb-3 block text-sm font-medium" htmlFor="onboard-age">{t("Age in years")}</label><input id="onboard-age" type="number" inputMode="numeric" min="1" max="120" step="1" value={age} onChange={event => setAge(event.target.value)} placeholder="—" className={inputClass} /><p className="mt-3 text-center text-xs text-muted">{t("You can leave this blank.")}</p></div>}
-          {step === 1 && <div className="grid gap-2">{genders.map(option => <label key={option.value} className={choiceClass}><input type="radio" name="gender" value={option.value} checked={gender === option.value} onChange={() => setGender(option.value)} className="size-4 accent-accent" /><span>{t(option.label)}</span></label>)}</div>}
-          {step === 2 && <div className="space-y-4">{units("height")}{heightUnit === "cm" ? <><label className="block text-sm font-medium" htmlFor="onboard-height">{t("Height")} <span className="text-muted">(cm)</span></label><input id="onboard-height" type="number" inputMode="decimal" min="0" step="any" value={height} onChange={event => setHeight(event.target.value)} placeholder="—" className={inputClass} /></> : <div className="grid grid-cols-2 gap-3"><div><label className="mb-2 block text-sm font-medium" htmlFor="onboard-feet">{t("Feet")}</label><input id="onboard-feet" type="number" inputMode="numeric" min="0" step="1" value={heightFeet} onChange={event => setHeightFeet(event.target.value)} placeholder="—" className={inputClass} /></div><div><label className="mb-2 block text-sm font-medium" htmlFor="onboard-inches">{t("Inches")}</label><input id="onboard-inches" type="number" inputMode="decimal" min="0" max="11.9" step="any" value={heightInches} onChange={event => setHeightInches(event.target.value)} placeholder="—" className={inputClass} /></div></div>}<p className="text-xs leading-relaxed text-muted">{t("This unit is only for entering your height; the app displays cm.")}</p></div>}
-          {step === 3 && <div className="space-y-4">{units("weight")}<label className="block text-sm font-medium" htmlFor="onboard-weight">{t("Weight")} <span className="text-muted">({weightUnit})</span></label><input id="onboard-weight" type="number" inputMode="decimal" min="0" step="any" value={weight} onChange={event => setWeight(event.target.value)} placeholder="—" className={inputClass} /><p className="text-xs leading-relaxed text-muted">{t("This unit is only for entering your weight; the app displays kg.")}</p></div>}
-          {step === 4 && <div className="grid gap-2 sm:grid-cols-2">{goals.map(option => <label key={option.value} className={choiceClass}><input type="radio" name="goal" value={option.value} checked={goal === option.value} onChange={() => setGoal(option.value)} className="size-4 accent-accent" /><span>{t(option.label)}</span></label>)}</div>}
-          {step === 5 && <div className="grid gap-2">{experiences.map(option => <label key={option.value} className={choiceClass}><input type="radio" name="experience" value={option.value} checked={experience === option.value} onChange={() => setExperience(option.value)} className="size-4 accent-accent" /><span><span className="block font-medium">{t(option.label)}</span><span className="mt-1 block text-xs leading-relaxed text-muted">{t(option.detail)}</span></span></label>)}</div>}
-          {step === 6 && <div className="grid grid-cols-2 gap-2">{styles.map(({ value, label, Icon }) => <label key={value} className={choiceClass}><input type="radio" name="workoutType" value={value} checked={workoutType === value} onChange={() => setWorkoutType(value)} className="sr-only" /><Icon size={19} className="shrink-0 text-accent" aria-hidden="true" /><span className="flex-1">{t(label)}</span>{workoutType === value && <Check size={16} aria-hidden="true" />}</label>)}</div>}
-          {step === 7 && <div className="grid gap-2">{[{ value: "GUIDED" as const, label: "Explore suggested programs", detail: "See a few plans picked for your goals.", Icon: Compass }, { value: "OWN" as const, label: "Build my own workout", detail: "Start with a blank workout or make a routine.", Icon: Sparkles }].map(({ value, label, detail, Icon }) => <label key={value} className={choiceClass}><input type="radio" name="start" value={value} checked={start === value} onChange={() => setStart(value)} className="size-4 accent-accent" /><Icon className="shrink-0 text-accent" size={19} aria-hidden="true" /><span><span className="block font-medium">{t(label)}</span><span className="mt-1 block text-xs leading-relaxed text-muted">{t(detail)}</span></span></label>)}</div>}
-        </fieldset>
-        <Feedback error={error} />
-        <Button type="submit" disabled={saving} className="w-full">{saving ? t("Saving…") : step === 7 ? t("Finish setup") : t("Continue")}<ArrowRight size={16} aria-hidden="true" /></Button>
-        <p className="text-center text-xs leading-relaxed text-muted">{t("You can change your answers later.")}</p>
-      </form> : <>
-        <div className="space-y-3">{recommendations.map(program => <article key={program.id} className="rounded-xl border border-line bg-surface p-4"><Dumbbell size={20} className="mb-3 text-accent" aria-hidden="true" /><h2 className="text-lg font-semibold">{program.title}</h2><p className="mt-1 text-xs text-muted">{t(program.level)} · {formatTrainingCount(locale, program.days.length, "daysPerWeek")}</p><p className="mt-3 text-sm leading-relaxed text-muted">{program.description}</p><Button className="mt-4 w-full" onClick={() => navigate(`/workouts/gym/programs?program=${program.id}`)}>{t("View program")}<ArrowRight size={16} aria-hidden="true" /></Button></article>)}</div>
-        <p className="my-5 text-sm leading-relaxed text-muted">{t("Open a day to see exercise demos, then start or schedule it.")}</p><div className="grid grid-cols-2 gap-3"><Button variant="outline" onClick={() => setStep(4)}>{t("Change preferences")}</Button><Button variant="outline" onClick={() => navigate("/workouts/gym/programs")}>{t("All programs")}</Button></div>
-      </>}
+    }
+    if (index < flow.length - 1) go(flow[index + 1]);
+  };
+  const finish = async (editTargets = false) => {
+    if (!user || busy || previewLoading) return;
+    setBusy(true); setError("");
+    try {
+      const onboardingPreferences: OnboardingPreferences = { completed: true, goal, units, training, trainingDays: days,
+        ...(gym ? { equipment } : {}), ...(running ? { runningLevel } : {}) };
+      const workoutType = gym ? "GYM" : training === "home" ? "HOME" : undefined;
+      const trainingPreferences: TrainingPreferences | undefined = workoutType ? {
+        goal: goal === "muscle" ? "MUSCLE" : "FITNESS", experience, workoutType,
+      } : undefined;
+      const { data } = await api.request<{ data: NonNullable<typeof user> }>("/auth/me", { method: "PATCH", body: JSON.stringify({
+        name: user.name, avatarId: user.avatarId ?? "AVATAR_01", age: ageYears, heightCm, weightKg,
+        nutritionGoal: activityLabels[goal], nutritionSex: sex || null, activityLevel: activity,
+        onboardingPreferences, ...(trainingPreferences ? { trainingPreferences } : {}), dailyStepGoal: user.dailyStepGoal ?? 8000,
+      }) });
+      setSession(data);
+      if (target) await api.request("/targets", { method: "POST", body: JSON.stringify(target.input) });
+      navigate(editTargets ? "/nutrition/planner" : "/", { replace: true });
+    } catch (err) { setError(err instanceof Error ? err.message : t("Could not finish setup. Try again.")); }
+    finally { setBusy(false); }
+  };
+  const choice = <T extends string,>(options: [T, string][], value: T, set: (value: T) => void) =>
+    <div className="grid gap-2">{options.map(([key, label]) => <button key={key} type="button" aria-pressed={value === key}
+      onClick={() => set(key)} className={`flex min-h-13 items-center justify-between gap-3 rounded-none px-3.5 text-left text-sm font-semibold ${value === key ? "bg-action text-on-bright" : "bg-surface text-ink"} focus-visible:outline-2 focus-visible:outline-accent`}>
+      {t(label)}{value === key && <Check size={17} aria-hidden="true" />}</button>)}</div>;
+  const titles: Record<Screen, string> = { goal: "What’s your main goal?", units: "Which units do you use?", about: "About you",
+    activity: "How active are you?", training: "What do you want to train?", gym: "Your gym setup",
+    running: "Your running level", days: "How many days can you train?", review: "Review your plan" };
+  const subtitles: Record<Screen, string> = { goal: "Pick one. You can change it later.", units: "Used for your weight, height and distances.",
+    about: "Used to estimate calories. Skip anything you’d rather not share.",
+    activity: "Think about a normal week, without workouts you plan to add.", training: "We’ll only ask what matters for your choice.",
+    gym: "Choose your experience and available equipment.", running: "Choose the distance that feels comfortable today.",
+    days: "Choose 1–7 days per week.", review: "Suggested from your answers. You can edit everything later." };
+  const program = (gym || training === "home") ? recommendedPrograms({ goal: goal === "muscle" ? "MUSCLE" : "FITNESS",
+    experience, workoutType: training === "home" ? "HOME" : "GYM" })[0] : undefined;
+  const runSuggestions: Record<RunningLevel, string> = { new: "Walk and run intervals", "2-3": "Easy short runs and walk intervals", "5": "Easy run and interval run", "10": "Easy, tempo and long runs" };
+  const runDays = training === "both" ? Math.max(1, Math.floor(days / 2)) : days;
+  return <main className="onboarding-screen min-h-dvh bg-canvas px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] text-ink">
+    <div className="mx-auto flex min-h-[calc(100dvh-32px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] max-w-lg flex-col">
+      {screen === "review" ? <div className="mb-5 inline-flex items-center gap-2 text-[28px] font-[850] leading-none tracking-[-.07em] text-accent max-[800px]:text-[26px] max-[480px]:text-[22px]">
+        <LaurdoMark className="size-9 max-[800px]:size-8 max-[480px]:size-6" /> laurdo
+      </div> :
+        <header className="mb-4 flex min-h-12 items-center gap-3">
+          <button type="button" onClick={back} aria-label={t("Back")} className="grid size-11 shrink-0 place-items-center bg-surface"><ArrowLeft size={17} /></button>
+          <div role="progressbar" aria-label={t("Setup progress")} aria-valuemin={1} aria-valuemax={6} aria-valuenow={step} className="flex flex-1 gap-1">
+            {Array.from({ length: 6 }, (_, i) => <span key={i} className={`h-1 flex-1 ${i < step ? "bg-action" : "bg-soft"}`} />)}
+          </div>
+          {(screen === "about" || screen === "gym" || screen === "running" || screen === "activity") &&
+            <button type="button" onClick={() => {
+              if (screen === "about") { setAge(""); setHeight(""); setFeet(""); setInches(""); setWeight(""); setSex(""); setConfirmed(false); }
+              go(flow[index + 1]);
+            }} className="min-h-11 px-2 text-sm font-semibold text-accent">{t("Skip")}</button>}
+        </header>}
+      {screen !== "review" && <p className="mb-1 text-xs font-semibold text-accent">{t("Step")} {step} {t("of")} 6</p>}
+      <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold leading-tight outline-none">{t(titles[screen])}</h1>
+      <p className="mt-1.5 mb-4 text-sm text-muted">{t(subtitles[screen])}</p>
+      {screen === "review" ? <>
+        <div className="grid gap-2.5">
+          {previewLoading ? <p role="status">{t("Calculating targets…")}</p> : target ?
+            <section className="bg-action p-4 text-on-bright"><p className="text-sm">{t("Daily calories")}</p>
+              <strong className="block text-3xl">{number(target.result.dailyCalorieTarget)} kcal</strong>
+              <p className="mt-1 text-sm">{t("Protein")} {number(target.result.proteinG)} g · {t("Carbs")} {number(target.result.carbsG)} g · {t("Fat")} {number(target.result.fatG)} g</p>
+              {target.result.warnings.map(w => <p key={w} className="mt-2 text-xs">{w}</p>)}</section> :
+            <section className="bg-surface p-4"><h2 className="font-semibold">{t("Nutrition targets")}</h2><p className="mt-1 text-sm text-muted">{t("Set targets later in the calorie and macro planner.")}</p></section>}
+          {program && <section className="bg-surface p-4"><p className="text-xs text-muted">{t("Gym plan")} · {program.days.length} {t("sessions")}</p>
+            <h2 className="font-bold">{program.title}</h2><p className="mt-1 text-sm text-muted">{program.days.map(day => day.title).join(" · ")}</p></section>}
+          {running && <section className="bg-surface p-4"><p className="text-xs text-muted">{t("Running")} · {runDays} {t("days suggested")}</p>
+            <h2 className="font-bold">{runDays ? t(runSuggestions[runningLevel]) : t("Add a run when ready")}</h2></section>}
+          <section className="bg-surface p-4"><p className="text-xs text-muted">{t("Daily step goal")}</p><h2 className="font-bold">{number(user?.dailyStepGoal ?? 8000)} {t("steps")}</h2></section>
+        </div>
+        <div className="mt-auto grid gap-2 pt-6">
+          <button disabled={busy || previewLoading} onClick={() => void finish()} className={actionClass}>{busy ? t("Saving…") : t("Start using Laurdo")}</button>
+          <button disabled={busy || previewLoading} onClick={() => void finish(true)} className="min-h-12 bg-surface font-semibold text-accent">{t("Edit targets")}</button>
+          <button disabled={busy} onClick={back} className="min-h-10 text-sm text-muted">{t("Back")}</button>
+          {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        </div>
+      </> : <form onSubmit={next} noValidate className="flex flex-1 flex-col">
+        <div className={screen === "about" ? "flex flex-1 flex-col gap-3" : "grid gap-3"}>
+          {screen === "goal" && choice(goals, goal, setGoal)}
+          {screen === "units" && <>
+            {choice([["metric", "Metric — kg, cm, km"], ["imperial", "Imperial — lb, ft/in, miles"], ["custom", "Custom"]], customUnits ? "custom" : units.weight === "lb" && units.height === "ft" && units.distance === "mi" ? "imperial" : units.weight === "kg" && units.height === "cm" && units.distance === "km" ? "metric" : "custom", value => {
+              setCustomUnits(value === "custom");
+              if (value === "metric") changeUnits({ weight: "kg", height: "cm", distance: "km" });
+              if (value === "imperial") changeUnits({ weight: "lb", height: "ft", distance: "mi" });
+            })}
+            {customUnits && <div className="grid gap-3">{(["weight", "height", "distance"] as const).map(key => <label key={key} className="grid gap-1 text-xs text-muted">{t(key)}
+              <select className={fieldClass} value={units[key]} onChange={e => changeUnits({ ...units, [key]: e.target.value })}>
+                {(key === "weight" ? ["kg", "lb"] : key === "height" ? ["cm", "ft"] : ["km", "mi"]).map(unit => <option key={unit}>{unit}</option>)}
+              </select></label>)}</div>}
+          </>}
+          {screen === "about" && <>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="grid gap-1 text-xs text-muted">{t("Age")}<input className={fieldClass} type="number" inputMode="numeric" value={age} onChange={e => setAge(e.target.value)} /></label>
+              {units.height === "cm" ? <label className="grid gap-1 text-xs text-muted">{t("Height")} (cm)<input className={fieldClass} type="number" inputMode="decimal" value={height} onChange={e => setHeight(e.target.value)} /></label> :
+                <div className="grid grid-cols-2 gap-1"><label className="grid gap-1 text-xs text-muted">ft<input className={fieldClass} type="number" value={feet} onChange={e => setFeet(e.target.value)} /></label><label className="grid gap-1 text-xs text-muted">in<input className={fieldClass} type="number" value={inches} onChange={e => setInches(e.target.value)} /></label></div>}
+            </div>
+            <label className="grid gap-1 text-xs text-muted">{t("Weight")} ({units.weight})<input className={fieldClass} type="number" inputMode="decimal" value={weight} onChange={e => setWeight(e.target.value)} /></label>
+            <div className="mt-auto pt-6"><p className="mb-2 text-xs text-muted">{t("Sex for calorie estimation (optional)")}</p>
+              <div className="grid grid-cols-3 gap-2">{([["FEMALE", "Female"], ["MALE", "Male"], ["", "Prefer not to say"]] as const).map(([v, label]) =>
+                <button key={v} type="button" aria-pressed={sex === v} onClick={() => { setSex(v); setConfirmed(false); }} className={`min-h-12 px-1 text-xs font-semibold ${sex === v ? "bg-action text-on-bright" : "bg-surface"}`}>{t(label)}</button>)}</div></div>
+            <label className="flex items-start gap-2 text-xs"><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-action" />
+              {t("I am at least 19, am not pregnant or breastfeeding, and do not need clinical guidance for nutrition targets.")}</label>
+          </>}
+          {screen === "activity" && choice(activities, activity, setActivity)}
+          {screen === "training" && choice(trainingOptions, training, setTraining)}
+          {screen === "gym" && <>
+            <p className="text-xs text-muted">{t("Experience")}</p>
+            <div className="grid grid-cols-3 gap-2">{([["BEGINNER", "Beginner"], ["INTERMEDIATE", "Intermediate"], ["ADVANCED", "Advanced"]] as const).map(([v, label]) =>
+              <button key={v} type="button" aria-pressed={experience === v} onClick={() => setExperience(v)} className={`min-h-12 px-1 text-xs font-semibold ${experience === v ? "bg-action text-on-bright" : "bg-surface"}`}>{t(label)}</button>)}</div>
+            <p className="text-xs text-muted">{t("Available equipment")}</p>{choice(equipmentOptions, equipment, setEquipment)}
+          </>}
+          {screen === "running" && choice(runningOptions.map(([v, label]) => [v, units.distance === "mi" ? label.replace("2–3 km", "1–2 mi").replace("5 km", "3 mi").replace("10 km", "6 mi") : label]), runningLevel, setRunningLevel)}
+          {screen === "days" && (training === "nutrition" ? <p className="text-sm text-muted">{t("Training is optional. You can add it later.")}</p> :
+            <><div className="grid grid-cols-7 gap-1">{Array.from({ length: 7 }, (_, i) => i + 1).map(d =>
+              <button type="button" key={d} aria-pressed={days === d} onClick={() => setDays(d)} className={`min-h-12 font-semibold ${days === d ? "bg-action text-on-bright" : "bg-surface"}`}>{d}</button>)}</div>
+              <p className="text-center text-sm font-semibold">{days} {t("days per week")}</p></>)}
+        </div>
+        <div className="mt-auto pt-6">{error && <p role="alert" className="mb-3 text-sm text-danger">{error}</p>}
+          <button type="submit" className={actionClass}>{t(screen === "days" ? "See my plan" : "Continue")}</button></div>
+      </form>}
     </div>
   </main>;
 };

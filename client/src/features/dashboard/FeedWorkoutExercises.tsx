@@ -1,7 +1,7 @@
 import { usePanelParam } from "../../lib/use-panel-param";
 import { useState } from "react";
 import { useLanguage } from "../../lib/language";
-import { ExerciseGif } from "../exercises/ExerciseGif";
+import { ExerciseRow } from "../exercises/ExerciseRow";
 import type { TrainingEntry } from "./TrainingTracker";
 
 type Exercise = NonNullable<TrainingEntry["exercises"]>[number];
@@ -40,16 +40,9 @@ export function FeedWorkoutExercises({ entry }: { entry: TrainingEntry }) {
         </div>
       </dl>
       <ol className="mt-4 flex flex-col gap-1">
-        {visible.map((exercise, index) => (
-          <li key={`${exercise.exerciseName}-${index}`} className="feed-exercise-row flex min-h-11 items-center gap-2 bg-soft p-1">
-            <button type="button" aria-label={`View ${exercise.exerciseName} animation and details`}
-              disabled={!exercise.exerciseId} onClick={() => exercise.exerciseId && panel.open(exercise.exerciseId)}
-              className="size-9 shrink-0 overflow-hidden [&>*]:!size-full [&>*]:!rounded-none">
-              <ExerciseGif name={exercise.exerciseName} compact still />
-            </button>
-            <span className="min-w-0 flex-1 text-xs leading-snug wrap-anywhere">
-              <strong className="font-semibold tabular-nums">{exercise.sets} {t(exercise.sets === 1 ? "set" : "sets")}</strong> {exercise.exerciseName}
-            </span>
+        {visible.map(({ exerciseName, exerciseId, sets }, index) => (
+          <li key={`${exerciseName}-${index}`}>
+            <ExerciseRow name={exerciseName} sets={sets} onOpen={exerciseId ? () => panel.open(exerciseId) : undefined} />
           </li>
         ))}
       </ol>

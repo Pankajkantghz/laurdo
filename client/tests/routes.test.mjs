@@ -18,11 +18,12 @@ test("all Training tabs and activities have stable URLs", () => {
 
 test("aliases and child routes preserve the destination and case-sensitive IDs", () => {
   const routes = {
+    "/activities": "/workouts",
     "/runs": "/insights/runs",
     "/progress": "/insights",
     "/progress/run/": "/insights/runs",
     "/insights/walk": "/insights/steps",
-    "/activity": "/activities",
+    "/activity": "/workouts",
     "/profile/progress": "/profile",
     "/profile/activities": "/profile/activities",
     "/LOG/GYM/": "/workouts/gym/discover",

@@ -15,12 +15,15 @@ type Props = {
   entries: TrainingEntry[];
   // The desktop sport filter changes the marked days, not the overall streak.
   highlightedEntries?: TrainingEntry[];
+  selectedDate?: string;
+  onSelectDate?: (date: string) => void;
+  onChooseDate?: () => void;
 };
 
-export const HomeWeeklyStreak = ({ entries, highlightedEntries = entries }: Props) => {
+export const HomeWeeklyStreak = ({ entries, highlightedEntries = entries, selectedDate, onSelectDate, onChooseDate }: Props) => {
   const { t, locale } = useLanguage();
   const today = useToday();
-  const monday = weekOf(new Date(`${today}T12:00:00`));
+  const monday = weekOf(new Date(`${selectedDate ?? today}T12:00:00`));
   const activeWeeks = new Set<string>();
   for (const entry of entries) {
     const day = localDateKey(entry.date);
@@ -42,7 +45,9 @@ export const HomeWeeklyStreak = ({ entries, highlightedEntries = entries }: Prop
   return (
     <section aria-label={t("Weekly streak")} className="home-streak grid min-w-0 gap-2 md:py-5">
       <header className="flex items-center justify-between gap-2">
-        <Flame className="home-streak-flame hidden text-accent" size={28} aria-hidden="true" />
+        {onChooseDate ? <button type="button" onClick={onChooseDate} aria-label={t("Choose date")}
+          className="home-streak-flame grid min-h-10 place-items-center text-accent"><Flame size={28} aria-hidden="true" /></button> :
+          <Flame className="home-streak-flame hidden text-accent" size={28} aria-hidden="true" />}
         <h2 className="text-sm font-bold">{t("Weekly streak")}</h2>
         <span className="text-sm font-bold tabular-nums text-action">
           {streak.toLocaleString(locale)} {t(streak === 1 ? "week" : "weeks")}
@@ -53,7 +58,7 @@ export const HomeWeeklyStreak = ({ entries, highlightedEntries = entries }: Prop
           const date = new Date(monday);
           date.setDate(date.getDate() + index);
           const key = localDateKey(date);
-          const current = key === today;
+          const current = key === (selectedDate ?? today);
           const active = key <= today && activeDates.has(key);
           const label = `${fullDate.format(date)}, ${t(active ? "activity completed" : "no activity")}`;
           return (
@@ -61,11 +66,16 @@ export const HomeWeeklyStreak = ({ entries, highlightedEntries = entries }: Prop
               <span aria-hidden="true" className={`text-[11px] ${current ? "font-bold text-ink" : "text-muted"}`}>
                 {weekday.format(date)}
               </span>
-              <time dateTime={key} aria-label={label} aria-current={current ? "date" : undefined}
+              {onSelectDate ? <button type="button" disabled={key > today} aria-label={label} aria-pressed={current} aria-current={key === today ? "date" : undefined}
+                onClick={() => { if (current) onChooseDate?.(); else onSelectDate(key); }}
                 className={`grid aspect-square w-full max-w-11 place-items-center text-sm font-semibold tabular-nums md:text-xs
                   ${current ? "bg-action text-on-bright" : active ? "bg-accent-soft text-accent" : "bg-surface text-muted md:bg-canvas"}`}>
                 {dayNumber.format(date)}
-              </time>
+              </button> : <time dateTime={key} aria-label={label} aria-current={current ? "date" : undefined}
+                className={`grid aspect-square w-full max-w-11 place-items-center text-sm font-semibold tabular-nums md:text-xs
+                  ${current ? "bg-action text-on-bright" : active ? "bg-accent-soft text-accent" : "bg-surface text-muted md:bg-canvas"}`}>
+                {dayNumber.format(date)}
+              </time>}
             </li>
           );
         })}
