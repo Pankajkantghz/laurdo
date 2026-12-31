@@ -19,6 +19,7 @@ const prefixCovers = (words: string[], terms: string[]) => terms.every(term => w
 export const foodRelevance = (food: SearchableFood, query: string) => {
   const terms = searchTerms(query);
   if (!terms.length) return Number.MAX_SAFE_INTEGER;
+  if (food.barcode && terms.join("") === food.barcode) return -1;
   const name = searchTerms(food.name);
   const aliases = food.aliases.map(searchTerms);
   const brand = searchTerms(food.brand ?? "");

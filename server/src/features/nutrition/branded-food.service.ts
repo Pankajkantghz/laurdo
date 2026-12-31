@@ -13,8 +13,24 @@ const mapFood = (food: { id: string; name: string; brand: string | null; barcode
   basisUnit: food.basisUnit,
   source: food.source,
   nutrients: normaliseNutrients(food.nutrients as Record<string, number | null>),
-  portions: food.portions as Food["portions"],
+  portions: (food.portions as Food["portions"]).map(portion =>
+    portion.id === "label-serving" ? { ...portion, source: "label" } : portion),
 });
+
+export const searchSimilarBrandedFoods = async (phrase: string, offset: number, limit: number) => {
+  const [count, rows] = await Promise.all([
+    prisma.$queryRaw<Array<{ total: bigint }>>`
+      SELECT count(*) AS total FROM branded_foods
+      WHERE ${phrase} <% lower(name || ' ' || coalesce(brand, ''))`,
+    prisma.$queryRaw<Array<Parameters<typeof mapFood>[0]>>`
+      SELECT id, name, brand, barcode, source, basis_unit AS "basisUnit", nutrients, portions
+      FROM branded_foods
+      WHERE ${phrase} <% lower(name || ' ' || coalesce(brand, ''))
+      ORDER BY ${phrase} <<-> lower(name || ' ' || coalesce(brand, '')), name, id
+      LIMIT ${limit} OFFSET ${offset}`,
+  ]);
+  return { foods: rows.map(mapFood), total: Number(count[0].total) };
+};
 
 export const findBrandedFood = async (id: string): Promise<Food | undefined> => {
   const row = await prisma.brandedFood.findUnique({ where: { id } });
@@ -51,6 +67,7 @@ export const searchBrandedFoods = async (query: string, offset: number, limit: n
         )
         SELECT * FROM matches
         ORDER BY CASE
+          WHEN barcode = ${words.join("")} THEN -1
           WHEN lower(name) = ${phrase} THEN 0
           WHEN lower(name) LIKE ${`${phrase}%`} THEN 1
           WHEN lower(name) LIKE ${`%${phrase}%`} THEN 2

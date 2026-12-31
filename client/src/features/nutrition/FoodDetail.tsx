@@ -8,8 +8,8 @@ import { foodDisplayName } from "./food-name";
 type Category = string;
 type Region = "IN" | "EU" | "BR" | "US";
 type Preference = { region: Region; weightUnit: string; volumeUnit: string };
-type Serving = { id: string; label: string; grams: number | null; ml: number | null; source: "USDA" | "standard" };
-type FoodDetails = Food & { basisUnit: "g" | "ml" | "unknown"; nutrientsPer100: Food["nutrients"]; servingOptions: Serving[]; imageUrl: string | null };
+type Serving = { id: string; label: string; grams: number | null; ml: number | null; source: "USDA" | "standard" | "label" };
+type FoodDetails = Food & { sourceUrl?: string; basisUnit: "g" | "ml" | "unknown"; nutrientsPer100: Food["nutrients"]; servingOptions: Serving[]; imageUrl: string | null };
 
 const initialRegion = (): Region => {
   try {
@@ -131,6 +131,7 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
       const preferred = result.data.basisUnit === "ml" ? pref.volumeUnit : pref.weightUnit;
       const recentServing = activeAlternative?.serving ?? initialServing ?? food.recentLog?.serving;
       const choice = result.data.servingOptions.find(item => item.id === recentServing?.id)
+        ?? result.data.servingOptions.find(item => item.source === "label")
         ?? result.data.servingOptions.find(item => item.id === preferred) ?? result.data.servingOptions[0];
       setServingId(choice?.id ?? "");
       setQuantity(choice && choice.id === recentServing?.id && recentServing.quantity > 0
@@ -316,7 +317,7 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
         </div>
       </details>
       {details.basisUnit !== "unknown" && !details.servingOptions.some(item => item.ml !== null) && <p className="px-1 text-xs text-muted">Volume units are unavailable because this food has no source weight-to-volume conversion.</p>}
-      <a className="px-1 text-xs text-accent underline" href={`https://fdc.nal.usda.gov/food-details/${details.id}/nutrients`} target="_blank" rel="noreferrer">USDA FoodData Central · {details.brand && `${details.brand} · `}{details.source}</a>
+      <a className="px-1 text-xs text-accent underline" href={details.sourceUrl ?? `https://fdc.nal.usda.gov/food-details/${details.id}/nutrients`} target="_blank" rel="noreferrer">{details.sourceUrl ? details.source : `USDA FoodData Central · ${details.source}`}</a>
       {details.barcode && <p className="px-1 text-xs text-muted">Barcode {details.barcode}</p>}
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
     </>}

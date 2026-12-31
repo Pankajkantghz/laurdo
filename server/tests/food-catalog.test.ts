@@ -1,7 +1,30 @@
 import { describe, expect, it } from "vitest";
 import { findFood, scaleFood, searchFoods } from "../src/features/nutrition/food-catalog.service";
+import { calculateServing } from "../src/features/nutrition/servings";
 
 describe("food catalog", () => {
+  it("finds verified products across brands and preserves the specified serving", () => {
+    expect(searchFoods("amul milk", 0).foods.map(food => food.name)).toContain("Amul Gold Full Cream Milk, Pasteurized");
+    expect(searchFoods("nakpro whey protien", 0).foods[0].brand).toBe("Nakpro");
+    const yogurt = searchFoods("chobani greek yogurt", 0).foods[0];
+    expect(calculateServing(yogurt, "label-170g", 0.5).nutrients.protein).toBeCloseTo(8);
+    const oats = searchFoods("030000010402", 0).foods[0];
+    expect(oats.brand).toBe("Quaker");
+    expect(calculateServing(oats, "label-40g", 1).nutrients.calories).toBeCloseTo(150);
+  });
+  it("finds branded milk and misspelled whey and scales their label servings", () => {
+    const milk = searchFoods("amul milk", 0).foods[0];
+    expect(milk.name).toBe("Amul Taaza UHT Milk");
+    const milkServing = calculateServing(milk, "label-200ml", 1);
+    expect(milkServing.volumeMl).toBe(200);
+    expect(milkServing.nutrients.calories).toBeCloseTo(116.4);
+    const whey = searchFoods("nackpro whey protein", 0).foods[0];
+    expect(whey.brand).toBe("Nakpro");
+    const scoop = calculateServing(whey, "label-scoop-35g", 1);
+    expect(scoop.nutrients.protein).toBeCloseTo(28);
+    expect(scoop.nutrients.calories).toBeCloseTo(140.35);
+    expect(scoop.nutrients.fibre).toBeNull();
+  });
   it("searches Indian aliases and pages through the complete catalog", () => {
     expect(searchFoods("besan", 0).foods.some(food => food.id === "174288")).toBe(true);
     const first = searchFoods("", 0);

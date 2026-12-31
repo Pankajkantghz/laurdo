@@ -83,7 +83,9 @@ The daily summary shows calories, protein, carbohydrates, fat and fibre. Expand 
 
 Set or edit daily targets to compare your intake against your goals. The page displays calorie and nutrient progress, including how much is left or above a target. It also offers suggested targets based on the available profile information and an option to use automatic targets. Target settings are saved in the browser.
 
-To refresh the branded catalog, download the current branded JSON ZIP from [USDA FoodData Central](https://fdc.nal.usda.gov/download-datasets/), apply the Prisma migrations, then run `python3 server/scripts/import-usda-branded.py /path/to/FoodData_Central_branded_food_json_YYYY-MM-DD.zip`. The importer uses `DATABASE_URL` or `server/.env`, requires the PostgreSQL `psql` client, and replaces the branded snapshot in a single transaction. The branded archive is not part of Git and each deployed database needs its own import.
+The server ships a small catalog of manufacturer-sourced branded foods, including Amul, Nakpro and Chobani. Search by brand and product, then choose a serving on the food details page before logging. Each bundled product links to its published source.
+
+To expand the branded catalog, download the branded JSON ZIP from [USDA FoodData Central](https://fdc.nal.usda.gov/download-datasets/), apply the Prisma migrations, then run `python3 server/scripts/import-usda-branded.py /path/to/FoodData_Central_branded_food_json_YYYY-MM-DD.zip`. The importer uses `DATABASE_URL` or `server/.env`, requires the PostgreSQL `psql` client, and refreshes only USDA branded records in a single transaction. Each deployed database needs its own import. Food search runs locally and uses PostgreSQL trigram matching for imported products when no direct results are found.
 
 ### Food search API
 

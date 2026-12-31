@@ -1,4 +1,4 @@
-import { findBrandedFood, searchBrandedFoods } from "./branded-food.service.js";
+import { findBrandedFood, searchBrandedFoods, searchSimilarBrandedFoods } from "./branded-food.service.js";
 import { findFood, searchFoods, type Food } from "./food-catalog.service.js";
 import { normaliseNutrients } from "./nutrients.js";
 import { searchTerms } from "./search-text.js";
@@ -20,6 +20,9 @@ export const searchFoodCatalog = async (query: string, offset: number, limit: nu
       .sort((a, b) => compareFoodRelevance(a, b, query))
       .slice(offset, offset + limit);
     brandedTotal = branded.total;
+  }
+  if (local.total + brandedTotal === 0 && terms.join(" ").length >= 4 && terms.some(term => /\p{L}/u.test(term))) {
+    return searchSimilarBrandedFoods(terms.join(" "), offset, limit);
   }
   const foods = combined.map(food => ({
     ...food,

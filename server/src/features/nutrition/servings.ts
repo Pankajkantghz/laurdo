@@ -7,7 +7,7 @@ export type ServingOption = {
   label: string;
   grams: number | null;
   ml: number | null;
-  source: "USDA" | "standard";
+  source: "USDA" | "standard" | "label";
 };
 
 const metricUnits = [
@@ -36,7 +36,7 @@ export const foodBasis = (food: Food): "g" | "ml" | "unknown" =>
 export const servingOptions = (food: Food): ServingOption[] => {
   const portions: ServingOption[] = food.portions.map((portion, index): ServingOption => ({
     id: portion.id || `legacy-${index}`, label: portion.label,
-    grams: portion.grams ?? null, ml: portion.ml ?? null, source: "USDA",
+    grams: portion.grams ?? null, ml: portion.ml ?? null, source: portion.source ?? "USDA",
   })).filter(portion => (portion.grams !== null && portion.grams > 0) || (portion.ml !== null && portion.ml > 0));
 
   // Only infer density from an explicit USDA weight and volume for this same food.

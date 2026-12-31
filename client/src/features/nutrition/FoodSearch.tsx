@@ -251,7 +251,7 @@ export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRec
     return first === words[0] || first === `${words[0]}s` || first === `${words[0]}es` ||
       food.name.split(/[,;]/).some(part => normalizeFoodSearch(part) === normalized);
   });
-  const showResults = !!normalized && (committed || exactMatch || completeFoodWord || (words.length > 1 && normalized.length >= 5));
+  const showResults = !!normalized && (committed || exactMatch || completeFoodWord || currentFoods.some(food => food.brand) || (words.length > 1 && normalized.length >= 5));
   const suggestionCandidates = [...new Set(currentFoods.flatMap(food => {
     const parts = food.name.split(",").map(part => part.trim());
     const shortNames = [foodDisplayName(food.name, food.brand).name, ...(food.aliases ?? []), ...parts];
@@ -293,6 +293,7 @@ export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRec
   const quickAdd = async (food: Food) => {
     if (addingRef.current || Object.hasOwn(added, food.id)) return;
     const serving = food.recentLog?.serving;
+    if (food.brand && !serving) { setSelected(food); onDetailViewChange(true); return; }
     const unit = serving?.id ?? (food.basisUnit === "g" ? "g" : food.basisUnit === "ml" ? "ml" : null);
     if (!unit) { setSelected(food); onDetailViewChange(true); return; }
     const quantity = serving?.quantity ?? 100;

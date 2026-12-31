@@ -2,6 +2,7 @@
 // https://fdc.nal.usda.gov/download-datasets/
 import { normaliseNutrients, nutrientsForWeight, type NutrientKey } from "./nutrients.js";
 import foodSeed from "./data/usda-sr-legacy.json";
+import { brandLabels } from "./data/brand-labels.js";
 import { normalizeSearchText, searchTerms } from "./search-text.js";
 import { compareFoodRelevance } from "./food-relevance.js";
 
@@ -10,11 +11,12 @@ export type Food = {
   name: string;
   aliases: string[];
   source: string;
+  sourceUrl?: string;
   brand?: string | null;
   barcode?: string | null;
   basisUnit: string;
   nutrients: Record<string, number | null>;
-  portions: { id?: string; label: string; grams?: number | null; ml?: number | null; amount?: number }[];
+  portions: { id?: string; label: string; grams?: number | null; ml?: number | null; amount?: number; source?: "label" }[];
 };
 
 const primaryNutrients = new Set<NutrientKey>(["calories", "protein", "carbs", "fat", "fibre"]);
@@ -26,9 +28,28 @@ const curatedAliases: Record<string, string[]> = {
   "172217": ["cow milk", "cow's milk", "cows milk", "whole milk"],
   "171265": ["cow milk", "cow's milk", "cows milk", "whole milk"],
 };
-const catalog = foodSeed.map(food => curatedAliases[food.id] ? { ...food, aliases: [...new Set([...food.aliases, ...curatedAliases[food.id]])] } : food);
+const catalog: Food[] = [
+  ...foodSeed.map(food => curatedAliases[food.id] ? { ...food, aliases: [...new Set([...food.aliases, ...curatedAliases[food.id]])] } : food),
+  ...brandLabels,
+];
 const foodsById = new Map(catalog.map(food => [food.id, food]));
-const searchableFoods = catalog.map(food => normalizeSearchText([food.name, ...food.aliases].join(" ")));
+const searchableFoods = catalog.map(food => normalizeSearchText([food.name, food.brand ?? "", food.barcode ?? "", ...food.aliases].join(" ")));
+const brandedWords = brandLabels.map(food => ({
+  food,
+  words: new Set(searchTerms([food.name, food.brand, ...food.aliases].join(" "))),
+}));
+
+// Check a single insertion, deletion, replacement, or adjacent transposition.
+const oneEditAway = (left: string, right: string) => {
+  if (left.length > right.length) [left, right] = [right, left];
+  if (right.length - left.length > 1) return false;
+  let position = 0;
+  while (position < left.length && left[position] === right[position]) position++;
+  if (left.length < right.length) return left.slice(position) === right.slice(position + 1);
+  return left.slice(position + 1) === right.slice(position + 1)
+    || (left[position] === right[position + 1] && left[position + 1] === right[position]
+      && left.slice(position + 2) === right.slice(position + 2));
+};
 const substringIndex = new Map<string, number[]>();
 for (let index = 0; index < searchableFoods.length; index++) {
   const text = searchableFoods[index];
@@ -57,6 +78,13 @@ export const searchFoods = (query: string, offset: number, limit = 30) => {
     return terms.every(term => searchable.includes(term) || (term.length > 3 && term.endsWith("s") && !term.endsWith("ss") && searchable.includes(term.slice(0, -1))));
   }).map(index => catalog[index]);
   if (terms.length) {
+    if (!matches.length && terms.every(term => !/^\d+$/.test(term))) {
+      for (const { food, words } of brandedWords) {
+        if (terms.every(term => words.has(term) || (term.length >= 4 && [...words].some(word => oneEditAway(term, word))))) {
+          matches.push(food);
+        }
+      }
+    }
     // Whole words (including simple plurals) are more useful than incidental
     // substring matches, such as "egg" in "eggplant".
     matches.sort((a, b) => compareFoodRelevance(a, b, query));

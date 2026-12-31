@@ -17,6 +17,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 SOURCE = "USDA Branded Foods"
+SERVING_BASIS = {
+    "g": "g", "gm": "g", "grm": "g", "gram": "g", "grams": "g",
+    "ml": "ml", "mlt": "ml", "milliliter": "ml", "millilitre": "ml",
+}
 NUTRIENTS = {
     "1008": "calories", "1003": "protein", "1004": "fat", "1005": "carbs",
     "1079": "fibre", "2000": "sugar", "1087": "calcium", "1089": "iron",
@@ -96,11 +100,11 @@ def convert(item, source=SOURCE):
             nutrients[key] = amount
     portions = []
     size = item.get("servingSize")
-    unit = str(item.get("servingSizeUnit") or "").lower()
-    basis = "g" if unit in ("g", "gram", "grams") else "ml" if unit in ("ml", "milliliter", "millilitre") else "unknown"
+    unit = str(item.get("servingSizeUnit") or "").strip().lower()
+    basis = SERVING_BASIS.get(unit, "unknown")
     if isinstance(size, (int, float)) and math.isfinite(size) and 0 < size <= 5000 and basis != "unknown":
         label = item.get("householdServingFullText") or "Serving"
-        portions.append({"id": "label-serving", "label": str(label), basis: size, "amount": 1})
+        portions.append({"id": "label-serving", "label": str(label), basis: size, "amount": 1, "source": "label"})
     brand = item.get("brandName") or item.get("brandOwner") or None
     barcode = item.get("gtinUpc") or None
     return [product_id, name, brand, barcode, source, basis,
@@ -166,7 +170,8 @@ def main():
                         print(f"Read {count} products", file=sys.stderr, flush=True)
             if count == 0:
                 raise ValueError("The archive has no products")
-            process.stdin.write("\\.\nTRUNCATE branded_foods;\n")
+            process.stdin.write("\\.\nLOCK TABLE branded_foods IN SHARE ROW EXCLUSIVE MODE;\n")
+            process.stdin.write("DELETE FROM branded_foods WHERE source = 'USDA Branded Foods' OR source LIKE 'USDA Branded Foods (%';\n")
             process.stdin.write("INSERT INTO branded_foods (id, name, brand, barcode, source, basis_unit, nutrients, portions) SELECT id, name, brand, barcode, source, basis_unit, nutrients, portions FROM branded_import;\nCOMMIT;\n")
             process.stdin.close()
             if process.wait() != 0:
