@@ -52,8 +52,10 @@ export function resolvePath(pathname: string): string | null {
       return first ? null : "/insights/runs";
     case "insights":
     case "progress":
+      if (tab === "gym" && sub === "statement") return "/insights/gym/statement";
       if (tab === "nutrition") {
         if (!sub || sub === "insights") return "/insights/nutrition";
+        if (sub === "statement") return "/insights/nutrition/statement";
         return sub === "macros" || sub === "micros" ? `/insights/nutrition/${sub}` : null;
       }
       if (second) return null;

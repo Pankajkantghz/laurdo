@@ -8,6 +8,7 @@ import { Notifications } from "../components/common/Notifications";
 import { NutritionPage } from "../features/nutrition/NutritionPage";
 import { NutritionPlannerPage } from "../features/nutrition/NutritionPlannerPage";
 import { NutritionInsightsPage } from "../features/nutrition/NutritionInsightsPage";
+import { NutritionStatementPage } from "../features/nutrition/NutritionStatementPage";
 import { WeightPage } from "../features/nutrition/WeightPage";
 import { FoodDetailRouteProvider } from "../features/nutrition/FoodDetailRoute";
 import { FoodSearchRouteProvider } from "../features/nutrition/SectionFoodSearch";
@@ -40,6 +41,7 @@ import { LandingPage } from "../features/landing/LandingPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { ActivityDetailRoute } from "../features/activity/ActivityDetailRoute";
 import { ProgressPage } from "../features/insights/ProgressPage";
+import { TrainingStatementPage } from "../features/insights/TrainingStatementPage";
 import { ExerciseRoute } from "../features/workouts/ExerciseRoute";
 import { WorkoutsPage } from "../features/workouts/WorkoutsPage";
 import { ScheduledWorkoutPage } from "../features/workouts/ScheduledWorkoutPage";
@@ -224,6 +226,8 @@ const Shell = () => {
             <Route path="/running" element={<Suspense fallback={<p>Loading runs…</p>}><RunningHome /></Suspense>} />
             <Route path="/activities/:kind/:id" element={<ActivityDetailRoute />} />
             <Route path="/insights" element={<ProgressPage />} />
+            <Route path="/insights/gym/statement" element={<TrainingStatementPage />} />
+            <Route path="/insights/nutrition/statement" element={<NutritionStatementPage />} />
             <Route path="/insights/nutrition/:view?" element={<NutritionInsightsPage />} />
             <Route path="/insights/:section" element={<ProgressPage />} />
             <Route path="/nutrition" element={<NutritionPage />} />

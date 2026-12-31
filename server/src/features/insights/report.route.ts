@@ -4,6 +4,8 @@ import { z } from "zod";
 
 import { isAuth } from "../../api/middlewares/isAuth";
 import { getProgressReport } from "./progress-report.service";
+import { getTrainingStatement } from "./training-statement.service.js";
+import { buildNutritionStatement, getNutritionStatement } from "../nutrition/nutrition-statement.service.js";
 import { addMeal, getMeals, removeMeal, NutritionInputError } from "../nutrition/nutrition-meals.service.js";
 import { resolveMealCategory, MealCategoryError } from "../nutrition/meal-categories.service.js";
 import { getFood, searchFoodCatalog } from "../nutrition/food-search.service.js";
@@ -44,6 +46,37 @@ const getDate = (value: unknown, res: Response, timeZone?: string): string | nul
 export default (app: Router) => {
   const route = Router();
   app.use("/reports", route);
+
+  route.get("/nutrition/statement", isAuth, async (req, res, next) => {
+    try {
+      const userId = getAuthenticatedUserId(req, res);
+      if (!userId) return;
+      if (req.query.from !== undefined || req.query.to !== undefined) {
+        const dates = z.object({ from: dateSchema, to: dateSchema })
+          .refine(value => value.from <= value.to).safeParse(req.query);
+        if (!dates.success) { res.status(400).json({ message: "Choose a valid date range." }); return; }
+        res.json({ data: await buildNutritionStatement(userId, dates.data.to, dates.data.from) });
+        return;
+      }
+      const date = getDate(req.query.date, res, req.get("X-Time-Zone"));
+      if (!date) return;
+      const range = z.enum(["1W", "1M", "1Y", "5Y", "ALL"]).safeParse(req.query.range ?? "1M");
+      if (!range.success) { res.status(400).json({ message: "Invalid nutrition range." }); return; }
+      res.json({ data: await getNutritionStatement(userId, date, range.data) });
+    } catch (error) { next(error); }
+  });
+
+  route.get("/training-statement", isAuth, async (req, res, next) => {
+    try {
+      const userId = getAuthenticatedUserId(req, res);
+      if (!userId) return;
+      const dates = z.object({ from: dateSchema, to: dateSchema })
+        .refine(value => value.from <= value.to, "From date must be on or before To date.")
+        .safeParse(req.query);
+      if (!dates.success) { res.status(400).json({ message: "Choose a valid date range." }); return; }
+      res.json({ data: await getTrainingStatement(userId, dates.data.from, dates.data.to, req.get("X-Time-Zone")) });
+    } catch (error) { next(error); }
+  });
 
   const mealSchema = z.object({
     category: z.string().trim().min(1).max(40), name: z.string().trim().min(1).max(120),

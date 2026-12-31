@@ -5,7 +5,10 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, Minus, Plus, SlidersHorizontal } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { useReportDate } from "../../lib/date-context";
-import { DailyNutritionHistory } from "./DailyNutritionHistory";
+import { todayKey } from "../../lib/api";
+import { DailyNutritionHistory, type NutritionHistorySelection } from "./DailyNutritionHistory";
+import { nutritionStatementLink } from "./nutrition-statement-range";
+import type { NutritionStatement } from "./nutrition-statement-data";
 import { WeightInsightsChart } from "./WeightInsightsChart";
 import { nutrientLabels, type Food } from "./FoodSearch";
 import type { Nutrition } from "./NutritionSection";
@@ -163,6 +166,28 @@ export const NutritionInsightsPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyVisited, setHistoryVisited] = useState(false);
+  const [exportSelection, setExportSelection] = useState<NutritionHistorySelection>({ range: "1M", endDate: date });
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportMonth, setReportMonth] = useState(date.slice(0, 7));
+  const [monthStatement, setMonthStatement] = useState<NutritionStatement | null>(null);
+  const [monthError, setMonthError] = useState("");
+  const monthEnd = (() => {
+    const [year, month] = reportMonth.split("-").map(Number);
+    if (!year || !month || month > 12) return "";
+    return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+  })();
+  const reportEnd = monthEnd > todayKey() ? todayKey() : monthEnd;
+  useEffect(() => {
+    if (!reportOpen || !reportEnd) return;
+    const controller = new AbortController();
+    setMonthStatement(null); setMonthError("");
+    api.request<{ data: NutritionStatement }>(`/reports/nutrition/statement?from=${reportMonth}-01&to=${reportEnd}`, { signal: controller.signal })
+      .then(({ data }) => { if (!controller.signal.aborted) setMonthStatement(data); })
+      .catch(err => { if (!controller.signal.aborted) setMonthError(err instanceof Error ? err.message : "Could not load monthly report."); });
+    return () => controller.abort();
+  }, [api, reportOpen, reportMonth, reportEnd]);
+  useEffect(() => { setExportSelection(current => ({ ...current, endDate: date })); }, [date]);
   const [moreNutrientsOpen, setMoreNutrientsOpen] = useState(false);
   const [microsOpen, setMicrosOpen] = useState(false);
   const [allMicrosOpen, setAllMicrosOpen] = useState(false);
@@ -369,14 +394,17 @@ export const NutritionInsightsPage = () => {
         label={chartLabels[key]}
         unit={key === "calories" ? "kcal" : "g"} days={chartDays(key)} goal={target(key)} filter={mealFilter}
         onOpenDay={day => { setDate(day); navigate("/nutrition"); }} />)}
-      <details className="nutrition-history-disclosure" onToggle={event => setHistoryOpen(event.currentTarget.open)}>
+      <details className="nutrition-history-disclosure" onToggle={event => {
+        setHistoryOpen(event.currentTarget.open);
+        if (event.currentTarget.open) setHistoryVisited(true);
+      }}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
           Explore nutrition history
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-action text-on-bright" aria-hidden="true">
             {historyOpen ? <Minus size={18} strokeWidth={2.5} /> : <Plus size={18} strokeWidth={2.5} />}
           </span>
         </summary>
-        {historyOpen && <div className="mt-3"><DailyNutritionHistory embedded chartHeight={160} entries={emptyEntries} goals={goals} selectedDate={date} onSelect={day => { setDate(day); navigate("/nutrition"); }} /></div>}
+        {historyVisited && <div className="mt-3"><DailyNutritionHistory embedded chartHeight={160} entries={emptyEntries} goals={goals} selectedDate={date} onRangeChange={setExportSelection} onSelect={day => { setDate(day); navigate("/nutrition"); }} /></div>}
       </details>
     </> : <>
       <div className="grid gap-1.5">
@@ -420,6 +448,30 @@ export const NutritionInsightsPage = () => {
         <p className="text-xs text-muted">The total includes manually entered amounts.</p>}
       {view === "macros" && <section className="grid gap-1.5"><h2 className="text-sm font-bold">Explore {macroItem.label.toLowerCase()} foods</h2>{recommendations[macro].map(item => <SuggestedFoodRow key={`${macro}-${item}`} name={item} nutrient={macro} date={date} categories={categories} preferredCategory={mealFilter} onAdded={() => setRefresh(n => n + 1)} />)}</section>}
     </>)}
+    {view === "insights" && !loading && !error && <div className="grid grid-cols-2 gap-2">
+      <Link to={nutritionStatementLink(exportSelection)} className="inline-flex min-h-11 items-center justify-center bg-soft px-2 text-sm font-semibold">Export statement</Link>
+      <button type="button" onClick={() => { setReportMonth([date.slice(0, 7), todayKey().slice(0, 7)].sort()[0]); setReportOpen(true); }}
+        className="inline-flex min-h-11 items-center justify-center bg-action px-2 text-sm font-semibold text-on-bright">
+        {new Date(date + "T12:00:00Z").toLocaleDateString(undefined, { month: "long", timeZone: "UTC" })} report
+      </button>
+    </div>}
+    <Dialog popup squarePopup open={reportOpen} onOpenChange={setReportOpen} title="Monthly nutrition report">
+      <div className="grid gap-3">
+        <label className="grid gap-1 text-xs text-muted">Month
+          <input type="month" value={reportMonth} max={todayKey().slice(0, 7)} onChange={event => {
+            if (event.target.value) setReportMonth(event.target.value);
+          }} className="min-h-11 bg-soft px-3 text-sm text-ink" />
+        </label>
+        {monthError ? <p role="alert" className="text-xs text-muted">{monthError}</p> : !monthStatement ? <p role="status" className="text-xs text-muted">Loading report…</p> :
+          <dl className="grid grid-cols-2 gap-2">
+            {[["Logged days", monthStatement.days.length], ["Calories (kcal)", monthStatement.summary.calories],
+              ["Protein (g)", monthStatement.summary.protein], ["Water (ml)", monthStatement.summary.waterMl]].map(([label, value]) =>
+              <div key={label} className="bg-soft p-3"><dt className="text-xs text-muted">{label}</dt><dd className="mt-1 font-semibold">{formatted(Number(value))}</dd></div>)}
+          </dl>}
+        {monthStatement && <Link to={`/insights/nutrition/statement?from=${reportMonth}-01&to=${reportEnd}`}
+          onClick={() => setReportOpen(false)} className="grid min-h-11 place-items-center bg-action text-sm font-semibold text-on-bright">Export monthly statement</Link>}
+      </div>
+    </Dialog>
     <Dialog open={orderOpen} onOpenChange={setOrderOpen} title="Arrange graphs" popup contentClassName="!mt-3">
       <form className="grid gap-3" onSubmit={event => {
         event.preventDefault();

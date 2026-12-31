@@ -619,21 +619,36 @@
 }
 @media (max-width: 767px) {
   .home-theme .home-streak {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: .625rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: .5rem;
   }
   .home-theme .home-streak header {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: .125rem;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: .5rem;
   }
-  .home-theme .home-streak header h2 { display: none; }
-  .home-theme .home-streak header .home-streak-flame { display: block; }
-  .home-theme .home-streak header span { font-size: .6875rem; }
+  .home-theme .home-streak header h2 { display: block; font-size: .9375rem; }
+  .home-theme .home-streak .home-streak-count { font-size: .8125rem; }
   .home-theme .home-streak ol { gap: .5rem; }
+  .home-theme .home-streak ol :is(button, time) { max-width: none; }
   .home-theme .home-streak time[aria-current="date"] { color: white; }
+  .scientific-app:has(.home-dashboard) > main > header > div { height: 64px; }
+  .scientific-app:has(.home-dashboard) > main > header > div > a {
+    font-size: 26px;
+    gap: 8px;
+  }
+  .scientific-app:has(.home-dashboard) > main > header > div > a img {
+    width: 30px;
+    height: 30px;
+  }
+  .scientific-app:has(.home-dashboard) > nav :where(button, a) {
+    min-height: 60px;
+  }
+  .scientific-app:has(.home-dashboard) > nav :where(button, a) > span:last-child {
+    font-size: 12px;
+  }
 }
 
 .nutrition-unchanged { color: var(--fg); }
@@ -837,4 +852,140 @@
 .auth-page .field input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Workout Insights uses a single column of flat, square panels. */
+.home-theme .insights-page.workout-insights-page {
+  max-width: 680px;
+}
+.home-theme .workout-insights-page .workout-insights {
+  background: transparent;
+  gap: 11px;
+}
+.insights-page .insights-heading {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.insights-page .insights-heading h1 {
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.insights-page .insights-subtitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--subtle);
+  font-size: 12px;
+}
+.insights-page .insights-heading > [role="group"] {
+  width: 100%;
+  margin-top: 3px;
+}
+.insights-page .insights-heading > [role="group"] > .field {
+  flex: 1;
+  width: auto;
+}
+.home-theme .insights-page .insights-heading > [role="group"] input,
+.home-theme .insights-page .insights-heading > [role="group"] button {
+  border-radius: 0;
+}
+.insights-page .insights-activity-filters > button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 0;
+}
+.home-theme .insights-page .insights-heading > [role="group"] button {
+  border: 0;
+  background: var(--soft);
+}
+.workout-insights-page .workout-insights > dl > div {
+  padding: 14px;
+}
+.workout-insights-page .workout-insights > article {
+  padding: 15px;
+}
+.workout-insights-page .muscle-chart {
+  height: clamp(190px, 53vw, 300px);
+}
+.workout-insights-page .history-chart {
+  height: clamp(132px, 38vw, 220px);
+}
+.home-theme .workout-insights-page .chart-range-select {
+  background: transparent;
+  padding-inline: 2px;
+}
+.workout-insights-page .workout-insights .muscle-chart > div > span {
+  font-size: 11px;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .workout-insights-page .muscle-chart {
+    height: clamp(170px, 53vw, 220px);
+  }
+  .workout-insights-page .workout-insights .muscle-chart > div > span {
+    font-size: clamp(8px, 2.5vw, 10px);
+  }
+}
+
+@media (max-width: 767px) {
+  .scientific-app:has(.workout-insights-page) > main > header {
+    position: static;
+    background: var(--canvas);
+  }
+  .scientific-app:has(.workout-insights-page) > main > header > div {
+    height: 42px;
+    padding-inline: 16px;
+  }
+  .scientific-app:has(.workout-insights-page) > main > header > div > a {
+    font-size: 21px;
+  }
+  .scientific-app:has(.workout-insights-page) > main > header > div > a img {
+    display: none;
+  }
+  .scientific-app:has(.workout-insights-page) > main > header > div > div {
+    display: none;
+  }
+  .scientific-app:has(.workout-insights-page) .app-page {
+    padding-top: 0;
+    padding-inline: 16px;
+  }
+  .scientific-app:has(.workout-insights-page) > footer {
+    display: none;
+  }
+  .scientific-app:has(.workout-insights-page) > nav {
+    background: var(--canvas);
+  }
+  .scientific-app:has(.workout-insights-page) > nav :where(button, a),
+  .scientific-app:has(.workout-insights-page) > nav :where(button, a) > span {
+    border-radius: 0;
+  }
+  .workout-insights-page > header {
+    margin-bottom: 13px;
+  }
+  .workout-insights-page .workout-insights > [role="group"] > button {
+    min-height: 42px;
+    font-size: clamp(10px, 3.2vw, 13px);
+    padding-inline: 2px;
+    font-weight: 700;
+  }
+  .workout-insights-page .workout-insights > [role="group"] {
+    gap: 8px;
+  }
+  .workout-insights-page .workout-insights > dl > div {
+    min-height: 80px;
+  }
+}
+
+.scientific-app:has(.workout-insights-page) {
+  color-scheme: dark;
+  --canvas: #101111;
+  --surface: #1e1f1f;
+  --soft: #262727;
+  --action: #3e4acb;
+  --accent: #8793ff;
+  --fg: #ffffff;
+  --subtle: #aaaaaa;
 }

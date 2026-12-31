@@ -6,12 +6,16 @@ import { useApi } from "../../lib/api-context";
 import { Dialog } from "../../components/ui/dialog";
 import { nutrientLabels, type Food } from "./FoodSearch";
 import { foodDisplayName } from "./food-name";
+import { stepFoodQuantity } from "./food-quantity";
 
 type Category = string;
 type Region = "IN" | "EU" | "BR" | "US";
 type Preference = { region: Region; weightUnit: string; volumeUnit: string };
 type Serving = { id: string; label: string; grams: number | null; ml: number | null; source: "USDA" | "standard" | "label" };
 type FoodDetails = Food & { basisUnit: "g" | "ml" | "unknown"; nutrientsPer100: Food["nutrients"]; servingOptions: Serving[]; imageUrl: string | null };
+const supportedServings = (details: FoodDetails) => details.servingOptions.filter(item =>
+  details.basisUnit === "g" ? item.grams != null && item.grams > 0 :
+    details.basisUnit === "ml" ? item.ml != null && item.ml > 0 : false);
 
 const initialRegion = (): Region => {
   try {
@@ -137,12 +141,13 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
       setDetails(result.data);
       const preferred = result.data.basisUnit === "ml" ? pref.volumeUnit : pref.weightUnit;
       const recentServing = activeAlternative?.serving ?? initialServing ?? food.recentLog?.serving;
-      const choice = result.data.servingOptions.find(item => item.id === recentServing?.id)
-        ?? result.data.servingOptions.find(item => item.source === "label")
-        ?? result.data.servingOptions.find(item => item.id === preferred) ?? result.data.servingOptions[0];
+      const servings = supportedServings(result.data);
+      const choice = servings.find(item => item.id === recentServing?.id)
+        ?? servings.find(item => item.source === "label")
+        ?? servings.find(item => item.id === preferred) ?? servings[0];
       setServingId(choice?.id ?? "");
       setQuantity(choice && choice.id === recentServing?.id && recentServing.quantity > 0
-        ? String(recentServing.quantity) : choice?.id === "g" || choice?.id === "ml" ? "100" : "1");
+        ? String(recentServing.quantity) : ["g", "ml", "custom_g", "custom_ml"].includes(choice?.id ?? "") ? "100" : "1");
     }).catch(err => { if (active) setMessage(err instanceof Error ? err.message : "Could not load food details."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -203,7 +208,7 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
     BR: ["g", "kg", "ml", "l", "cup_metric", "tbsp_metric", "tsp_metric"],
     US: ["oz", "lb", "fl_oz_us", "cup_us", "tbsp_us", "tsp_us", "g", "ml"],
   };
-  const orderedServings = [...(details?.servingOptions ?? [])].sort((a, b) => {
+  const orderedServings = (details ? supportedServings(details) : []).sort((a, b) => {
     if (a.source !== b.source) return a.source === "USDA" ? -1 : 1;
     if (a.source === "USDA") return 0;
     const order = regionalUnits[preference.region];
@@ -211,8 +216,12 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
     const right = order.indexOf(b.id);
     return (left < 0 ? 100 : left) - (right < 0 ? 100 : right);
   });
-  const changeServing = (value: string) => { requestId.current = null; setSaveError(""); setServingId(value); setQuantity(value === "g" || value === "ml" ? "100" : "1"); };
+  const changeServing = (value: string) => { requestId.current = null; setSaveError(""); setServingId(value); setQuantity(["g", "ml", "custom_g", "custom_ml"].includes(value) ? "100" : "1"); };
   const changeQuantity = (value: string) => { requestId.current = null; setSaveError(""); setQuantity(value); };
+  const smallerQuantity = stepFoodQuantity(count, servingId, -1, perServing ?? null);
+  const largerQuantity = stepFoodQuantity(count, servingId, 1, perServing ?? null);
+  const maxQuantity = perServing && perServing > 0 ? Math.min(5000, Math.floor(5000 / perServing * 1e6) / 1e6) : 0;
+  const customValid = /^\d+(?:\.\d{1,6})?$/.test(customQuantity) && Number(customQuantity) > 0 && Number(customQuantity) <= maxQuantity;
 
   const add = async () => {
     if (!valid || !option || saving || submitting.current) return;
@@ -281,22 +290,21 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
             {selectedMeal}
           </button>
         </div>
-        <div className="flex min-h-[46px] items-center justify-between gap-3 border-b border-line text-[13px]">
+        <button type="button" aria-label={`Serving size: ${option ? shortServingName(option, preference.region) : "unavailable"}`}
+          aria-haspopup="dialog" aria-expanded={servingPickerOpen} disabled={!orderedServings.length}
+          title={option ? unitName(option, preference.region) : "No supported serving available"}
+          onClick={() => setServingPickerOpen(true)}
+          className="flex min-h-[46px] w-full items-center justify-between gap-3 border-b border-line text-left text-[13px] disabled:opacity-60">
           <span className="shrink-0">Serving size</span>
-          <button type="button" aria-label={`Serving size: ${option ? shortServingName(option, preference.region) : "unavailable"}`}
-            aria-haspopup="dialog" aria-expanded={servingPickerOpen} disabled={!orderedServings.length}
-            title={option ? unitName(option, preference.region) : "No supported serving available"}
-            onClick={() => setServingPickerOpen(true)} className="min-h-11 min-w-0 max-w-[68%] truncate text-right text-[13px] font-bold text-ink disabled:text-muted">
-            {option ? shortServingName(option, preference.region) : "Unavailable"}
-          </button>
-        </div>
+          <span className="min-w-0 max-w-[68%] truncate text-right font-bold text-ink">{option ? shortServingName(option, preference.region) : "Unavailable"} <span aria-hidden="true">›</span></span>
+        </button>
         {referenceStyle && preferences}
         <div className="flex min-h-[54px] items-center justify-between gap-3 text-[13px]">
           <span>Quantity</span>
           <div className="flex items-center gap-1.5">
-            <button type="button" aria-label="Decrease quantity" className="grid size-11 place-items-center rounded-full border border-line text-lg hover:bg-soft" onClick={() => changeQuantity(String(Math.max(0.01, Number((count - 1).toFixed(6)))))}>−</button>
+            <button type="button" aria-label="Decrease quantity" disabled={!option || smallerQuantity >= count} className="grid size-11 place-items-center rounded-full border border-line text-lg hover:bg-soft disabled:opacity-40" onClick={() => changeQuantity(String(smallerQuantity))}>−</button>
             <button type="button" aria-label={`Quantity: ${quantity}`} aria-haspopup="dialog" onClick={() => { setCustomQuantity(quantity); setQuantityPickerOpen(true); }} className="min-h-11 min-w-12 px-1 text-center text-[13px] font-bold text-ink">{quantity} <span aria-hidden="true" className="text-muted">▾</span></button>
-            <button type="button" aria-label="Increase quantity" className="grid size-11 place-items-center rounded-full border border-line text-lg hover:bg-soft" onClick={() => changeQuantity(String(Number((count + 1).toFixed(6))))}>+</button>
+            <button type="button" aria-label="Increase quantity" disabled={!option || largerQuantity <= count} className="grid size-11 place-items-center rounded-full border border-line text-lg hover:bg-soft disabled:opacity-40" onClick={() => changeQuantity(String(largerQuantity))}>+</button>
           </div>
         </div>
       </div>
@@ -305,7 +313,7 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
       <div className="min-w-0 rounded-[20px] bg-action px-5 py-4 text-on-bright">
         <p className="text-[13px]">Calories</p>
         <div className="mt-0.5 flex flex-wrap items-end justify-between gap-2">
-          <strong className="text-[clamp(36px,12vw,50px)] leading-none font-bold tracking-[-.055em]">{nutrient("calories") === null ? "N/A" : Math.round(nutrient("calories")!).toLocaleString()}<span className="sr-only"> kcal</span></strong>
+          <strong className="text-[clamp(36px,12vw,50px)] leading-none font-bold tracking-[-.055em]">{nutrient("calories") === null ? "N/A" : nutrient("calories")! > 0 && nutrient("calories")! < 1 ? "<1" : Math.round(nutrient("calories")!).toLocaleString()}<span className="sr-only"> kcal</span></strong>
           <span className="pb-0.5 text-right text-[12px]">{valid && option?.grams != null ? `Net weight ${format(option.grams * count, "g")}` : valid && option?.ml != null ? `Net volume ${format(option.ml * count, "ml")}` : ""}</span>
         </div>
         {nutrient("calories") === null && suggestedFoods.length > 0 && <button type="button"
@@ -351,14 +359,18 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
       <SelectionPopup title="Serving size" open={servingPickerOpen} onOpenChange={setServingPickerOpen}
         choices={servingChoices} value={servingId} onChoose={changeServing} />
       <Dialog open={quantityPickerOpen} onOpenChange={setQuantityPickerOpen} title="Quantity" popup contentClassName="!mt-3">
-        <div className="grid max-h-[160px] auto-rows-[48px] gap-2 overflow-y-auto overscroll-contain" role="group" aria-label="Quantity choices">
-          {["0.5", "1", "1.5", "2", "3"].map(value => <button type="button" key={value} aria-pressed={quantity === value} onClick={() => { changeQuantity(value); setQuantityPickerOpen(false); }} className={`rounded-full text-sm font-semibold ${quantity === value ? "bg-action text-on-bright" : "bg-canvas text-ink"}`}>{value}</button>)}
-        </div>
-        <form className="mt-3 grid gap-2" onSubmit={event => { event.preventDefault(); if (/^\d+(?:\.\d{1,6})?$/.test(customQuantity) && Number(customQuantity) > 0 && Number(customQuantity) <= 5000) { changeQuantity(customQuantity); setQuantityPickerOpen(false); } }}>
-          <label className="sr-only" htmlFor="custom-food-quantity">Custom quantity</label>
-          <input id="custom-food-quantity" aria-label="Custom quantity" type="number" min="0.000001" max="5000" step="any" required value={customQuantity} onChange={event => setCustomQuantity(event.target.value)} className="min-h-12 w-full min-w-0 rounded-full border border-line bg-canvas px-4 text-sm text-ink" />
-          <button type="submit" className="min-h-12 w-full rounded-full bg-action px-5 text-sm font-semibold text-on-bright">Apply</button>
+        <form className="grid gap-2" onSubmit={event => {
+          event.preventDefault();
+          if (customValid) { changeQuantity(customQuantity); setQuantityPickerOpen(false); }
+        }}>
+          <label htmlFor="custom-food-quantity" className="text-xs text-muted">Custom quantity</label>
+          <input id="custom-food-quantity" type="number" min="0.000001" max={maxQuantity} step="any" required value={customQuantity} onChange={event => setCustomQuantity(event.target.value)} className="min-h-12 w-full min-w-0 border border-line bg-canvas px-4 text-sm text-ink" />
+          {!customValid && <p role="alert" className="text-xs text-muted">Enter a positive quantity up to {maxQuantity}.</p>}
+          <button type="submit" disabled={!customValid} className="min-h-12 w-full bg-action px-5 text-sm font-semibold text-on-bright disabled:opacity-50">Apply</button>
         </form>
+        <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Quantity choices">
+          {(servingId === "g" || servingId === "ml" || servingId === "custom_g" || servingId === "custom_ml" ? ["50", "100", "200"] : ["0.5", "1", "1.5", "2", "3"]).map(value => <button type="button" key={value} disabled={Number(value) > maxQuantity} aria-pressed={quantity === value} onClick={() => { changeQuantity(value); setQuantityPickerOpen(false); }} className={`min-h-11 text-sm font-semibold disabled:opacity-40 ${quantity === value ? "bg-action text-on-bright" : "bg-canvas text-ink"}`}>{value}</button>)}
+        </div>
         <button type="button" onClick={() => setQuantityPickerOpen(false)} className="mt-2 min-h-12 w-full rounded-full bg-canvas px-5 text-sm font-semibold text-ink hover:bg-soft">Cancel</button>
       </Dialog>
       <footer className="food-detail-footer z-10 shrink-0 bg-canvas px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">

@@ -48,7 +48,8 @@ export const updateDailyNutrition = async (
   return formatNutrition(record);
 };
 
-export const getNutritionHistory = async (userId: string, end: string, range: "1W" | "1M" | "1Y" | "5Y" | "ALL") => {
+export type NutritionHistoryRange = "1W" | "1M" | "1Y" | "5Y" | "ALL";
+export const nutritionHistoryDates = (end: string, range: NutritionHistoryRange) => {
   const endDate = dateKeyToUtcDate(end);
   const startDate = new Date(endDate);
   if (range === "1W") startDate.setUTCDate(startDate.getUTCDate() - 6);
@@ -59,6 +60,11 @@ export const getNutritionHistory = async (userId: string, end: string, range: "1
     const lastDay = new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth() + 1, 0)).getUTCDate();
     startDate.setUTCDate(Math.min(day, lastDay));
   }
+  return { startDate, endDate };
+};
+
+export const getNutritionHistory = async (userId: string, end: string, range: NutritionHistoryRange) => {
+  const { startDate, endDate } = nutritionHistoryDates(end, range);
   const where = { userId, date: { ...(range === "ALL" ? {} : { gte: startDate }), lte: endDate } };
   const [rows, meals] = await Promise.all([
     prisma.dailyLog.findMany({ where, orderBy: { date: "asc" } }),

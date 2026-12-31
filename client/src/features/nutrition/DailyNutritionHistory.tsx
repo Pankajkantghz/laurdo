@@ -7,9 +7,10 @@ import { useApi } from "../../lib/api-context";
 import type { Nutrition } from "./NutritionSection";
 
 type HistoryEntry = Nutrition & { hasLog?: boolean };
-type Props = { chartHeight?: number; embedded?: boolean; entries: Nutrition[]; selectedDate: string; onSelect: (date: string) => void; goals?: Partial<Record<Metric, number>> };
+type Props = { chartHeight?: number; embedded?: boolean; entries: Nutrition[]; selectedDate: string; onSelect: (date: string) => void; goals?: Partial<Record<Metric, number>>; onRangeChange?: (selection: NutritionHistorySelection) => void };
 const ranges = ["1W", "1M", "1Y", "5Y", "ALL"] as const;
-type Range = typeof ranges[number];
+export type NutritionHistoryRange = typeof ranges[number];
+export type NutritionHistorySelection = { range: NutritionHistoryRange; endDate: string };
 const metrics = [
   { key: "calories", label: "Calories", unit: "kcal", color: "bg-action" },
   { key: "protein", label: "Protein", unit: "g", color: "bg-lavender" },
@@ -25,12 +26,12 @@ const hasLog = (entry: HistoryEntry) => entry.hasLog ?? (
   metrics.some(metric => entry[metric.key] > 0) || !!entry.missingNutrients?.length
 );
 
-export const DailyNutritionHistory = ({ entries, selectedDate, chartHeight = 190, embedded = false, onSelect, goals }: Props) => {
+export const DailyNutritionHistory = ({ entries, selectedDate, chartHeight = 190, embedded = false, onSelect, goals, onRangeChange }: Props) => {
   const { t, locale } = useLanguage();
   const controlId = useId();
   const { api } = useApi();
   const [endDate, setEndDate] = useState(selectedDate || todayKey());
-  const [range, setRange] = useState<Range>("1M");
+  const [range, setRange] = useState<NutritionHistoryRange>("1M");
   const [metric, setMetric] = useState<Metric>("calories");
   const [history, setHistory] = useState<HistoryEntry[]>(entries);
   const [loading, setLoading] = useState(true);
@@ -38,6 +39,7 @@ export const DailyNutritionHistory = ({ entries, selectedDate, chartHeight = 190
   const [picked, setPicked] = useState<string | null>(null);
   const dateInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (selectedDate) setEndDate(selectedDate); }, [selectedDate]);
+  useEffect(() => { onRangeChange?.({ range, endDate }); }, [range, endDate, onRangeChange]);
   useEffect(() => {
     let active = true;
     setLoading(true); setError(""); setPicked(null);

@@ -1,7 +1,7 @@
 import { useToday } from "../../lib/date-context";
 import { localDateKey } from "../../lib/dates";
 import { useLanguage } from "../../lib/language";
-import { Flame } from "lucide-react";
+import { CalendarDays, Flame } from "lucide-react";
 import type { TrainingEntry } from "./TrainingTracker";
 
 export const weekOf = (date: Date) => {
@@ -45,12 +45,13 @@ export const HomeWeeklyStreak = ({ entries, highlightedEntries = entries, select
   return (
     <section aria-label={t("Weekly streak")} className="home-streak grid min-w-0 gap-2 md:py-5">
       <header className="flex items-center justify-between gap-2">
-        {onChooseDate ? <button type="button" onClick={onChooseDate} aria-label={t("Choose date")}
-          className="home-streak-flame grid min-h-10 place-items-center text-accent"><Flame size={28} aria-hidden="true" /></button> :
-          <Flame className="home-streak-flame hidden text-accent" size={28} aria-hidden="true" />}
-        <h2 className="text-sm font-bold">{t("Weekly streak")}</h2>
-        <span className="text-sm font-bold tabular-nums text-action">
-          {streak.toLocaleString(locale)} {t(streak === 1 ? "week" : "weeks")}
+        <div className="flex items-center gap-1.5">
+          <h2 className="text-sm font-bold">{t("Weekly streak")}</h2>
+          {onChooseDate && <button type="button" onClick={onChooseDate} aria-label={t("Choose date")}
+            className="grid size-9 place-items-center text-muted hover:bg-soft hover:text-ink"><CalendarDays size={17} aria-hidden="true" /></button>}
+        </div>
+        <span className="home-streak-count inline-flex items-center gap-1.5 bg-accent-soft px-2.5 py-1.5 text-sm font-bold tabular-nums text-accent">
+          <Flame size={17} aria-hidden="true" />{streak.toLocaleString(locale)} {t(streak === 1 ? "week" : "weeks")}
         </span>
       </header>
       <ol className="grid grid-cols-7 gap-3 max-[359px]:gap-2 md:gap-1.5">

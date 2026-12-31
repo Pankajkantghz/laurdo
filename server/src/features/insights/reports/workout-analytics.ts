@@ -131,6 +131,7 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
   >;
 
   const workoutHistory: { id: string; date: string; sets: number; reps: number; volume: number; durationSeconds: number | null }[] = [];
+  const muscleDays = new Map<string, Partial<Record<MuscleCategory, number>>>();
   for (const workout of workouts) {
     const before = { sets: overallWorkoutTotals.totalSets, reps: overallWorkoutTotals.totalReps, volume: overallWorkoutTotals.totalVolume };
     const focusByWorkout = new Map<
@@ -183,6 +184,10 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
         stats.totalSets += sets;
         stats.totalReps += reps;
         musclesByWorkout.add(category);
+        const day = utcDateKey(workout.scheduledAt);
+        const counts = muscleDays.get(day) ?? {};
+        counts[category] = (counts[category] ?? 0) + sets;
+        muscleDays.set(day, counts);
       }
     }
     workoutHistory.push({
@@ -208,6 +213,7 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
   return {
     overallWorkoutTotals,
     workoutHistory,
+    muscleHistory: [...muscleDays].sort(([a], [b]) => a.localeCompare(b)).map(([date, sets]) => ({ date, sets })),
     exerciseAnalytics: buildExerciseAnalytics(workouts),
     movementFocusAnalytics: Object.fromEntries(
       movementFoci.map(({ key, label }) => [

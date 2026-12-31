@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
-import { Check, Dumbbell, Plus, Search, X } from "lucide-react";
+import { Check, Plus, Search, X } from "lucide-react";
 import { Dialog } from "../../components/ui/dialog";
 import { useLanguage } from "../../lib/language";
 import { formatMessage, formatTrainingCount } from "../../lib/format-count";
+import { ExerciseGif } from "../exercises/ExerciseGif";
+import { exerciseDisplayName, indexExercises } from "../exercises/exercise-search";
 
-export type InsightExercise = { id: string; name: string; sessionsCount?: number };
+export type InsightExercise = { id: string; name: string; displayName?: string; canonicalName?: string; aliases?: string[]; sessionsCount?: number };
 
 export const InsightExercisePicker = ({
   exercises,
@@ -24,13 +26,14 @@ export const InsightExercisePicker = ({
   const { t, locale } = useLanguage();
   const [query, setQuery] = useState("");
   const [usedOnly, setUsedOnly] = useState(false);
+  const [limit, setLimit] = useState(30);
+  const index = useMemo(() => indexExercises(exercises), [exercises]);
   const visible = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase();
-    return exercises.filter((item) =>
-      item.name.toLocaleLowerCase().includes(normalizedQuery) &&
-      (!usedOnly || Boolean(item.sessionsCount)),
-    );
-  }, [exercises, query, usedOnly]);
+    return index.search(query)
+      .filter(({ exercise }) => !usedOnly || Boolean(exercise.sessionsCount))
+      .sort((a, b) => b.score - a.score || (b.exercise.sessionsCount ?? 0) - (a.exercise.sessionsCount ?? 0))
+      .map(({ exercise }) => exercise);
+  }, [index, query, usedOnly]);
 
   return (
     <Dialog
@@ -47,7 +50,7 @@ export const InsightExercisePicker = ({
           autoFocus
           aria-label={t("Search exercises to track")}
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => { setQuery(event.target.value); setLimit(30); }}
           placeholder={t("Search exercises")}
         />
         {query && (
@@ -55,7 +58,7 @@ export const InsightExercisePicker = ({
             type="button"
             className="grid size-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-soft hover:text-ink"
             aria-label={t("Clear search")}
-            onClick={() => setQuery("")}
+            onClick={() => { setQuery(""); setLimit(30); }}
           >
             <X size={15} aria-hidden="true" />
           </button>
@@ -68,7 +71,7 @@ export const InsightExercisePicker = ({
             type="checkbox"
             className="size-4 accent-moss"
             checked={usedOnly}
-            onChange={(event) => setUsedOnly(event.target.checked)}
+            onChange={(event) => { setUsedOnly(event.target.checked); setLimit(30); }}
           />
           {t("Only exercises I’ve logged")}
         </label>
@@ -87,7 +90,7 @@ export const InsightExercisePicker = ({
           </div>
         ) : visible.length ? (
           <ul className="m-0 list-none p-1.5">
-            {visible.map((item, index) => {
+            {visible.slice(0, limit).map((item, index) => {
               const isSelected = selected.includes(item.id);
               return (
                 <li key={item.id} className={index ? "border-t border-line/70" : ""}>
@@ -96,11 +99,11 @@ export const InsightExercisePicker = ({
                     type="button"
                     onClick={() => onChoose(item)}
                   >
-                    <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${isSelected ? "bg-accent-soft text-moss" : "bg-soft text-muted"}`}>
-                      <Dumbbell size={16} aria-hidden="true" />
+                    <span className="grid size-11 shrink-0 place-items-center overflow-hidden bg-soft [&>img]:size-full [&>img]:rounded-none [&>img]:object-contain">
+                      <ExerciseGif name={item.name} canonicalName={item.canonicalName} compact />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <strong className="block wrap-anywhere text-[13px] font-medium leading-snug">{item.name}</strong>
+                      <strong className="block wrap-anywhere text-[13px] font-medium leading-snug">{exerciseDisplayName(item)}</strong>
                       <small className="mt-1 block text-[10px] leading-none text-muted">
                         {item.sessionsCount
                           ? formatMessage(t("{sessions} logged"), { sessions: formatTrainingCount(locale, item.sessionsCount, "session") })
@@ -114,6 +117,11 @@ export const InsightExercisePicker = ({
                 </li>
               );
             })}
+            {visible.length > limit && <li>
+              <button type="button" className="min-h-10 w-full bg-soft text-xs font-semibold text-accent" onClick={() => setLimit(count => count + 30)}>
+                {t("Show more exercises")}
+              </button>
+            </li>}
           </ul>
         ) : (
           <div className="flex min-h-48 flex-col items-center justify-center px-6 py-8 text-center">
