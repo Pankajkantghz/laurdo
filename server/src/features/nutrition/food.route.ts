@@ -1,3 +1,4 @@
+import { foodIdSchema } from "./food-id.js";
 import { Router } from "express";
 import { z } from "zod";
 import { isAuth } from "../../api/middlewares/isAuth";
@@ -7,7 +8,7 @@ import { calculateServing, foodBasis, ServingError, servingOptions } from "./ser
 
 const integerQuery = (min: number, max: number) =>
   z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(min).max(max));
-const foodId = z.string().regex(/^\d{1,30}$/);
+const foodId = foodIdSchema;
 const amount = z.number().finite().positive().max(5000);
 export const servingInput = z.object({
   servingId: z.string().min(1).max(80),

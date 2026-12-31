@@ -6,7 +6,7 @@ import type { RoutePoint } from "./types";
 import { offlineMapAttribution, readOfflineMap, type OfflineMap } from "./offline-map";
 
 type Position = Pick<RoutePoint, "latitude" | "longitude" | "accuracy">;
-const mapAccent = "#ff8b5c";
+const mapAccent = "var(--accent)";
 const locationIcon = L.divIcon({ className: "", html: '<div style="width:22px;height:22px;border:4px solid white;border-radius:50%;background:var(--accent)"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
 function MapFocus({ position, focusKey, fit }: { position: Position | null; focusKey: number; fit: boolean }) {
   const map = useMap();

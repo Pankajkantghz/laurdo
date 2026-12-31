@@ -1,5 +1,5 @@
-import { ArrowLeft, ExternalLink } from "lucide-react";
-import { Link } from "react-router-dom";
+import { BackButton } from "../../components/common/BackButton";
+import { ExternalLink } from "lucide-react";
 
 import licensed from "../../lib/licensed-exercise-media.json";
 import photoPairs from "../../lib/exercise-photo-pairs.json";
@@ -22,7 +22,7 @@ const entries = [...credits.values()].sort((a, b) => a.name.localeCompare(b.name
 export default function MediaCreditsPage() {
   return <main className="mx-auto grid w-full max-w-2xl gap-4 pb-8">
     <header className="flex items-center gap-2">
-      <Link to="/profile" aria-label="Back to profile" className="grid size-11 shrink-0 place-items-center rounded-lg text-ink hover:bg-soft"><ArrowLeft size={20} aria-hidden="true" /></Link>
+      <BackButton to="/profile" label="Back to profile" />
       <h1 className="text-xl font-semibold">Exercise media credits</h1>
     </header>
     <p className="text-sm leading-relaxed text-muted">Sources for exercise videos and photos used in Laurdo.</p>

@@ -6,12 +6,12 @@ import { notify } from "../../../lib/notifications";
 import { Button } from "../../../components/ui/button";
 import { Dialog } from "../../../components/ui/dialog";
 import { Feedback } from "../../../components/common/Feedback";
-import { ExerciseGif } from "../../exercises/ExerciseGif";
+import { ExerciseRow } from "../../exercises/ExerciseRow";
 import { exerciseDisplayName } from "../../exercises/ExerciseGuide";
 import { activityLabel, type ActivityType } from "../../../lib/activity-types";
 import { useOpenExercise } from "../ExerciseRoute";
 import { ProgramEditor, dayLimit, type PersonalProgram } from "./ProgramEditor";
-import { programCatalog, programExamples, scheduledSession, type TrainingDay } from "./program-day";
+import { programCatalog, scheduledSession, type TrainingDay } from "./program-day";
 import type { ExerciseOption } from "../WorkoutForm";
 import type { Workout } from "../WorkoutsPage";
 import type { WorkoutTemplate } from "../routines/SavedWorkouts";
@@ -109,7 +109,7 @@ export function PersonalPrograms({ exercises, schedule, startRoutine, search, se
       <Layers3 className="shrink-0 text-accent" size={16} aria-hidden="true" />
       {search ? "No matching programs" : "No programs yet"}
     </div>}
-    {visible.map(program => <article className="relative min-w-0 bg-surface px-3.5" key={program.id}>
+    {visible.map(program => <article className="relative min-w-0 bg-surface px-3.5 ring-1 ring-inset ring-line" key={program.id}>
       <details className="group/program" data-program-overview>
         <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 py-2 pr-12 text-left [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 flex-1">
@@ -142,13 +142,11 @@ export function PersonalPrograms({ exercises, schedule, startRoutine, search, se
                 </span>
               </summary>
               <div className="grid gap-2 pb-3">
-                {items.map(({ item, exercise }, i) => <button type="button" key={i} disabled={!exercise}
-                  className="flex min-h-10 items-center gap-2 bg-soft px-2 text-left text-xs hover:bg-accent-soft"
-                  aria-haspopup="dialog" onClick={() => exercise && openExercise(exercise)}>
-                  {exercise && <ExerciseGif name={programExamples(exercise.name)[0] ?? exercise.name} compact still />}
-                  <span className="min-w-0 flex-1 wrap-anywhere">{exercise ? exerciseDisplayName(exercise) : "Unavailable exercise"}</span>
-                  <span className="tabular-nums text-muted">{item.sets} × {item.reps}{item.measurementType === "TIME" ? " sec" : ""}</span>
-                </button>)}
+                {items.map(({ item, exercise }, i) => <div key={i}>
+                  <ExerciseRow name={exercise ? exerciseDisplayName(exercise) : "Unavailable exercise"} canonicalName={exercise?.canonicalName} sets={item.sets}
+                    onOpen={exercise ? () => openExercise(exercise) : undefined} />
+                  <p className="bg-exercise-row px-3 pb-1.5 text-[11px] text-muted">{item.reps} {item.measurementType === "TIME" ? "sec" : "reps"}</p>
+                </div>)}
                 {day.comments && <p className="whitespace-pre-wrap wrap-anywhere text-xs leading-relaxed text-muted">{day.comments}</p>}
               </div>
             </details>

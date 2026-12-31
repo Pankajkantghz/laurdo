@@ -40,7 +40,7 @@ export const InsightExercisePicker = ({
       title={t("Track an exercise")}
       description={t("Add an exercise to follow its logged progress.")}
     >
-      <div className="flex min-w-0 items-center gap-2 rounded-xl border border-line bg-canvas px-3">
+      <div className="flex min-w-0 items-center gap-2 bg-canvas px-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
         <Search size={17} className="shrink-0 text-muted" aria-hidden="true" />
         <input
           className="min-h-11 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-subtle"

@@ -4,7 +4,7 @@ import { useLanguage } from "../../lib/language";
 import { prettyDate } from "../../lib/api";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { ShareActivity } from "../sharing/ShareActivity";
-import { ExerciseGif } from "../exercises/ExerciseGif";
+import { ExerciseRow } from "../exercises/ExerciseRow";
 import { useOpenExercise } from "./ExerciseRoute";
 import type { ExerciseOption } from "./WorkoutForm";
 import type { Workout } from "./WorkoutsPage";
@@ -31,7 +31,7 @@ export function TrainingSessionCard({ workout, busy, view, edit, reuse, save, re
   const pace = paceSeconds == null ? "—" : `${Math.floor(paceSeconds / 60)}:${String(paceSeconds % 60).padStart(2, "0")}`;
   const actionClass = "grid min-h-11 w-full place-items-center text-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent";
   const menuAction = (label: string, icon: React.ReactNode, action: () => void) => <button type="button" disabled={busy} className="flex min-h-11 w-full items-center gap-3 px-3 text-left text-sm font-medium text-ink hover:bg-soft focus-visible:bg-soft disabled:opacity-50" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); action(); }}><span className="shrink-0 text-accent">{icon}</span><span>{label}</span></button>;
-  return <article className="grid min-w-0 gap-3 bg-surface p-3 md:hidden">
+  return <article className="grid min-w-0 gap-3 bg-activity-card p-3 md:hidden">
     <div className="flex min-w-0 items-center gap-2.5">
       <span className="grid size-10 shrink-0 place-items-center bg-accent-soft text-accent"><ActivityTypeIcon type={workout.activityType ?? "GYM"} size={20} /></span>
       <div className="min-w-0 flex-1"><button type="button" onClick={view} className="text-left text-sm font-bold leading-tight wrap-anywhere">{workout.title}</button>
@@ -58,14 +58,15 @@ export function TrainingSessionCard({ workout, busy, view, edit, reuse, save, re
     </> : <dl className="grid grid-cols-2 gap-2 text-xs"><div><dt className="text-muted">{t("Time")}</dt><dd className="mt-0.5 text-base font-bold leading-tight tabular-nums">{duration}</dd></div>
       <div><dt className="text-muted">{t(gym ? "Logged volume" : "Distance")}</dt><dd className="mt-0.5 text-base font-bold leading-tight tabular-nums">{gym ? volume > 0 ? `${Math.round(volume).toLocaleString(locale)} kg` : "—" : workout.distanceKm == null ? "—" : `${Number(workout.distanceKm).toFixed(2)} km`}</dd></div></dl>
     }
-    {gym && exercises.length > 0 && <><ul className="grid gap-1">{(expanded ? exercises : exercises.slice(0, 4)).map(item => <li key={item.id}>
-      <button type="button" aria-label={`View ${item.exerciseName} animation and details`}
-        onClick={() => openExercise(exercisesCatalog.find(exercise => exercise.id === item.exerciseId) ?? { id: item.exerciseId ?? item.id, name: item.exerciseName })}
-        className="flex min-h-11 w-full items-center gap-2.5 bg-soft px-1.5 py-1 text-left hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent">
-        <span className="block size-10 shrink-0 overflow-hidden bg-soft [&>img]:!size-full [&>span]:!size-full [&>img]:rounded-none [&>span]:rounded-none"><ExerciseGif name={item.exerciseName} compact /></span>
-        <span className="min-w-0 flex-1 text-xs wrap-anywhere"><strong>{item.sets} {t(item.sets === 1 ? "set" : "sets")}</strong> {item.exerciseName}</span>
-      </button>
-    </li>)}</ul>{exercises.length > 4 && <button type="button" className="min-h-10 text-xs text-muted" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? t("Show fewer exercises") : `See ${exercises.length - 4} more exercises`}</button>}</>}
+    {gym && exercises.length > 0 && <><ul className="grid gap-1">
+      {(expanded ? exercises : exercises.slice(0, 4)).map(item => {
+        const exercise = exercisesCatalog.find(candidate => candidate.id === item.exerciseId);
+        return <li key={item.id}>
+          <ExerciseRow name={item.exerciseName} canonicalName={exercise?.canonicalName} sets={item.sets}
+            onOpen={() => openExercise(exercise ?? { id: item.exerciseId ?? item.id, name: item.exerciseName })} />
+        </li>;
+      })}
+    </ul>{exercises.length > 4 && <button type="button" className="min-h-10 text-xs text-muted" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>{expanded ? t("Show fewer exercises") : `See ${exercises.length - 4} more exercises`}</button>}</>}
     <footer className="grid grid-cols-3 gap-2"><button type="button" className={actionClass} onClick={view} aria-label={`View details for ${workout.title}`}><ClipboardList size={21} /></button>
       <ShareActivity activity={workout} text={shareText} iconOnly buttonClassName={actionClass} />
       <button type="button" className={actionClass} disabled={busy} onClick={edit} aria-label={`Edit ${workout.title}`}><SquarePen size={21} /></button></footer>

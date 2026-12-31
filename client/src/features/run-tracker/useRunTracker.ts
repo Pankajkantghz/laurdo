@@ -1,3 +1,4 @@
+import { createRequestId } from "../../lib/uuid";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { averageSpeedKmh, classifyPoint, currentSpeedKmh, haversineMeters, peakSpeedKmh, routeStats, type SpeedSample } from "./gps-utils";
 import type { RoutePoint, RunDraft, TrackerState } from "./types";
@@ -66,7 +67,7 @@ export function useRunTracker(userId: string, plan?: { plannedWorkoutId?: string
     }
     setError("");
     if (stateRef.current === "ready") {
-      startedAt.current = Date.now(); endedAt.current = 0; trackingId.current = crypto.randomUUID();
+      startedAt.current = Date.now(); endedAt.current = 0; trackingId.current = createRequestId();
       activeMs.current = 0; segment.current = 0;
     } else segment.current += 1;
     previous.current = undefined;

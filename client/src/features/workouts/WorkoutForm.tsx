@@ -474,7 +474,20 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
               </div>
             </div>
             <div className={`workout-set-grid grid ${setGridColumns} items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-[.06em] text-subtle max-[380px]:gap-1`}>
-              <span>{t("Set")}</span><span>{row.isBodyweight ? t("Added kg") : t("Weight (kg)")}</span><span>{row.measurementType === "TIME" ? t("Time (sec)") : t("Reps")}</span>{!planning && <span className="sr-only">{t("Done")}</span>}<span className="sr-only">{canTimeSets ? t("Options") : t("Remove")}</span>
+              <span>{t("Set")}</span><span>{row.isBodyweight ? t("Added kg") : t("Weight (kg)")}</span><span>{row.measurementType === "TIME" ? t("Time (sec)") : t("Reps")}</span>
+              {!planning && <label className="grid size-8 place-items-center" title={t("Mark all sets complete")}>
+                <input type="checkbox" className="size-5 accent-accent"
+                  aria-label={formatMessage(t("All sets complete for {name}"), { name: selectedExercise ? exerciseDisplayName(selectedExercise) : String(index + 1) })}
+                  checked={row.setEntries.length > 0 && row.setEntries.every(set => set.isCompleted)}
+                  ref={input => { if (input) input.indeterminate = row.setEntries.some(set => set.isCompleted) && !row.setEntries.every(set => set.isCompleted); }}
+                  onChange={event => {
+                    const checked = event.target.checked;
+                    setRows(current => current.map(item => item.key === row.key
+                      ? syncRowToSetEntries(item, item.setEntries.map(set => ({ ...set, isCompleted: checked }))) : item));
+                    if (!checked && setTimer?.rest && row.setEntries.some(set => set.key === setTimer.setKey)) setSetTimer(null);
+                  }} />
+              </label>}
+              <span className="sr-only">{canTimeSets ? t("Options") : t("Remove")}</span>
             </div>
             <div className="mt-2 grid gap-2">
               {row.setEntries.map((set, setIndex) => {

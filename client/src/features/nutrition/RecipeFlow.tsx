@@ -1,5 +1,7 @@
+import { createRequestId } from "../../lib/uuid";
+import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, ChevronDown, MoreVertical, Search, Trash2 } from "lucide-react";
+import { Check, ChevronDown, MoreVertical, Search, Trash2 } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { Dialog } from "../../components/ui/dialog";
 import { foodDisplayName, normalizeFoodSearch } from "./food-name";
@@ -161,7 +163,7 @@ export const RecipeFlow = ({ category, initial, editing = false, template, kind 
   };
   const save = async () => {
     if (submitting.current) return;
-    submitting.current = true; setBusy(true); setError(""); requestId.current ??= crypto.randomUUID();
+    submitting.current = true; setBusy(true); setError(""); requestId.current ??= createRequestId();
     try {
       const result = editing && initial?.id
         ? await api.request<{ data: Recipe }>(`/recipes/${encodeURIComponent(initial.id)}`, { method: "PUT", body: JSON.stringify(input()) })
@@ -192,7 +194,7 @@ export const RecipeFlow = ({ category, initial, editing = false, template, kind 
     setLines(items => items.filter((_, i) => i !== index));
     setLineMenu(null);
   };
-  const cardInput = "w-full min-w-0 border-b border-black/20 bg-transparent py-2 text-sm text-on-bright outline-none placeholder:text-black/40";
+  const cardInput = "w-full min-w-0 border-b border-line bg-transparent py-2 text-sm text-ink outline-none placeholder:text-muted focus:border-action";
   const openFoodDetail = async (index: number) => {
     const selected = selectedLines.current.get(index);
     const existing = existingLines.current.get(index);
@@ -225,13 +227,13 @@ export const RecipeFlow = ({ category, initial, editing = false, template, kind 
   return <div className="flex h-full min-h-0 flex-col bg-canvas text-ink">
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <div className="mx-auto grid w-full max-w-[450px] grid-cols-[minmax(0,1fr)] gap-3 px-4 pt-4 pb-5">
-        <header className="flex min-h-11 items-center gap-3"><button type="button" onClick={back} aria-label="Back" className="grid size-11 shrink-0 place-items-center rounded-full bg-surface"><ArrowLeft size={19} /></button><h2 className="break-words text-[22px] font-bold tracking-tight">{header}</h2></header>
+        <header className="flex min-h-11 items-center gap-3"><BackButton onClick={back} /><h2 className="break-words text-[22px] font-bold tracking-tight">{header}</h2></header>
         {stage === "draft" && <>
-          <section className="grid gap-3 rounded-[22px] bg-action p-5 text-on-bright"><label className="grid gap-1 text-xs">{kind === "saved_meal" ? "Meal name" : "Recipe name"}<input aria-label={kind === "saved_meal" ? "Meal name" : "Recipe name"} maxLength={100} value={name} onChange={event => setName(event.target.value)} placeholder="e.g. Soya chunks" className="min-h-10 w-full bg-transparent text-xl font-bold outline-none placeholder:text-black/35" /></label>
-            <div className="flex items-center justify-between"><span className="text-sm font-semibold">Servings</span><div className="flex items-center gap-3"><button type="button" aria-label="Decrease servings" onClick={() => setServings(value => Math.max(1, value - 1))} className="grid size-10 place-items-center rounded-full bg-canvas text-white">−</button><strong>{servings}</strong><button type="button" aria-label="Increase servings" onClick={() => setServings(value => Math.min(100, value + 1))} className="grid size-10 place-items-center rounded-full bg-canvas text-white">+</button></div></div>
+          <section className="grid gap-3 bg-surface p-4 text-ink"><label className="grid gap-1 text-xs text-muted">{kind === "saved_meal" ? "Meal name" : "Recipe name"}<input aria-label={kind === "saved_meal" ? "Meal name" : "Recipe name"} maxLength={100} value={name} onChange={event => setName(event.target.value)} placeholder="e.g. Soya chunks" className="min-h-9 w-full bg-transparent text-lg font-bold text-ink outline-none placeholder:text-muted focus:outline-1 focus:outline-accent" /></label>
+            <div className="flex items-center justify-between"><span className="text-sm font-semibold">Servings</span><div className="flex items-center gap-3"><button type="button" aria-label="Decrease servings" onClick={() => setServings(value => Math.max(1, value - 1))} className="grid size-10 place-items-center bg-soft text-ink">−</button><strong>{servings}</strong><button type="button" aria-label="Increase servings" onClick={() => setServings(value => Math.min(100, value + 1))} className="grid size-10 place-items-center bg-soft text-ink">+</button></div></div>
           </section>
-          <section className="grid gap-2 rounded-[22px] bg-butter p-4 text-on-bright"><div className="flex items-center justify-between"><h3 className="font-bold">{kind === "saved_meal" ? "Foods" : "Ingredients"}</h3><button type="button" aria-label={kind === "saved_meal" ? "Add food" : "Add ingredient"} disabled={lines.length >= 30} onClick={() => setLines(value => [...value, ""])} className="grid size-10 place-items-center rounded-full bg-canvas text-xl text-white">+</button></div>
-            {(lines.length < 30 || lines.some(line => !line.trim())) && <FoodSearchButton context={kind === "saved_meal" ? "Saved meal foods" : "Recipe ingredients"} onClick={() => setPicker(true)} />}
+          <section className="grid gap-2 bg-surface p-4 text-ink"><div className="flex items-center justify-between"><h3 className="font-bold">{kind === "saved_meal" ? "Foods" : "Ingredients"}</h3><button type="button" aria-label={kind === "saved_meal" ? "Add food" : "Add ingredient"} disabled={lines.length >= 30} onClick={() => setLines(value => [...value, ""])} className="grid size-10 place-items-center bg-action text-xl text-on-bright disabled:opacity-50">+</button></div>
+            {(lines.length < 30 || lines.some(line => !line.trim())) && <FoodSearchButton compact context={kind === "saved_meal" ? "Saved meal foods" : "Recipe ingredients"} onClick={() => setPicker(true)} />}
             {lines.map((line, index) => {
               const selected = selectedLines.current.get(index);
               const existing = existingLines.current.get(index);
@@ -240,9 +242,9 @@ export const RecipeFlow = ({ category, initial, editing = false, template, kind 
               const amount = selected ? `${selected.quantity} ${selected.servings.find(unit => unit.id === selected.servingId)?.label ?? selected.servingId}`
                 : serving ? `${serving.quantity} × ${serving.label}` : "";
               const display = selected ? foodDisplayName(selected.food.name, selected.food.brand).name : existing?.name ? foodDisplayName(existing.name).name : "";
-              return <div key={index} className="flex min-w-0 items-center gap-2 border-t border-black/15 py-1.5">
+              return <div key={index} className="flex min-w-0 items-center gap-2 border-t border-line py-1.5">
                 <div className="min-w-0 flex-1">
-                  {display ? <button type="button" onClick={() => void openFoodDetail(index)} className="w-full text-left"><span className="block break-words text-sm font-semibold">{display}</span><span className="block text-[11px]">{amount}</span></button>
+                  {display ? <button type="button" onClick={() => void openFoodDetail(index)} className="w-full text-left"><span className="block break-words text-sm font-semibold">{display}</span><span className="block text-[11px] text-muted">{amount}</span></button>
                     : <input aria-label={`Ingredient ${index + 1}`} value={line} maxLength={200} onChange={event => {
                       selectedLines.current.delete(index); existingLines.current.delete(index);
                       setLines(items => items.map((item, i) => i === index ? event.target.value : item));
@@ -253,8 +255,8 @@ export const RecipeFlow = ({ category, initial, editing = false, template, kind 
               </div>;
             })}
           </section>
-          {kind !== "saved_meal" && <section className="grid gap-2 rounded-[22px] bg-lavender p-4 text-on-bright"><div className="flex items-center justify-between"><h3 className="font-bold">Instructions</h3><button type="button" aria-label="Add instruction" disabled={instructions.length >= 30} onClick={() => setInstructions(value => [...value, ""])} className="grid size-10 place-items-center rounded-full bg-canvas text-xl text-white">+</button></div>
-            {instructions.map((line, index) => <div key={index} className="flex items-center gap-2"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-canvas text-xs text-white">{index + 1}</span><input aria-label={`Instruction ${index + 1}`} value={line} maxLength={500} onChange={event => setInstructions(items => items.map((item, i) => i === index ? event.target.value : item))} placeholder="e.g. Soak in hot water" className={cardInput} />{instructions.length > 1 && <button type="button" aria-label={`Remove instruction ${index + 1}`} onClick={() => setInstructions(items => items.filter((_, i) => i !== index))}><Trash2 size={15} /></button>}</div>)}
+          {kind !== "saved_meal" && <section className="grid gap-2 bg-surface p-4 text-ink"><div className="flex items-center justify-between"><h3 className="font-bold">Instructions</h3><button type="button" aria-label="Add instruction" disabled={instructions.length >= 30} onClick={() => setInstructions(value => [...value, ""])} className="grid size-10 place-items-center bg-action text-xl text-on-bright disabled:opacity-50">+</button></div>
+            {instructions.map((line, index) => <div key={index} className="flex items-center gap-2"><span className="grid size-6 shrink-0 place-items-center bg-accent-soft text-xs text-accent">{index + 1}</span><input aria-label={`Instruction ${index + 1}`} value={line} maxLength={500} onChange={event => setInstructions(items => items.map((item, i) => i === index ? event.target.value : item))} placeholder="e.g. Soak in hot water" className={cardInput} />{instructions.length > 1 && <button type="button" aria-label={`Remove instruction ${index + 1}`} onClick={() => setInstructions(items => items.filter((_, i) => i !== index))} className="grid size-9 shrink-0 place-items-center text-muted"><Trash2 size={15} /></button>}</div>)}
           </section>}
         </>}
         {stage === "review" && <><p className="text-sm text-muted">Confirm the food matches and adjust the amounts before continuing.</p>
@@ -286,11 +288,11 @@ export const RecipeFlow = ({ category, initial, editing = false, template, kind 
         </>}
         {(stage === "preview" || stage === "details") && recipe && <>
           {stage === "details" && <><h3 className="text-xl font-bold">{recipe.name}</h3><p className="text-xs text-muted">1 serving · {category}</p></>}
-          <div className="rounded-[20px] bg-surface p-4 text-sm">{recipe.servings} {recipe.servings === 1 ? "serving" : "servings"} per recipe</div>
-          <div className="rounded-[20px] bg-action p-5 text-on-bright"><p className="text-sm">Calories per serving</p><strong className="text-[42px] leading-none font-bold">{nice(recipe.perServing.calories, "")}</strong></div>
-          <div className="grid grid-cols-2 gap-2.5">{([{ key: "protein", label: "Protein", color: "bg-lavender" }, { key: "carbs", label: "Carbs", color: "bg-butter" }, { key: "fat", label: "Fat", color: "bg-blush" }, { key: "fibre", label: "Fibre", color: "bg-mint" }] as const).map(item => <div key={item.key} className={`rounded-[20px] p-4 text-on-bright ${item.color}`}><p className="text-xs">{item.label}</p><strong className="text-xl">{nice(recipe.perServing[item.key], "g")}</strong></div>)}</div>
-          <h3 className="font-bold">{kind === "saved_meal" ? "Foods" : "Ingredients"}</h3>{recipe.ingredients.map((item, index) => <div key={index} className="flex items-center justify-between gap-3 rounded-[18px] bg-list-row p-4 text-on-bright"><div className="min-w-0"><strong className="block break-words text-sm">{foodDisplayName(item.name).name}</strong><span className="text-xs">{["g", "ml", "kg", "oz", "lb"].includes(item.serving.label) ? `${item.serving.quantity} ${item.serving.label}` : `${item.serving.quantity === 1 ? "" : `${item.serving.quantity} × `}${item.serving.label}`} · {item.source}</span></div><strong className="shrink-0 text-xs">{nice(item.nutrients.calories, "kcal")}{item.partialNutrients?.includes("calories") ? " · partial" : ""}</strong></div>)}
-          {kind !== "saved_meal" && recipe.instructions.length > 0 && <><h3 className="font-bold">Instructions</h3><ol className="list-decimal space-y-2 rounded-[18px] bg-surface py-4 pr-4 pl-9 text-sm">{recipe.instructions.map((line, index) => <li key={index}>{line}</li>)}</ol></>}
+          <div className={`bg-surface p-3 text-sm ${stage === "details" ? "" : "rounded-[20px]"}`}>{recipe.servings} {recipe.servings === 1 ? "serving" : "servings"} per recipe</div>
+          <div className={`bg-action p-5 text-on-bright ${stage === "details" ? "" : "rounded-[20px]"}`}><p className="text-sm">Calories per serving</p><strong className="text-[42px] leading-none font-bold">{nice(recipe.perServing.calories, "")}</strong></div>
+          <div className="grid grid-cols-2 gap-2.5">{([{ key: "protein", label: "Protein", color: "bg-lavender" }, { key: "carbs", label: "Carbs", color: "bg-butter" }, { key: "fat", label: "Fat", color: "bg-blush" }, { key: "fibre", label: "Fibre", color: "bg-mint" }] as const).map(item => <div key={item.key} className={`p-4 ${stage === "details" ? "bg-surface text-ink" : `rounded-[20px] text-on-bright ${item.color}`}`}><p className={`text-xs ${stage === "details" ? "text-muted" : ""}`}>{item.label}</p><strong className="text-xl">{nice(recipe.perServing[item.key], "g")}</strong></div>)}</div>
+          <h3 className="font-bold">{kind === "saved_meal" ? "Foods" : "Ingredients"}</h3>{recipe.ingredients.map((item, index) => <div key={index} className={`flex items-center justify-between gap-3 p-3 ${stage === "details" ? "bg-surface text-ink" : "rounded-[18px] bg-list-row text-on-bright"}`}><div className="min-w-0"><strong className="block break-words text-sm">{foodDisplayName(item.name).name}</strong><span className={`text-xs ${stage === "details" ? "text-muted" : ""}`}>{["g", "ml", "kg", "oz", "lb"].includes(item.serving.label) ? `${item.serving.quantity} ${item.serving.label}` : `${item.serving.quantity === 1 ? "" : `${item.serving.quantity} × `}${item.serving.label}`} · {item.source}</span></div><strong className="shrink-0 text-xs">{nice(item.nutrients.calories, "kcal")}{item.partialNutrients?.includes("calories") ? " · partial" : ""}</strong></div>)}
+          {kind !== "saved_meal" && recipe.instructions.length > 0 && <><h3 className="font-bold">Instructions</h3><ol className={`list-decimal space-y-2 bg-surface py-4 pr-4 pl-9 text-sm ${stage === "details" ? "" : "rounded-[18px]"}`}>{recipe.instructions.map((line, index) => <li key={index}>{line}</li>)}</ol></>}
           <p className="text-xs text-muted">Nutrition per serving is calculated from the listed ingredients. Missing source values are shown as N/A.</p>
         </>}
         {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
@@ -319,6 +321,6 @@ export const RecipeFlow = ({ category, initial, editing = false, template, kind 
         <button type="button" onClick={() => setLineMenu(null)} className="min-h-12 rounded-full bg-canvas text-sm font-semibold text-ink">Cancel</button>
       </div>)}
     </Dialog>
-    <footer className="shrink-0 bg-canvas px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]"><button type="button" disabled={busy} onClick={() => void (stage === "draft" ? matchIngredients() : stage === "review" ? makePreview() : stage === "preview" && !addDraft ? save() : add())} className="mx-auto block min-h-[54px] w-full max-w-[418px] rounded-full bg-action px-5 text-sm font-bold text-on-bright disabled:opacity-50">{busy ? "Please wait…" : stage === "draft" || stage === "review" ? "Next" : stage === "preview" && !addDraft ? (editing ? "Save changes" : kind === "saved_meal" ? "Save meal" : "Save recipe") : `Add to ${category}`}</button></footer>
+    <footer className="shrink-0 bg-canvas px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]"><button type="button" disabled={busy} onClick={() => void (stage === "draft" ? matchIngredients() : stage === "review" ? makePreview() : stage === "preview" && !addDraft ? save() : add())} className={`mx-auto block min-h-[54px] w-full max-w-[418px] bg-action px-5 text-sm font-bold text-on-bright disabled:opacity-50 ${stage === "details" || stage === "draft" ? "" : "rounded-full"}`}>{busy ? "Please wait…" : stage === "draft" || stage === "review" ? "Next" : stage === "preview" && !addDraft ? (editing ? "Save changes" : kind === "saved_meal" ? "Save meal" : "Save recipe") : `Add to ${category}`}</button></footer>
   </div>;
 };

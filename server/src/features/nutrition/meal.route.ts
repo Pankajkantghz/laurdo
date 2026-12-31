@@ -1,3 +1,4 @@
+import { foodIdSchema } from "./food-id.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { Router } from "express";
 import { z } from "zod";
@@ -15,7 +16,7 @@ import { calculateServing, ServingError } from "./servings.js";
 import { nutrientUnits } from "./nutrients.js";
 
 const addInput = z.object({
-  foodId: z.string().regex(/^\d{1,30}$/),
+  foodId: foodIdSchema,
   category: z.string().trim().min(1).max(40),
   date: dateSchema.optional(),
   servingId: z.string().min(1).max(80),
@@ -25,7 +26,7 @@ const addInput = z.object({
 const editCommon = { category: z.string().trim().min(1).max(40), date: dateSchema.optional() };
 const editInput = z.discriminatedUnion("kind", [
   z.object({ ...editCommon, kind: z.literal("food"), servingId: z.string().min(1).max(80), quantity: z.number().finite().positive().max(5000),
-    foodId: z.string().regex(/^\d{1,30}$/).optional(), expectedFoodId: z.string().regex(/^\d{1,30}$/).optional()
+    foodId: foodIdSchema.optional(), expectedFoodId: foodIdSchema.optional()
   }).strict().refine(value => !!value.foodId === !!value.expectedFoodId, "Provide both food IDs to replace a food."),
   z.object({ ...editCommon, kind: z.literal("recipe"), quantity: z.number().finite().positive().max(5000) }).strict(),
   z.object({ ...editCommon, kind: z.literal("manual"), name: z.string().trim().min(1).max(120), calories: z.number().finite().min(0).max(100000),

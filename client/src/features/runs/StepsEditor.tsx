@@ -1,3 +1,4 @@
+import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useState, type FormEvent } from "react";
 import { useApi } from "../../lib/api-context";
 import { useToday } from "../../lib/date-context";
@@ -5,7 +6,7 @@ import { prettyDate } from "../../lib/api";
 import { notify } from "../../lib/notifications";
 import { Dialog } from "../../components/ui/dialog";
 import { Feedback } from "../../components/common/Feedback";
-import { ArrowLeft, CalendarDays, Minus, Plus } from "lucide-react";
+import { CalendarDays, Minus, Plus } from "lucide-react";
 import { CalendarDatePicker } from "../../components/common/CalendarDatePicker";
 import { useLanguage } from "../../lib/language";
 
@@ -52,8 +53,7 @@ export const StepsEditor = ({ open, initialDate, onOpenChange, onSaved }: { open
     page hideHeader className="steps-editor-page !p-0" contentClassName="!mt-0 !max-w-[520px]">
     <div className="flex min-h-dvh flex-col gap-4 px-4 pt-[max(16px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
       <header className="flex min-h-11 items-center gap-3">
-        <button type="button" aria-label="Back" disabled={saving} onClick={() => onOpenChange(false)}
-          className="grid size-11 shrink-0 place-items-center bg-surface text-accent"><ArrowLeft size={20} /></button>
+        <BackButton onClick={() => onOpenChange(false)} disabled={saving} />
         <h1 className="text-lg font-bold text-ink">Log daily steps</h1>
       </header>
       <p className="text-sm leading-relaxed text-muted">Choose today or an earlier date to add or update that day’s total.</p>

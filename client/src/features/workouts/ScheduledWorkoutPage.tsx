@@ -1,7 +1,7 @@
+import { BackButton } from "../../components/common/BackButton";
 import { activityDetailPath } from "../../lib/activity-route";
 import { returnFrom } from "../../lib/routes";
 import { useExercisePickerRoute } from "../../lib/use-panel-param";
-import { ArrowLeft } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useApi } from "../../lib/api-context";
@@ -99,7 +99,7 @@ export function ScheduledWorkoutPage() {
   };
   return <main className="flex h-dvh min-h-0 flex-col bg-canvas text-ink">
     <header className="mx-auto flex w-full max-w-2xl shrink-0 items-center gap-3 px-4 pt-[max(16px,env(safe-area-inset-top))] pb-4">
-      <button type="button" onClick={back} aria-label={t("Back")} className="grid size-11 shrink-0 place-items-center border border-accent text-accent hover:bg-accent-soft"><ArrowLeft size={21} /></button>
+      <BackButton onClick={back} />
       <h1 className="text-2xl font-bold tracking-tight uppercase">{workout?.title ?? t("Workout in progress")}</h1>
     </header>
     <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col px-4">

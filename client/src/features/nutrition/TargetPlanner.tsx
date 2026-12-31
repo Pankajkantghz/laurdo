@@ -1,3 +1,4 @@
+import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useState, type FormEvent } from "react";
 import { Dialog } from "../../components/ui/dialog";
 import { useApi } from "../../lib/api-context";
@@ -31,14 +32,15 @@ const activities: { value: Activity; label: string }[] = [
 const display = (n: number) => String(Number(n.toFixed(2)));
 const fmt = (n: number) => Math.round(n).toLocaleString();
 
-export const TargetPlanner = ({ open, onClose, onSaved, onCustom }: { open: boolean; onClose: () => void; onSaved: () => void; onCustom: () => void }) => {
+export const TargetPlanner = ({ open, onClose, onSaved, onCustom, page = false }: { open: boolean; onClose: () => void; onSaved: () => void; onCustom: () => void; page?: boolean }) => {
   const { api, user } = useApi();
   const initial = (): Draft => ({
-    weight: user?.weightKg?.toString() ?? "", height: user?.heightCm?.toString() ?? "", age: user?.age?.toString() ?? "",
+    weight: user?.weightKg == null ? "" : display(user.weightKg * (user.onboardingPreferences?.units.weight === "lb" ? 2.2046226218 : 1)),
+    height: user?.heightCm == null ? "" : display(user.heightCm / (user.onboardingPreferences?.units.weight === "lb" ? 2.54 : 1)), age: user?.age?.toString() ?? "",
     sex: user?.nutritionSex === "MALE" ? "male" : user?.nutritionSex === "FEMALE" ? "female" : "",
     activity: activityMap[user?.activityLevel ?? ""] ?? "moderate",
     goal: user?.nutritionGoal === "LOSE" ? "cut" : user?.nutritionGoal === "GAIN" ? "bulk" : "maintain",
-    units: "metric", bodyFat: "", mode: "rate", rate: "", target: "", deadline: "", manual: "", confirmed: false,
+    units: user?.onboardingPreferences?.units.weight === "lb" ? "imperial" : "metric", bodyFat: "", mode: "rate", rate: "", target: "", deadline: "", manual: "", confirmed: false,
   });
   const [draft, setDraft] = useState<Draft>(initial);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -132,11 +134,10 @@ export const TargetPlanner = ({ open, onClose, onSaved, onCustom }: { open: bool
   const numberField = (label: string, key: "weight" | "height" | "age" | "bodyFat" | "rate" | "target" | "manual", required = false) =>
     <label className="grid gap-1 text-xs font-semibold">{label}
       <input type="number" step="any" min="0" required={required} value={draft[key]} onChange={e => update(key, e.target.value)}
-        className="min-h-11 min-w-0 rounded-xl border border-line bg-soft px-3 text-sm text-ink" />
+        placeholder={key === "bodyFat" ? "e.g. 20" : key === "manual" ? "e.g. 2400" : undefined}
+        className="planner-number-input min-h-11 min-w-0 rounded-xl border border-line bg-soft px-3 text-sm text-ink" />
     </label>;
-  return <Dialog open={open} onOpenChange={value => { if (!value && !busy) onClose(); }} title="Calorie & macro planner"
-    description="Preview an adult estimate, then save a new target snapshot.">
-    {loading ? <p role="status">Loading targets…</p> : <div className="grid gap-4">
+  const content = loading ? <p role="status">Loading targets…</p> : <div className="grid gap-4">
       <button type="button" onClick={onCustom}
         className="flex min-h-11 items-center justify-between rounded-xl bg-soft px-3 text-left text-sm font-semibold">
         Custom targets <span aria-hidden="true">›</span>
@@ -204,7 +205,7 @@ export const TargetPlanner = ({ open, onClose, onSaved, onCustom }: { open: bool
         {preview.result.warnings.map(warning => <p key={warning} className="text-xs text-action">{warning}</p>)}
         <button type="button" disabled={busy} onClick={() => void save()} className="min-h-12 rounded-full bg-action font-bold text-on-bright">Save target</button>
       </section>}
-      {snapshot && <details className="rounded-xl bg-soft p-3 text-sm">
+      {snapshot && <details open={page || undefined} className="rounded-xl bg-soft p-3 text-sm">
         <summary className="cursor-pointer font-semibold">Adaptive recalibration</summary>
         <div className="mt-3 grid gap-3">
           <p className="text-xs text-muted">Uses the last 14 complete days, with at least four weigh-ins in each week. Updates are limited to 150 kcal per week.</p>
@@ -214,7 +215,7 @@ export const TargetPlanner = ({ open, onClose, onSaved, onCustom }: { open: bool
             className="min-h-11 rounded-full bg-action text-sm font-bold text-on-bright disabled:opacity-40">Recalibrate and save</button>
         </div>
       </details>}
-      {snapshot && <details className="rounded-xl bg-soft p-3 text-sm">
+      {snapshot && <details open={page || undefined} className="rounded-xl bg-soft p-3 text-sm">
         <summary className="cursor-pointer font-semibold">Target history</summary>
         {historyError ? <p className="mt-2 text-xs text-muted">Could not load target history.</p> :
           <div className="mt-2 grid gap-1">{history.map((item, index) => <div key={`${item.effectiveFrom}-${index}`}
@@ -224,6 +225,15 @@ export const TargetPlanner = ({ open, onClose, onSaved, onCustom }: { open: bool
           </div>)}</div>}
       </details>}
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-    </div>}
-  </Dialog>;
+    </div>;
+  if (page) return <section className="target-planner-page mx-auto grid w-full max-w-xl gap-4">
+    <header className="flex items-center gap-3">
+      <BackButton onClick={() => { if (!busy) onClose(); }} label="Back to Nutrition" />
+      <h1 className="text-lg font-bold">Calorie &amp; macro planner</h1>
+    </header>
+    <p className="text-sm text-muted">Preview an adult estimate, then save a new target snapshot.</p>
+    {content}
+  </section>;
+  return <Dialog open={open} onOpenChange={value => { if (!value && !busy) onClose(); }} title="Calorie & macro planner"
+    description="Preview an adult estimate, then save a new target snapshot.">{content}</Dialog>;
 };

@@ -1,7 +1,8 @@
+import { BackButton } from "../../components/common/BackButton";
 import { returnFrom } from "../../lib/routes";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
-import { ArrowLeft, Download, LocateFixed, Layers } from "lucide-react";
+import { Download, LocateFixed, Layers } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { RunMap } from "./RunMap";
 import { RunStats } from "./RunStats";
@@ -148,9 +149,7 @@ export function RunTrackerPage({ ownerId }: { ownerId: string }) {
   return <section className="run-theme fixed inset-0 z-50 flex flex-col" aria-label="Live run tracker">
     <div className="relative isolate min-h-0 flex-1 overflow-hidden">
       <RunMap points={run.points} position={run.position} focusKey={focusKey} plain={offlineGrid} downloadedMap={downloadedMap} />
-      <button onClick={leave} disabled={saving} className="run-map-control absolute top-[max(24px,env(safe-area-inset-top))] left-4 z-[1000]" aria-label="Back">
-        <ArrowLeft size={17} />
-      </button>
+      <BackButton onClick={leave} disabled={saving} className="absolute top-[max(24px,env(safe-area-inset-top))] left-4 z-[1000]" />
       {state === "tracking" && <div className="pointer-events-none absolute top-[max(44px,env(safe-area-inset-top))] left-1/2 z-[1000] -translate-x-1/2 text-center text-white [text-shadow:0_1px_4px_#000,0_0_8px_#000]">
         <p className="text-[11px] uppercase tracking-wider">Speed km/h</p>
         <p className="text-[44px] leading-tight font-bold tabular-nums">{run.speedKmh?.toFixed(1) ?? "—"}</p>
@@ -173,7 +172,7 @@ export function RunTrackerPage({ ownerId }: { ownerId: string }) {
         <div className="mb-1 flex justify-between"><span>Distance goal</span><span>{run.distanceKm.toFixed(2)} / {run.plan.goalKm} km</span></div>
         <div role="progressbar" aria-label="Distance goal" aria-valuenow={Math.min(run.distanceKm, run.plan.goalKm)} aria-valuemax={run.plan.goalKm} className="h-1.5 bg-line"><div className="h-full bg-action" style={{ width: Math.min(100, run.distanceKm / run.plan.goalKm * 100) + "%" }} /></div>
       </div> : null}
-      {(run.error || run.storageError || saveError) && <p role="alert" className="mt-3 text-sm text-[#ff9470]">{run.error || (run.storageError ? "Local draft storage is unavailable. Keep this page open." : saveError)}</p>}
+      {(run.error || run.storageError || saveError) && <p role="alert" className="mt-3 text-sm text-[var(--danger)]">{run.error || (run.storageError ? "Local draft storage is unavailable. Keep this page open." : saveError)}</p>}
       <div className="mt-4"><RunControls state={state} onStart={start} onPause={run.pause} onFinish={run.finish} onSave={() => {}} saving={saving} /></div>
       <div className="mt-2 text-center">
         <button type="button" disabled={mapDownloading} onClick={() => void downloadMap()}
@@ -191,8 +190,8 @@ export function RunTrackerPage({ ownerId }: { ownerId: string }) {
       </div>
       </div>
     </div>
-    {showIntro && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1200] grid place-items-center bg-black">
-      <span className="text-center text-3xl leading-none font-semibold tracking-widest">RUN<br />/ON</span>
+    {showIntro && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1200] grid place-items-center bg-canvas text-ink">
+      <span className="text-3xl leading-none font-semibold tracking-widest">RUN<br /><span className="text-accent">/ON</span></span>
     </div>}
     {confirm && <div className="absolute inset-0 z-[700] grid place-items-center bg-black/65 p-5">
       <div role="dialog" aria-modal="true" aria-label="Discard run" className="w-full max-w-sm border border-line bg-canvas p-5">

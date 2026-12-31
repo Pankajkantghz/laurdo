@@ -1,7 +1,8 @@
+import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useApi } from "../../lib/api-context";
-import { mealColors, mealNames, suggestedPlans, type PlanMeal } from "./diet-plan-data";
+import { mealNames, suggestedPlans, type PlanMeal } from "./diet-plan-data";
 import { MyDietPlans } from "./MyDietPlans";
 import type { RecipeDraft } from "./suggested-recipes";
 
@@ -16,6 +17,7 @@ export const DietPlanView = ({ onAdd, onReview, added, adding, selected, onSelec
   const { api } = useApi();
   const [tab, setTab] = useState<"suggested" | "created">("suggested");
   const [values, setValues] = useState<Record<string, number | null>>({});
+  const [addError, setAddError] = useState("");
   const activePlan = suggestedPlans.find(item => item.id === selected);
 
   useEffect(() => {
@@ -48,24 +50,25 @@ export const DietPlanView = ({ onAdd, onReview, added, adding, selected, onSelec
   };
   return <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3" aria-label="Diet plan">
     {activePlan ? <>
-      <header className="flex items-center gap-3"><button type="button" aria-label="Back to diet plans" onClick={() => onSelect(null)} className="grid size-10 place-items-center rounded-full bg-surface"><ArrowLeft size={18} /></button><h2 className="text-xl font-bold">{activePlan.name} plan</h2></header>
+      <header className="flex items-center gap-3"><BackButton onClick={() => { setAddError(""); onSelect(null); }} label="Back to diet plans" /><h2 className="text-xl font-bold">{activePlan.name} plan</h2></header>
       <p className="text-xs text-muted">Sample day · {total(activePlan.id)} · Based on listed portions</p>
       {mealNames.map(meal => {
         const recipe = activePlan.meals[meal], key = `plan:${recipe.name}`, isAdded = Object.hasOwn(added, key);
         const kcal = values[`${activePlan.id}:${meal}`];
-        return <article key={meal} className={`grid gap-2 rounded-[20px] p-4 text-on-bright ${mealColors[meal]}`}>
-          <div className="flex items-center justify-between gap-3"><h3 className="font-bold">{meal}</h3><strong className="text-xs">{kcal === undefined ? "…" : kcal === null ? "N/A" : `${Math.round(kcal).toLocaleString()} kcal`}</strong></div>
-          <p className="text-xs leading-relaxed">{recipe.ingredients.map(item => item.original).join(", ")}</p>
-          <button type="button" disabled={isAdded || adding !== null} onClick={() => void onAdd(meal, recipe).catch(() => {})} className="min-h-10 justify-self-start rounded-full bg-canvas px-5 text-xs font-semibold text-white disabled:opacity-70">{isAdded ? "Added ✓" : adding === key ? "Adding…" : `Add ${meal}`}</button>
+        return <article key={meal} className="grid gap-2.5 bg-surface p-4 text-ink">
+          <div className="flex items-center justify-between gap-3"><h3 className="font-bold">{meal}</h3><strong className="text-sm text-accent">{kcal === undefined ? "…" : kcal === null ? "N/A" : `${Math.round(kcal).toLocaleString()} kcal`}</strong></div>
+          <p className="text-sm leading-relaxed text-muted">{recipe.ingredients.map(item => item.original).join(", ")}</p>
+          <button type="button" disabled={isAdded || adding !== null} onClick={() => { setAddError(""); void onAdd(meal, recipe).catch(err => setAddError(err instanceof Error ? err.message : "Could not add meal.")); }} className="min-h-10 w-full bg-action px-4 text-sm font-semibold text-on-bright disabled:opacity-70">{isAdded ? "Added ✓" : adding === key ? "Adding…" : `Add ${meal}`}</button>
         </article>;
       })}
+      {addError && <p role="alert" className="text-sm text-red-400">{addError}</p>}
     </> : <>
-      <div className="grid grid-cols-2 border-b border-line text-center text-sm font-semibold">
-        <button type="button" aria-pressed={tab === "suggested"} onClick={() => setTab("suggested")} className={`min-h-11 ${tab === "suggested" ? "border-b-2 border-action text-action" : "text-ink"}`}>Suggested</button>
-        <button type="button" aria-pressed={tab === "created"} onClick={() => setTab("created")} className={`min-h-11 ${tab === "created" ? "border-b-2 border-action text-action" : "text-ink"}`}>My plans</button>
+      <div className="grid grid-cols-2 gap-1 bg-surface p-1 text-center text-sm font-semibold">
+        <button type="button" aria-pressed={tab === "suggested"} onClick={() => setTab("suggested")} className={`min-h-11 ${tab === "suggested" ? "bg-action text-on-bright" : "text-muted"}`}>Suggested</button>
+        <button type="button" aria-pressed={tab === "created"} onClick={() => setTab("created")} className={`min-h-11 ${tab === "created" ? "bg-action text-on-bright" : "text-muted"}`}>My plans</button>
       </div>
-      {tab === "suggested" ? suggestedPlans.map(item => <button key={item.id} type="button" onClick={() => onSelect(item.id)} className={`flex min-h-[68px] items-center justify-between gap-3 rounded-[20px] p-4 text-left text-on-bright ${item.color}`}>
-        <span className="min-w-0"><strong className="block text-[15px]">{item.name}</strong><span className="block text-xs">{item.description}</span></span><span className="flex shrink-0 items-center gap-1 text-xs font-bold">{total(item.id)} <ChevronRight size={16} /></span>
+      {tab === "suggested" ? suggestedPlans.map(item => <button key={item.id} type="button" onClick={() => onSelect(item.id)} className="flex min-h-[68px] items-center justify-between gap-3 bg-surface p-4 text-left text-ink hover:bg-soft">
+        <span className="min-w-0"><strong className="block text-[15px]">{item.name}</strong><span className="block text-xs text-muted">{item.description}</span></span><span className="flex shrink-0 items-center gap-1 text-sm font-bold">{total(item.id)} <ChevronRight size={16} /></span>
       </button>) : <MyDietPlans onAdd={onAdd} onReview={onReview} added={added} adding={adding} />}
     </>}
   </section>;

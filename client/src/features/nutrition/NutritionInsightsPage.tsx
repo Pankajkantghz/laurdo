@@ -1,16 +1,19 @@
+import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useState } from "react";
 import { returnFrom } from "../../lib/routes";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, Minus, Plus, SlidersHorizontal } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, Minus, Plus, SlidersHorizontal } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { useReportDate } from "../../lib/date-context";
 import { DailyNutritionHistory } from "./DailyNutritionHistory";
 import { WeightInsightsChart } from "./WeightInsightsChart";
-import { nutrientLabels } from "./FoodSearch";
+import { nutrientLabels, type Food } from "./FoodSearch";
 import type { Nutrition } from "./NutritionSection";
 import type { NutritionSuggestion } from "./nutrition-estimates";
 import { Dialog } from "../../components/ui/dialog";
-import { formatProgressPercent, progressColor, progressRange, progressRanges } from "./progress-colors";
+import { FoodDetailEntry } from "./FoodDetailRoute";
+import { notify } from "../../lib/notifications";
+import { formatProgressPercent, macroProgressColor, progressRange, progressRanges } from "./progress-colors";
 import { additionalAdultTargets, adultMicroTargets, micronutrientKeys, priorityMicronutrientKeys, type MicroKey, type MicroTarget } from "./micronutrient-targets";
 
 const emptyEntries: Nutrition[] = [];
@@ -48,6 +51,60 @@ const recommendations: Record<Macro, string[]> = {
 const dateShift = (date: string, days: number) => { const value = new Date(`${date}T12:00:00Z`); value.setUTCDate(value.getUTCDate() + days); return value.toISOString().slice(0, 10); };
 const formatted = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
 const lookup = (key: string) => nutrientLabels.find(item => item.key === key);
+
+function SuggestedFoodRow({ name, nutrient, date, categories, preferredCategory, onAdded }: {
+  name: string; nutrient: Macro; date: string; categories: string[]; preferredCategory: string; onAdded: () => void;
+}) {
+  const { api } = useApi();
+  const [open, setOpen] = useState(false);
+  const [food, setFood] = useState<Food | null>(null);
+  const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [attempt, setAttempt] = useState(0);
+  const [logOpen, setLogOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    setStatus("loading");
+    api.request<{ data: { foods: Food[] } }>(`/foods?q=${encodeURIComponent(name)}&limit=10`)
+      .then(({ data }) => { if (active) {
+        const match = data.foods[0] ?? null;
+        setFood(match); setStatus("ready");
+      } })
+      .catch(() => { if (active) setStatus("error"); });
+    return () => { active = false; };
+  }, [api, name, open, attempt]);
+  const value = food?.nutrients[nutrient];
+  return <div className="bg-surface px-3.5">
+    <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+      className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm text-ink">
+      {name}<span className="grid size-8 shrink-0 place-items-center text-ink" aria-hidden="true">{open ? <Minus size={18} /> : <Plus size={18} />}</span>
+    </button>
+    {open && <div className="border-t border-line py-1.5 text-xs text-muted" aria-live="polite">
+      {status === "loading" || status === "idle" ? "Loading food data…" : status === "error" ?
+        <button type="button" className="text-accent underline" onClick={() => setAttempt(n => n + 1)}>Retry food lookup</button> :
+        !food ? "No matching food data available." : <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <strong className="block break-words text-ink">{food.name}</strong>
+            {value == null ? "Nutrient data unavailable" : `${formatted(value)} g ${nutrient} · ${food.basisUnit === "g" ? "per 100 g" : food.basisUnit === "ml" ? "per 100 ml" : "reference amount"}`}
+          </div>
+          <button type="button" aria-label={`Add ${name} to meal`} onClick={() => { setLogOpen(true); }} className="min-h-9 shrink-0 bg-action px-3 text-xs font-semibold text-on-bright">Add</button>
+        </div>}
+    </div>}
+    {food && <>
+      {logOpen && <FoodDetailEntry food={food} category={preferredCategory !== "All" ? preferredCategory : categories[0] ?? "Breakfast"} categories={categories.length ? categories : ["Breakfast", "Lunch", "Dinner", "Snacks"]}
+          onBack={() => { if (!saving) setLogOpen(false); }}
+          onAdd={async (selected, category, servingId, quantity, requestId) => {
+            setSaving(true);
+            try {
+              await api.request("/meals/add-food", { method: "POST", body: JSON.stringify({ foodId: selected.id, category, date, servingId, quantity, requestId }) });
+              setLogOpen(false); notify.success("Food added to your meal."); onAdded();
+            } catch (err) { throw err; }
+            finally { setSaving(false); }
+          }} />}
+    </>}
+  </div>;
+}
 
 type ChartDay = { date: string; value: number; partial: boolean };
 const SevenDayChart = ({ label, unit, days, goal, filter, onOpenDay }: {
@@ -90,6 +147,7 @@ export const NutritionInsightsPage = () => {
   const [date, setDate] = useReportDate();
   const navigate = useNavigate();
   const [data, setData] = useState<Summary[]>([]);
+  const [refresh, setRefresh] = useState(0);
   const [goals, setGoals] = useState<Goals>({});
   const [categories, setCategories] = useState<string[]>(["Breakfast", "Lunch", "Dinner", "Snacks"]);
   const [mealFilter, setMealFilter] = useState("All");
@@ -128,7 +186,7 @@ export const NutritionInsightsPage = () => {
       .catch(err => { if (active) setError(err instanceof Error ? err.message : "Could not load nutrition insights."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [api, date, user?.id]);
+  }, [api, date, user?.id, refresh]);
 
   const references: Partial<Record<MicroKey, MicroTarget>> = {
     ...additionalAdultTargets(user?.age, user?.nutritionSex),
@@ -199,30 +257,30 @@ export const NutritionInsightsPage = () => {
     return tracked.length ? `${met} of ${tracked.length} targets met` : "No reference targets";
   };
   const title = view === "insights" ? "Insights" : "Contributors";
-  return <div className="mx-auto grid w-full max-w-[650px] grid-cols-[minmax(0,1fr)] content-start gap-3 text-ink">
-    <header className="flex items-center gap-3">{view === "insights" ? <Link to="/nutrition" aria-label="Back" className="grid size-11 place-items-center rounded-full bg-surface"><ArrowLeft size={19} /></Link> : <button type="button" aria-label="Back to insights" onClick={() => setView("insights")} className="grid size-11 place-items-center rounded-full bg-surface"><ArrowLeft size={19} /></button>}<h1 className="text-[25px] font-bold tracking-tight">{title}</h1></header>
-    <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Meal filter">{filters.map(name => <button key={name} type="button" aria-pressed={mealFilter === name} onClick={() => setMealFilter(name)} className={`min-h-10 shrink-0 rounded-full border border-line px-4 text-xs font-semibold ${mealFilter === name ? "bg-list-row text-on-bright" : "bg-canvas text-ink"}`}>{name}</button>)}</div>
+  return <div className="nutrition-insights-page mx-auto grid w-full max-w-[650px] grid-cols-[minmax(0,1fr)] content-start gap-3 text-ink">
+    <header className="flex items-center gap-3">{view === "insights" ? <BackButton to="/nutrition" /> : <BackButton onClick={() => setView("insights")} label="Back to insights" />}<h1 className="text-xl font-bold">{title}</h1></header>
+    <div className="nutrition-insights-filters flex gap-1 overflow-x-auto" role="group" aria-label="Meal filter">{filters.map(name => <button key={name} type="button" aria-pressed={mealFilter === name} onClick={() => setMealFilter(name)} className={`min-h-11 flex-1 px-2 text-xs font-semibold ${mealFilter === name ? "bg-action text-on-bright" : "bg-surface text-ink"}`}>{name}</button>)}</div>
     {loading && <p role="status" className="text-sm text-muted">Loading insights…</p>}{error && <p role="alert" className="text-sm text-red-400">{error}</p>}
     {!loading && !error && today && (view === "insights" ? <>
-      <section className="grid gap-2.5 rounded-[24px] bg-action p-5 text-on-bright">
+      <section className="grid gap-2 bg-action p-3.5 text-on-bright">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">Calorie budget</h2>
-          {caloriePercent !== null && <strong className="rounded-full bg-black/10 px-3 py-1 text-sm">{Math.round(caloriePercent)}%</strong>}
+          {caloriePercent !== null && <strong className="text-sm">{Math.round(caloriePercent)}%</strong>}
         </div>
         <div>
           <strong className="text-[clamp(30px,9vw,44px)] leading-none font-bold tracking-tight tabular-nums">{calorie.value === null ? "N/A" : Math.round(calorie.value).toLocaleString()}</strong>
           <span className="ml-1 text-sm font-semibold">kcal eaten{calorie.partial ? " · partial" : ""}</span>
         </div>
         {calorieGoal && <div className="grid gap-1.5">
-          <div className="h-2 overflow-hidden rounded-full bg-white/35" role="progressbar" aria-label="Calorie budget"
+          <div className="h-1.5 overflow-hidden bg-black/25" role="progressbar" aria-label="Calorie budget"
             aria-valuemin={0} aria-valuemax={100} aria-valuenow={caloriePercent === null ? undefined : Math.min(100, Math.max(0, Math.round(caloriePercent)))}>
-            <div className="h-full rounded-full bg-on-bright" style={{ width: `${Math.min(100, Math.max(0, caloriePercent ?? 0))}%` }} />
+            <div className="h-full bg-white" style={{ width: `${Math.min(100, Math.max(0, caloriePercent ?? 0))}%` }} />
           </div>
           <p className="text-xs font-medium">of {Math.round(calorieGoal).toLocaleString()} kcal target</p>
         </div>}
         {mealFilter !== "All" && calorieGoal && <p className="text-[11px]">Estimated {Math.round(shares[mealFilter] * 100)}% share of your daily target</p>}
       </section>
-      <section className="grid gap-3 rounded-[22px] bg-surface p-4">
+      <section className="grid gap-3 bg-surface p-3.5">
         <h2 className="font-bold">Macros</h2>
         <div className="grid gap-3.5">
           {macros.map(item => {
@@ -232,20 +290,19 @@ export const NutritionInsightsPage = () => {
             const rangeLabel = progressRanges.find(option => option.key === range)?.label;
             return <div key={item.key} className="grid gap-1.5">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[12px]">
-                <strong className="flex items-center gap-2 text-[13px]"><span className={`size-2.5 rounded-full ${item.color}`} aria-hidden="true" />{item.label}</strong>
+                <strong className="text-[13px]">{item.label}</strong>
                 <span className="text-muted">
                   <strong className="text-ink">{total.value === null ? "N/A" : `${formatted(total.value)} g`}{total.partial && <span aria-label="Partial data">*</span>}</strong>
                   {goal && ` / ${formatted(goal)} g`}
-                  {percent !== null && <span className="ml-1 font-semibold">{formatProgressPercent(percent)}%</span>}
                 </span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-canvas" role={percent === null ? undefined : "progressbar"}
+              <div className="h-1.5 overflow-hidden bg-black/25" role={percent === null ? undefined : "progressbar"}
                 aria-label={`${item.label} progress`} aria-valuemin={0} aria-valuemax={100}
                 aria-valuenow={percent === null ? undefined : Math.min(100, Math.max(0, Math.round(percent)))}
                 aria-valuetext={percent === null ? "No target available" : `${formatProgressPercent(percent)}% of target${total.partial ? ", partial data" : `, ${rangeLabel}`}`}
                 data-progress-range={total.partial ? "partial" : range ?? undefined}>
-                {percent !== null && <div className="h-full rounded-full" style={{
-                  width: `${Math.min(100, Math.max(0, percent))}%`, backgroundColor: progressColor(percent),
+                {percent !== null && <div className="h-full" style={{
+                  width: `${Math.min(100, Math.max(0, percent))}%`, backgroundColor: macroProgressColor(percent),
                 }} />}
               </div>
             </div>;
@@ -253,7 +310,7 @@ export const NutritionInsightsPage = () => {
         </div>
         {macros.some(item => aggregate(item.key).partial) &&
           <p className="text-[11px] text-muted">* Partial data</p>}
-        <button type="button" onClick={() => setView("macros")} className="flex min-h-11 items-center justify-between rounded-full bg-list-row px-4 text-xs font-semibold text-on-bright">View contributors <ArrowRight size={15} /></button>
+        <button type="button" onClick={() => setView("macros")} className="flex min-h-11 items-center justify-center gap-2 bg-soft px-4 text-xs font-semibold">View contributors <ArrowRight size={15} /></button>
       </section>
       <section className="grid gap-2 rounded-[22px] bg-surface p-4">
         <h2>
@@ -312,18 +369,18 @@ export const NutritionInsightsPage = () => {
         label={chartLabels[key]}
         unit={key === "calories" ? "kcal" : "g"} days={chartDays(key)} goal={target(key)} filter={mealFilter}
         onOpenDay={day => { setDate(day); navigate("/nutrition"); }} />)}
-      <details className="rounded-[22px] bg-surface p-5" onToggle={event => setHistoryOpen(event.currentTarget.open)}>
+      <details className="nutrition-history-disclosure" onToggle={event => setHistoryOpen(event.currentTarget.open)}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
           Explore nutrition history
           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-action text-on-bright" aria-hidden="true">
             {historyOpen ? <Minus size={18} strokeWidth={2.5} /> : <Plus size={18} strokeWidth={2.5} />}
           </span>
         </summary>
-        {historyOpen && <div className="mt-6"><DailyNutritionHistory embedded chartHeight={160} entries={emptyEntries} goals={goals} selectedDate={date} onSelect={day => { setDate(day); navigate("/nutrition"); }} /></div>}
+        {historyOpen && <div className="mt-3"><DailyNutritionHistory embedded chartHeight={160} entries={emptyEntries} goals={goals} selectedDate={date} onSelect={day => { setDate(day); navigate("/nutrition"); }} /></div>}
       </details>
     </> : <>
       <div className="grid gap-1.5">
-        <label htmlFor="contributor-nutrient" className="text-xs font-semibold text-muted">Nutrient</label>
+        <label htmlFor="contributor-nutrient" className="sr-only">Nutrient</label>
         <div className="relative">
           <select id="contributor-nutrient" value={selectedKey} onChange={event => view === "macros" ? setMacro(event.target.value as Macro) : setMicro(event.target.value)}
             className="min-h-11 w-full appearance-none rounded-xl border border-line bg-surface px-3 pr-9 text-sm font-semibold text-ink focus:border-action focus:outline-none">
@@ -333,29 +390,35 @@ export const NutritionInsightsPage = () => {
           <ChevronDown size={16} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted" aria-hidden="true" />
         </div>
       </div>
-      <div className="grid gap-2 rounded-[20px] bg-surface p-4">
+      <div className="grid gap-2 bg-surface p-4">
         <p className="text-xs text-muted">{selectedLabel} · {mealFilter === "All" ? "All meals" : mealFilter}</p>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <strong className="text-2xl font-bold">{selectedValue.value === null ? "N/A" : `${formatted(selectedValue.value)} ${selectedUnit}`}</strong>
-          {selectedTarget && selectedValue.value !== null && <strong className="rounded-full bg-mint px-3 py-1 text-sm text-on-bright">{formatProgressPercent(selectedValue.value / selectedTarget * 100)}%</strong>}
+          {selectedTarget && selectedValue.value !== null && <strong className="text-sm text-accent">{formatProgressPercent(selectedValue.value / selectedTarget * 100)}%</strong>}
         </div>
-        {selectedTarget && <p className="text-xs text-muted">{formatted(selectedTarget)} {selectedUnit} {view === "micros" ? selectedMicroTarget?.label : mealFilter === "All" ? "daily target" : "meal target"}</p>}
+        {selectedTarget && <>
+          <div className="h-1.5 overflow-hidden bg-black/25" role="progressbar" aria-label={`${selectedLabel} target`}
+            aria-valuemin={0} aria-valuemax={100} aria-valuenow={selectedValue.value === null ? undefined : Math.min(100, Math.max(0, Math.round(selectedValue.value / selectedTarget * 100)))}>
+            <div className="h-full bg-action" style={{ width: `${Math.min(100, Math.max(0, (selectedValue.value ?? 0) / selectedTarget * 100))}%` }} />
+          </div>
+          <p className="text-xs text-muted">of {formatted(selectedTarget)} {selectedUnit} {view === "micros" ? selectedMicroTarget?.label : mealFilter === "All" ? "daily target" : "meal target"}</p>
+        </>}
         {selectedValue.partial && <p className="text-xs text-muted">Some food data is missing.</p>}
         {view === "macros" && mealFilter !== "All" && selectedTarget && <p className="text-[11px] text-muted">Meal target is an estimated share of your daily goal.</p>}
       </div>
       <section className="grid gap-2">
         <h2 className="text-sm font-bold">Food sources</h2>
-        {contributors.length ? contributors.map(({ item, value }) => <article key={item.id} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-list-row px-4 py-3 text-on-bright">
+        {contributors.length ? contributors.map(({ item, value }) => <article key={item.id} className="flex min-h-16 items-center justify-between gap-3 bg-surface px-3.5 py-3">
           <div className="min-w-0">
             <strong className="block break-words text-sm">{item.name}</strong>
-            <span className="text-xs opacity-75">{[item.category, item.serving ? `${item.serving.quantity} × ${item.serving.label}` : null].filter(Boolean).join(" · ")}</span>
+            <span className="text-xs text-muted">{[item.category, item.serving ? `${item.serving.quantity} × ${item.serving.label}` : null].filter(Boolean).join(" · ")}</span>
           </div>
           <strong className="shrink-0 text-sm">{formatted(value!)} {selectedUnit}{item.missingNutrients?.includes(selectedKey) && <span aria-label="Partial data">*</span>}</strong>
         </article>) : <p className="rounded-xl bg-surface p-4 text-sm text-muted">No food sources with {selectedLabel.toLowerCase()} data in this selection.</p>}
       </section>
       {mealFilter === "All" && selectedValue.value !== null && selectedValue.value > contributors.reduce((sum, row) => sum + (row.value ?? 0), 0) + 0.01 &&
         <p className="text-xs text-muted">The total includes manually entered amounts.</p>}
-      {view === "macros" && <section className="grid gap-2"><h2 className="font-bold">Explore {macroItem.label.toLowerCase()} foods</h2>{recommendations[macro].map(item => <div key={item} className="rounded-full bg-mint px-4 py-2 text-sm text-on-bright">{item}</div>)}</section>}
+      {view === "macros" && <section className="grid gap-1.5"><h2 className="text-sm font-bold">Explore {macroItem.label.toLowerCase()} foods</h2>{recommendations[macro].map(item => <SuggestedFoodRow key={`${macro}-${item}`} name={item} nutrient={macro} date={date} categories={categories} preferredCategory={mealFilter} onAdded={() => setRefresh(n => n + 1)} />)}</section>}
     </>)}
     <Dialog open={orderOpen} onOpenChange={setOrderOpen} title="Arrange graphs" popup contentClassName="!mt-3">
       <form className="grid gap-3" onSubmit={event => {

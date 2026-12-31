@@ -1,5 +1,8 @@
 import type { Food } from "../food-catalog.service.js";
 
+const per100 = (serving: Record<string, number>, grams: number) =>
+  Object.fromEntries(Object.entries(serving).map(([key, value]) => [key, value * 100 / grams]));
+
 // Local product records based on the linked publisher's nutrition information.
 // IDs are reserved for these records and remain stable in meal logs.
 export const brandLabels: Food[] = [
@@ -154,5 +157,60 @@ export const brandLabels: Food[] = [
       potassium: 150, vitaminB1: 0.2, phosphorus: 130, magnesium: 40,
     }).map(([key, value]) => [key, value * 100 / 40])),
     portions: [{ id: "label-40g", label: "½ cup dry (40 g)", grams: 40, source: "label" }],
+  },
+  {
+    id: "90000000000000000000000000013",
+    name: "Dymatize ISO100 Whey Protein Isolate, Gourmet Chocolate",
+    brand: "Dymatize",
+    aliases: [],
+    source: "Dymatize · US product label",
+    sourceUrl: "https://dymatize.com/products/iso100-gourmet-chocolate",
+    basisUnit: "g",
+    nutrients: per100({ calories: 120, protein: 25, carbs: 2, fat: 1, sugar: 1, sodium: 180 }, 32),
+    portions: [{ id: "label-scoop-32g", label: "Scoop (32 g)", grams: 32, source: "label" }],
+  },
+  {
+    id: "90000000000000000000000000014",
+    name: "Dymatize ISO100 Whey Protein Isolate, Gourmet Vanilla",
+    brand: "Dymatize",
+    aliases: [],
+    source: "Dymatize · US product label",
+    sourceUrl: "https://dymatize.com/products/iso100-gourmet-vanilla",
+    basisUnit: "g",
+    nutrients: per100({ calories: 110, protein: 25, carbs: 2, fat: 1, fibre: 0, sugar: 1, sodium: 120 }, 30),
+    portions: [{ id: "label-scoop-30g", label: "Scoop (30 g)", grams: 30, source: "label" }],
+  },
+  {
+    id: "90000000000000000000000000015",
+    name: "Dymatize ISO100 Whey Protein Isolate, Fruity Pebbles",
+    brand: "Dymatize",
+    aliases: [],
+    source: "Dymatize · US product label",
+    sourceUrl: "https://dymatize.com/products/iso100-fruity-pebbles",
+    basisUnit: "g",
+    nutrients: per100({ calories: 110, protein: 25, carbs: 2, fat: 1, fibre: 0, sugar: 1, sodium: 120 }, 30),
+    portions: [{ id: "label-scoop-30g", label: "Scoop (30 g)", grams: 30, source: "label" }],
+  },
+  {
+    id: "90000000000000000000000000016",
+    name: "Myprotein Impact Whey Protein, Chocolate Smooth",
+    brand: "Myprotein",
+    aliases: [],
+    source: "Myprotein · India product label",
+    sourceUrl: "https://www.myprotein.co.in/p/sports-nutrition/impact-whey-protein/11654605/?variation=15294746",
+    basisUnit: "g",
+    nutrients: { calories: 400, protein: 76, carbs: 7.6, fat: 7.4, sugar: 3.6, addedSugar: 0, fibre: 1.52, sodium: 240 },
+    portions: [{ id: "label-scoop-25g", label: "Scoop (25 g)", grams: 25, source: "label" }],
+  },
+  {
+    id: "90000000000000000000000000017",
+    name: "Optimum Nutrition Gold Standard 100% Whey Protein, Double Rich Chocolate",
+    brand: "Optimum Nutrition",
+    aliases: [],
+    source: "Optimum Nutrition · UK product label",
+    sourceUrl: "https://www.optimumnutrition.com/en-gb/products/gold-standard-100-whey-protein-powder-sachets-31g?variant=52105842393355",
+    basisUnit: "g",
+    nutrients: per100({ calories: 116, protein: 24, carbs: 1.6, fat: 1.4, fibre: 0.7, sugar: 1 }, 31),
+    portions: [{ id: "label-scoop-31g", label: "Scoop (31 g)", grams: 31, source: "label" }],
   },
 ];

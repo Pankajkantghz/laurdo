@@ -1,3 +1,5 @@
+import { formatTrainingCount } from "../../../lib/format-count";
+import { useLanguage } from "../../../lib/language";
 import { exerciseWeightLabel } from "../../../lib/exercise-weight";
 import { notify } from "../../../lib/notifications";
 import { useState } from "react";
@@ -9,7 +11,7 @@ import { Dialog } from "../../../components/ui/dialog";
 import { ActivityTypeIcon } from "../../../components/common/ActivityTypeIcon";
 import { publishDataChange } from "../../../lib/data-sync";
 import { Feedback } from "../../../components/common/Feedback";
-import { ExerciseGif } from "../../exercises/ExerciseGif";
+import { ExerciseRow } from "../../exercises/ExerciseRow";
 import { useOpenExercise } from "../ExerciseRoute";
 import {
   type WorkoutInput,
@@ -41,8 +43,10 @@ export const SavedWorkouts = ({
   search: string;
 }) => {
   const { api } = useApi();
+  const { locale } = useLanguage();
   const openExercise = useOpenExercise();
   const [removing, setRemoving] = useState<string | null>(null);
+  const [setDetails, setSetDetails] = useState<Set<string>>(() => new Set());
   const [removeTarget, setRemoveTarget] = useState<WorkoutTemplate | null>(null);
   const { templates, loading, error, setError } = useWorkoutTemplates();
   const remove = async (template: WorkoutTemplate) => {
@@ -96,7 +100,7 @@ export const SavedWorkouts = ({
             })),
           });
           const actionClass = "flex min-h-10 w-full items-center gap-2.5 px-2.5 text-left text-xs font-medium hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent";
-          return <article key={template.id} className="grid min-w-0 gap-3 border border-line bg-surface p-3.5">
+          return <article key={template.id} className="grid min-w-0 gap-3 bg-activity-card p-3.5 ring-1 ring-inset ring-line">
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="grid size-10 shrink-0 place-items-center bg-accent-soft text-accent">
                 <ActivityTypeIcon type={template.activityType ?? "GYM"} size={20} />
@@ -132,29 +136,31 @@ export const SavedWorkouts = ({
                 </div>
               </details>
             </div>
-            {(template.exercises.length > 0 || template.comments?.trim()) && <details className="group min-w-0 border-t border-line pt-2">
-              <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-3 text-xs [&::-webkit-details-marker]:hidden">
-                <strong>{gym ? `${template.exercises.length} exercises · ${template.exercises.reduce((sum, item) => sum + item.sets, 0)} sets` : "Session notes"}</strong>
+            {(template.exercises.length > 0 || template.comments?.trim()) && <details className="group min-w-0">
+              <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 border-t border-line text-xs focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+                <strong>{gym ? `${formatTrainingCount(locale, template.exercises.length, "exercise")} · ${template.exercises.reduce((sum, item) => sum + item.sets, 0)} ${template.exercises.reduce((sum, item) => sum + item.sets, 0) === 1 ? "set" : "sets"}` : "Session notes"}</strong>
                 <span className="inline-flex items-center gap-1 font-semibold text-accent"><span className="group-open:hidden">See details</span><span className="hidden group-open:inline">Hide details</span><ChevronDown size={15} className="group-open:rotate-180" /></span>
               </summary>
-              {template.exercises.length > 0 && <ul className="mt-2 grid gap-1.5">
+              {template.exercises.length > 0 && <ul className="mt-2 grid gap-1">
                 {template.exercises.map((item, index) => {
                   const exercise = exercises.find(exercise => exercise.id === item.exerciseId);
                   const name = exercise?.name ?? "Unavailable exercise";
-                  return <li key={index} className="flex min-w-0 items-center gap-2.5 bg-canvas px-2 py-1.5">
-                    <button type="button" disabled={!exercise} aria-label={`View ${name} animation and details`} onClick={() => exercise && openExercise(exercise)}
-                      className="block size-10 shrink-0 overflow-hidden bg-soft focus-visible:outline-2 focus-visible:outline-accent [&>img]:!size-full [&>span]:!size-full [&>img]:rounded-none [&>span]:rounded-none">
-                      <ExerciseGif name={name} compact />
-                    </button>
-                    <div className="min-w-0">
-                      <p className="wrap-anywhere text-xs font-semibold">{name}</p>
-                      <p className="mt-0.5 text-[11px] text-muted">{item.sets} {item.sets === 1 ? "set" : "sets"} × {item.reps} {item.measurementType === "TIME" ? "sec" : "reps"} · {exerciseWeightLabel(item)}</p>
-                      {item.restSeconds != null && <p className="text-[11px] text-muted">{item.restSeconds}s rest</p>}
-                      {item.notes?.trim() && <p className="whitespace-pre-wrap text-[11px] text-muted">{item.notes}</p>}
-                    </div>
+                  return <li key={`${item.exerciseId}-${index}`}>
+                    <ExerciseRow name={name} canonicalName={exercise?.canonicalName} sets={item.sets}
+                      onOpen={exercise ? () => openExercise(exercise) : undefined} />
+                    {setDetails.has(template.id) && <div className="bg-exercise-row px-3 pb-2 text-[11px] text-muted">
+                      {item.reps} {item.measurementType === "TIME" ? "sec" : "reps"} · {exerciseWeightLabel(item)}
+                      {item.restSeconds != null && <p>{item.restSeconds}s rest</p>}
+                      {item.notes?.trim() && <p className="whitespace-pre-wrap wrap-anywhere">{item.notes}</p>}
+                    </div>}
                   </li>;
                 })}
               </ul>}
+              {template.exercises.length > 0 && <button type="button" aria-pressed={setDetails.has(template.id)} className="mt-2 min-h-9 text-xs font-medium text-accent hover:underline" onClick={() => setSetDetails(current => {
+                const next = new Set(current);
+                if (next.has(template.id)) next.delete(template.id); else next.add(template.id);
+                return next;
+              })}>{setDetails.has(template.id) ? "Hide set details" : "Show set details"}</button>}
               {template.comments?.trim() && <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-xs text-muted">{template.comments}</p>}
             </details>}
             <Button className="min-h-11 w-full justify-center rounded-none" type="button"
@@ -167,7 +173,7 @@ export const SavedWorkouts = ({
         })}
       </div>
       {!loading && !error && !filtered.length && (
-        <div className="mt-5 bg-surface px-6 py-11 text-center">
+        <div className="mt-5 bg-activity-card px-6 py-11 text-center">
           <Bookmark className="mx-auto box-content rounded-xl bg-soft p-3 text-muted" size={26} />
           <h3 className="mt-4 text-lg font-medium tracking-[-.02em]">
             {search ? "No matching routines" : "Build once. Train again."}

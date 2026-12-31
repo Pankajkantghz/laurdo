@@ -1,6 +1,7 @@
+import { BackButton } from "../../components/common/BackButton";
 import { usePanelParam } from "../../lib/use-panel-param";
 import { Dialog } from "../../components/ui/dialog";
-import { ArrowDownUp, ArrowLeft, Check, ChevronDown, Clock3, Dumbbell, ListFilter, Plus, Search, X } from "lucide-react";
+import { ArrowDownUp, Check, ChevronDown, Clock3, Dumbbell, ListFilter, Plus, Search, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import armsMuscleIcon from "../../assets/muscle-arms.svg";
 import backMuscleIcon from "../../assets/muscle-back.svg";
@@ -199,10 +200,7 @@ export const ExerciseMultiSelect = ({ exercises, onCancel, onCreate, actionLabel
   return <><div className={`${workoutStyle ? "workout-exercise-picker" : ""} fixed inset-0 z-[75] flex min-h-dvh flex-col overflow-hidden bg-canvas text-ink`}>
       <main ref={browseRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <header className="exercise-picker-header mx-auto flex w-full max-w-xl items-center gap-3 px-4 pt-[max(6px,env(safe-area-inset-top))]">
-          <button type="button" onClick={() => { clearSelectionDraft(); onCancel(); }} aria-label={t("Back")}
-            className="-ml-2 grid size-11 place-items-center rounded-lg text-ink focus-visible:outline-2 focus-visible:outline-accent">
-            <ArrowLeft size={21} aria-hidden="true" />
-          </button>
+          <BackButton onClick={() => { clearSelectionDraft(); onCancel(); }} />
           {workoutStyle && <h1 className="text-2xl font-bold">{t("Add exercise")}</h1>}
         </header>
         <div className="px-4 pt-2 pb-1">

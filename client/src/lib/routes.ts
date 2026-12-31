@@ -45,6 +45,9 @@ export function resolvePath(pathname: string): string | null {
       if (second) return null;
       return !tab || tab === "progress" ? "/profile" :
         tab === "activities" || tab === "nutrition" ? `/profile/${tab}` : null;
+    case "nutrition":
+      if (tab === "food") return second ? `/nutrition/food/${second}` : null;
+      return path.toLowerCase();
     case "runs":
       return first ? null : "/insights/runs";
     case "insights":

@@ -1,8 +1,9 @@
+import { createRequestId } from "../../lib/uuid";
+import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, MoreVertical, Search, X } from "lucide-react";
-import { Button } from "../../components/ui/button";
 import { Dialog } from "../../components/ui/dialog";
-import { FoodDetail } from "./FoodDetail";
+import { FoodDetailEntry } from "./FoodDetailRoute";
 import { useApi } from "../../lib/api-context";
 import { foodDisplayName, normalizeFoodSearch } from "./food-name";
 import { RecipeFlow, type Recipe } from "./RecipeFlow";
@@ -11,6 +12,9 @@ import { suggestedRecipes, type RecipeDraft } from "./suggested-recipes";
 import { DietPlanView } from "./DietPlanView";
 import type { RecipeTemplate } from "./RecipeFlow";
 import { foodGroups, FoodTierView, type FoodGroup } from "./FoodTierView";
+import { useQuickRecipeRoute } from "./QuickRecipeRoute";
+import { savedRecipeKey, suggestedRecipeKey } from "./quick-recipe-routes";
+import { BarcodeScanner, isBarcode } from "./BarcodeScanner";
 
 export const nutrientLabels = [
   { key: "calories", label: "Calories", unit: "kcal" },
@@ -66,6 +70,7 @@ export type Food = {
   name: string;
   aliases?: string[];
   source: string;
+  sourceUrl?: string;
   basisUnit: string;
   brand?: string | null;
   barcode?: string | null;
@@ -77,18 +82,21 @@ export type Food = {
 type Props = {
   category: string;
   categories: string[];
-  onAdd: (food: Food, category: string, servingId: string, quantity: number, requestId: string) => Promise<void>;
+  onAdd: (food: Food, category: string, servingId: string, quantity: number, requestId: string) => Promise<{ calories: number | null }>;
   onQuickAdd: (food: Food, servingId: string, quantity: number, requestId: string) => Promise<{ calories: number | null }>;
   onQuickRecipe: (recipe: Recipe | RecipeDraft, requestId: string, category?: string) => Promise<{ calories: number | null }>;
   onDone: () => void;
+  onBack: () => void;
+  onFoodDone: () => void;
   onManual: () => void;
   saving: boolean;
   error: string | null;
   onDetailViewChange: (open: boolean) => void;
 };
 
-export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRecipe, onDone, onManual, saving, error, onDetailViewChange }: Props) => {
+export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRecipe, onDone, onBack, onFoodDone, onManual, onDetailViewChange }: Props) => {
   const { api } = useApi();
+  const openQuickRecipe = useQuickRecipeRoute();
   const [query, setQuery] = useState("");
   const [foods, setFoods] = useState<Food[]>([]);
   const [recentFoods, setRecentFoods] = useState<Food[]>([]);
@@ -134,7 +142,7 @@ export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRec
     setLoading(true);
     setSearchError("");
     const timer = window.setTimeout(() => {
-      api.request<{ data: { foods: Food[]; total: number } }>(`/foods?q=${encodeURIComponent(query.trim())}&offset=${offset}&limit=100`)
+      api.request<{ data: { foods: Food[]; total: number } }>(`/foods?q=${encodeURIComponent(query.trim())}&offset=${offset}&limit=30`)
         .then(result => { if (active) { setFoods(result.data.foods); setTotal(result.data.total); setLoadedQuery(query.trim()); } })
         .catch(err => { if (active) setSearchError(err instanceof Error ? err.message : "Could not search foods."); })
         .finally(() => { if (active) setLoading(false); });
@@ -192,7 +200,7 @@ export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRec
         kind: "food", date: log.date, category: nextCategory, servingId, quantity, ...replacement,
       }) });
       await refreshRecent(); setEditingRecent(null); onDetailViewChange(false);
-    } catch (err) { setMenuError(err instanceof Error ? err.message : "Could not update this food."); }
+    } catch (err) { setMenuError(err instanceof Error ? err.message : "Could not update this food."); throw err; }
     finally { setMenuBusy(false); }
   };
   const openMenu = (menu: NonNullable<typeof itemMenu>) => { setItemMenu(menu); setConfirmRemove(false); setMenuError(""); };
@@ -226,11 +234,17 @@ export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRec
     } catch (err) { setMenuError(err instanceof Error ? err.message : "Could not remove this item."); }
     finally { setMenuBusy(false); }
   };
-  if (editingRecent) return <FoodDetail food={editingRecent} category={editingRecent.recentLog?.category ?? category}
-    categories={[...new Set([...categories, editingRecent.recentLog?.category ?? category])]} saving={menuBusy} error={menuError}
+  if (editingRecent) return <FoodDetailEntry food={editingRecent} category={editingRecent.recentLog?.category ?? category}
+    categories={[...new Set([...categories, editingRecent.recentLog?.category ?? category])]}
     initialServing={editingRecent.recentLog?.serving} actionLabel="Save changes" onAdd={saveRecent}
     onBack={() => { if (!menuBusy) { setEditingRecent(null); setMenuError(""); onDetailViewChange(false); } }} />;
-  if (selected) return <FoodDetail food={selected} categories={categories} category={category} onBack={() => { setSelected(null); onDetailViewChange(tierGroup !== null); }} onAdd={onAdd} saving={saving} error={error} />;
+  if (selected) return <FoodDetailEntry food={selected} categories={categories} category={category}
+    onDone={() => { setSelected(null); setTierGroup(null); onDetailViewChange(false); onFoodDone(); }}
+    onBack={() => { setSelected(null); onDetailViewChange(tierGroup !== null); }}
+    onAdd={async (food, selectedCategory, servingId, quantity, requestId) => {
+      const result = await onAdd(food, selectedCategory, servingId, quantity, requestId);
+      setAdded(current => ({ ...current, [food.id]: result.calories }));
+    }} />;
   if (tierGroup) return <FoodTierView group={tierGroup} onBack={() => { setTierGroup(null); onDetailViewChange(false); }} onFood={food => setSelected(food)} />;
   if (planDetail) return <div className="h-full min-h-0 overflow-y-auto bg-canvas px-4 pt-4 pb-5"><div className="mx-auto w-full max-w-[450px]">
     <DietPlanView selected={planDetail} onSelect={id => { setPlanDetail(id); if (!id) onDetailViewChange(false); }} added={added} adding={adding}
@@ -274,22 +288,13 @@ export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRec
     const key = entryKey ?? ("id" in recipe && recipe.id ? `recipe:${recipe.id}` : `suggested:${recipe.name}`);
     if (addingRef.current || Object.hasOwn(added, key)) return;
     addingRef.current = true; setAdding(key); setAddError("");
-    const requestId = requests.current[key] ??= crypto.randomUUID();
+    const requestId = requests.current[key] ??= createRequestId();
     try {
       const result = await onQuickRecipe(recipe, requestId, selectedCategory);
       setAdded(current => ({ ...current, [key]: result.calories })); delete requests.current[key];
     } catch (err) { const message = err instanceof Error ? err.message : "Could not add this recipe."; setAddError(message); throw err; }
     finally { addingRef.current = false; setAdding(null); }
   }
-  const showSuggestedRecipe = async (draft: RecipeDraft) => {
-    setRecipeError(""); setRecipesLoading(true);
-    try {
-      const result = await api.request<{ data: Recipe }>("/recipes/preview", { method: "POST", body: JSON.stringify(draft) });
-      setRecipeFlow({ initial: result.data }); onDetailViewChange(true);
-    } catch (err) { setRecipeError(err instanceof Error ? err.message : "Could not load this recipe."); }
-    finally { setRecipesLoading(false); }
-  };
-
   const quickAdd = async (food: Food) => {
     if (addingRef.current || Object.hasOwn(added, food.id)) return;
     const serving = food.recentLog?.serving;
@@ -298,7 +303,7 @@ export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRec
     if (!unit) { setSelected(food); onDetailViewChange(true); return; }
     const quantity = serving?.quantity ?? 100;
     addingRef.current = true; setAdding(food.id); setAddError("");
-    const requestId = requests.current[food.id] ??= crypto.randomUUID();
+    const requestId = requests.current[food.id] ??= createRequestId();
     try {
       const result = await onQuickAdd(food, unit, quantity, requestId);
       setAdded(current => ({ ...current, [food.id]: result.calories }));
@@ -312,34 +317,41 @@ export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRec
     const brand = food.brand && !display.description.split(", ").some(part => part.toLocaleLowerCase() === food.brand!.toLocaleLowerCase()) ? food.brand : null;
     const serving = recent ? food.recentLog?.serving : null;
     const servingLabel = serving ? (["g", "ml", "kg", "oz", "lb"].includes(serving.label) ? `${serving.quantity} ${serving.label}` : `${serving.quantity === 1 ? "" : `${serving.quantity} × `}${serving.label}`) : "";
-    const description = servingLabel || [display.description, brand, food.basisUnit === "g" ? "per 100 g" : food.basisUnit === "ml" ? "per 100 ml" : "basis unavailable"].filter(Boolean).join(" · ");
+    const description = servingLabel || [display.description, brand, food.id.includes(":") ? food.source : null, food.basisUnit === "g" ? "per 100 g" : food.basisUnit === "ml" ? "per 100 ml" : "basis unavailable"].filter(Boolean).join(" · ");
     const calories = recent && food.recentLog ? food.recentLog.calories : food.nutrients.calories;
     const isAdded = Object.hasOwn(added, food.id);
-    return <div key={food.id} onClick={() => { setSelected(food); onDetailViewChange(true); }} className="flex min-h-[60px] w-full min-w-0 cursor-pointer items-center gap-2 rounded-[20px] bg-list-row py-2 pr-2 pl-4 text-on-bright">
-    <button type="button" title={food.name} className="min-w-0 flex-1 text-left">
+    return <div key={food.id} className="flex min-h-[60px] w-full min-w-0 items-center gap-2 bg-surface p-2 pl-3 text-ink">
+    <button type="button" title={food.name} onClick={() => { setSelected(food); onDetailViewChange(true); }} className="min-w-0 flex-1 text-left">
       <span className="block truncate text-[13px] font-semibold">{display.name}</span>
-      {recent ? <span className="mt-0.5 block truncate text-[11px] text-[#55555d]"><strong className="text-on-bright">{calories === null ? "N/A" : `${Math.round(calories).toLocaleString()} kcal`}</strong>{servingLabel && ` · ${servingLabel}`}</span>
-        : <span className="mt-0.5 block truncate text-[11px] text-[#55555d]">{description}</span>}
+      {recent ? <span className="mt-0.5 block truncate text-[11px] text-muted"><strong className="text-ink">{calories === null ? "N/A" : `${Math.round(calories).toLocaleString()} kcal`}</strong>{servingLabel && ` · ${servingLabel}`}</span>
+        : <span className="mt-0.5 block truncate text-[11px] text-muted">{description}</span>}
     </button>
     {!recent && <span className="shrink-0 text-[11px] font-semibold">{calories === null ? "N/A" : `${Math.round(calories).toLocaleString()} kcal`}</span>}
     <button type="button" disabled={isAdded || adding !== null} aria-label={`${isAdded ? "Added" : "Add"} ${display.name}`} onClick={event => { event.stopPropagation(); void quickAdd(recent ? food : { ...food, recentLog: undefined }); }}
-      className={`grid min-h-10 min-w-[64px] shrink-0 place-items-center rounded-full px-4 text-xs font-semibold ${isAdded ? "bg-mint text-on-bright" : "bg-canvas text-white"} disabled:opacity-80`}>{isAdded ? "Added ✓" : adding === food.id ? "Adding…" : "Add"}</button>
+      className={`grid min-h-10 min-w-[48px] shrink-0 place-items-center px-2 text-xs font-semibold ${isAdded ? "bg-soft text-ink" : "bg-action text-on-bright"} disabled:opacity-80`}>{isAdded ? "Added" : adding === food.id ? "Adding…" : "Add"}</button>
     {recent && food.recentLog?.id && <button type="button" aria-label={`Options for ${display.name}`} onClick={event => { event.stopPropagation(); openMenu({ kind: "recent", food }); }} className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-black/5"><MoreVertical size={17} /></button>}
   </div>;
   };
 
-  return <div className={`grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 ${addedValues.length ? "max-md:pb-20" : ""}`}>
-    <form onSubmit={event => { event.preventDefault(); if (query.trim()) { setOffset(0); setCommitted(true); } }} className="flex min-w-0 items-center gap-2 rounded-full border border-action bg-surface px-4">
+  return <div className="flex h-full min-h-0 flex-col">
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <div className="mx-auto grid w-full min-w-0 max-w-[480px] grid-cols-[minmax(0,1fr)] gap-3 px-4 pt-4 pb-5">
+    <header className="flex min-h-11 items-center gap-3">
+      <BackButton onClick={onBack} />
+      <h1 className="text-xl font-bold">Add to {category}</h1>
+    </header>
+    <form onSubmit={event => { event.preventDefault(); if (query.trim()) { setOffset(0); setCommitted(true); } }} className="flex min-w-0 items-center gap-2 bg-surface px-3 focus-within:outline-2 focus-within:outline-accent">
       {!query && <Search size={17} className="shrink-0 text-muted" aria-hidden="true" />}
       <label className="sr-only" htmlFor="food-search-input">Search foods</label>
-      <input ref={inputRef} id="food-search-input" autoFocus enterKeyHint="search" className="min-h-12 w-full min-w-0 bg-transparent text-sm text-ink outline-none" placeholder="Search food or dish" value={query} maxLength={100} onChange={event => {
+      <input ref={inputRef} id="food-search-input" enterKeyHint="search" className="min-h-12 w-full min-w-0 bg-transparent text-sm text-ink outline-none placeholder:text-muted" placeholder="Search food or dish" value={query} maxLength={100} onChange={event => {
         const value = event.target.value;
         setTab("all"); setOffset(0); setCommitted(!!value.trim()); setQuery(value);
       }} />
       {query && <button type="button" aria-label="Clear search" className="grid size-9 shrink-0 place-items-center text-ink" onClick={() => { setQuery(""); setOffset(0); setCommitted(false); inputRef.current?.focus(); }}><X size={16} /></button>}
+      <BarcodeScanner onScan={code => { setTab("all"); setOffset(0); setCommitted(true); setQuery(code); }} />
     </form>
 
-    <div className="grid min-w-0 grid-cols-[0.7fr_1.2fr_0.95fr_1fr] gap-1.5" aria-label="Food categories">
+    <div className="meal-picker-tabs grid min-w-0 grid-cols-[0.7fr_1.2fr_0.95fr_1fr] gap-1.5" aria-label="Food categories">
       <button type="button" aria-pressed={tab === "all"} onClick={() => { setTab("all"); setCommitted(false); setOffset(0); }} className={`min-h-10 min-w-0 rounded-full px-1 text-[10px] font-semibold ${tab === "all" ? "bg-action text-on-bright" : "bg-surface text-ink"}`}>All</button>
       <button type="button" aria-pressed={tab === "recipes"} onClick={() => { setTab("recipes"); setQuery(""); setOffset(0); }} className={`min-h-10 min-w-0 rounded-full px-1 text-[10px] font-semibold ${tab === "recipes" ? "bg-action text-on-bright" : "bg-surface text-ink"}`}>Quick recipes</button>
       <button type="button" aria-pressed={tab === "plan"} onClick={() => { setTab("plan"); setQuery(""); setOffset(0); }} className={`min-h-10 min-w-0 rounded-full px-1 text-[10px] font-semibold ${tab === "plan" ? "bg-action text-on-bright" : "bg-surface text-ink"}`}>Diet plan</button>
@@ -349,12 +361,12 @@ export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRec
     {tab === "plan" && <DietPlanView selected={null} onSelect={id => { setPlanDetail(id); if (id) onDetailViewChange(true); }} added={added} adding={adding} onAdd={(meal: string, recipe: RecipeDraft) => addRecipe(recipe, meal, `plan:${recipe.name}`)}
       onReview={(meal, text) => { setRecipeFlow({ category: meal, addDraft: true, template: { name: `${meal} plan`, ingredients: text.split(/[,;\n]+/).map(item => item.trim()).filter(Boolean).slice(0, 30), instructions: [] } }); onDetailViewChange(true); }} />}
 
-    {tab === "tier" && <section aria-label="Food categories" className="grid grid-cols-2 gap-2.5">{foodGroups.filter(group => `${group.name} ${group.examples}`.toLocaleLowerCase().includes(normalized)).map(group => <button key={group.name} type="button" onClick={() => { setTierGroup(group); onDetailViewChange(true); }} className={`min-h-[90px] rounded-[20px] p-4 text-left text-on-bright ${group.color}`}><strong className="block text-sm">{group.name}</strong><span className="mt-1 block text-xs">{group.examples}</span></button>)}</section>}
+    {tab === "tier" && <section aria-label="Food categories" className="grid grid-cols-2 gap-2">{foodGroups.filter(group => `${group.name} ${group.examples}`.toLocaleLowerCase().includes(normalized)).map(group => <button key={group.name} type="button" onClick={() => { setTierGroup(group); onDetailViewChange(true); }} className="flex min-h-[90px] min-w-0 flex-col justify-center bg-surface p-3 text-left text-ink hover:bg-soft"><strong className="block text-sm">{group.name}</strong><span className="mt-1 block text-xs text-muted">{group.examples}</span></button>)}</section>}
 
-    {tab === "recipes" && <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4" aria-label="Quick recipes">
-      <div className="grid grid-cols-2 border-b border-line text-center text-sm font-semibold">
-        <button type="button" aria-pressed={recipeTab === "suggested"} onClick={() => setRecipeTab("suggested")} className={`min-h-11 ${recipeTab === "suggested" ? "border-b-2 border-action text-action" : "text-ink"}`}>Suggested</button>
-        <button type="button" aria-pressed={recipeTab === "created"} onClick={() => setRecipeTab("created")} className={`min-h-11 ${recipeTab === "created" ? "border-b-2 border-action text-action" : "text-ink"}`}>Create recipe</button>
+    {tab === "recipes" && <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5" aria-label="Quick recipes">
+      <div className="grid grid-cols-2 gap-1 bg-surface p-1 text-center text-sm font-semibold">
+        <button type="button" aria-pressed={recipeTab === "suggested"} onClick={() => setRecipeTab("suggested")} className={`min-h-11 ${recipeTab === "suggested" ? "bg-action text-on-bright" : "text-ink"}`}>Suggested</button>
+        <button type="button" aria-pressed={recipeTab === "created"} onClick={() => setRecipeTab("created")} className={`min-h-11 ${recipeTab === "created" ? "bg-action text-on-bright" : "text-ink"}`}>Create recipe</button>
       </div>
       {recipeError && <p role="alert" className="text-sm text-red-400">{recipeError}</p>}
       {recipesLoading && <p role="status" className="text-xs text-muted">Loading recipes…</p>}
@@ -362,9 +374,9 @@ export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRec
         <p className="text-xs text-muted">Nutrition is calculated from the listed ingredient amounts. Open a recipe to review them.</p>
         <div className="grid gap-2">{suggestedRecipes.filter(recipe => recipe.name.toLocaleLowerCase().includes(normalized) || recipe.ingredients.some(item => item.original.toLocaleLowerCase().includes(normalized))).map(recipe => {
           const key = `suggested:${recipe.name}`, isAdded = Object.hasOwn(added, key);
-          return <div key={key} className="flex min-h-[60px] min-w-0 items-center gap-2 rounded-[20px] bg-list-row p-2 pl-4 text-on-bright">
-            <button type="button" onClick={() => void showSuggestedRecipe(recipe)} className="min-w-0 flex-1 text-left"><strong className="block truncate text-sm">{recipe.name}</strong><span className="block truncate text-[11px] text-[#55555d]">{recipe.ingredients.map(item => item.original).join(", ")}</span></button>
-            <button type="button" aria-label={`${isAdded ? "Added" : "Add"} ${recipe.name}`} disabled={isAdded || adding !== null} onClick={() => void addRecipe(recipe).catch(() => {})} className={`min-h-10 rounded-full px-5 text-xs font-semibold ${isAdded ? "bg-mint text-on-bright" : "bg-canvas text-white"}`}>{isAdded ? "Added ✓" : adding === key ? "Adding…" : "Add"}</button>
+          return <div key={key} className="flex min-h-[60px] min-w-0 items-center gap-2 bg-surface p-2 pl-3 text-ink">
+            <button type="button" onClick={() => openQuickRecipe(suggestedRecipeKey(recipe.name), category, async detail => { await addRecipe(detail); })} className="min-w-0 flex-1 text-left"><strong className="block truncate text-sm">{recipe.name}</strong><span className="block truncate text-[11px] text-muted">{recipe.ingredients.map(item => item.original).join(", ")}</span></button>
+            <button type="button" aria-label={`${isAdded ? "Added" : "Add"} ${recipe.name}`} disabled={isAdded || adding !== null} onClick={() => void addRecipe(recipe).catch(() => {})} className={`min-h-10 min-w-12 shrink-0 px-2 text-xs font-semibold ${isAdded ? "bg-soft text-ink" : "bg-action text-on-bright"}`}>{isAdded ? "Added ✓" : adding === key ? "Adding…" : "Add"}</button>
           </div>;
         })}</div>
       </>}
@@ -372,30 +384,30 @@ export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRec
         {!recipesLoading && !recipeError && !recipes.length && <div className="grid min-h-52 place-content-center text-center"><h2 className="text-lg font-bold">No recipes yet</h2><p className="mt-1 text-xs text-muted">Recipes you create will show here.</p></div>}
         <div className="grid min-w-0 gap-2">{recipes.filter(recipe => recipe.name.toLocaleLowerCase().includes(normalized)).map(recipe => {
           const key = `recipe:${recipe.id}`, isAdded = Object.hasOwn(added, key);
-          return <div key={recipe.id} className="grid min-h-[60px] min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 rounded-[20px] bg-list-row p-2 pl-4 text-on-bright">
-            <button type="button" onClick={() => { setRecipeFlow({ initial: recipe }); onDetailViewChange(true); }} className="min-w-0 text-left"><strong className="block truncate text-sm">{recipe.name}</strong><span className="block truncate text-[11px] text-[#55555d]">{recipe.servings} {recipe.servings === 1 ? "serving" : "servings"} · {recipe.ingredients.map(item => item.original).join(", ")}</span><span className="block text-[11px] font-semibold">{recipe.perServing.calories == null ? "N/A" : `${Math.round(recipe.perServing.calories).toLocaleString()} kcal`}</span></button>
-            <button type="button" aria-label={`${isAdded ? "Added" : "Add"} ${recipe.name}`} disabled={isAdded || adding !== null} onClick={() => void addRecipe(recipe).catch(() => {})} className={`min-h-10 min-w-16 rounded-full px-3 text-xs font-semibold ${isAdded ? "bg-mint text-on-bright" : "bg-canvas text-white"}`}>{isAdded ? "Added ✓" : adding === key ? "Adding…" : "Add"}</button>
-            <button type="button" aria-label={`Options for ${recipe.name}`} onClick={() => openMenu({ kind: "recipe", recipe })} className="grid size-9 place-items-center rounded-full hover:bg-black/5"><MoreVertical size={17} /></button>
+          return <div key={recipe.id} className="grid min-h-[60px] min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 bg-surface p-2 pl-3 text-ink">
+            <button type="button" onClick={() => recipe.id && openQuickRecipe(savedRecipeKey(recipe.id), category, async detail => { await addRecipe(detail); })} className="min-w-0 text-left"><strong className="block truncate text-sm">{recipe.name}</strong><span className="block truncate text-[11px] text-muted">{recipe.servings} {recipe.servings === 1 ? "serving" : "servings"} · {recipe.ingredients.map(item => item.original).join(", ")}</span><span className="block text-[11px] font-semibold">{recipe.perServing.calories == null ? "N/A" : `${Math.round(recipe.perServing.calories).toLocaleString()} kcal`}</span></button>
+            <button type="button" aria-label={`${isAdded ? "Added" : "Add"} ${recipe.name}`} disabled={isAdded || adding !== null} onClick={() => void addRecipe(recipe).catch(() => {})} className={`min-h-10 min-w-12 px-2 text-xs font-semibold ${isAdded ? "bg-soft text-ink" : "bg-action text-on-bright"}`}>{isAdded ? "Added ✓" : adding === key ? "Adding…" : "Add"}</button>
+            <button type="button" aria-label={`Options for ${recipe.name}`} onClick={() => openMenu({ kind: "recipe", recipe })} className="grid size-9 place-items-center text-ink hover:bg-soft"><MoreVertical size={17} /></button>
           </div>;
         })}</div>
-        <button type="button" onClick={() => { setRecipeFlow({}); onDetailViewChange(true); }} className="min-h-12 w-full rounded-full bg-action px-5 text-sm font-bold text-on-bright">+ Create recipe</button>
+        <button type="button" onClick={() => { setRecipeFlow({}); onDetailViewChange(true); }} className="min-h-12 w-full bg-action px-5 text-sm font-bold text-on-bright">+ Create recipe</button>
       </>}
     </section>}
 
     {tab === "all" && !query.trim() && <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2" aria-labelledby="saved-meals-title">
-      <div className="flex items-center justify-between gap-2"><h2 id="saved-meals-title" className="text-[15px] font-bold">Saved meals</h2><button type="button" onClick={() => { setRecipeFlow({ kind: "saved_meal" }); onDetailViewChange(true); }} className="min-h-10 rounded-full bg-action px-4 text-xs font-semibold text-on-bright">+ New meal</button></div>
+      <div className="flex items-center justify-between gap-2"><h2 id="saved-meals-title" className="text-[15px] font-bold">Saved meals</h2><button type="button" onClick={() => { setRecipeFlow({ kind: "saved_meal" }); onDetailViewChange(true); }} className="min-h-10 px-2 text-xs font-semibold text-accent">+ New meal</button></div>
       {savedLoading ? <p role="status" className="text-xs text-muted">Loading saved meals…</p> : savedError ? <p role="alert" className="text-xs text-red-400">{savedError}</p> : !savedMeals.length ? <p className="text-xs text-muted">Meals you save will appear here.</p> : <div className="grid min-w-0 gap-2">{savedMeals.slice(0, showAllSaved ? undefined : 3).map(meal => {
         const key = `recipe:${meal.id}`, isAdded = Object.hasOwn(added, key);
-        return <div key={meal.id} className="grid min-h-[64px] w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 overflow-hidden rounded-[20px] bg-list-row p-2 pl-4 text-on-bright">
+        return <div key={meal.id} className="grid min-h-[60px] w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 bg-surface p-2 pl-3 text-ink">
           <button type="button" onClick={() => { setRecipeFlow({ initial: meal, kind: "saved_meal" }); onDetailViewChange(true); }} className="min-w-0 overflow-hidden text-left">
             <strong className="block truncate text-sm">{meal.name}</strong>
-            <span className="block truncate text-[11px] text-[#55555d]"><strong className="text-on-bright">{meal.perServing.calories == null ? "N/A" : `${Math.round(meal.perServing.calories).toLocaleString()} kcal`}</strong> · {meal.ingredients.map(item => item.original).join(", ")}</span>
+            <span className="block truncate text-[11px] text-muted"><strong className="text-ink">{meal.perServing.calories == null ? "N/A" : `${Math.round(meal.perServing.calories).toLocaleString()} kcal`}</strong> · {meal.ingredients.map(item => item.original).join(", ")}</span>
           </button>
-          <button type="button" aria-label={`${isAdded ? "Added" : "Add"} ${meal.name}`} disabled={isAdded || adding !== null} onClick={() => void addRecipe(meal).catch(() => {})} className={`min-h-10 min-w-16 shrink-0 rounded-full px-3 text-xs font-semibold ${isAdded ? "bg-mint text-on-bright" : "bg-canvas text-white"}`}>{isAdded ? "Added ✓" : adding === key ? "Adding…" : "Add"}</button>
+          <button type="button" aria-label={`${isAdded ? "Added" : "Add"} ${meal.name}`} disabled={isAdded || adding !== null} onClick={() => void addRecipe(meal).catch(() => {})} className={`min-h-10 min-w-[48px] shrink-0 px-2 text-xs font-semibold ${isAdded ? "bg-soft text-ink" : "bg-action text-on-bright"}`}>{isAdded ? "Added" : adding === key ? "Adding…" : "Add"}</button>
           <button type="button" aria-label={`Options for ${meal.name}`} onClick={() => openMenu({ kind: "saved", recipe: meal })} className="grid size-9 place-items-center rounded-full hover:bg-black/5"><MoreVertical size={17} /></button>
         </div>;
       })}</div>}
-      {savedMeals.length > 3 && <button type="button" onClick={() => setShowAllSaved(value => !value)} className="min-h-10 text-center text-xs font-semibold text-action underline">{showAllSaved ? "Show less" : "View all"}</button>}
+      {savedMeals.length > 3 && <button type="button" onClick={() => setShowAllSaved(value => !value)} className="min-h-10 text-center text-xs font-semibold text-accent">{showAllSaved ? "Show less" : "View all"}</button>}
     </section>}
 
     {tab === "all" && !query.trim() && <section className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2" aria-labelledby="recent-foods-title">
@@ -427,34 +439,41 @@ export const FoodSearch = ({ category, categories, onAdd, onQuickAdd, onQuickRec
       <h2 id="food-results-title" className="text-[15px] font-bold">Search results</h2>
       {loading && <p role="status" className="text-xs text-muted">Searching foods…</p>}
       {searchError && <p role="alert" className="text-sm text-red-400">{searchError}</p>}
-      {!loading && !searchError && foods.length === 0 && <p className="text-sm text-muted">No foods found. Try another name.</p>}
-      {!loading && <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">{currentFoods.slice(0, 30).map(food => foodRow(food))}</div>}
-      {!loading && total > 30 && <div className="mt-2 flex items-center justify-between gap-2">
-        <Button type="button" variant="outline" disabled={offset === 0} onClick={() => setOffset(current => Math.max(0, current - 30))}>Previous</Button>
-        <span className="text-xs text-muted">{offset + 1}–{Math.min(offset + 30, total)} of {total}</span>
-        <Button type="button" variant="outline" disabled={offset + 30 >= total} onClick={() => setOffset(current => current + 30)}>Next</Button>
+      {!loading && !searchError && foods.length === 0 && <div className="grid gap-2">
+        <p className="text-sm text-muted">{isBarcode(query.trim()) ? "This barcode was not found in the local catalog. Try searching by product name." : "No foods found. Try another name."}</p>
+        {isBarcode(query.trim()) && <button type="button" onClick={onManual} className="min-h-10 bg-surface px-3 text-left text-sm font-semibold text-accent">Enter food manually</button>}
       </div>}
+      {!loading && <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">{currentFoods.slice(0, 30).map(food => foodRow(food))}</div>}
+      {!loading && total > 30 && <nav aria-label="Food search pages" className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <button type="button" disabled={offset === 0} onClick={() => setOffset(current => Math.max(0, current - 30))}
+          className="min-h-10 w-full max-w-28 justify-self-start border border-line bg-transparent px-2 text-xs font-semibold text-ink hover:bg-soft disabled:cursor-not-allowed disabled:text-muted disabled:opacity-60">‹ Previous</button>
+        <span className="text-center text-xs whitespace-nowrap text-muted">{offset + 1}–{Math.min(offset + 30, total)} of {total.toLocaleString()}</span>
+        <button type="button" disabled={offset + 30 >= total} onClick={() => setOffset(current => current + 30)}
+          className="min-h-10 w-full max-w-28 justify-self-end bg-action px-2 text-xs font-semibold text-on-bright hover:bg-action-hover disabled:cursor-not-allowed disabled:bg-soft disabled:text-muted">Next ›</button>
+      </nav>}
     </section>}
-    <Dialog open={itemMenu !== null} onOpenChange={open => { if (!open && !menuBusy) setItemMenu(null); }} title="Item options" popup hideHeader contentClassName="!mt-0" className="!bg-surface">
+    <Dialog open={itemMenu !== null} onOpenChange={open => { if (!open && !menuBusy) setItemMenu(null); }} title="Item options" popup squarePopup hideHeader contentClassName="!mt-0" className="meal-picker-page meal-options-sheet !rounded-none !border-0 !bg-surface !text-ink">
       {itemMenu && <div className="grid gap-2">
-        <strong className="break-words px-2 pb-1 text-sm">{itemMenu.recipe?.name ?? itemMenu.food?.name}</strong>
+        <strong className="break-words pb-1 text-base">{itemMenu.recipe?.name ?? itemMenu.food?.name}</strong>
         {confirmRemove ? <>
-          <p className="px-2 text-sm text-muted">{itemMenu.kind === "recent" ? "Remove this entry from your diary?" : "Remove this saved item?"}</p>
-          <button type="button" disabled={menuBusy} onClick={() => void removeItem()} className="min-h-12 rounded-full bg-action text-sm font-bold text-on-bright">{menuBusy ? "Removing…" : "Confirm remove"}</button>
+          <p className="text-sm text-muted">{itemMenu.kind === "recent" ? "Remove this entry from your diary?" : "Remove this saved item?"}</p>
+          <button type="button" disabled={menuBusy} onClick={() => void removeItem()} className="min-h-12 bg-action text-sm font-bold text-on-bright">{menuBusy ? "Removing…" : "Confirm remove"}</button>
         </> : <>
-          <button type="button" onClick={editItem} disabled={itemMenu.kind === "recent" && !itemMenu.food?.recentLog?.id} className="min-h-12 rounded-full bg-canvas text-sm font-semibold text-ink">Edit</button>
-          <button type="button" onClick={() => setConfirmRemove(true)} className="min-h-12 rounded-full bg-canvas text-sm font-semibold text-ink">Remove</button>
+          <button type="button" onClick={editItem} disabled={itemMenu.kind === "recent" && !itemMenu.food?.recentLog?.id} className="min-h-12 bg-soft text-sm font-semibold text-ink disabled:opacity-50">Edit</button>
+          <button type="button" onClick={() => setConfirmRemove(true)} className="min-h-12 bg-soft text-sm font-semibold text-ink">Remove</button>
         </>}
         {menuError && <p role="alert" className="text-sm text-red-400">{menuError}</p>}
-        <button type="button" disabled={menuBusy} onClick={() => setItemMenu(null)} className="min-h-12 rounded-full bg-canvas text-sm font-semibold text-ink">Cancel</button>
+        <button type="button" disabled={menuBusy} onClick={() => setItemMenu(null)} className="min-h-12 bg-transparent text-sm font-semibold text-accent">Cancel</button>
       </div>}
     </Dialog>
     {addError && <p role="alert" className="text-sm text-red-400">{addError}</p>}
-    {tab === "all" && (!normalized || showResults) && <button type="button" onClick={onManual} className="flex min-h-12 items-center justify-between rounded-full bg-lavender px-5 text-left text-sm font-semibold text-on-bright">{showResults ? "Can’t find your food?" : "Enter a meal manually"}<ArrowRight size={17} aria-hidden="true" /></button>}
-    {addedValues.length > 0 && <div className="sticky bottom-[-24px] z-10 -mx-5 bg-canvas px-5 py-3 max-md:fixed max-md:right-0 max-md:bottom-0 max-md:left-0 max-md:!mx-0 max-md:pb-[max(12px,env(safe-area-inset-bottom))]">
-      <div className="flex min-h-14 items-center justify-between gap-3 rounded-full bg-action py-1.5 pr-1.5 pl-5 text-on-bright">
+    {tab === "all" && (!normalized || showResults) && <button type="button" onClick={onManual} className="flex min-h-12 items-center justify-between bg-accent-soft px-4 text-left text-sm font-semibold text-ink">{showResults ? "Can’t find your food?" : "Enter a meal manually"}<ArrowRight size={17} aria-hidden="true" /></button>}
+    </div>
+    </div>
+    {addedValues.length > 0 && <div className="shrink-0 bg-action px-4 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] text-on-bright">
+      <div className="mx-auto flex min-h-11 w-full max-w-[448px] items-center justify-between gap-3">
         <span className="text-sm font-semibold">{addedValues.length} {addedValues.length === 1 ? "item" : "items"} · {addedValues.some(value => value === null) ? "Calories incomplete" : `${Math.round(addedValues.reduce<number>((sum, value) => sum + (value ?? 0), 0)).toLocaleString()} kcal`}</span>
-        <button type="button" onClick={onDone} disabled={adding !== null} className="min-h-11 min-w-20 rounded-full bg-canvas px-5 text-sm font-semibold text-white">Done</button>
+        <button type="button" onClick={onDone} disabled={adding !== null} className="min-h-10 min-w-20 bg-white px-4 text-sm font-semibold text-[#171b2d] disabled:opacity-60">Done</button>
       </div>
     </div>}
   </div>;

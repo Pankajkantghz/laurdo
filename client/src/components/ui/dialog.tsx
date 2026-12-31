@@ -1,5 +1,6 @@
+import { BackButton } from "../common/BackButton";
 import { useLanguage } from "../../lib/language";
-import { ArrowLeft, X } from "lucide-react";
+import { X } from "lucide-react";
 import { createPortal } from "react-dom";
 import { createContext, useContext, useEffect, useId, useRef, type ReactNode } from "react";
 
@@ -8,8 +9,8 @@ export const DialogTheme = createContext("");
 
 const openDialogStack: HTMLDivElement[] = [];
 
-export const Dialog = ({ open, onOpenChange, title, description, children, className = "", titleClassName = "", contentClassName = "", mobileCloseLabel = "Back", popup = false, squarePopup = false, page = false, elevated = false, compactMobileHeader = false, hideHeader = false, headerBackClassName = "" }: {
-  open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; children: ReactNode; className?: string; titleClassName?: string; contentClassName?: string; mobileCloseLabel?: "Back" | "Done"; popup?: boolean; squarePopup?: boolean; page?: boolean; elevated?: boolean; compactMobileHeader?: boolean; hideHeader?: boolean; headerBackClassName?: string;
+export const Dialog = ({ open, onOpenChange, title, description, children, className = "", titleClassName = "", contentClassName = "", mobileCloseLabel = "Back", popup = false, squarePopup = false, page = false, elevated = false, compactMobileHeader = false, hideHeader = false }: {
+  open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: string; children: ReactNode; className?: string; titleClassName?: string; contentClassName?: string; mobileCloseLabel?: "Back" | "Done"; popup?: boolean; squarePopup?: boolean; page?: boolean; elevated?: boolean; compactMobileHeader?: boolean; hideHeader?: boolean;
 }) => {
   const { t } = useLanguage();
   const titleId = useId();
@@ -59,11 +60,11 @@ export const Dialog = ({ open, onOpenChange, title, description, children, class
         <div className="min-w-0"><h2 id={titleId} className={`break-words text-lg font-bold tracking-tight ${titleClassName}`}>{title}</h2>{description && <p id={descriptionId} className="mt-1 text-sm text-muted">{description}</p>}</div>
         <button type="button" className="grid size-10 shrink-0 place-items-center rounded-full text-muted hover:bg-canvas" onClick={() => onOpenChange(false)} aria-label={t("Close")}><X size={18} /></button>
       </header> : page ? <header className="mx-auto flex w-full max-w-2xl items-center gap-3">
-        <button type="button" className="grid size-11 shrink-0 place-items-center rounded-lg text-ink max-md:-ml-2 hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent" onClick={() => onOpenChange(false)} aria-label={t("Back")}><ArrowLeft size={21} aria-hidden="true" /></button>
+        <BackButton onClick={() => onOpenChange(false)} />
         <h2 id={titleId} className={`min-w-0 wrap-anywhere text-xl font-semibold tracking-tight ${titleClassName}`}>{title}</h2>
       </header> : <div className="relative isolate min-h-11 pr-14 max-md:pr-0">
-        <div className="hidden items-center gap-4 max-md:flex">
-          <button type="button" className={`grid shrink-0 place-items-center rounded-lg text-ink hover:bg-soft ${compactMobileHeader ? "-ml-3 size-11" : "size-10"} ${headerBackClassName}`} onClick={() => onOpenChange(false)} aria-label={t("Back")}><ArrowLeft size={21} aria-hidden="true" /></button>
+        <div className="hidden items-center gap-3 max-md:flex">
+          <BackButton onClick={() => onOpenChange(false)} />
           <h2 id={titleId} className={`min-w-0 flex-1 text-lg font-semibold leading-tight ${titleClassName}`}>{title}</h2>
           {mobileCloseLabel === "Done" && <button type="button" className="grid min-h-11 min-w-14 place-items-center rounded-lg px-2 text-sm font-semibold text-moss" onClick={() => onOpenChange(false)}>Done</button>}
         </div>

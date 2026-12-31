@@ -5,6 +5,8 @@ Usage: python3 scripts/import-usda-branded.py /path/to/Branded_Foods.zip
 The import replaces the previous branded snapshot in a single transaction.
 """
 import csv
+import gzip
+from contextlib import contextmanager
 import io
 import json
 import math
@@ -104,7 +106,7 @@ def convert(item, source=SOURCE):
     basis = SERVING_BASIS.get(unit, "unknown")
     if isinstance(size, (int, float)) and math.isfinite(size) and 0 < size <= 5000 and basis != "unknown":
         label = item.get("householdServingFullText") or "Serving"
-        portions.append({"id": "label-serving", "label": str(label), basis: size, "amount": 1, "source": "label"})
+        portions.append({"id": "label-serving", "label": str(label), "grams" if basis == "g" else "ml": size, "amount": 1, "source": "label"})
     brand = item.get("brandName") or item.get("brandOwner") or None
     barcode = item.get("gtinUpc") or None
     return [product_id, name, brand, barcode, source, basis,
@@ -143,45 +145,69 @@ def connection_environment():
     return env
 
 
+@contextmanager
+def open_products(path):
+    if path.suffix == ".gz":
+        with gzip.open(path, "rt", encoding="utf-8") as stream:
+            yield (json.loads(line) for line in stream if line.strip())
+    else:
+        with zipfile.ZipFile(path) as archive:
+            names = [name for name in archive.namelist() if name.endswith(".json")]
+            if len(names) != 1:
+                raise ValueError("Expected exactly one JSON file in the ZIP")
+            with archive.open(names[0]) as raw:
+                yield products(io.TextIOWrapper(raw, encoding="utf-8-sig"))
+
+
 def main():
     if len(sys.argv) != 2:
-        raise ValueError(__doc__)
-    match = re.search(r"(\d{4}-\d{2}-\d{2})", Path(sys.argv[1]).name)
-    source = f"{SOURCE} ({match.group(1)})" if match else SOURCE
-    with zipfile.ZipFile(sys.argv[1]) as archive:
-        json_files = [name for name in archive.namelist() if name.endswith(".json")]
-        if len(json_files) != 1:
-            raise ValueError("Expected exactly one JSON file in the ZIP")
-        process = subprocess.Popen(
-            ["psql", "-X", "--set", "ON_ERROR_STOP=1", "--quiet"],
-            stdin=subprocess.PIPE, text=True, encoding="utf-8", env=connection_environment(),
-        )
-        assert process.stdin is not None
-        count = 0
-        try:
-            process.stdin.write("BEGIN;\nCREATE TEMP TABLE branded_import (LIKE branded_foods INCLUDING DEFAULTS) ON COMMIT DROP;\n")
-            process.stdin.write("\\copy branded_import (id, name, brand, barcode, source, basis_unit, nutrients, portions) FROM STDIN WITH (FORMAT csv)\n")
-            writer = csv.writer(process.stdin, lineterminator="\n")
-            with archive.open(json_files[0]) as raw:
-                for item in products(io.TextIOWrapper(raw, encoding="utf-8-sig")):
-                    writer.writerow(convert(item, source))
-                    count += 1
-                    if count % 50000 == 0:
-                        print(f"Read {count} products", file=sys.stderr, flush=True)
-            if count == 0:
-                raise ValueError("The archive has no products")
-            process.stdin.write("\\.\nLOCK TABLE branded_foods IN SHARE ROW EXCLUSIVE MODE;\n")
+        raise ValueError("Usage: import-usda-branded.py <USDA ZIP or selected JSONL.gz>")
+    path = Path(sys.argv[1])
+    selected = path.suffix == ".gz"
+    match = re.search(r"(\d{4}-\d{2}-\d{2})", path.name)
+    source = "USDA Selected Brands" if selected else SOURCE
+    if match:
+        source += f" ({match.group(1)})"
+    process = subprocess.Popen(
+        ["psql", "-X", "--set", "ON_ERROR_STOP=1", "--quiet"],
+        stdin=subprocess.PIPE, text=True, encoding="utf-8", env=connection_environment(),
+    )
+    assert process.stdin is not None
+    count = 0
+    try:
+        process.stdin.write("BEGIN;\nCREATE TEMP TABLE branded_import (LIKE branded_foods INCLUDING DEFAULTS) ON COMMIT DROP;\n")
+        process.stdin.write("\\copy branded_import (id, name, brand, barcode, source, basis_unit, nutrients, portions) FROM STDIN WITH (FORMAT csv)\n")
+        writer = csv.writer(process.stdin, lineterminator="\n")
+        with open_products(path) as items:
+            for item in items:
+                writer.writerow(convert(item, source))
+                count += 1
+                if count % 50000 == 0:
+                    print(f"Read {count} products", file=sys.stderr, flush=True)
+        if count == 0:
+            raise ValueError("The archive has no products")
+        process.stdin.write("\\.\nLOCK TABLE branded_foods IN SHARE ROW EXCLUSIVE MODE;\n")
+        if not selected:
             process.stdin.write("DELETE FROM branded_foods WHERE source = 'USDA Branded Foods' OR source LIKE 'USDA Branded Foods (%';\n")
-            process.stdin.write("INSERT INTO branded_foods (id, name, brand, barcode, source, basis_unit, nutrients, portions) SELECT id, name, brand, barcode, source, basis_unit, nutrients, portions FROM branded_import;\nCOMMIT;\n")
+        # Selected imports never replace full USDA records or other providers.
+        process.stdin.write("""
+          INSERT INTO branded_foods (id, name, brand, barcode, source, basis_unit, nutrients, portions)
+          SELECT id, name, brand, barcode, source, basis_unit, nutrients, portions FROM branded_import
+          ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name, brand=EXCLUDED.brand,
+            barcode=EXCLUDED.barcode, source=EXCLUDED.source, basis_unit=EXCLUDED.basis_unit,
+            nutrients=EXCLUDED.nutrients, portions=EXCLUDED.portions
+          WHERE branded_foods.source LIKE 'USDA Selected Brands%';
+          COMMIT;
+        """)
+        process.stdin.close()
+        if process.wait() != 0:
+            raise RuntimeError("Database import failed")
+    except BaseException:
+        if not process.stdin.closed:
             process.stdin.close()
-            if process.wait() != 0:
-                raise RuntimeError("Database import failed")
-        except BaseException:
-            if not process.stdin.closed:
-                process.stdin.close()
-            process.wait()
-            raise
-    print(f"Imported {count} branded foods.")
+        process.wait()
+        raise
+    print(f"Processed {count} branded foods.")
 
 
 if __name__ == "__main__":

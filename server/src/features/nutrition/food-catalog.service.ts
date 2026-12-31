@@ -33,6 +33,15 @@ const catalog: Food[] = [
   ...brandLabels,
 ];
 const foodsById = new Map(catalog.map(food => [food.id, food]));
+const foodsByBarcode = new Map<string, Food[]>();
+for (const food of catalog) {
+  if (!food.barcode) continue;
+  const matches = foodsByBarcode.get(food.barcode) ?? [];
+  matches.push(food);
+  foodsByBarcode.set(food.barcode, matches);
+}
+export const findSeedFoodsByBarcodes = (barcodes: string[]) =>
+  barcodes.flatMap(barcode => foodsByBarcode.get(barcode) ?? []);
 const searchableFoods = catalog.map(food => normalizeSearchText([food.name, food.brand ?? "", food.barcode ?? "", ...food.aliases].join(" ")));
 const brandedWords = brandLabels.map(food => ({
   food,
@@ -50,6 +59,54 @@ const oneEditAway = (left: string, right: string) => {
     || (left[position] === right[position + 1] && left[position + 1] === right[position]
       && left.slice(position + 2) === right.slice(position + 2));
 };
+// Token postings support one-edit corrections for every local food, including
+// transpositions and missing letters in short words such as "mlk".
+const tokenIndex = new Map<string, number[]>();
+for (let index = 0; index < catalog.length; index++) {
+  const food = catalog[index];
+  for (const token of new Set(searchTerms([food.name, food.brand ?? "", ...food.aliases].join(" ")))) {
+    const postings = tokenIndex.get(token);
+    if (postings) postings.push(index);
+    else tokenIndex.set(token, [index]);
+  }
+}
+
+const tokenVariants = (word: string) => {
+  const variants = new Set([word]);
+  if (word.length < 3 || /\d/u.test(word)) return variants;
+  const alphabet = "abcdefghijklmnopqrstuvwxyz";
+  for (let i = 0; i <= word.length; i++) {
+    const before = word.slice(0, i), after = word.slice(i);
+    if (after) variants.add(before + after.slice(1));
+    if (after.length > 1) variants.add(before + after[1] + after[0] + after.slice(2));
+    for (const letter of alphabet) {
+      variants.add(before + letter + after);
+      if (after) variants.add(before + letter + after.slice(1));
+    }
+  }
+  return variants;
+};
+
+export const searchSimilarSeedFoods = (query: string, limit: number) => {
+  const words = searchTerms(query).slice(0, 8);
+  if (!words.length) return [];
+  const matches = words.map(word => {
+    const hits = new Map<number, number>();
+    for (const variant of tokenVariants(word)) {
+      for (const index of tokenIndex.get(variant) ?? []) {
+        const cost = variant === word ? 0 : 1;
+        if (cost < (hits.get(index) ?? Infinity)) hits.set(index, cost);
+      }
+    }
+    return hits;
+  });
+  const smallest = matches.reduce((a, b) => a.size <= b.size ? a : b);
+  return [...smallest.keys()].filter(index => matches.every(hits => hits.has(index)))
+    .map(index => ({ food: catalog[index], cost: matches.reduce((sum, hits) => sum + hits.get(index)!, 0) }))
+    .sort((a, b) => a.cost - b.cost || compareFoodRelevance(a.food, b.food, query))
+    .slice(0, limit).map(hit => hit.food);
+};
+
 const substringIndex = new Map<string, number[]>();
 for (let index = 0; index < searchableFoods.length; index++) {
   const text = searchableFoods[index];
@@ -62,7 +119,7 @@ for (let index = 0; index < searchableFoods.length; index++) {
   }
 }
 
-export const searchFoods = (query: string, offset: number, limit = 30) => {
+export const searchFoods = (query: string, offset: number, limit = 30, allowFuzzy = true) => {
   const terms = searchTerms(query);
   if (query.trim() && !terms.length) return { foods: [], total: 0 };
   let candidates: number[] | undefined;
@@ -78,7 +135,7 @@ export const searchFoods = (query: string, offset: number, limit = 30) => {
     return terms.every(term => searchable.includes(term) || (term.length > 3 && term.endsWith("s") && !term.endsWith("ss") && searchable.includes(term.slice(0, -1))));
   }).map(index => catalog[index]);
   if (terms.length) {
-    if (!matches.length && terms.every(term => !/^\d+$/.test(term))) {
+    if (allowFuzzy && !matches.length && terms.every(term => !/^\d+$/.test(term))) {
       for (const { food, words } of brandedWords) {
         if (terms.every(term => words.has(term) || (term.length >= 4 && [...words].some(word => oneEditAway(term, word))))) {
           matches.push(food);

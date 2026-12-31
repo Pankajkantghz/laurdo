@@ -1,11 +1,12 @@
+import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useRef, useState } from "react";
-import { Minus, MoreVertical, Plus, Trash2 } from "lucide-react";
+import { Minus, MoreVertical, Plus, X } from "lucide-react";
 import { Dialog } from "../../components/ui/dialog";
 import { useApi } from "../../lib/api-context";
 import { foodDisplayName } from "./food-name";
 import { mealColors, mealNames } from "./diet-plan-data";
 import type { RecipeDraft } from "./suggested-recipes";
-import { SectionFoodSearch, type FoodSelection } from "./SectionFoodSearch";
+import { useFoodSearchRoute, type FoodSelection } from "./SectionFoodSearch";
 
 export type PlanFood = RecipeDraft["ingredients"][number];
 export type NamedPlan = { name: string; category: string | null; meals: Record<string, PlanFood[]>; mealOrder?: string[] };
@@ -54,8 +55,8 @@ export const CustomDietPlan = ({ initial, onClose, onSaved }: {
   initial?: SavedPlan; onClose: () => void; onSaved: (plan: SavedPlan) => void;
 }) => {
   const { api } = useApi();
+  const openFoodSearch = useFoodSearchRoute();
   const [plan, setPlan] = useState<NamedPlan>(() => initial?.plan ?? emptyPlan());
-  const [openMeal, setOpenMeal] = useState<string | null>(null);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [foodMenu, setFoodMenu] = useState<{ meal: string; index: number; quantity: string } | null>(null);
   const [categoryName, setCategoryName] = useState("");
@@ -70,7 +71,6 @@ export const CustomDietPlan = ({ initial, onClose, onSaved }: {
   };
   const addFood = (meal: string, selection: FoodSelection) => {
     updateFoods(meal, items => [...items, { original: selection.food.name.slice(0, 200), foodId: selection.food.id, servingId: selection.servingId, quantity: selection.quantity }]);
-    setOpenMeal(null);
   };
   const addCategory = (name: string) => {
     const clean = name.trim();
@@ -102,39 +102,51 @@ export const CustomDietPlan = ({ initial, onClose, onSaved }: {
     } catch (err) { setError(err instanceof Error ? err.message : "Could not save your plan."); }
     finally { savingRef.current = false; setSaving(false); }
   };
-  return <Dialog open onOpenChange={open => { if (!open && !saving) onClose(); }} title={initial ? "Edit plan" : "New plan"} page>
-    <div className="mx-auto flex min-h-[calc(100dvh-100px)] w-full max-w-[450px] flex-col gap-3 pb-4">
-      <label className="grid gap-1 rounded-[20px] bg-action p-4 text-xs text-on-bright">Plan name
-        <input aria-label="Plan name" value={plan.name} maxLength={100} onChange={event => setPlan(current => ({ ...current, name: event.target.value }))} placeholder="e.g. My summer cut" className="min-h-10 w-full bg-transparent text-xl font-bold outline-none placeholder:text-black/40" />
+  return <Dialog open onOpenChange={open => { if (!open && !saving) onClose(); }} title={initial ? "Edit plan" : "New plan"} page hideHeader
+    className="meal-picker-page !overflow-hidden !p-0 max-md:!p-0" contentClassName="!mt-0 h-full min-h-0 !max-w-none">
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-[480px] flex-col">
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-4 pb-4">
+    <div className="grid gap-3">
+      <header className="flex min-h-11 items-center gap-3">
+        <BackButton onClick={onClose} disabled={saving} />
+        <h2 className="text-xl font-bold">{initial ? "Edit plan" : "New plan"}</h2>
+      </header>
+      <label className="grid gap-1.5 text-xs text-muted">Plan name
+        <input aria-label="Plan name" value={plan.name} maxLength={100} onChange={event => setPlan(current => ({ ...current, name: event.target.value }))} placeholder="e.g. My summer cut" className="min-h-12 w-full bg-surface px-3 text-base font-semibold text-ink outline-none placeholder:text-muted focus:outline-1 focus:outline-accent" />
       </label>
         <div className="flex items-center justify-between px-1">
           <h3 className="text-[16px] font-bold">Meals</h3>
-          {Object.keys(plan.meals).length < 12 && <button type="button" aria-label="Add category" onClick={() => { setError(""); setCategoryOpen(true); }} className="grid size-10 place-items-center rounded-full text-ink hover:bg-surface"><Plus size={20} /></button>}
+          {Object.keys(plan.meals).length < 12 && <button type="button" aria-label="Add category" onClick={() => { setError(""); setCategoryOpen(true); }} className="grid size-10 place-items-center text-ink hover:bg-surface"><Plus size={20} /></button>}
         </div>
-        {planMealOrder(plan).map(meal => <article key={meal} className="overflow-hidden rounded-[20px] bg-list-row text-on-bright">
-          <div className="flex min-h-[64px] items-center justify-between gap-3 px-4 py-2.5">
-            <div className="min-w-0"><h3 className="break-words text-[15px] font-bold">{meal}</h3><p className="text-xs text-[#55555d]">{formatCal(plan.meals[meal].length ? totals[meal] : 0)}</p></div>
-            {plan.meals[meal].length < 30 && <button type="button" aria-label={`Add food to ${meal}`} onClick={() => setOpenMeal(meal)} className="grid size-10 shrink-0 place-items-center rounded-full bg-action text-on-bright"><Plus size={19} /></button>}
+        {planMealOrder(plan).map(meal => <article key={meal} className="overflow-hidden bg-surface text-ink">
+          <div className="flex min-h-[56px] items-center justify-between gap-3 px-3 py-2">
+            <div className="min-w-0"><h3 className="break-words text-[15px] font-bold">{meal}</h3><p className="text-xs text-muted">{formatCal(plan.meals[meal].length ? totals[meal] : 0)}</p></div>
+            {plan.meals[meal].length < 30 && <button type="button" aria-label={`Add food to ${meal}`} onClick={() => openFoodSearch({
+              context: `Diet plan · ${meal}`, multiple: true, maxItems: 30 - plan.meals[meal].length,
+              onBack: () => {}, onSelect: selection => addFood(meal, selection),
+            })} className="grid size-10 shrink-0 place-items-center bg-action text-on-bright"><Plus size={19} /></button>}
           </div>
           {plan.meals[meal].map((item, index) => {
             const info = foodNutrition[meal]?.[index];
             const unit = info?.servingLabel ?? item.servingId;
             const amount = ["g", "ml", "kg", "oz", "lb"].includes(unit) ? `${item.quantity} ${unit}` : `${item.quantity} × ${unit}`;
-            return <div key={`${item.foodId}-${index}`} className="flex min-w-0 items-center gap-2 border-t border-black/10 px-4 py-2">
-              <div className="min-w-0 flex-1"><p className="break-words text-[13px] font-semibold">{item.original}</p><p className="text-[11px] text-[#55555d]">{amount}</p></div>
+            return <div key={`${item.foodId}-${index}`} className="flex min-w-0 items-center gap-2 border-t border-line px-3 py-2">
+              <div className="min-w-0 flex-1"><p className="break-words text-[13px] font-semibold">{item.original}</p><p className="text-[11px] text-muted">{amount}</p></div>
               <span className="shrink-0 text-xs font-semibold">{formatCal(info?.calories)}</span>
               <button type="button" aria-label={`Options for ${item.original} in ${meal}`} onClick={() => setFoodMenu({ meal, index, quantity: String(item.quantity) })} className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-black/5"><MoreVertical size={16} /></button>
             </div>;
           })}
         </article>)}
       {error && !categoryOpen && <p role="alert" className="text-sm text-red-400">{error}</p>}
-      <div className="mt-auto grid gap-3 pt-4">
-        <div className="flex justify-between text-sm font-semibold"><span>Plan total</span><span>{formatCal(total)}</span></div>
-        <button type="button" disabled={saving || !plan.name.trim()} onClick={() => void save()} className="min-h-12 rounded-full bg-action px-5 text-sm font-bold text-on-bright disabled:opacity-50">{saving ? "Saving…" : "Save plan"}</button>
-      </div>
     </div>
-    {openMeal && <SectionFoodSearch context={`Diet plan · ${openMeal}`} onBack={() => setOpenMeal(null)} onSelect={selection => addFood(openMeal, selection)} />}
-    <Dialog open={foodMenu !== null} onOpenChange={open => { if (!open) setFoodMenu(null); }} title="Edit food" popup contentClassName="!mt-4">
+    </div>
+      <footer className="grid shrink-0 gap-2 px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">
+        <div className="flex justify-between text-sm font-semibold"><span>Plan total</span><span>{formatCal(total)}</span></div>
+        <button type="button" disabled={saving || !plan.name.trim()} onClick={() => void save()} className="min-h-12 bg-action px-5 text-sm font-bold text-on-bright disabled:bg-accent-soft disabled:text-accent">{saving ? "Saving…" : "Save plan"}</button>
+      </footer>
+    </div>
+    <Dialog open={foodMenu !== null} onOpenChange={open => { if (!open) setFoodMenu(null); }} title="Edit food" popup squarePopup hideHeader
+      className="meal-picker-page plan-food-sheet min-w-0 overflow-x-hidden !rounded-none !border-0 !bg-surface !text-ink" contentClassName="!mt-0 min-w-0 w-full">
       {foodMenu && (() => {
         const item = plan.meals[foodMenu.meal][foodMenu.index];
         if (!item) return null;
@@ -144,29 +156,35 @@ export const CustomDietPlan = ({ initial, onClose, onSaved }: {
         const adjust = (delta: number) => setFoodMenu({ ...foodMenu, quantity: String(Math.max(0.000001, Math.min(5000, Number((Number(foodMenu.quantity || 0) + delta).toFixed(6))))) });
         const step = ["g", "ml"].includes(item.servingId) ? 1 : 0.5;
         const energy = info?.calories != null && item.quantity > 0 && valid ? info.calories * Number(foodMenu.quantity) / item.quantity : null;
-        return <form className="grid gap-4" onSubmit={event => {
+        return <form className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-3" onSubmit={event => {
           event.preventDefault();
           if (!valid) return;
           updateFoods(foodMenu.meal, rows => rows.map((row, index) => index === foodMenu.index ? { ...row, quantity: Number(foodMenu.quantity) } : row));
           setFoodMenu(null);
         }}>
-          <div className="rounded-[18px] bg-canvas px-4 py-3">
+          <header className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-bold">Edit food</h2>
+            <button type="button" aria-label="Close" onClick={() => setFoodMenu(null)} className="grid size-9 shrink-0 place-items-center text-muted"><X size={18} /></button>
+          </header>
+          <div className="bg-soft px-3 py-2.5">
             <strong className="block break-words text-base">{foodDisplayName(item.original).name}</strong>
             <p className="mt-1 text-xs text-muted">{foodMenu.meal}</p>
           </div>
-          <div className="grid gap-2">
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
             <label htmlFor="plan-food-quantity" className="text-sm font-semibold">Quantity</label>
-            <div className="flex min-h-14 items-center gap-2 rounded-full border border-line bg-canvas p-1">
-              <button type="button" aria-label="Decrease quantity" onClick={() => adjust(-step)} disabled={Number(foodMenu.quantity) <= step} className="grid size-11 shrink-0 place-items-center rounded-full bg-surface disabled:opacity-40"><Minus size={18} /></button>
-              <input id="plan-food-quantity" inputMode="decimal" type="text" value={foodMenu.quantity} onChange={event => setFoodMenu({ ...foodMenu, quantity: event.target.value })} className="min-w-0 flex-1 bg-transparent text-center text-lg font-bold outline-none" />
-              <span className="max-w-[30%] truncate pr-1 text-sm text-muted" title={unit}>{unit}</span>
-              <button type="button" aria-label="Increase quantity" onClick={() => adjust(step)} className="grid size-11 shrink-0 place-items-center rounded-full bg-surface"><Plus size={18} /></button>
+            <div className="grid min-h-14 w-full min-w-0 grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-1 bg-canvas p-1">
+              <button type="button" aria-label="Decrease quantity" onClick={() => adjust(-step)} disabled={Number(foodMenu.quantity) <= step} className="grid size-11 shrink-0 place-items-center bg-soft disabled:opacity-40"><Minus size={18} /></button>
+              <div className="flex min-w-0 items-baseline justify-center gap-1">
+                <input id="plan-food-quantity" inputMode="decimal" type="text" value={foodMenu.quantity} onChange={event => setFoodMenu({ ...foodMenu, quantity: event.target.value })} style={{ width: `${Math.max(1, foodMenu.quantity.length)}ch` }} className="min-w-0 max-w-[65%] bg-transparent text-center text-lg font-bold outline-none" />
+                <span className="max-w-[35%] truncate text-sm text-muted" title={unit}>{unit}</span>
+              </div>
+              <button type="button" aria-label="Increase quantity" onClick={() => adjust(step)} className="grid size-11 shrink-0 place-items-center bg-soft"><Plus size={18} /></button>
             </div>
             {!valid && <p className="text-xs text-red-400">Enter a quantity greater than 0 and up to 5,000.</p>}
             <p className="text-xs text-muted">Energy · {energy === null ? "N/A" : formatCal(energy)}</p>
           </div>
-          <button type="submit" disabled={!valid} className="min-h-12 rounded-full bg-action text-sm font-bold text-on-bright disabled:opacity-50">Save quantity</button>
-          <button type="button" onClick={() => { updateFoods(foodMenu.meal, rows => rows.filter((_, index) => index !== foodMenu.index)); setFoodMenu(null); }} className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-canvas text-sm font-semibold text-ink"><Trash2 size={16} /> Remove food</button>
+          <button type="submit" disabled={!valid} className="min-h-12 bg-action text-sm font-bold text-on-bright disabled:opacity-50">Save quantity</button>
+          <button type="button" onClick={() => { updateFoods(foodMenu.meal, rows => rows.filter((_, index) => index !== foodMenu.index)); setFoodMenu(null); }} className="min-h-11 bg-soft text-sm font-semibold text-ink">Remove food</button>
         </form>;
       })()}
     </Dialog>

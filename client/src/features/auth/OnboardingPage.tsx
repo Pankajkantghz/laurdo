@@ -1,5 +1,6 @@
+import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useApi, type OnboardingPreferences } from "../../lib/api-context";
 import { useLanguage } from "../../lib/language";
@@ -160,7 +161,7 @@ export const OnboardingPage = () => {
         <LaurdoMark className="size-9 max-[800px]:size-8 max-[480px]:size-6" /> laurdo
       </div> :
         <header className="mb-4 flex min-h-12 items-center gap-3">
-          <button type="button" onClick={back} aria-label={t("Back")} className="grid size-11 shrink-0 place-items-center bg-surface"><ArrowLeft size={17} /></button>
+          <BackButton onClick={back} />
           <div role="progressbar" aria-label={t("Setup progress")} aria-valuemin={1} aria-valuemax={6} aria-valuenow={step} className="flex flex-1 gap-1">
             {Array.from({ length: 6 }, (_, i) => <span key={i} className={`h-1 flex-1 ${i < step ? "bg-action" : "bg-soft"}`} />)}
           </div>

@@ -36,6 +36,7 @@ test("aliases and child routes preserve the destination and case-sensitive IDs",
     "/insights/nutrition/macros": "/insights/nutrition/macros",
     "/insights/nutrition/micros": "/insights/nutrition/micros",
     "/nutrition/weight/add": "/nutrition/weight/add",
+    "/nutrition/food/CaseSensitiveID/": "/nutrition/food/CaseSensitiveID",
   };
   for (const [link, expected] of Object.entries(routes)) {
     assert.equal(resolvePath(link), expected);

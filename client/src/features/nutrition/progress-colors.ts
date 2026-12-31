@@ -19,6 +19,10 @@ export const progressRange = (percent: number): ProgressRange => {
 export const progressColor = (percent: number) =>
   progressRanges.find(range => range.key === progressRange(percent))!.color;
 
+// Macro bars use four colors, with blue marking a reached or exceeded target.
+export const macroProgressColor = (percent: number) =>
+  percent < 25 ? "#e85d5d" : percent < 50 ? "#ffd043" : percent < 100 ? "#4bd37b" : "#42b6f6";
+
 // Keep displayed percentages consistent with their color at a boundary.
 export const formatProgressPercent = (percent: number) => {
   const rounded = Number(percent.toFixed(2));

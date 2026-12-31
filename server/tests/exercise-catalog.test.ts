@@ -49,6 +49,13 @@ describe("exercise classification and progress", () => {
     expect(result.movementFocusAnalytics.BENCH_PRESS.progression).toEqual([]);
     expect(result.muscleVolume.find(item => item.category === "CHEST")?.totalSets).toBe(5);
   });
+  it("returns per-workout history without assigning volume to timed sets", () => {
+    const result = buildWorkoutAnalytics([{ id: "session", scheduledAt: new Date("2026-12-02T12:00:00Z"), durationSeconds: 900, workoutExercises: [
+      { exerciseName: "Bench Press", sets: 3, reps: 8, weight: 50, exercise: null },
+      { exerciseName: "Plank", sets: 2, reps: 30, weight: null, measurementType: "TIME", exercise: null },
+    ] }]);
+    expect(result.workoutHistory).toEqual([{ id: "session", date: "2026-12-02", sets: 5, reps: 24, volume: 1200, durationSeconds: 900 }]);
+  });
   it("preserves an explicitly chosen category on a custom exercise", () => {
     const result = buildWorkoutAnalytics([{ id: "custom", scheduledAt: new Date(), workoutExercises: [{ exerciseName: "Custom exercise", sets: 3, reps: 10, weight: 10, exercise: { category: "TRICEPS", movementFocus: "OTHER" } }] }]);
     expect(result.muscleVolume.find(item => item.category === "TRICEPS")?.totalSets).toBe(3);

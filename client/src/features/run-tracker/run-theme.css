@@ -1,31 +1,29 @@
 .run-theme {
   --run-paper: var(--canvas);
   --run-ink: var(--fg);
-  --run-orange: var(--accent);
+  --run-accent: var(--accent);
   --run-muted: var(--subtle);
   --run-line: var(--line);
   background: var(--run-paper);
   color: var(--run-ink);
-  color-scheme: dark;
+  color-scheme: inherit;
 }
 .run-theme .run-hero { background: var(--surface); color: var(--run-ink); }
 .run-theme .run-rule { border-color: var(--run-line); }
 .run-theme .run-muted { color: var(--run-muted); }
 .run-theme .run-primary {
-  background: var(--run-orange);
+  background: var(--run-accent);
   color: var(--on-bright);
-  border: 1px solid var(--run-orange);
   border-radius: 0;
   text-transform: uppercase;
   letter-spacing: .1em;
 }
-.run-theme .run-brand-button { background: var(--run-orange); }
+.run-theme .run-brand-button { background: var(--run-accent); }
 .run-theme .run-brand-button:hover, .run-theme .run-primary:hover { background: var(--action-hover); }
 .run-theme .run-secondary:hover { background: var(--soft); }
 .run-theme .run-secondary {
-  background: transparent;
+  background: var(--surface);
   color: var(--run-ink);
-  border: 1px solid var(--run-ink);
   border-radius: 0;
 }
 .run-theme .run-metric {
@@ -43,18 +41,17 @@
 .run-theme .run-chart {
   background: transparent;
   color: var(--run-ink);
-  border: 1px solid var(--run-line);
   border-radius: 0;
 }
 .run-theme .run-chart .text-muted, .run-theme .run-dialog-muted { color: var(--run-muted); }
-.run-theme .run-chart svg { color: var(--run-orange); }
+.run-theme .run-chart svg { color: var(--run-accent); }
 .run-theme .run-chart .border-line { border-color: var(--run-line); }
-.run-theme .run-chart .border-mint { border-color: var(--run-orange); }
+.run-theme .run-chart .border-mint { border-color: var(--run-accent); }
 .run-theme.run-dialog { background: var(--run-paper); color: var(--run-ink); border-radius: 0; border-color: var(--run-line); }
 .run-theme.run-dialog .text-muted { color: var(--run-muted); }
-.run-theme .run-chart .text-accent { color: var(--run-orange); }
+.run-theme .run-chart .text-accent { color: var(--run-accent); }
 .run-theme .run-chart .border-white { border-color: var(--run-ink); }
-.run-theme :where(button, a):focus-visible { outline-color: var(--run-orange); }
+.run-theme :where(button, a):focus-visible { outline-color: var(--run-accent); }
 .run-theme .run-map-surface {
   position: relative;
   overflow: hidden;
@@ -89,11 +86,10 @@
   width: 48px;
   height: 48px;
   place-items: center;
-  border: 1px solid var(--run-muted);
-  background: var(--run-paper);
+  background: var(--surface);
   color: var(--run-ink);
 }
-.run-theme .run-map-control[aria-pressed="true"] { background: var(--run-orange); color: var(--on-bright); }
+.run-theme .run-map-control[aria-pressed="true"] { background: var(--run-accent); color: var(--on-bright); }
 .run-theme .run-map-control:disabled { opacity: .55; cursor: not-allowed; }
 .run-summary .run-chart { border: 0; padding: 0; }
 .run-summary .run-chart [role="slider"] { height: clamp(120px, 20dvh, 210px); }

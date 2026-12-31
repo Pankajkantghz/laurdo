@@ -1,7 +1,8 @@
+import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useState } from "react";
 import { returnFrom } from "../../lib/routes";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Play, Plus, ArrowRight } from "lucide-react";
+import { Play, Plus, ArrowRight } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { prettyDate } from "../../lib/api";
 import { RunPlanDialog, runPrograms, type PlanChoice } from "./RunPlanDialog";
@@ -37,7 +38,7 @@ export default function RunningHome() {
   return <div className="run-theme fixed inset-0 z-40 overflow-y-auto">
     <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[max(24px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))]">
       <header className="mb-[22px] flex items-center gap-3">
-        <button type="button" aria-label="Back" onClick={() => returnFrom(navigate, location.state?.returnTo, "/log")} className="run-secondary grid size-[46px] place-items-center"><ArrowLeft size={19} /></button>
+        <BackButton onClick={() => returnFrom(navigate, location.state?.returnTo, "/log")} />
         <h1 className="text-[28px] font-normal tracking-tight">Running</h1>
       </header>
       <section aria-labelledby="quick-run-heading">
@@ -56,7 +57,7 @@ export default function RunningHome() {
       </section>
       <section className="mt-5" aria-labelledby="planned-run-heading">
         <h2 id="planned-run-heading" className="run-muted mb-2 text-[11px] font-normal uppercase tracking-[.08em]">Planned runs</h2>
-        {notice && <p role="status" className="mb-2 text-sm text-[#ff9470]">{notice}</p>}
+        {notice && <p role="status" className="mb-2 text-sm text-[var(--danger)]">{notice}</p>}
         <div className="flex items-start justify-between gap-3">
         {planError ? <p role="alert" className="run-muted text-sm">Couldn’t load plans. <button className="underline" onClick={() => setRevision(n => n + 1)}>Retry</button></p>
           : !plans ? <p className="run-muted text-sm">Loading planned runs…</p>

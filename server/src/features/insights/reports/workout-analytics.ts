@@ -32,6 +32,7 @@ const muscleGroups: { key: MuscleCategory; label: string }[] = [
 type WorkoutRow = {
   id: string;
   scheduledAt: Date;
+  durationSeconds?: number | null;
   workoutExercises: {
     sets: number;
     reps: number;
@@ -129,7 +130,9 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
     }
   >;
 
+  const workoutHistory: { id: string; date: string; sets: number; reps: number; volume: number; durationSeconds: number | null }[] = [];
   for (const workout of workouts) {
+    const before = { sets: overallWorkoutTotals.totalSets, reps: overallWorkoutTotals.totalReps, volume: overallWorkoutTotals.totalVolume };
     const focusByWorkout = new Map<
       MovementFocus,
       {
@@ -182,6 +185,13 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
         musclesByWorkout.add(category);
       }
     }
+    workoutHistory.push({
+      id: workout.id, date: utcDateKey(workout.scheduledAt),
+      sets: overallWorkoutTotals.totalSets - before.sets,
+      reps: overallWorkoutTotals.totalReps - before.reps,
+      volume: overallWorkoutTotals.totalVolume - before.volume,
+      durationSeconds: workout.durationSeconds ?? null,
+    });
     for (const [focus, stats] of focusByWorkout) {
       movementStats[focus].sessionsCount += 1;
       if (stats.totalReps > 0) movementStats[focus].repProgression.push({ workoutId: workout.id, date: utcDateKey(workout.scheduledAt), totalReps: stats.totalReps });
@@ -197,6 +207,7 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
 
   return {
     overallWorkoutTotals,
+    workoutHistory,
     exerciseAnalytics: buildExerciseAnalytics(workouts),
     movementFocusAnalytics: Object.fromEntries(
       movementFoci.map(({ key, label }) => [

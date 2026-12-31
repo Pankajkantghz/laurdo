@@ -1,5 +1,7 @@
+import { createRequestId } from "../../lib/uuid";
+import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { Check } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { Dialog } from "../../components/ui/dialog";
 import { nutrientLabels, type Food } from "./FoodSearch";
@@ -9,7 +11,7 @@ type Category = string;
 type Region = "IN" | "EU" | "BR" | "US";
 type Preference = { region: Region; weightUnit: string; volumeUnit: string };
 type Serving = { id: string; label: string; grams: number | null; ml: number | null; source: "USDA" | "standard" | "label" };
-type FoodDetails = Food & { sourceUrl?: string; basisUnit: "g" | "ml" | "unknown"; nutrientsPer100: Food["nutrients"]; servingOptions: Serving[]; imageUrl: string | null };
+type FoodDetails = Food & { basisUnit: "g" | "ml" | "unknown"; nutrientsPer100: Food["nutrients"]; servingOptions: Serving[]; imageUrl: string | null };
 
 const initialRegion = (): Region => {
   try {
@@ -67,29 +69,30 @@ const SelectionPopup = ({ title, open, onOpenChange, choices, value, onChoose }:
     const selected = selectedRef.current;
     list.scrollTop += selected.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - selected.clientHeight) / 2;
   }, [open, value]);
-  return <Dialog open={open} onOpenChange={onOpenChange} title={title} popup
-  className="!rounded-[24px] !bg-surface" contentClassName="!mt-3">
-  <div ref={listRef} className="grid max-h-[160px] auto-rows-[48px] gap-2 overflow-y-auto overscroll-contain" role="group" aria-label={title}>
+  return <Dialog open={open} onOpenChange={onOpenChange} title={title} popup squarePopup
+  className="food-selection-popup !bg-surface" contentClassName="food-selection-content !mt-3">
+  <div ref={listRef} className="food-selection-list grid gap-2 overflow-y-auto overscroll-contain" role="group" aria-label={title}>
     {choices.map(choice => <button key={choice.id} ref={choice.id === value ? selectedRef : undefined} type="button" aria-pressed={choice.id === value} title={[choice.label, choice.description].filter(Boolean).join(" · ")}
       onClick={() => { onChoose(choice.id); onOpenChange(false); }}
-      className={`h-12 w-full rounded-full px-4 py-1 text-center text-sm transition-colors ${choice.id === value ? "bg-action text-on-bright" : "bg-canvas text-ink hover:bg-soft"}`}>
-      <span className="block truncate font-semibold">{choice.label}</span>
-      {choice.description && <span className={`block truncate text-[11px] leading-tight ${choice.id === value ? "text-on-bright/75" : "text-muted"}`}>{choice.description}</span>}
+      className={`flex min-h-12 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors ${choice.id === value ? "bg-action text-on-bright" : "bg-soft text-ink hover:bg-canvas"}`}>
+      <span className="min-w-0"><span className="block break-words font-semibold">{choice.label}</span>
+      {choice.description && <span className={`block text-[11px] leading-tight ${choice.id === value ? "text-on-bright/75" : "text-muted"}`}>{choice.description}</span>}</span>
+      {choice.id === value && <Check size={16} className="shrink-0" aria-hidden="true" />}
     </button>)}
   </div>
-  <button type="button" onClick={() => onOpenChange(false)} className="mt-3 min-h-12 w-full rounded-full bg-canvas px-5 text-sm font-semibold text-ink hover:bg-soft">Cancel</button>
+  <button type="button" onClick={() => onOpenChange(false)} className="mt-3 min-h-12 w-full px-5 text-sm font-semibold text-accent hover:bg-soft">Cancel</button>
 </Dialog>;
 };
 
 type Props = {
-  food: Food; category: Category; categories: string[]; saving: boolean; error: string | null;
+  food: Food; category: Category; categories: string[]; saving: boolean; error: string | null; referenceStyle?: boolean;
   initialServing?: { id: string; quantity: number } | null;
   actionLabel?: string;
   onBack: () => void;
   onAdd: (food: Food, category: Category, servingId: string, quantity: number, requestId: string) => Promise<void>;
 };
 
-export const FoodDetail = ({ food: originalFood, category, categories, saving, error, initialServing, actionLabel, onBack, onAdd }: Props) => {
+export const FoodDetail = ({ food: originalFood, category, categories, saving, error, referenceStyle = false, initialServing, actionLabel, onBack, onAdd }: Props) => {
   const { api } = useApi();
   const [alternative, setAlternative] = useState<{ originalId: string; food: Food; serving: { id: string; quantity: number } } | null>(null);
   const activeAlternative = alternative?.originalId === originalFood.id ? alternative : null;
@@ -97,6 +100,7 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
   const [suggestedFoods, setSuggestedFoods] = useState<Food[]>([]);
   const [details, setDetails] = useState<FoodDetails | null>(null);
   const [preference, setPreference] = useState<Preference>(() => defaults(initialRegion()));
+  const [preferenceDraft, setPreferenceDraft] = useState<Preference>(() => defaults(initialRegion()));
   const [selectedMeal, setSelectedMeal] = useState<Category>(category);
   const [mealPickerOpen, setMealPickerOpen] = useState(false);
   const [servingPickerOpen, setServingPickerOpen] = useState(false);
@@ -106,7 +110,10 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
   const [quantity, setQuantity] = useState("1");
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [preferencesMessage, setPreferencesMessage] = useState("");
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [savingPreferences, setSavingPreferences] = useState(false);
   const requestId = useRef<string | null>(null);
   const submitting = useRef(false);
@@ -119,10 +126,10 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
 
   useEffect(() => {
     let active = true;
-    setLoading(true); setMessage("");
+    setLoading(true); setMessage(""); setDetails(null);
     Promise.all([
       api.request<{ data: FoodDetails }>(`/foods/${encodeURIComponent(food.id)}`),
-      api.request<{ data: Preference | null }>("/users/preferences/measurement"),
+      api.request<{ data: Preference | null }>("/users/preferences/measurement").catch(() => ({ data: null })),
     ]).then(([result, saved]) => {
       if (!active) return;
       const pref = saved.data ?? defaults(initialRegion());
@@ -139,7 +146,7 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
     }).catch(err => { if (active) setMessage(err instanceof Error ? err.message : "Could not load food details."); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [api, food.id, initialServing?.id, initialServing?.quantity, activeAlternative]);
+  }, [api, food.id, initialServing?.id, initialServing?.quantity, activeAlternative, loadAttempt]);
 
   useEffect(() => {
     let active = true;
@@ -168,8 +175,10 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
   const savePreferences = async () => {
     setSavingPreferences(true); setPreferencesMessage("");
     try {
-      await api.request("/users/preferences/measurement", { method: "PUT", body: JSON.stringify(preference) });
+      await api.request("/users/preferences/measurement", { method: "PUT", body: JSON.stringify(preferenceDraft) });
+      setPreference(preferenceDraft);
       setPreferencesMessage("Measurement preferences saved.");
+      setPreferencesOpen(false);
     } catch (err) { setPreferencesMessage(err instanceof Error ? err.message : "Could not save preferences."); }
     finally { setSavingPreferences(false); }
   };
@@ -202,14 +211,19 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
     const right = order.indexOf(b.id);
     return (left < 0 ? 100 : left) - (right < 0 ? 100 : right);
   });
-  const changeServing = (value: string) => { requestId.current = null; setServingId(value); setQuantity(value === "g" || value === "ml" ? "100" : "1"); };
-  const changeQuantity = (value: string) => { requestId.current = null; setQuantity(value); };
+  const changeServing = (value: string) => { requestId.current = null; setSaveError(""); setServingId(value); setQuantity(value === "g" || value === "ml" ? "100" : "1"); };
+  const changeQuantity = (value: string) => { requestId.current = null; setSaveError(""); setQuantity(value); };
 
   const add = async () => {
     if (!valid || !option || saving || submitting.current) return;
     submitting.current = true;
-    requestId.current ??= crypto.randomUUID();
-    try { await onAdd(food, selectedMeal, option.id, count, requestId.current); }
+    setSaveError("");
+    try {
+      requestId.current ??= createRequestId();
+      await onAdd(food, selectedMeal, option.id, count, requestId.current);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : "Could not save this food. Please try again.");
+    }
     finally { submitting.current = false; }
   };
 
@@ -229,13 +243,26 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
     return { id: item.id, label: shortName, description: description || undefined };
   });
 
-  return <div className="food-detail flex h-full min-h-0 w-full min-w-0 flex-col bg-canvas text-ink">
+  const preferences = <div className={`food-detail-preferences ${referenceStyle ? "" : "bg-surface px-4 py-2"}`}>
+    <button type="button" aria-haspopup="dialog" aria-expanded={preferencesOpen} onClick={() => { setPreferenceDraft(preference); setPreferencesMessage(""); setPreferencesOpen(true); }} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-[13px] font-semibold">Measurement preferences <span className="text-xs font-normal text-muted">{preference.region} ›</span></button>
+    {preferencesMessage && <p role="status" className="pb-2 text-xs text-muted">{preferencesMessage}</p>}
+  </div>;
+  const preferencesDialog = <Dialog open={preferencesOpen} onOpenChange={next => { if (!savingPreferences) setPreferencesOpen(next); }} title="Measurement preferences" popup squarePopup className="food-preferences-popup !bg-surface" contentClassName="!mt-3">
+        <div className="grid gap-3">
+          <label className="grid gap-1 text-xs">Region<select className="min-h-11 bg-canvas px-3 text-ink" value={preferenceDraft.region} onChange={event => setPreferenceDraft(defaults(event.target.value as Region))}><option value="IN">India</option><option value="EU">Europe</option><option value="BR">Brazil</option><option value="US">USA</option></select></label>
+          <label className="grid gap-1 text-xs">Preferred weight unit<select className="min-h-11 bg-canvas px-3 text-ink" value={preferenceDraft.weightUnit} onChange={event => setPreferenceDraft(current => ({ ...current, weightUnit: event.target.value }))}>{["g", "kg", "oz", "lb"].map(item => <option key={item} value={item}>{unitName({ id: item, label: item, grams: null, ml: null, source: "standard" }, preferenceDraft.region)}</option>)}</select></label>
+          <label className="grid gap-1 text-xs">Preferred volume unit<select className="min-h-11 bg-canvas px-3 text-ink" value={preferenceDraft.volumeUnit} onChange={event => setPreferenceDraft(current => ({ ...current, volumeUnit: event.target.value }))}>{["ml", "l", "fl_oz_us", "cup_us", "cup_metric", "tbsp_us", "tbsp_metric", "tsp_us", "tsp_metric"].map(item => <option key={item} value={item}>{unitName({ id: item, label: item, grams: null, ml: null, source: "standard" }, preferenceDraft.region)}</option>)}</select></label>
+          <button type="button" disabled={savingPreferences} onClick={() => void savePreferences()} className="min-h-11 bg-action px-4 text-sm font-semibold text-on-bright">{savingPreferences ? "Saving…" : "Save preferences"}</button>
+          {preferencesMessage && <p role="status" className="text-xs text-muted">{preferencesMessage}</p>}
+          <button type="button" disabled={savingPreferences} onClick={() => setPreferencesOpen(false)} className="min-h-11 text-sm font-semibold text-muted">Cancel</button>
+        </div>
+      </Dialog>;
+
+  return <div className={`food-detail ${referenceStyle ? "food-detail-reference" : ""} flex h-full min-h-0 w-full min-w-0 flex-col bg-canvas text-ink`}>
     <div ref={pageRef} className="food-detail-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <div className="mx-auto grid w-full min-w-0 max-w-[450px] grid-cols-[minmax(0,1fr)] gap-2.5 px-4 pt-4 pb-4">
     <header className="flex min-h-11 items-center gap-2.5">
-      <button type="button" onClick={onBack} aria-label="Back to foods" className="grid size-11 shrink-0 place-items-center rounded-full border border-line text-ink hover:bg-surface">
-        <ArrowLeft size={17} aria-hidden="true" />
-      </button>
+      <BackButton onClick={onBack} label="Back to foods" />
       <div className="min-w-0 flex-1">
         <h2 className="break-words text-[22px] leading-tight font-bold tracking-[-.035em]">{displayName.name}</h2>
         {displayName.description && <p className="mt-1 break-words text-xs text-muted">{displayName.description}</p>}
@@ -243,7 +270,8 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
       {details?.imageUrl && <img src={details.imageUrl} alt="" className="size-11 shrink-0 rounded-xl object-cover" />}
     </header>
     {loading && <p role="status" className="py-4 text-sm text-muted">Loading food details…</p>}
-    {message && <p role="alert" className="py-4 text-sm text-red-400">{message}</p>}
+    {message && <div className="grid gap-2 py-4"><p role="alert" className="text-sm text-red-400">{message}</p>
+      <button type="button" className="min-h-11 bg-surface px-3 text-sm font-semibold text-accent" onClick={() => setLoadAttempt(n => n + 1)}>Retry loading</button></div>}
     {details && <>
       <div className="rounded-[20px] bg-surface px-4">
         <div className="flex min-h-[46px] items-center justify-between gap-3 border-b border-line text-[13px]">
@@ -262,6 +290,7 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
             {option ? shortServingName(option, preference.region) : "Unavailable"}
           </button>
         </div>
+        {referenceStyle && preferences}
         <div className="flex min-h-[54px] items-center justify-between gap-3 text-[13px]">
           <span>Quantity</span>
           <div className="flex items-center gap-1.5">
@@ -284,7 +313,7 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
           className="mt-2 min-h-9 text-left text-xs font-semibold underline">Choose a record with calories</button>}
       </div>
       <div className="grid grid-cols-2 gap-2.5">
-        {([{ key: "protein", label: "Protein", color: "bg-lavender" }, { key: "carbs", label: "Carbs", color: "bg-butter" }, { key: "fat", label: "Fat", color: "bg-blush" }, { key: "fibre", label: "Fibre", color: "bg-mint" }] as const).map(item => <div key={item.key} className={`min-w-0 rounded-[20px] px-4 py-3 text-on-bright ${item.color}`}><p className="text-[13px]">{item.label}</p><strong className="mt-0.5 block text-[24px] leading-tight font-bold tracking-[-.035em]">{format(nutrient(item.key), "g")}</strong></div>)}
+        {([{ key: "protein", label: "Protein", color: "bg-lavender" }, { key: "carbs", label: "Carbs", color: "bg-butter" }, { key: "fat", label: "Fat", color: "bg-blush" }, { key: "fibre", label: "Fibre", color: "bg-mint" }] as const).map(item => <div key={item.key} className={`min-w-0 rounded-[20px] px-4 py-3 ${referenceStyle ? "bg-surface text-ink" : "text-on-bright " + item.color}`}><p className="text-[13px]">{item.label}</p><strong className="mt-0.5 block text-[24px] leading-tight font-bold tracking-[-.035em]">{format(nutrient(item.key), "g")}</strong></div>)}
       </div>
       {suggestedFoods.length > 0 && <section ref={alternativesRef} className="grid gap-2 rounded-[20px] bg-surface p-4">
         <h3 className="text-sm font-bold">Other food records</h3>
@@ -306,24 +335,16 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
         </summary>
         <dl className="pb-1">{group.keys.map(key => { const item = nutrientLabels.find(field => field.key === key); if (!item) return null; return <div key={key} className="flex min-h-[34px] items-center justify-between gap-3 border-t border-line py-1.5 text-[13px]"><dt>{key === "carbs" ? "Total carbs" : key === "sugar" ? "Total sugars" : item.label}</dt><dd className="shrink-0 text-right font-bold">{format(nutrient(item.key), item.unit)}</dd></div>; })}</dl>
       </details>)}
-      <details className="rounded-[20px] bg-surface px-4 py-3">
-        <summary className="flex min-h-10 cursor-pointer items-center justify-between gap-2 text-[13px] font-semibold">Measurement preferences <span className="text-xs font-normal text-muted">{preference.region}</span></summary>
-        <div className="mt-3 grid gap-3">
-          <label className="grid gap-1 text-xs">Region<select className="min-h-11 rounded-xl bg-canvas px-3 text-ink" value={preference.region} onChange={event => setPreference(defaults(event.target.value as Region))}><option value="IN">India</option><option value="EU">Europe</option><option value="BR">Brazil</option><option value="US">USA</option></select></label>
-          <label className="grid gap-1 text-xs">Preferred weight unit<select className="min-h-11 rounded-xl bg-canvas px-3 text-ink" value={preference.weightUnit} onChange={event => setPreference(current => ({ ...current, weightUnit: event.target.value }))}>{["g", "kg", "oz", "lb"].map(item => <option key={item} value={item}>{unitName({ id: item, label: item, grams: null, ml: null, source: "standard" }, preference.region)}</option>)}</select></label>
-          <label className="grid gap-1 text-xs">Preferred volume unit<select className="min-h-11 rounded-xl bg-canvas px-3 text-ink" value={preference.volumeUnit} onChange={event => setPreference(current => ({ ...current, volumeUnit: event.target.value }))}>{["ml", "l", "fl_oz_us", "cup_us", "cup_metric", "tbsp_us", "tbsp_metric", "tsp_us", "tsp_metric"].map(item => <option key={item} value={item}>{unitName({ id: item, label: item, grams: null, ml: null, source: "standard" }, preference.region)}</option>)}</select></label>
-          <button type="button" disabled={savingPreferences} onClick={() => void savePreferences()} className="min-h-10 rounded-full bg-soft px-4 text-sm font-semibold">Save preferences</button>
-          {preferencesMessage && <p role="status" className="text-xs text-muted">{preferencesMessage}</p>}
-        </div>
-      </details>
+      {!referenceStyle && preferences}
+
       {details.basisUnit !== "unknown" && !details.servingOptions.some(item => item.ml !== null) && <p className="px-1 text-xs text-muted">Volume units are unavailable because this food has no source weight-to-volume conversion.</p>}
-      <a className="px-1 text-xs text-accent underline" href={details.sourceUrl ?? `https://fdc.nal.usda.gov/food-details/${details.id}/nutrients`} target="_blank" rel="noreferrer">{details.sourceUrl ? details.source : `USDA FoodData Central · ${details.source}`}</a>
+      <a className="px-1 text-xs text-accent underline" href={details.sourceUrl ?? `https://fdc.nal.usda.gov/food-details/${details.id}/nutrients`} target="_blank" rel="noreferrer">{details.sourceUrl ? details.source : `USDA FoodData Central · ${details.brand ? `${details.brand} · ` : ""}${details.source}`}</a>
       {details.barcode && <p className="px-1 text-xs text-muted">Barcode {details.barcode}</p>}
-      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
     </>}
       </div>
     </div>
     {details && <>
+      {preferencesDialog}
       <SelectionPopup title="Choose meal" open={mealPickerOpen} onOpenChange={setMealPickerOpen}
         choices={categories.map(name => ({ id: name, label: name }))}
         value={selectedMeal} onChoose={id => { requestId.current = null; setSelectedMeal(id as Category); }} />
@@ -342,6 +363,7 @@ export const FoodDetail = ({ food: originalFood, category, categories, saving, e
       </Dialog>
       <footer className="food-detail-footer z-10 shrink-0 bg-canvas px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">
         <div className="mx-auto w-full max-w-[418px]">
+          {(saveError || error) && <p role="alert" className="mb-2 text-sm text-red-400">{saveError || error}</p>}
           <button type="button" disabled={!valid || saving} onClick={() => void add()} className="min-h-[54px] w-full rounded-full bg-action px-5 text-[15px] font-bold text-on-bright disabled:opacity-50">{saving ? (actionLabel ? "Saving…" : "Adding…") : actionLabel ?? `Add to ${selectedMeal}`}</button>
         </div>
       </footer>

@@ -1,5 +1,6 @@
+import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Check, ChevronRight, Plus } from "lucide-react";
+import { CalendarDays, ChevronRight, Minus, Plus } from "lucide-react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useApi } from "../../lib/api-context";
 import { todayKey } from "../../lib/api";
@@ -24,10 +25,11 @@ export const WeightPage = ({ mode }: { mode: "history" | "add" }) => {
   const [amount, setAmount] = useState("");
   const [saving, setSaving] = useState(false);
   const [range, setRange] = useState(0);
+  const displayDate = date ? new Date(date + "T12:00:00Z").toLocaleDateString("en-US", { month: "numeric", day: "numeric", year: "numeric", timeZone: "UTC" }) : "Choose date";
   const initialUnit = useRef(unit);
   const initialized = useRef(false);
   const from = (location.state as { from?: string } | null)?.from;
-  const backPath = from === "/nutrition" || from === "/nutrition/weight" || from === "/insights/nutrition" ? from : mode === "add" ? "/nutrition/weight" : "/nutrition";
+  const backPath = from === "/" || from === "/nutrition" || from === "/nutrition/weight" || from === "/insights/nutrition" ? from : mode === "add" ? "/nutrition/weight" : "/nutrition";
   useEffect(() => {
     let active = true;
     api.request<{ data: Entry[] }>("/weights").then(result => {
@@ -47,6 +49,11 @@ export const WeightPage = ({ mode }: { mode: "history" | "add" }) => {
     if (next === unit) return;
     if (amount && Number.isFinite(Number(amount))) setAmount(String(Number(fromKg(toKg(Number(amount), unit), next).toFixed(2))));
     setUnit(next); saveWeightUnit(next, user?.id);
+  };
+  const stepWeight = (step: number) => {
+    const current = Number(amount) || (user?.weightKg ? fromKg(user.weightKg, unit) : fromKg(66, unit));
+    const next = Math.min(fromKg(400, unit), Math.max(fromKg(20, unit), current + step));
+    setAmount(String(Number(next.toFixed(2))));
   };
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -81,25 +88,31 @@ export const WeightPage = ({ mode }: { mode: "history" | "add" }) => {
     }));
     return { min, max, points };
   }, [shown, unit]);
-  return <div className="mx-auto grid w-full max-w-[560px] gap-4 text-ink">
+  return <div className={mode === "add" ? "weight-entry-page mx-auto flex w-full max-w-[560px] flex-col gap-3 text-ink" : "mx-auto grid w-full max-w-[560px] gap-4 text-ink"}>
     <header className="flex min-h-12 items-center gap-3">
-      <button type="button" aria-label="Back" onClick={() => navigate(backPath)} className="grid size-11 shrink-0 place-items-center rounded-full bg-surface"><ArrowLeft size={19} /></button>
-      <h1 className="flex-1 text-xl font-bold">{mode === "add" ? (editDate ? "Edit weight" : "Add weight") : "Measurements"}</h1>
+      <BackButton onClick={() => navigate(backPath)} />
+      <h1 className={`flex-1 font-bold ${mode === "add" ? "text-lg" : "text-xl"}`}>{mode === "add" ? (editDate ? "Edit weight" : "Add weight") : "Measurements"}</h1>
       {mode === "history" && <button type="button" aria-label="Add weight" onClick={() => navigate("/nutrition/weight/add", { state: { from: "/nutrition/weight" } })} className="grid size-11 place-items-center rounded-full bg-action text-on-bright"><Plus size={20} /></button>}
-      {mode === "add" && <button type="submit" form="weight-form" aria-label="Save weight" disabled={saving || loading} className="grid size-11 place-items-center rounded-full bg-action text-on-bright disabled:opacity-50"><Check size={20} /></button>}
     </header>
     {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-    {mode === "add" ? <form id="weight-form" onSubmit={save} className="grid gap-3 rounded-[20px] bg-surface p-4">
-      <label className="flex min-h-14 items-center justify-between gap-3 border-b border-line text-sm">Weight ({unit})
-        <input autoFocus type="number" inputMode="decimal" step="any" required value={amount} onChange={event => setAmount(event.target.value)}
-          className="min-h-11 w-28 rounded-xl bg-canvas px-3 text-right text-base font-bold text-ink" />
+    {mode === "add" ? <form id="weight-form" onSubmit={save} className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="grid grid-cols-2 gap-1 bg-surface p-1" role="group" aria-label="Weight unit">{(["kg", "lb"] as const).map(choice => <button key={choice} type="button" aria-pressed={unit === choice} onClick={() => changeUnit(choice)}
+        className={`min-h-11 text-sm font-semibold ${unit === choice ? "bg-action text-on-bright" : "text-muted"}`}>{choice === "lb" ? "lbs" : "kg"}</button>)}</div>
+      <div className="flex min-h-32 items-center justify-between gap-2 bg-surface px-3 py-4">
+        <button type="button" aria-label="Decrease weight" onClick={() => stepWeight(-1)} className="grid size-11 shrink-0 place-items-center bg-soft"><Minus size={19} /></button>
+        <label className="flex min-w-0 flex-1 items-baseline justify-center gap-1 text-action">
+          <span className="sr-only">Weight in {unit}</span>
+          <input type="number" inputMode="decimal" step="any" required value={amount} onChange={event => setAmount(event.target.value)}
+            className="w-full min-w-0 bg-transparent text-center text-[clamp(36px,13vw,56px)] font-bold leading-tight tabular-nums text-ink [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+          <span aria-hidden="true" className="shrink-0 text-sm font-bold">{unit === "lb" ? "lbs" : "kg"}</span>
+        </label>
+        <button type="button" aria-label="Increase weight" onClick={() => stepWeight(1)} className="grid size-11 shrink-0 place-items-center bg-soft"><Plus size={19} /></button>
+      </div>
+      <label className="relative flex min-h-14 items-center justify-between gap-3 bg-surface px-3 text-sm text-muted focus-within:outline-2 focus-within:outline-accent">Date
+        <span aria-hidden="true" className="flex items-center gap-1 text-right text-xs font-bold text-ink">{date === todayKey() ? "Today, " : ""}{displayDate}<CalendarDays size={15} /></span>
+        <input aria-label="Weight date" type="date" required max={todayKey()} value={date} onChange={event => setDate(event.target.value)} onClick={event => { try { event.currentTarget.showPicker?.(); } catch { /* Native date input remains available. */ } }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
       </label>
-      <div className="flex gap-2">{(["kg", "lb"] as const).map(choice => <button key={choice} type="button" aria-pressed={unit === choice} onClick={() => changeUnit(choice)}
-        className={`min-h-10 flex-1 rounded-full text-sm font-semibold ${unit === choice ? "bg-action text-on-bright" : "bg-canvas"}`}>{choice === "lb" ? "lbs" : "kg"}</button>)}</div>
-      <label className="flex min-h-14 items-center justify-between gap-3 border-b border-line text-sm">Date
-        <input type="date" required max={todayKey()} value={date} onChange={event => setDate(event.target.value)} className="min-h-11 min-w-0 rounded-xl bg-canvas px-2 text-sm text-ink" />
-      </label>
-      <button type="submit" disabled={saving || loading} className="min-h-12 rounded-full bg-action text-sm font-bold text-on-bright disabled:opacity-50">{saving ? "Saving…" : "Save weight"}</button>
+      <div className="mt-auto pt-6"><button type="submit" disabled={saving || loading} className="min-h-12 w-full bg-action text-sm font-bold text-on-bright disabled:opacity-50">{saving ? "Saving…" : "Save weight"}</button></div>
     </form> : <>
       <div className="flex items-center justify-between gap-2 rounded-[20px] bg-surface p-4">
         <div><p className="text-xs text-muted">Current weight</p><strong className="text-2xl">{user?.weightKg ? formatWeight(user.weightKg, unit) : "N/A"}</strong></div>

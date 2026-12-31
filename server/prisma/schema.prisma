@@ -289,6 +289,19 @@ model BrandedFood {
   @@map("branded_foods")
 }
 
+model OpenFoodFacts {
+  id        String @id
+  name      String
+  brand     String?
+  barcode   String
+  source    String
+  basisUnit String @map("basis_unit")
+  nutrients Json
+  portions  Json
+
+  @@map("open_food_facts")
+}
+
 model Recipe {
   id          String   @id @default(uuid())
   userId      String   @map("user_id")

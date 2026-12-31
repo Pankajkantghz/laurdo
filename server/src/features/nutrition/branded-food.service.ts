@@ -32,6 +32,12 @@ export const searchSimilarBrandedFoods = async (phrase: string, offset: number, 
   return { foods: rows.map(mapFood), total: Number(count[0].total) };
 };
 
+
+export const findBrandedByBarcodes = async (barcodes: string[]) => {
+  const rows = await prisma.brandedFood.findMany({ where: { barcode: { in: barcodes } }, orderBy: { id: "asc" } });
+  return rows.map(mapFood);
+};
+
 export const findBrandedFood = async (id: string): Promise<Food | undefined> => {
   const row = await prisma.brandedFood.findUnique({ where: { id } });
   return row ? mapFood(row) : undefined;
@@ -58,14 +64,11 @@ export const searchBrandedFoods = async (query: string, offset: number, limit: n
     : prisma.$queryRaw<[{ count: bigint }]>`SELECT count(*)::bigint AS count FROM branded_foods`;
   const rows = limit === 0 ? Promise.resolve([]) : words.length
     ? prisma.$queryRaw<Array<{ id: string; name: string; brand: string | null; barcode: string | null; source: string; basisUnit: string; nutrients: Prisma.JsonValue; portions: Prisma.JsonValue }>>`
-        WITH matches AS MATERIALIZED (
-          SELECT id, name, brand, barcode, source, basis_unit AS "basisUnit", nutrients, portions FROM branded_foods
+        SELECT id, name, brand, barcode, source, basis_unit AS "basisUnit", nutrients, portions FROM branded_foods
           WHERE to_tsvector('simple', name || ' ' || coalesce(brand, '') || ' ' || coalesce(barcode, ''))
             @@ to_tsquery('simple', ${expression})
             AND (${tier ?? "all"} = 'all' OR (to_tsvector('simple', name || ' ' || coalesce(brand, '') || ' ' || coalesce(barcode, ''))
               @@ to_tsquery('simple', ${exactExpression})) = ${tier === "exact"})
-        )
-        SELECT * FROM matches
         ORDER BY CASE
           WHEN barcode = ${words.join("")} THEN -1
           WHEN lower(name) = ${phrase} THEN 0

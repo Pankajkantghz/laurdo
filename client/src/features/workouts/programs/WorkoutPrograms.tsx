@@ -2,14 +2,16 @@ import { formatTrainingCount } from "../../../lib/format-count";
 import { useLanguage } from "../../../lib/language";
 import { PersonalPrograms } from "./PersonalPrograms";
 import { ProgramExerciseSwap } from "./ProgramExerciseSwap";
-import { activityLabel, type ActivityType } from "../../../lib/activity-types";
+import { type ActivityType } from "../../../lib/activity-types";
 import { notify } from "../../../lib/notifications";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, BookmarkPlus, ChevronRight, ChevronDown, Target, CalendarDays, Signal, RotateCcw, ArrowLeftRight, List, MoreVertical, Play } from "lucide-react";
+import { BookmarkPlus, ChevronRight, ChevronDown, CalendarDays, SlidersHorizontal, RotateCcw, ArrowLeftRight, List, MoreVertical, Play } from "lucide-react";
 import { workoutPrograms, type WorkoutProgram, type ProgramDay } from "./workout-programs";
 import { distancePrograms } from "./distance-programs";
 import { sprintPrograms } from "./sprint-programs";
-import { SelectMenu } from "../../../components/common/SelectMenu";
+import { BackButton } from "../../../components/common/BackButton";
+import { ActivityTypeIcon } from "../../../components/common/ActivityTypeIcon";
+import { Dialog } from "../../../components/ui/dialog";
 import { useApi } from "../../../lib/api-context";
 import { buildTrainingDay, programCatalog, programExamples, resolveDay, scheduledSession, swapId, type TrainingDay } from "./program-day";
 import { Button } from "../../../components/ui/button";
@@ -24,7 +26,6 @@ import { useOpenExercise } from "../ExerciseRoute";
 
 const runningPrograms = [...distancePrograms, ...sprintPrograms.filter(program => ["100m-medium", "400m-medium"].includes(program.id)).map(program => ({ ...program, title: program.title.replace(" · Medium", "") }))];
 const difficulty = (level: string) => level === "Beginner" ? "Easy" : level === "Intermediate" ? "Medium" : level;
-const programMark = (program: WorkoutProgram) => program.goal === "5K" ? "5K" : program.goal === "10K" ? "10K" : program.goal === "Half marathon" ? "21.1" : program.goal === "Marathon" ? "42.2" : program.goal === "1600 m" ? "1600" : program.goal.startsWith("100") ? "100" : program.goal.startsWith("400") ? "400" : program.activityType && !["GYM", "RUN"].includes(program.activityType) ? activityLabel(program.activityType).toUpperCase() : program.activityType === "RUN" ? "RUN" : ["ppl", "hypertrophy-matrix-ppl"].includes(program.id) ? "PPL" : program.id === "ulul" ? "U/L" : ["pplul", "hypertrophy-matrix-ppl-ul"].includes(program.id) ? "P/U" : program.id === "powerlifting" ? "SBD" : "GYM";
 export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, section, programId, onSelect, onBack, compact }: {
   programId?: string;
   onSelect: (id: string) => void;
@@ -68,6 +69,8 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
   const [preferences, setPreferences] = useState<{ level: string; focus: string; days: string }>(() => {
     try { return { level: "All", focus: "All", days: "Any", ...JSON.parse(localStorage.getItem(preferenceKey) ?? "{}") }; } catch { return { level: "All", focus: "All", days: "Any" }; }
   });
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [draft, setDraft] = useState(preferences);
   const { level, days } = preferences;
   useEffect(() => { setLibraryLimit(6); }, [section, search, level, days, preferences.focus]);
   const focusOptions = section === "RUN" ? ["All", ...new Set(["Foundation", "5K", "10K", "Half marathon", "Marathon", "1600 m", "100 m", "400 m", "Speed", ...runLibrary.map(program => program.goal)])] : ["All", ...new Set(library.map(program => program.goal))];
@@ -120,7 +123,7 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
   if (programId && !selected) {
     if (libraryLoading) return <p role="status">Loading program…</p>;
     return <section className="grid gap-3">
-      <button className="flex items-center gap-2 text-accent" onClick={onBack}><ArrowLeft size={16} />{t("Programs")}</button>
+      <header className="flex items-center gap-3"><BackButton label="Back to programs" onClick={onBack} /><h1 className="text-lg font-semibold">{t("Programs")}</h1></header>
       <p role="alert">{libraryError || "This program is unavailable."}</p>
     </section>;
   }
@@ -131,11 +134,10 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
       selected.days.some(day => day.exercises.some(exercise => exercise.name.toLowerCase().includes(movement.toLowerCase())))) : [];
     return (
     <section className="grid min-w-0 gap-3">
-      <button type="button"
-        className="programs-back-link inline-flex min-h-9 w-fit items-center gap-1.5 text-xs font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
-        onClick={onBack}>
-        <ArrowLeft size={15} className="shrink-0" aria-hidden="true" />{t("Programs")}
-      </button>
+      <header className="flex items-center gap-3">
+        <BackButton label="Back to programs" onClick={onBack} />
+        <h1 className="text-lg font-semibold">{t("Programs")}</h1>
+      </header>
 
       <header className="bg-surface p-3.5 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-medium">
@@ -148,7 +150,7 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
           <span className="bg-soft px-2 py-1">{formatTrainingCount(locale, selected.days.length, "session")}</span>
           {movementTags.map(tag => <span key={tag} className="bg-soft px-2 py-1">{t(tag)}</span>)}
         </div>
-        <Button className="mt-3 min-h-10 w-full rounded-none bg-accent-soft px-3 text-xs font-semibold text-accent hover:bg-action hover:text-on-bright" type="button"
+        <Button className="mt-3 min-h-10 w-full rounded-none bg-action px-3 text-xs font-semibold text-on-bright hover:bg-action-hover" type="button"
           onClick={() => void addPersonalProgram(selected)} disabled={disabled}>
           <span aria-hidden="true">+</span>{addingProgram ? t("Adding program…") : t("Add to My programs")}
         </Button>
@@ -157,10 +159,10 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
       <Feedback error={error} loading={Boolean(busy)} />
 
       <h3 className="text-sm font-semibold">{t('Sessions')}</h3>
-      <div className="grid grid-cols-1 items-stretch divide-y divide-line bg-surface">
+      <div className="grid grid-cols-1 items-stretch gap-1 bg-surface">
         {selected.days.map(day => {
           const expanded = openDay === day.day;
-          return <article className="relative" key={day.day}>
+          return <article className="relative bg-surface ring-1 ring-inset ring-line" key={day.day}>
           <div className="flex min-h-14 items-center gap-1.5 px-2.5 py-2 sm:gap-2 sm:px-3.5 md:gap-3 md:px-5.5 md:py-3">
             <button type="button" className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:gap-3" aria-expanded={expanded} aria-controls={expanded ? `program-session-${selected.id}-${day.day}` : undefined} onClick={() => setOpenDay(current => current === day.day ? null : day.day)}>
               <span className={`grid size-7 shrink-0 place-items-center text-[11px] ${expanded ? "bg-accent-soft text-accent" : "bg-soft text-muted"}`}>{String(day.day).padStart(2,"0")}</span>
@@ -255,16 +257,36 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
     );
   }
   const visible = compact ? library : library.filter(program => (level === "All" || difficulty(program.level) === level) && (focus === "All" || (focus === "Gym" ? program.activityType !== "RUN" : focus === "Speed" ? ["100 m sprint", "400 m sprint", "General speed"].includes(program.goal) : program.goal.startsWith(focus))) && (days === "Any" || program.days.length <= Number(days)) && `${program.title} ${program.goal} ${difficulty(program.level)}`.toLowerCase().includes(search.toLowerCase()));
-  return <section className="workout-programs pt-1"><PersonalPrograms exercises={exercises} schedule={schedule} startRoutine={startRoutine} search={search} section={section} importedDescriptions={library.map(program => [program.description, program.schedule].filter(Boolean).join("\n\n").slice(0, 2000))} /><header className="mb-4 flex items-center justify-between gap-3"><div className="flex items-center gap-2"><h2 className="text-base font-bold">{t("Program library")}</h2><span className="bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">{visible.length}</span></div>
-      {!compact && (level !== "All" || focus !== "All" || days !== "Any") && <button type="button" className="inline-flex min-h-10 items-center gap-1.5 text-xs text-muted hover:text-ink" onClick={() => setPreferences({ level: "All", focus: "All", days: "Any" })}><RotateCcw size={14} aria-hidden="true" />{t("Reset")}</button>}</header>
+  const hasFilters = level !== "All" || focus !== "All" || days !== "Any";
+  return <section className="workout-programs min-w-0 pt-1">
+    <PersonalPrograms exercises={exercises} schedule={schedule} startRoutine={startRoutine} search={search} section={section} importedDescriptions={library.map(program => [program.description, program.schedule].filter(Boolean).join("\n\n").slice(0, 2000))} />
+    <header className="mb-3 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2"><h2 className="text-base font-bold">{t("Program library")}</h2><span className="bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">{visible.length}</span></div>
+      {!compact && <button type="button" className="inline-flex min-h-10 items-center gap-1.5 bg-surface px-3 text-xs font-semibold text-accent hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent" onClick={() => { setDraft(preferences); setFilterOpen(true); }}><SlidersHorizontal size={15} />{t("Filters")}{hasFilters && <span className="size-2 bg-accent" />}</button>}
+    </header>
     {libraryError && <p role="status" className="text-xs text-muted">{libraryError}</p>}
-    {!compact && <div className="program-library-filters mb-5 grid grid-cols-[repeat(3,minmax(0,190px))] gap-2 max-md:grid-cols-3"><SelectMenu icon={Target} label={t("Focus")} value={focus} onChange={value => setPreferences(current => ({ ...current, focus: value }))} options={focusOptions.map(value => ({ value, label: value === "All" ? "All goals" : value }))} /><SelectMenu icon={CalendarDays} label="Days per week" value={days} onChange={value => setPreferences(current => ({ ...current, days: value }))} options={["Any","2","3","4","5","6"].map(value => ({ value, label: value === "Any" ? "Any" : `Up to ${value} days` }))} /><SelectMenu icon={Signal} label="Level" value={level} onChange={value => setPreferences(current => ({ ...current, level: value }))} options={["All","Easy","Medium","Advanced"].map(value => ({ value, label: value === "All" ? "All levels" : value }))} /></div>}
-    <div className="grid grid-cols-1 gap-2.5">
+    {!compact && <Dialog popup squarePopup open={filterOpen} onOpenChange={setFilterOpen} title={t("Program filters")} className="!w-[min(420px,100vw)]">
+      <div className="grid gap-4">
+        <label className="grid gap-1.5 text-xs text-muted">{t("Focus")}
+          <select className="min-h-11 w-full bg-soft px-3 text-sm text-ink" value={draft.focus} onChange={event => setDraft(current => ({ ...current, focus: event.target.value }))}>
+            {focusOptions.map(value => <option key={value} value={value}>{value === "All" ? t("All goals") : value}</option>)}
+          </select>
+        </label>
+        {([{ key: "days", label: "Days per week", values: ["Any","2","3","4","5","6"] }, { key: "level", label: "Level", values: ["All","Easy","Medium","Advanced"] }] as const).map(group =>
+          <fieldset key={group.key} className="grid gap-1.5">
+            <legend className="mb-2 text-xs text-muted">{t(group.label)}</legend>
+            <div className="flex flex-wrap gap-1">{group.values.map(value => <button key={value} type="button" aria-pressed={draft[group.key] === value} className={`min-h-10 flex-1 px-2 text-xs font-semibold ${draft[group.key] === value ? "bg-action text-on-bright" : "bg-soft text-ink"}`} onClick={() => setDraft(current => ({ ...current, [group.key]: value }))}>{t(value)}</button>)}</div>
+          </fieldset>)}
+        <Button type="button" className="w-full rounded-none" onClick={() => { setPreferences(draft); setFilterOpen(false); }}>{t("Apply filters")}</Button>
+        <button type="button" className="flex min-h-10 items-center justify-center gap-2 text-xs text-accent" onClick={() => { setDraft({ level: "All", focus: "All", days: "Any" }); }}><RotateCcw size={14} />{t("Reset")}</button>
+      </div>
+    </Dialog>}
+    <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
       {visible.slice(0, libraryLimit).map(program => <button key={program.id} type="button" aria-label={`View program ${program.title}`}
-        className="flex min-w-0 items-center gap-3 rounded-lg bg-surface px-3 py-2.5 text-left transition-colors hover:bg-soft sm:px-4"
+        className="flex min-w-0 items-center gap-3 rounded-none bg-surface px-3 py-3 ring-1 ring-inset ring-line text-left transition-colors hover:bg-soft sm:px-4"
         onClick={() => onSelect(program.id)}>
         <span className="grid size-10 shrink-0 place-items-center bg-accent-soft text-xs font-semibold text-accent">
-          {programMark(program).slice(0, 4)}
+          <ActivityTypeIcon type={program.activityType ?? "GYM"} size={20} />
         </span>
         <span className="min-w-0 flex-1">
           <strong className="block wrap-anywhere text-sm font-semibold">{program.title}</strong>

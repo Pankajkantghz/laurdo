@@ -32,7 +32,6 @@
     gap: 7px;
     min-height: 38px;
     padding: 8px 12px;
-    border: 1px solid var(--line);
     border-radius: 0;
     font-size: 11px;
   }
@@ -103,7 +102,7 @@
     padding: 10px 12px;
     font-size: 12px;
     font-weight: 550;
-    border: 1px solid var(--fg);
+    background: var(--canvas);
     border-radius: 0;
   }
   .profile-reference-insights:hover {
@@ -359,9 +358,8 @@
     min-height: 44px;
     height: auto;
     padding: 10px 16px;
-    border: 1px solid var(--fg);
     border-radius: 0;
-    background: transparent;
+    background: var(--surface);
     color: var(--fg);
     font-size: 12px;
     font-weight: 550;

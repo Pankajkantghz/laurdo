@@ -1,5 +1,5 @@
+import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft } from "lucide-react";
 import { RunRoutePreview } from "./RunRoutePreview";
 import type { RoutePoint, RunActivityDetails } from "./types";
 
@@ -31,11 +31,11 @@ export function RunSavePage({ points, draftKey, initialTitle, saving, error, onS
     event.preventDefault();
     if (details.title.trim() && !saving) onSave({ ...details, title: details.title.trim() });
   };
-  const field = "min-h-[52px] w-full border border-(--control-line) bg-surface px-3.5 text-base text-ink placeholder:text-muted focus:border-accent focus:outline-none";
+  const field = "min-h-[52px] w-full bg-surface px-3.5 text-base text-ink placeholder:text-muted focus-visible:outline-2 focus-visible:outline-accent";
   return <section className="run-theme fixed inset-0 z-50 overflow-y-auto" aria-label="Save activity">
     <form onSubmit={submit} className="mx-auto flex min-h-full w-full max-w-[480px] flex-col px-5 pt-[max(24px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
       <header className="mb-3 flex items-center gap-3">
-        <button type="button" aria-label="Back to review" disabled={saving} onClick={onBack} className="run-map-control"><ArrowLeft size={18} /></button>
+        <BackButton onClick={onBack} label="Back to review" disabled={saving} />
         <h1 className="text-2xl font-bold">Save run</h1>
       </header>
       <div className="mb-4">
@@ -66,7 +66,7 @@ export function RunSavePage({ points, draftKey, initialTitle, saving, error, onS
       </div>
       <div className="mt-auto grid gap-2 pt-6">
         <p className="run-muted text-center text-xs">Saving requires an internet connection.</p>
-        {error && <p role="alert" className="text-sm text-[#ff9470]">{error}</p>}
+        {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
         <button type="submit" disabled={saving} className="run-primary min-h-[54px] font-semibold disabled:opacity-50">{saving ? "Saving…" : "Save run"}</button>
       </div>
     </form>

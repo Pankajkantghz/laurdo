@@ -81,7 +81,7 @@ export const DailyNutritionHistory = ({ entries, selectedDate, chartHeight = 190
   const tickIndices = new Set(Array.from({ length: Math.min(5, buckets.length) }, (_, index) =>
     Math.round(index * (buckets.length - 1) / Math.max(1, Math.min(5, buckets.length) - 1))));
   const anyLogs = buckets.some(bucket => bucket.days.length > 0);
-  return <Card className={`min-w-0 rounded-[20px] border-0 bg-surface shadow-none ${embedded ? "p-4" : ""}`}>
+  return <Card className={`min-w-0 rounded-[20px] border-0 bg-surface shadow-none ${embedded ? "nutrition-history-embedded !bg-transparent !p-0" : ""}`}>
     <CardHeader className={`gap-1 ${embedded ? "!p-0 pb-3" : "px-4 pt-4 pb-2"}`}>
       <CardTitle className={embedded ? "text-base tracking-tight" : ""}>Nutrition trends</CardTitle>
       <p className="text-xs text-muted">Explore your logged nutrition over time.</p>
@@ -117,13 +117,14 @@ export const DailyNutritionHistory = ({ entries, selectedDate, chartHeight = 190
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-end justify-between gap-2 border-t border-line pt-3">
+      <div className={embedded ? "history-chart-panel grid min-w-0 gap-3 bg-surface p-3.5" : "grid min-w-0 gap-3"}>
+      <div className={`flex flex-wrap items-end justify-between gap-2 ${embedded ? "" : "border-t border-line pt-3"}`}>
         <div>
           <h3 className="text-sm font-bold">{selectedMetric.label} by date</h3>
           <p className="text-[11px] text-muted">{granularity === "month" ? "Monthly averages per logged day" : "Daily totals"} · {selectedMetric.unit}</p>
         </div>
         {!loading && !error && loggedDays > 0 && <div className="text-right">
-          <strong className="text-lg leading-none text-action">{format(periodTotal)} <span className="text-xs">{selectedMetric.unit}</span></strong>
+          <strong className={`text-lg leading-none ${embedded ? "text-ink" : "text-action"}`}>{format(periodTotal)} <span className="text-xs">{selectedMetric.unit}</span></strong>
           <p className="text-[10px] text-muted">Period total</p>
         </div>}
       </div>
@@ -133,7 +134,7 @@ export const DailyNutritionHistory = ({ entries, selectedDate, chartHeight = 190
           <div className="min-w-0">
             <div className="min-w-0 pt-2">
                 <div>
-                  <div className="relative" style={{ height: chartHeight }}>
+                  <div className={`relative ${embedded ? "border-b border-line" : ""}`} style={{ height: chartHeight }}>
                     {goal !== null && <div className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-dashed border-mint" style={{ bottom: `${goal / max * 100}%` }}>
                       <span className="absolute top-0 left-0 rounded-sm bg-surface pr-1 text-[10px] font-medium text-mint">Goal {format(goal)} {selectedMetric.unit}</span>
                     </div>}
@@ -141,7 +142,7 @@ export const DailyNutritionHistory = ({ entries, selectedDate, chartHeight = 190
                       {buckets.map(bucket => <button key={bucket.key} type="button" aria-pressed={picked === bucket.key}
                         aria-label={`${label(bucket.key, true)}: ${bucket.days.length ? format(bucket.value) + " " + selectedMetric.unit : "No log"}`}
                         onClick={() => setPicked(bucket.key)} className="group relative flex min-w-0 items-end justify-center focus-visible:outline-2 focus-visible:outline-action">
-                        <span className={`relative w-[55%] max-w-8 rounded-full bg-action ${!bucket.days.length ? "opacity-50" : picked === bucket.key ? "opacity-100" : "opacity-85 group-hover:opacity-100"}`}
+                        <span className={`relative w-[55%] max-w-8 rounded-full ${embedded && picked === bucket.key ? "bg-accent" : "bg-action"} ${!bucket.days.length ? embedded ? "opacity-0" : "opacity-50" : picked === bucket.key ? "opacity-100" : "opacity-85 group-hover:opacity-100"}`}
                           style={{ height: bucket.value > 0 ? `${bucket.value / max * 100}%` : "2px" }}>
                           {bucket.days.length > 0 && buckets.length <= 7 && <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap text-[10px] text-muted">{format(bucket.value, 0)}</span>}
                         </span>
@@ -154,27 +155,29 @@ export const DailyNutritionHistory = ({ entries, selectedDate, chartHeight = 190
                   </div>
                 </div>
             </div>
-            {chosen ? <div className="mt-3 grid gap-3 rounded-2xl bg-surface p-4" aria-live="polite">
+          </div>}
+      </div>
+      {!loading && !error && anyLogs && (chosen ? <div className={`grid gap-3 ${embedded ? "bg-surface p-3.5" : "rounded-2xl bg-surface p-4"}`} aria-live="polite">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">{granularity === "day" ? "Daily breakdown" : "Monthly breakdown"}</p>
-                  <strong className="text-sm">{label(chosen.key, true)}</strong>
+                  <p className="text-xs text-muted">{granularity === "day" ? "Daily breakdown" : "Monthly breakdown"}</p>
+                  <strong className={embedded ? "text-base" : "text-sm"}>{label(chosen.key, true)}</strong>
                 </div>
                 <div className="text-right">
-                  <strong className="text-lg text-action">{chosen.days.length ? format(chosen.value) : "—"} <span className="text-xs">{chosen.days.length ? selectedMetric.unit : ""}</span></strong>
-                  <p className="text-[10px] text-muted">{selectedMetric.label}{chosen.partial ? " · partial" : ""}</p>
+                  <strong className={`text-lg ${embedded ? "text-accent" : "text-action"}`}>{chosen.days.length ? format(chosen.value) : "—"} <span className="text-xs">{chosen.days.length ? selectedMetric.unit : ""}</span></strong>
+                  {(!embedded || chosen.partial) && <p className="text-[10px] text-muted">{selectedMetric.label}{chosen.partial ? " · partial" : ""}</p>}
                 </div>
               </div>
               {granularity === "day" && chosen.days.length > 0 && <>
-                <div className="grid grid-cols-2 gap-2">
-                  {metrics.filter(item => item.key !== metric).map(item => <div key={item.key} className={`flex flex-wrap items-center justify-between gap-1 rounded-xl px-2.5 py-2 text-[11px] text-on-bright ${item.color}`}>
-                    <span>{item.label}</span>
+                <div className={embedded ? "grid" : "grid grid-cols-2 gap-2"}>
+                  {metrics.filter(item => item.key !== metric).map(item => <div key={item.key} className={embedded ? "flex items-center justify-between gap-2 border-t border-line py-2 text-xs" : `flex flex-wrap items-center justify-between gap-1 rounded-xl px-2.5 py-2 text-[11px] text-on-bright ${item.color}`}>
+                    <span className="flex items-center gap-2">{embedded && <span className={`size-2 ${item.color}`} aria-hidden="true" />}{item.label}</span>
                     <strong>{format(chosen.days[0][item.key])} {item.unit}{chosen.days[0].missingNutrients?.includes(item.key) ? "*" : ""}</strong>
                   </div>)}
                 </div>
-                <button type="button" onClick={() => onSelect(chosen.key)} className="flex min-h-10 items-center justify-between rounded-full bg-soft px-3 text-xs font-semibold text-action">
+                {!embedded && <button type="button" onClick={() => onSelect(chosen.key)} className="flex min-h-10 items-center justify-between rounded-full bg-soft px-3 text-xs font-semibold text-action">
                   {t("Open daily log")} <ArrowRight size={15} aria-hidden="true" />
-                </button>
+                </button>}
               </>}
               {granularity === "month" && chosen.days.length > 0 && <>
                 <p className="text-xs text-muted">Average across {chosen.days.length} logged {chosen.days.length === 1 ? "day" : "days"}.</p>
@@ -186,8 +189,7 @@ export const DailyNutritionHistory = ({ entries, selectedDate, chartHeight = 190
                   </button>)}
                 </div>
               </>}
-            </div> : <p className="mt-2 flex items-center gap-2 text-xs text-muted"><MousePointer2 size={14} aria-hidden="true" /> Select a bar for details</p>}
-          </div>}
+            </div> : <p className="mt-2 flex items-center gap-2 text-xs text-muted"><MousePointer2 size={14} aria-hidden="true" /> Select a bar for details</p>)}
       {history.some(day => day.missingNutrients?.length) && <p className="text-xs text-muted">Some totals are partial because food data is missing.</p>}
     </CardContent>
   </Card>;

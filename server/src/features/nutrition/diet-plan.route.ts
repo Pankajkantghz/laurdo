@@ -1,3 +1,4 @@
+import { foodIdSchema } from "./food-id.js";
 import { Router } from "express";
 import { z } from "zod";
 import { isAuth } from "../../api/middlewares/isAuth.js";
@@ -10,7 +11,7 @@ const legacyPlan = z.object({
   Breakfast: z.string().trim().max(500), Lunch: z.string().trim().max(500),
   Snacks: z.string().trim().max(500), Dinner: z.string().trim().max(500),
 }).strict().refine(value => Object.values(value).some(Boolean), "Enter at least one meal.");
-const ingredient = z.object({ original: z.string().trim().min(1).max(200), foodId: z.string().regex(/^\d{1,30}$/),
+const ingredient = z.object({ original: z.string().trim().min(1).max(200), foodId: foodIdSchema,
   servingId: z.string().min(1).max(80), quantity: z.number().finite().positive().max(5000) }).strict();
 const mealName = z.string().min(1).max(40).refine(value => !Object.hasOwn(Object.prototype, value), "Invalid category name.");
 const meals = z.record(mealName, z.array(ingredient).max(30)).refine(value =>

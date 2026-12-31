@@ -3,6 +3,13 @@ import { findFood, scaleFood, searchFoods } from "../src/features/nutrition/food
 import { calculateServing } from "../src/features/nutrition/servings";
 
 describe("food catalog", () => {
+  it("keeps whey flavors separate with their own label servings", () => {
+    const chocolate = searchFoods("dymatize gourmet chocolate", 0).foods[0];
+    const vanilla = searchFoods("dymatize gourmet vanilla", 0).foods[0];
+    expect(chocolate.id).not.toBe(vanilla.id);
+    expect(calculateServing(chocolate, "label-scoop-32g", 1).nutrients.calories).toBeCloseTo(120);
+    expect(calculateServing(vanilla, "label-scoop-30g", 1).nutrients.calories).toBeCloseTo(110);
+  });
   it("finds verified products across brands and preserves the specified serving", () => {
     expect(searchFoods("amul milk", 0).foods.map(food => food.name)).toContain("Amul Gold Full Cream Milk, Pasteurized");
     expect(searchFoods("nakpro whey protien", 0).foods[0].brand).toBe("Nakpro");

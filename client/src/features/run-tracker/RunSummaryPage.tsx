@@ -1,5 +1,5 @@
+import { BackButton } from "../../components/common/BackButton";
 import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
 import { RunSpeedChart } from "./RunSpeedChart";
 import { RunRoutePreview } from "./RunRoutePreview";
 import { clockText, paceText, runDistanceText } from "./gps-utils";
@@ -15,7 +15,7 @@ export function RunSummaryPage({ points, average, peak, splits, distanceKm, seco
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[480px] px-5 pt-4">
         <header className="mb-5 flex items-center gap-3 pt-[env(safe-area-inset-top)]">
-          <button type="button" onClick={() => setConfirm(true)} aria-label="Back" className="run-map-control"><ArrowLeft size={17} /></button>
+          <BackButton onClick={() => setConfirm(true)} />
           <h1 className="text-2xl font-semibold">Run complete</h1>
         </header>
         <div className="mb-4"><RunRoutePreview points={points} /></div>

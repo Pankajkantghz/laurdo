@@ -1,3 +1,4 @@
+import { foodIdSchema } from "./food-id.js";
 import { Router } from "express";
 import { z } from "zod";
 import { Prisma } from "../../generated/prisma/client.js";
@@ -13,7 +14,7 @@ import { addMeal, DuplicateRequestError, NutritionInputError } from "./nutrition
 import { resolveMealCategory, MealCategoryError } from "./meal-categories.service.js";
 
 const ingredientInput = z.object({
-  original: z.string().trim().min(1).max(200), foodId: z.string().regex(/^\d{1,30}$/),
+  original: z.string().trim().min(1).max(200), foodId: foodIdSchema,
   servingId: z.string().min(1).max(80), quantity: z.number().finite().positive().max(5000),
 }).strict();
 const recipeInput = z.object({
@@ -76,6 +77,16 @@ export default (app: Router) => {
       if (!kind.success) { res.status(400).json({ message: "Invalid recipe type." }); return; }
       const recipes = await prisma.recipe.findMany({ where: { userId, kind: kind.data }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 100 });
       res.setHeader("Cache-Control", "no-store"); res.json({ data: recipes });
+    } catch (error) { next(error); }
+  });
+  route.get("/:id", isAuth, async (req, res, next) => {
+    try {
+      const userId = getAuthenticatedUserId(req, res); if (!userId) return;
+      const id = z.uuid().safeParse(req.params.id);
+      if (!id.success) { res.status(400).json({ message: "Invalid recipe ID." }); return; }
+      const recipe = await prisma.recipe.findFirst({ where: { id: id.data, userId } });
+      if (!recipe) { res.status(404).json({ message: "Recipe not found." }); return; }
+      res.setHeader("Cache-Control", "no-store"); res.json({ data: recipe });
     } catch (error) { next(error); }
   });
   route.put("/:id", isAuth, async (req, res, next) => {

@@ -6,8 +6,13 @@ import { useVisitTracking } from "../lib/use-visit-tracking";
 import { DateProvider, useToday } from "../lib/date-context";
 import { Notifications } from "../components/common/Notifications";
 import { NutritionPage } from "../features/nutrition/NutritionPage";
+import { NutritionPlannerPage } from "../features/nutrition/NutritionPlannerPage";
 import { NutritionInsightsPage } from "../features/nutrition/NutritionInsightsPage";
 import { WeightPage } from "../features/nutrition/WeightPage";
+import { FoodDetailRouteProvider } from "../features/nutrition/FoodDetailRoute";
+import { FoodSearchRouteProvider } from "../features/nutrition/SectionFoodSearch";
+import { QuickRecipeRouteProvider } from "../features/nutrition/QuickRecipeRoute";
+import { foodSearchBackground } from "../features/nutrition/food-routes";
 import { Footer } from "../components/common/Footer";
 import { ProfilePage } from "../features/auth/ProfilePage";
 import { ProfileButton } from "../features/auth/ProfileButton";
@@ -81,37 +86,42 @@ const Shell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { pathname } = location;
+  const foodDetailRoute = /^\/nutrition\/food\/[^/]+\/?$/.test(pathname);
+  const foodBackground = foodDetailRoute ? (location.state as { foodBackground?: typeof location } | null)?.foodBackground : undefined;
+  const recipeBackground = /^\/nutrition\/quick-recipes\/[^/]+\/?$/.test(pathname) ? (location.state as { recipeBackground?: typeof location } | null)?.recipeBackground : undefined;
+  const searchLocation = pathname === "/nutrition/foods" ? location :
+    foodBackground?.pathname === "/nutrition/foods" ? foodBackground : recipeBackground?.pathname === "/nutrition/foods" ? recipeBackground : undefined;
+  const searchBackground = foodSearchBackground(searchLocation);
+  const nutritionDashboard = pathname === "/nutrition" || /^\/nutrition\/planner(?:\/custom)?$/.test(pathname) || /^\/insights\/nutrition(?:\/|$)/.test(pathname);
   const nutritionRoute = /^\/(?:nutrition|insights\/nutrition)(?:\/|$)/i.test(pathname);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const preference = window.matchMedia("(prefers-color-scheme: light)");
+    const update = () => {
+      root.dataset.theme = preference.matches ? "light" : "dark";
+      if (meta) meta.content = getComputedStyle(root).getPropertyValue("--canvas").trim();
+    };
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
   useLayoutEffect(() => {
     if (nutritionRoute) return;
     const root = document.documentElement;
-    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    const original = themeColor?.content;
     root.classList.add("scientific-portal-theme");
-    if (themeColor) themeColor.content = getComputedStyle(root).getPropertyValue("--canvas").trim();
-    return () => {
-      root.classList.remove("scientific-portal-theme");
-      if (themeColor && original !== undefined) themeColor.content = original;
-    };
+    return () => root.classList.remove("scientific-portal-theme");
   }, [nutritionRoute]);
   useLayoutEffect(() => {
-    if (pathname !== "/" && !/^\/(?:workouts|log)(?:\/|$)/.test(pathname)) return;
-    document.documentElement.classList.add("home-theme");
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    const original = meta?.content;
-    const update = () => { if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue("--canvas").trim(); };
-    const preference = window.matchMedia("(prefers-color-scheme: light)");
-    update();
-    preference.addEventListener("change", update);
-    return () => {
-      preference.removeEventListener("change", update);
-      document.documentElement.classList.remove("home-theme");
-      if (meta && original !== undefined) meta.content = original;
-    };
-  }, [pathname]);
+    if (pathname !== "/" && !nutritionDashboard && !/^\/(?:workouts|log|insights)(?:\/|$)/.test(pathname)) return;
+    const root = document.documentElement;
+    root.classList.add("home-theme");
+    if (nutritionDashboard) root.classList.add("nutrition-dashboard-theme");
+    return () => root.classList.remove("home-theme", "nutrition-dashboard-theme");
+  }, [pathname, nutritionDashboard]);
   const routeState = location.state as { fromLog?: boolean; logChooser?: boolean } | null;
   const workoutSessionRoute = /^\/workouts\/session\/[^/]+\/?$/.test(pathname);
-  const hideWorkoutAppNav = /^\/log(?:\/|$)/.test(pathname) || workoutSessionRoute || pathname === "/running" || pathname === "/run-tracker" || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
+  const hideWorkoutAppNav = /^\/log(?:\/|$)/.test(pathname) || workoutSessionRoute || pathname === "/running" || pathname === "/run-tracker" || /^\/nutrition\/planner(?:\/custom)?$/.test(pathname) || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
@@ -145,7 +155,7 @@ const Shell = () => {
   }
 
   if (pathname === "/login" || pathname === "/register") return <Navigate replace to={safeReturnPath(location.state?.from, "/")} />;
-  if (pathname === "/welcome") return <div className="scientific-app"><OnboardingPage /></div>;
+  if (pathname === "/welcome") return <OnboardingPage />;
   if (!user.onboardingPreferences?.completed) return <Navigate to="/welcome" replace />;
 
   const closeMobile = (id: PageId) => {
@@ -156,11 +166,11 @@ const Shell = () => {
   };
 
   return (
-    <div className={`flex min-h-dvh flex-col bg-paper text-ink ${nutritionRoute ? "" : "scientific-app"} ${hideWorkoutAppNav ? "pb-0" : "pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-0"}`}>
+    <div className={`flex min-h-dvh flex-col bg-paper text-ink ${!nutritionRoute || nutritionDashboard ? "scientific-app" : ""} ${hideWorkoutAppNav ? "pb-0" : "pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-0"}`}>
       <main className="min-w-0 flex-1">
-        {!hideWorkoutAppNav && <header className={`sticky top-0 z-30 border-b border-line bg-surface ${pathname === "/nutrition" ? "max-lg:border-0 max-lg:bg-canvas" : ""}`}>
+        {!hideWorkoutAppNav && <header className="sticky top-0 z-30 border-b border-line bg-surface">
           <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-7 xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 max-[1279px]:px-5 max-lg:h-14.5 max-lg:px-6 max-md:px-4 max-[359px]:px-3 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-            <NavLink className="inline-flex shrink-0 items-center gap-2 text-[28px] leading-none font-extrabold tracking-[-.07em] text-accent no-underline max-lg:text-[26px] max-md:text-[28px] max-[360px]:text-2xl" to="/">
+            <NavLink className="inline-flex shrink-0 items-center gap-2 text-[28px] font-[850] leading-none tracking-[-.07em] text-accent no-underline max-[800px]:text-[26px] max-[480px]:text-[22px]" to="/">
               <LaurdoMark className="size-9 max-[800px]:size-8 max-[480px]:size-6" /> laurdo
             </NavLink>
             <nav className="hidden items-center gap-1 rounded-full bg-canvas p-1 lg:flex" aria-label={t("Main navigation")}>
@@ -184,8 +194,8 @@ const Shell = () => {
             </div>
           </div>
         </header>}
-        <div className={`app-page mx-auto w-full min-w-0 max-w-7xl px-7 pt-7 pb-8 *:min-w-0 *:max-w-full xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 xl:max-[1399px]:pt-6 max-[1279px]:px-5 max-lg:px-6 max-lg:pt-6 max-md:px-4 max-md:pt-5 max-md:pb-6 max-[359px]:px-3 ${pathname === "/nutrition" ? "nutrition-shell" : ""} ${workoutSessionRoute ? "!max-w-none !p-0" : ""}`}>
-          {target === null ? <PageNotFound /> : <Routes>
+        <div className={`app-page mx-auto w-full min-w-0 max-w-7xl px-7 pt-7 pb-8 *:min-w-0 *:max-w-full xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 xl:max-[1399px]:pt-6 max-[1279px]:px-5 max-lg:px-6 max-lg:pt-6 max-md:px-4 max-md:pt-5 max-md:pb-6 max-[359px]:px-3 ${nutritionDashboard ? "max-md:!pt-1" : ""} ${workoutSessionRoute ? "!max-w-none !p-0" : ""}`}>
+          {target === null ? <PageNotFound /> : <Routes location={searchBackground ?? foodBackground ?? recipeBackground ?? location}>
             <Route
               path="/"
               element={<DashboardPage navigate={closeMobile} onLogActivity={openLog} />}
@@ -217,6 +227,11 @@ const Shell = () => {
             <Route path="/insights/nutrition/:view?" element={<NutritionInsightsPage />} />
             <Route path="/insights/:section" element={<ProgressPage />} />
             <Route path="/nutrition" element={<NutritionPage />} />
+            <Route path="/nutrition/foods" element={<NutritionPage />} />
+            <Route path="/nutrition/food/:id" element={<NutritionPage />} />
+            <Route path="/nutrition/quick-recipes/:id" element={<NutritionPage />} />
+            <Route path="/nutrition/planner" element={<NutritionPlannerPage />} />
+            <Route path="/nutrition/planner/custom" element={<NutritionPlannerPage custom />} />
             <Route path="/nutrition/weight" element={<WeightPage mode="history" />} />
             <Route path="/nutrition/weight/add" element={<WeightPage mode="add" />} />
             <Route path="/media-credits" element={<Suspense fallback={<p role="status">Loading media credits…</p>}><MediaCreditsPage /></Suspense>} />
@@ -272,7 +287,7 @@ export default function App() {
     <LanguageProvider><BrowserRouter>
       <DateProvider>
         <ApiProvider>
-          <Shell />
+          <QuickRecipeRouteProvider><FoodDetailRouteProvider><FoodSearchRouteProvider><Shell /></FoodSearchRouteProvider></FoodDetailRouteProvider></QuickRecipeRouteProvider>
           <Notifications />
         </ApiProvider>
       </DateProvider>

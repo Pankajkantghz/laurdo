@@ -39,15 +39,15 @@ export const DailyNutrientDetails = ({ intake, meals, locale }: { intake: Nutrit
       return { field, target, value, partial };
   };
   return <section className="mt-3 grid gap-2" aria-label="Daily micronutrients">
-    <h2 className="text-[20px] font-bold tracking-[-.03em]">Micronutrients</h2>
+    <h2 className="text-base font-bold">Micronutrients</h2>
     {groups.map(group => {
       const open = Boolean(expanded[group.title]);
       const tracked = group.keys.map(nutrient).filter(item => item.target && item.target.label !== "Limit");
       const met = tracked.filter(item => item.value !== null && !item.partial && item.value >= item.target!.value).length;
-      return <div key={group.title} className="overflow-hidden rounded-[20px] bg-surface px-4">
+      return <div key={group.title} className="bg-surface px-3">
         <button type="button" aria-expanded={open} onClick={() => toggleGroup(group.title)} className="flex min-h-[56px] w-full items-center justify-between gap-3 text-left">
           <span><strong className="block text-[15px]">{group.title}</strong><span className="text-[11px] text-muted">{tracked.length ? `${met} of ${tracked.length} targets met` : "No reference targets"}</span></span>
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-action text-on-bright">{open ? <Minus size={17} /> : <Plus size={17} />}</span>
+          <span className="grid size-8 shrink-0 place-items-center bg-action text-on-bright">{open ? <Minus size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}</span>
         </button>
         {open && <dl className="pb-1">{group.keys.map(key => {
           const { field, target, value, partial } = nutrient(key);

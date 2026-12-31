@@ -1,3 +1,4 @@
+import { BackButton } from "../../components/common/BackButton";
 import { Link } from "react-router-dom";
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { notify } from "../../lib/notifications";
@@ -16,11 +17,12 @@ import { SavedWorkouts, type WorkoutTemplate } from "./routines/SavedWorkouts";
 import { RoutineRoute } from "./routines/RoutineRoute";
 import { WorkoutCard } from "./WorkoutCard";
 import { ExerciseGif } from "../exercises/ExerciseGif";
+import { ExerciseRow } from "../exercises/ExerciseRow";
 import { ActivityIntro } from "./ActivityIntro";
 import { ProfileButton } from "../auth/ProfileButton";
 import { useLanguage } from "../../lib/language";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, X, CalendarDays, CalendarPlus, Bookmark, Layers3, Check, Pencil, Play, Plus, Search, SlidersHorizontal, Trash2, ChevronLeft, ChevronRight, MoreHorizontal, Utensils } from "lucide-react";
+import { X, CalendarDays, CalendarPlus, Bookmark, Layers3, Check, Pencil, Play, Plus, Search, SlidersHorizontal, Trash2, ChevronLeft, ChevronRight, MoreHorizontal, Utensils, Scale } from "lucide-react";
 import { Field } from "../../components/common/Field";
 import { Feedback } from "../../components/common/Feedback";
 import { Card, CardContent } from "../../components/ui/card";
@@ -550,11 +552,11 @@ export const WorkoutsPage = () => {
       else openChosenActivity(introActivity);
     }} />}
     {logScheduledView && <header className="flex items-center gap-2">
-      <button type="button" onClick={() => returnFrom(navigate, locationState?.returnTo, "/workouts/gym/discover")} aria-label={t("Back to workout")} className="grid size-[46px] shrink-0 place-items-center border border-ink text-ink hover:bg-soft"><ArrowLeft size={21} aria-hidden="true" /></button><h1 className="text-xl font-semibold tracking-tight">{t('Scheduled workouts')}</h1>
+      <BackButton onClick={() => returnFrom(navigate, locationState?.returnTo, "/workouts/gym/discover")} label="Back to workout" /><h1 className="text-xl font-semibold tracking-tight">{t('Scheduled workouts')}</h1>
     </header>}
     {discoverView ? <>
       <header className="mb-0.5 flex items-center gap-3">
-        {fromLogFlow && <button type="button" onClick={() => returnFrom(navigate, locationState?.returnTo, "/log")} aria-label={t("Back to activity selection")} className="grid size-[46px] shrink-0 place-items-center border border-ink text-ink hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent"><ArrowLeft size={21} aria-hidden="true" /></button>}
+        {fromLogFlow && <BackButton onClick={() => returnFrom(navigate, locationState?.returnTo, "/log")} label="Back to activity selection" />}
         <h1 className="flex-1 text-2xl font-bold leading-tight tracking-tight">{t('Workout')}</h1>
         {fromLogFlow && <ProfileButton onNavigate={() => navigate("/profile")} />}
       </header>
@@ -567,7 +569,7 @@ export const WorkoutsPage = () => {
       onCreateRoutine={() => openRoutineEditor()} onEditRoutine={routine => openRoutineEditor(routine)} exercises={exercises} />
     </> : <>
     {logPrograms && !programId && <header className="flex items-center gap-2">
-      <button type="button" onClick={() => returnFrom(navigate, locationState?.returnTo, "/workouts/gym/discover")} aria-label={t("Back to workout")} className="-ml-2 grid size-11 place-items-center rounded-lg hover:bg-soft"><ArrowLeft size={21} /></button>
+      <BackButton onClick={() => returnFrom(navigate, locationState?.returnTo, "/workouts/gym/discover")} label="Back to workout" />
       <h1 className="text-2xl font-semibold tracking-tight">{t('Programs')}</h1>
     </header>}
     {!programDetail && !logPrograms && !logScheduledView && <>
@@ -635,7 +637,7 @@ export const WorkoutsPage = () => {
       {scheduleLoaded && !pageError && (
         <section className="grid gap-2.5" aria-labelledby="scheduled-upcoming-heading">
           <div className="flex min-w-0 items-center justify-between gap-2"><div className="flex min-w-0 items-baseline gap-1.5"><h2 id="scheduled-upcoming-heading" className="text-lg font-bold">{t("Upcoming")}</h2><span className="shrink-0 text-xs text-muted">{upcomingSessions.length} {upcomingSessions.length === 1 ? "session" : "sessions"}</span></div>{!logScheduledView && <button type="button" className="inline-flex min-h-10 shrink-0 items-center gap-1 px-1 text-xs font-semibold text-accent" onClick={createNew}><Plus size={14} aria-hidden="true" />{scheduleActionLabel}</button>}</div>
-          {visibleUpcoming.length > 0 ? <div className="grid gap-2">{visibleUpcoming.map(workout => scheduledCard(workout))}</div> : <div className="bg-surface px-6 py-10 text-center">
+          {visibleUpcoming.length > 0 ? <div className="grid gap-2">{visibleUpcoming.map(workout => scheduledCard(workout))}</div> : <div className="bg-activity-card px-6 py-10 text-center">
             <CalendarDays size={22} className="mx-auto box-content bg-soft p-3 text-muted" aria-hidden="true" />
             <h3 className="mt-4 text-base font-semibold">
               {search || hasDateFilter ? t("No matching sessions") : t("No upcoming workouts")}
@@ -661,7 +663,7 @@ export const WorkoutsPage = () => {
       {!loading && visible.length > 0 && <div className="-my-1 hidden text-xs text-muted md:block"><span>Showing {(page - 1) * 6 + 1}–{(page - 1) * 6 + visible.length} of {filtered.length} {filtered.length === 1 ? "session" : "sessions"}</span></div>}
       <div className="grid min-w-0 grid-cols-1 gap-3.5">{visible.map((workout) => <WorkoutCard key={workout.id} workout={workout} exercisesCatalog={exercises} busy={loading} view={() => openActivity("workout", workout.id)} start={() => startScheduledWorkout(workout)} edit={() => openSessionAction(workout, "edit")} reuse={() => openSessionAction(workout, "schedule")} save={() => openSessionAction(workout, "routine")} complete={() => openSessionAction(workout, "complete")} remove={() => remove(workout)} />)}</div>
       {!logScheduledView && totalPages > 1 && <nav className="mt-2 flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between" aria-label="Session pagination"><span className="text-center text-[11px] text-muted sm:text-left">Page {page} of {totalPages}</span><div className="flex items-center justify-center gap-1"><button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg border border-line text-muted transition-colors hover:bg-soft hover:text-ink disabled:opacity-40" aria-label="Previous page" disabled={page <= 1 || loading} onClick={() => setPage(page - 1)}><ChevronLeft size={17} aria-hidden="true" /></button>{pageNumbers.map((pageNumber, index) => pageNumber === "ellipsis" ? <span key={`ellipsis-${index}`} className="grid size-8 place-items-center text-xs text-subtle" aria-hidden="true">…</span> : <button key={pageNumber} type="button" className="grid size-10 shrink-0 place-items-center rounded-lg text-xs font-medium text-muted transition-colors hover:bg-soft hover:text-ink aria-current:bg-accent-soft aria-current:text-accent" aria-label={`Page ${pageNumber}`} aria-current={page === pageNumber ? "page" : undefined} disabled={loading} onClick={() => setPage(pageNumber)}>{pageNumber}</button>)}<button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg border border-line text-muted transition-colors hover:bg-soft hover:text-ink disabled:opacity-40" aria-label="Next page" disabled={page >= totalPages || loading} onClick={() => setPage(page + 1)}><ChevronRight size={17} aria-hidden="true" /></button></div></nav>}
-      {!loading && !pageError && !hasDateFilter && !visible.length && <Card className="mt-5 rounded-none border-0 bg-surface shadow-none"><CardContent className="px-6 py-11 text-center"><CalendarDays className="mx-auto box-content rounded-xl bg-soft p-3 text-muted" size={24} /><h2 className="mt-4 text-lg font-medium tracking-[-.02em]">{search ? t("No matching sessions") : status === "PENDING" ? t("Your next session starts here") : t("No sessions here yet")}</h2><p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-muted">{search ? t("Try another workout name.") : sport === "GYM" ? t("Build a workout with your exercises, sets, and reps.") : sport === "all" ? t("Log an activity or schedule your next session.") : `Add a ${activityLabel(sport).toLowerCase()} session or schedule your next one.`}</p></CardContent></Card>}
+      {!loading && !pageError && !hasDateFilter && !visible.length && <Card className="mt-5 rounded-none border-0 bg-activity-card shadow-none"><CardContent className="px-6 py-11 text-center"><CalendarDays className="mx-auto box-content rounded-xl bg-soft p-3 text-muted" size={24} /><h2 className="mt-4 text-lg font-medium tracking-[-.02em]">{search ? t("No matching sessions") : status === "PENDING" ? t("Your next session starts here") : t("No sessions here yet")}</h2><p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-muted">{search ? t("Try another workout name.") : sport === "GYM" ? t("Build a workout with your exercises, sets, and reps.") : sport === "all" ? t("Log an activity or schedule your next session.") : `Add a ${activityLabel(sport).toLowerCase()} session or schedule your next one.`}</p></CardContent></Card>}
     </>}
     </>}
     </>}
@@ -695,7 +697,6 @@ export const WorkoutsPage = () => {
         : scheduling ? initial.activityType === "GYM" ? t("Schedule workout") : t("Schedule session")
         : quickStartTitle || (selectedLogActivity === "GYM" ? t("New workout") : t("Log activity"))}
       titleClassName={editing || choosingActivity || (selectedLogActivity === "GYM" && !scheduling) ? "!text-2xl !font-bold tracking-tight" : ""}
-      headerBackClassName={editing || choosingActivity || (selectedLogActivity === "GYM" && !scheduling) ? "!ml-0 !size-[44px] !rounded-none !border !border-accent !text-accent" : ""}
       contentClassName={`${compactDialog ? "!mt-4" : ""} ${choosingActivity ? "" : "!flex !min-h-0 !flex-1 !flex-col !overflow-hidden"}`}
       description={selectedLogActivity === "GYM" && !scheduling ? undefined : choosingActivity ? t("Pick what you want to track today") : compactDialog ? undefined : t("Choose your activity and record your session.")}>
       {choosingActivity ? <div className="grid gap-2" aria-label={t("Activity types")}>
@@ -724,6 +725,7 @@ export const WorkoutsPage = () => {
         })}
         {!activityQuery.trim() && <button type="button" aria-expanded={showMoreActivities} onClick={() => setShowMoreActivities(current => !current)} className="min-h-12 text-sm font-semibold text-accent">{showMoreActivities ? t("Show less") : t("See more")}</button>}
         {(!activityQuery.trim() || "nutrition add food".includes(activityQuery.trim().toLowerCase())) && <button type="button" onClick={() => { closeLogDialog(); navigate("/nutrition"); }} className="flex min-h-16 items-center gap-3 bg-surface px-3.5 text-left"><span className="grid size-10 place-items-center bg-action text-on-bright"><Utensils size={20} /></span><span className="flex-1"><strong className="block text-sm">{t("Nutrition")}</strong><span className="block text-xs text-muted">{t("Add food")}</span></span><ChevronRight size={19} className="text-muted" /></button>}
+        {(!activityQuery.trim() || "log weight add weight measurements".includes(activityQuery.trim().toLowerCase())) && <button type="button" onClick={() => { closeLogDialog(); navigate("/nutrition/weight/add", { replace: true, state: { from: locationState?.returnTo === "/" ? "/" : "/nutrition" } }); }} className="flex min-h-16 items-center gap-3 bg-surface px-3.5 text-left"><span className="grid size-10 place-items-center bg-action text-on-bright"><Scale size={20} /></span><span className="flex-1"><strong className="block text-sm">{t("Log weight")}</strong><span className="block text-xs text-muted">Add a weight entry</span></span><ChevronRight size={19} className="text-muted" /></button>}
       </div> : <WorkoutForm onCancel={cancelWorkoutEdit} exercises={exercises} initial={initial} draftKey={workoutDraftKey}
         onSubmit={saveWorkout} submitting={loading} error={error} fullWidthActions
         activityTypeLocked={Boolean(selectedLogActivity)}
@@ -750,7 +752,7 @@ export const WorkoutsPage = () => {
               ["Exercises", String(selected.workoutExercises.length)],
               ["Sets", String(workoutSetCount(selected))],
               selected.status === "PENDING" ? ["Status", t("Scheduled")] : ["Duration", selected.durationSeconds == null ? "—" : `${Math.floor(selected.durationSeconds / 60)}m ${selected.durationSeconds % 60}s`],
-            ].map(([label, value]) => <div key={label} className="min-w-0 bg-surface px-3 py-3.5">
+            ].map(([label, value]) => <div key={label} className="min-w-0 bg-activity-card px-3 py-3.5">
               <p className="text-[11px] text-muted">{t(label)}</p>
               <p className="mt-1.5 text-lg font-bold leading-none tabular-nums sm:text-xl">{value}</p>
             </div>)}
@@ -761,24 +763,19 @@ export const WorkoutsPage = () => {
         </>}
         {selected.distanceKm != null && <p className="text-sm text-muted">Distance · {Number(selected.distanceKm).toFixed(2)} km</p>}
         {!showWorkoutSaved && selected.durationSeconds != null && <p className="text-sm text-muted">Workout duration · {Math.floor(selected.durationSeconds / 60)}m {selected.durationSeconds % 60}s</p>}
-        {selected.workoutExercises.map((item, index) => {
+        {selected.workoutExercises.map(item => {
           const timed = item.measurementType === "TIME";
           const amount = timed ? "sec" : "reps";
 
           if (showWorkoutSaved && (selected.status === "COMPLETED" || selected.status === "PENDING")) {
             const entries = item.setEntries?.length ? item.setEntries : Array.from({ length: item.sets }, () => ({ reps: item.reps, weight: item.weight, isBodyweight: item.isBodyweight }));
-            return <section key={item.id} className="bg-surface px-3.5 py-4">
-              <div className="flex items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center bg-action text-sm font-bold text-on-bright tabular-nums">{String(index + 1).padStart(2, "0")}</span>
-                <div className="min-w-0"><h4 className="text-sm font-semibold leading-tight wrap-anywhere">{item.exerciseName}</h4>
-                  <p className="mt-1 text-[11px] text-muted">{entries.length} {entries.length === 1 ? "set" : "sets"}</p>
-                </div>
-              </div>
+            return <section key={item.id} className="bg-activity-card px-3.5 py-4">
+              <ExerciseRow name={item.exerciseName} sets={entries.length} />
               <div className="mt-4 grid grid-cols-[0.6fr_1fr_1fr] gap-2 px-3 text-[11px] text-muted">
                 <span>{t("Set")}</span><span>{t(timed ? "Time" : "Reps")}</span><span>{t("Weight")}</span>
               </div>
               <ol className="mt-1.5 space-y-1">
-                {entries.map((set, setIndex) => <li key={setIndex} className="grid min-h-9 grid-cols-[0.6fr_1fr_1fr] items-center gap-2 bg-canvas px-3 py-2 text-xs tabular-nums">
+                {entries.map((set, setIndex) => <li key={setIndex} className="grid min-h-9 grid-cols-[0.6fr_1fr_1fr] items-center gap-2 bg-exercise-row px-3 py-2 text-xs tabular-nums">
                   <span className="font-semibold text-accent">{setIndex + 1}</span><span>{set.reps}{timed ? " sec" : ""}</span><span className={set.isBodyweight || Number(set.weight) > 0 ? "" : "text-muted"}>{set.isBodyweight || Number(set.weight) > 0 ? exerciseWeightLabel(set) : <><span aria-hidden="true">—</span><span className="sr-only">{t("Not recorded")}</span></>}</span>
                 </li>)}
               </ol>
@@ -788,16 +785,13 @@ export const WorkoutsPage = () => {
           }
 
           return (
-            <section key={item.id} className={showWorkoutSaved ? "bg-surface p-3" : "rounded-xl border border-line bg-surface p-3.5"}>
-              <h3 className="flex items-baseline gap-2 text-sm font-semibold">
-                <span className="shrink-0 tabular-nums text-muted">{index + 1}.</span>
-                <span className="min-w-0 wrap-anywhere">{item.exerciseName}</span>
-              </h3>
+            <section key={item.id} className="bg-activity-card p-3.5">
+              <ExerciseRow name={item.exerciseName} sets={item.setEntries?.length || item.sets} />
               {item.setEntries?.length ? (
-                <ol className="mt-2 divide-y divide-line/70">
+                <ol className="mt-2 grid gap-1">
                   {item.setEntries.map((set, setIndex) => (
-                    <li key={setIndex} className="flex min-h-9 items-center gap-2 py-1.5 text-xs">
-                      <span className="grid size-6 shrink-0 place-items-center rounded-md bg-soft font-semibold tabular-nums">
+                    <li key={setIndex} className="flex min-h-9 items-center gap-2 bg-exercise-row px-2 py-1.5 text-xs">
+                      <span className="grid size-6 shrink-0 place-items-center font-semibold tabular-nums">
                         <span className="sr-only">Set </span>{setIndex + 1}
                       </span>
                       <span className="min-w-0 flex-1">

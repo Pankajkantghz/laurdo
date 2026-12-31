@@ -1,3 +1,4 @@
+import { createRequestId } from "../../lib/uuid";
 import { useRef, useState, type FormEvent } from "react";
 import { Dialog } from "../../components/ui/dialog";
 import { useApi } from "../../lib/api-context";
@@ -42,7 +43,7 @@ export function RunPlanDialog({ choice, close, saved }: { choice: PlanChoice; cl
         title, scheduledAt: first.toISOString(), distanceKm: distance,
         comments: "Easy run. Warm up and cool down before and after.",
       }];
-    if (!ids.current.length) ids.current = sessions.map(() => crypto.randomUUID());
+    if (!ids.current.length) ids.current = sessions.map(() => createRequestId());
     setBusy(true); setError("");
     try {
       await api.request("/workouts/run-plans", { method: "POST", body: JSON.stringify({
@@ -61,7 +62,7 @@ export function RunPlanDialog({ choice, close, saved }: { choice: PlanChoice; cl
       </div>
       {choice.kind === "single" && <label className="grid gap-2 text-sm">Distance
         <select value={distance} disabled={busy || ids.current.length > 0} onChange={event => setDistance(Number(event.target.value))}
-          className="min-h-12 border border-(--control-line) bg-surface px-3 text-ink">
+          className="min-h-12 bg-surface px-3 text-ink">
           {[3, 5, 10, 21.1, 42.2].map(km => <option key={km} value={km}>{km} km</option>)}
         </select>
       </label>}
@@ -71,10 +72,10 @@ export function RunPlanDialog({ choice, close, saved }: { choice: PlanChoice; cl
       <label className="grid gap-2 text-sm"> {program ? "Start date" : "Run date"}
         <input type="date" required min={localDateKey(new Date())} value={date} disabled={busy || ids.current.length > 0}
           onChange={event => setDate(event.target.value)}
-          className="min-h-12 border border-(--control-line) bg-surface px-3 text-ink" />
+          className="min-h-12 bg-surface px-3 text-ink" />
       </label>
       {program && <p className="run-muted text-xs">12 sessions, spaced across four weeks. Adjust individual runs in Scheduled after adding.</p>}
-      {error && <p role="alert" className="text-sm text-[#ff9470]">{error}</p>}
+      {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
       <button type="submit" disabled={busy} className="run-primary min-h-12 font-semibold disabled:opacity-50">{busy ? "Adding…" : program ? "Add to schedule" : "Schedule run"}</button>
       <button type="button" disabled={busy} onClick={close} className="run-secondary min-h-11">Cancel</button>
     </form>

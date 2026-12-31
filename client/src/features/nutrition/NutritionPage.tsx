@@ -1,18 +1,20 @@
+import { createRequestId } from "../../lib/uuid";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChartNoAxesColumnIncreasing, ChevronLeft, ChevronRight, Flame, MoreVertical, Plus } from "lucide-react";
+import { ArrowRight, Flame, MoreVertical, Plus, X } from "lucide-react";
+import { CalendarDatePicker, shiftDay, weekStart, dateObject } from "../../components/common/CalendarDatePicker";
 import { useLanguage } from "../../lib/language";
 import { useReportDate, useToday } from "../../lib/date-context";
 import { useApi } from "../../lib/api-context";
 import { notify } from "../../lib/notifications";
 import { Feedback } from "../../components/common/Feedback";
-import { Dialog } from "../../components/ui/dialog";
+import { Dialog, DialogTheme } from "../../components/ui/dialog";
 import { Button } from "../../components/ui/button";
 import { Field } from "../../components/common/Field";
 import { FoodSearch, type Food } from "./FoodSearch";
-import { DailyNutrientDetails } from "./DailyNutrientDetails";
 import { WeightSummary } from "./WeightSummary";
-import { FoodDetail } from "./FoodDetail";
+import { FoodDetailEntry } from "./FoodDetailRoute";
+import { useMealSearchRoute } from "./SectionFoodSearch";
 import type { Recipe } from "./RecipeFlow";
 import type { RecipeDraft } from "./suggested-recipes";
 import { foodDisplayName } from "./food-name";
@@ -21,6 +23,20 @@ import { nutrientFields, type Nutrition } from "./NutritionSection";
 
 const defaultCategories = ["Breakfast", "Lunch", "Dinner", "Snacks"];
 const mealCalorieShares: Record<string, number> = { Breakfast: 0.25, Lunch: 0.35, Dinner: 0.30, Snacks: 0.10 };
+
+function mealCalorieTargets(goal: number | null) {
+  if (goal === null) return new Map<string, number>();
+  const total = Math.round(goal);
+  const portions = Object.entries(mealCalorieShares).map(([category, share]) => {
+    const exact = total * share;
+    const calories = Math.floor(exact);
+    return { category, calories, fraction: exact - calories };
+  }).sort((a, b) => b.fraction - a.fraction);
+  // Assign the leftover calories to the largest fractions so the targets add up.
+  const leftover = total - portions.reduce((sum, portion) => sum + portion.calories, 0);
+  return new Map(portions.map(({ category, calories }, index) => [category, calories + (index < leftover ? 1 : 0)]));
+}
+
 type Category = string;
 type Meal = Omit<Nutrition, "date" | "waterMl"> & {
   id: string; name: string; category: Category; foodId?: string | null; grams: number | null; volumeMl: number | null;
@@ -30,59 +46,6 @@ type Meal = Omit<Nutrition, "date" | "waterMl"> & {
 };
 type Report = { dailyNutrition: Nutrition; nutritionHistory: { entries: Nutrition[] } };
 const mealFields = nutrientFields.filter(field => field.key !== "waterMl");
-const shiftDay = (key: string, amount: number) => {
-  const day = new Date(`${key}T12:00:00Z`);
-  day.setUTCDate(day.getUTCDate() + amount);
-  return day.toISOString().slice(0, 10);
-};
-const weekStart = (key: string) => shiftDay(key, -((new Date(`${key}T12:00:00Z`).getUTCDay() + 6) % 7));
-const dateObject = (key: string) => new Date(`${key}T12:00:00`);
-const monthStart = (key: string) => `${key.slice(0, 7)}-01`;
-const shiftMonth = (key: string, amount: number) => {
-  const value = new Date(`${monthStart(key)}T12:00:00Z`);
-  value.setUTCMonth(value.getUTCMonth() + amount);
-  return value.toISOString().slice(0, 10);
-};
-
-const NutritionDatePicker = ({ selected, today, locale, onSelect }: {
-  selected: string; today: string; locale: string; onSelect: (date: string) => void;
-}) => {
-  const { t } = useLanguage();
-  const [draft, setDraft] = useState(selected);
-  const [month, setMonth] = useState(() => monthStart(selected));
-  const start = weekStart(month);
-  const nextMonth = shiftMonth(month, 1);
-  const days = Array.from({ length: 42 }, (_, index) => shiftDay(start, index));
-  while (days.length > 35 && days[days.length - 7] >= nextMonth) days.splice(-7);
-  const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
-  const monthLabel = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: "short" });
-  return <form className="grid gap-4" onSubmit={event => { event.preventDefault(); onSelect(draft); }}>
-    <div className="rounded-[20px] border border-line bg-canvas p-3 sm:p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="text-base font-bold" aria-live="polite">{monthLabel.format(dateObject(month))}</p>
-        <div className="flex gap-1">
-          <button type="button" aria-label="Previous month" onClick={() => setMonth(value => shiftMonth(value, -1))} className="grid size-10 place-items-center rounded-full border border-line hover:bg-soft"><ChevronLeft size={19} /></button>
-          <button type="button" aria-label="Next month" onClick={() => setMonth(value => shiftMonth(value, 1))} className="grid size-10 place-items-center rounded-full border border-line hover:bg-soft"><ChevronRight size={19} /></button>
-        </div>
-      </div>
-      <div className="grid grid-cols-7 gap-y-1">
-        {days.slice(0, 7).map(day => <span key={day} className="py-1 text-center text-[11px] font-semibold text-muted">{weekday.format(dateObject(day))}</span>)}
-        {days.map(day => <button key={day} type="button" aria-label={fullDate.format(dateObject(day))} aria-pressed={day === draft}
-          aria-current={day === today ? "date" : undefined}
-          onClick={() => { setDraft(day); setMonth(monthStart(day)); }}
-          className={`mx-auto grid size-9 place-items-center rounded-full text-sm font-semibold sm:size-10 ${day === draft ? "bg-action text-on-bright" : day.slice(0, 7) !== month.slice(0, 7) ? "text-muted opacity-50 hover:bg-soft" : day === today ? "border border-action text-action hover:bg-soft" : "text-ink hover:bg-soft"}`}>
-          {dateObject(day).getDate()}
-        </button>)}
-      </div>
-    </div>
-    <div className="flex items-center justify-between gap-2">
-      <p className="min-w-0 text-sm font-semibold text-muted">{new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(dateObject(draft))}</p>
-      <Button type="button" variant="outline" size="sm" onClick={() => { setDraft(today); setMonth(monthStart(today)); }}>{t("Today")}</Button>
-    </div>
-    <Button type="submit" className="min-h-12 w-full">{t("Select date")}</Button>
-  </form>;
-};
 const servingText = (serving: { label: string; quantity: number }) => {
   if (["g", "ml", "kg", "oz", "lb"].includes(serving.label)) return `${serving.quantity} ${serving.label}`;
   const size = serving.label.match(/^(\d+(?:\.\d+)?\s+)?(extra small|extra large|small|medium|large)\s*\(/i);
@@ -94,6 +57,7 @@ const servingText = (serving: { label: string; quantity: number }) => {
 export const NutritionPage = () => {
   const { t, locale } = useLanguage();
   const { api } = useApi();
+  const mealSearchRoute = useMealSearchRoute();
   const [date, setDate] = useReportDate();
   const today = useToday();
   const [report, setReport] = useState<Report | null>(null);
@@ -106,6 +70,9 @@ export const NutritionPage = () => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mealCategory, setMealCategory] = useState<Category | null>(null);
+  useEffect(() => {
+    if (mealSearchRoute.category) setMealCategory(mealSearchRoute.category);
+  }, [mealSearchRoute.category]);
   const [categories, setCategories] = useState<string[]>(defaultCategories);
   const [categoriesError, setCategoriesError] = useState<string | null>(null);
   const [categoryOpen, setCategoryOpen] = useState(false);
@@ -237,12 +204,13 @@ export const NutritionPage = () => {
   const openMeal = (category: Category) => {
     setMealDraft({ category, name: "", calories: "", protein: "", carbs: "", fat: "", fibre: "" });
     setMealError(null); setManualMeal(false); setFoodDetailOpen(false); setMealCategory(category);
+    mealSearchRoute.open(category, () => { setMealCategory(null); setFoodDetailOpen(false); setManualMeal(false); });
   };
   const rememberAdded = (meal: Meal) => setUndo({ id: meal.id, name: meal.name, category: meal.category, date });
   const repeatMeal = async (category: Category) => {
     if (repeatingRef.current) return;
     repeatingRef.current = true; setRepeating(category); setRepeatError(null);
-    const requestId = repeatRequests.current[category] ??= crypto.randomUUID();
+    const requestId = repeatRequests.current[category] ??= createRequestId();
     try {
       await api.request("/meals/repeat-yesterday", { method: "POST", body: JSON.stringify({ category, date, requestId }) });
       delete repeatRequests.current[category];
@@ -266,7 +234,7 @@ export const NutritionPage = () => {
         category: mealDraft.category, name: mealDraft.name.trim(),
         ...Object.fromEntries(mealFields.map(({ key }) => [key, Number(mealDraft[key] || 0)])),
       }) });
-      rememberAdded(result.data); setMealCategory(null); await load();
+      rememberAdded(result.data); setMealCategory(null); mealSearchRoute.close(); await load();
     } catch (err) { setMealError(err instanceof Error ? err.message : t("Could not save nutrition")); }
     finally { setSaving(false); }
   };
@@ -276,8 +244,9 @@ export const NutritionPage = () => {
       const result = await api.request<{ data: Meal }>("/meals/add-food", {
         method: "POST", body: JSON.stringify({ category, foodId: food.id, date, servingId, quantity, requestId }),
       });
-      rememberAdded(result.data); setMealCategory(null); await load();
-    } catch (err) { setMealError(err instanceof Error ? err.message : t("Could not save nutrition")); }
+      rememberAdded(result.data); void load();
+      return { calories: result.data.missingNutrients?.includes("calories") ? null : result.data.calories };
+    } catch (err) { setMealError(err instanceof Error ? err.message : t("Could not save nutrition")); throw err; }
     finally { setSaving(false); }
   };
   const quickAddFood = async (food: Food, servingId: string, quantity: number, requestId: string) => {
@@ -331,7 +300,7 @@ export const NutritionPage = () => {
       await api.request(`/meals/${encodeURIComponent(editingMeal.id)}`, { method: "PUT", body: JSON.stringify({ kind: "food", date, category, servingId, quantity, ...replacement }) });
       if (undo?.id === editingMeal.id) setUndo(null);
       closeEdit(); await load(); notify.success("Meal updated.");
-    } catch (err) { setMealError(err instanceof Error ? err.message : "Could not update this food."); }
+    } catch (err) { setMealError(err instanceof Error ? err.message : "Could not update this food."); throw err; }
     finally { setSaving(false); }
   };
   const saveOtherEdit = async (event: FormEvent) => {
@@ -351,7 +320,7 @@ export const NutritionPage = () => {
     event.preventDefault();
     if (!saveMealItems?.length || !savedMealName.trim() || savingMealSnapshot.current) return;
     savingMealSnapshot.current = true; setSaving(true); setSavedMealError(null);
-    savedMealRequest.current ??= crypto.randomUUID();
+    savedMealRequest.current ??= createRequestId();
     try {
       await api.request("/recipes/from-meals", { method: "POST", body: JSON.stringify({ name: savedMealName.trim(), mealIds: saveMealItems.map(item => item.id), requestId: savedMealRequest.current }) });
       setSaveMealItems(null); savedMealRequest.current = null; notify.success("Meal saved.");
@@ -365,21 +334,22 @@ export const NutritionPage = () => {
 
   const loggedDays = new Set(weeklyStreak?.loggedDates ?? []);
   const visibleCategories = [...new Set([...categories, ...meals.map(meal => meal.category)])];
-  return <div className="nutrition-page mx-auto grid w-full min-w-0 max-w-[760px] gap-3 pb-5">
-    <section className="grid min-w-0 gap-2 pt-1 pb-2" aria-label="Weekly streak">
-      <div className="flex items-center justify-between gap-2 text-sm font-bold">
-        <span className="flex items-center gap-2"><Flame size={16} className="text-action" aria-hidden="true" />{t("Weekly streak")}</span>
-        <span className="text-xs text-action">{weeklyStreak ? `${weeklyStreak.weeks} ${weeklyStreak.weeks === 1 ? "week" : "weeks"}` : "—"}</span>
+  const targets = mealCalorieTargets(calorieGoal);
+  return <DialogTheme.Provider value="nutrition-unchanged"><div className="nutrition-page mx-auto grid w-full min-w-0 max-w-[760px] gap-3 pb-5">
+    <section className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-end gap-2" aria-label={t("Weekly streak")}>
+      <div className="flex min-h-10 flex-col items-center justify-center gap-1 px-0.5 text-accent">
+        <Flame size={20} aria-hidden="true" />
+        <span className="whitespace-nowrap text-[10px] font-semibold">{weeklyStreak ? `${weeklyStreak.weeks.toLocaleString(locale)} ${t(weeklyStreak.weeks === 1 ? "week" : "weeks")}` : "—"}</span>
       </div>
-      <div className="grid min-w-0 grid-cols-7 gap-0.5">
+      <div className="grid min-w-0 grid-cols-7 gap-1">
         {days.map(day => {
           const selected = day === date;
           const logged = loggedDays.has(day);
           return <button key={day} type="button" aria-label={`${formatFull.format(dateObject(day))}${logged ? ", food logged" : ""}${selected ? ", tap again to choose another date" : ""}`}
             aria-pressed={selected} aria-current={day === today ? "date" : undefined}
-            onClick={() => { if (selected) setDateOpen(true); else setDate(day); }} className="flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] hover:bg-soft">
+            onClick={() => { if (selected) setDateOpen(true); else setDate(day); }} className="flex min-h-11 min-w-0 flex-col items-center justify-end gap-1 text-[10px]">
             <span className={selected ? "font-bold text-ink" : "text-muted"}>{formatWeekday.format(dateObject(day))}</span>
-            <span aria-hidden="true" className={`grid size-[29px] place-items-center rounded-full text-[12px] font-semibold ${selected ? "bg-action text-on-bright" : logged ? "bg-accent-soft text-action" : "bg-soft text-muted"}`}>{selected && logged ? "✓" : dateObject(day).toLocaleDateString(locale, { day: "numeric" })}</span>
+            <span aria-hidden="true" className={`grid aspect-square w-full max-w-10 place-items-center text-xs font-semibold ${selected ? "bg-action text-on-bright" : logged ? "bg-accent-soft text-accent" : "bg-surface text-muted"}`}>{dateObject(day).toLocaleDateString(locale, { day: "numeric" })}</span>
           </button>;
         })}
       </div>
@@ -387,68 +357,72 @@ export const NutritionPage = () => {
     {error && <><Feedback error={error} /><Button variant="outline" onClick={() => void load()}>{t("Try again")}</Button></>}
     {loading && !report && <Feedback loading />}
     {report && <>
-      <NutritionGoals intake={report.dailyNutrition} onCalorieGoal={setCalorieGoal} />
-      <Link to="/insights/nutrition" className="flex min-h-14 items-center gap-3 rounded-[20px] bg-butter px-3 py-2 text-sm font-bold text-on-bright no-underline">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-canvas text-white"><ChartNoAxesColumnIncreasing size={18} aria-hidden="true" /></span>
-        <span className="flex-1">{t("Insights")}</span><ArrowRight size={17} aria-hidden="true" />
+      <NutritionGoals intake={report.dailyNutrition} onCalorieGoal={setCalorieGoal} compact />
+      <Link to="/insights/nutrition" className="flex min-h-12 items-center justify-between gap-2 bg-surface px-3 text-sm font-bold text-ink no-underline hover:bg-soft">
+        {t("Insights")}<ArrowRight size={16} className="text-accent" aria-hidden="true" />
       </Link>
-      <section className="mt-2 grid gap-2" aria-label={t("Meals")}>
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-[20px] font-bold tracking-[-.03em]">{t("Meals")}</h2>
-          <button type="button" onClick={() => { setCategoryName(""); setCategoryError(null); setCategoryOpen(true); }} aria-label="Add meal category" className="grid size-10 place-items-center rounded-full hover:bg-soft"><Plus size={23} /></button>
+      <section className="grid gap-2" aria-label={t("Meals")}>
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold">{t("Meals")}</h2>
+          <button type="button" onClick={() => { setCategoryName(""); setCategoryError(null); setCategoryOpen(true); }} aria-label="Add meal category" className="grid size-11 place-items-center hover:bg-surface"><Plus size={19} aria-hidden="true" /></button>
         </div>
         {categoriesError && <p role="alert" className="text-xs text-muted">{categoriesError} <button type="button" onClick={() => void loadCategories()} className="underline">Try again</button></p>}
         {previousError && <p role="alert" className="text-xs text-muted">Yesterday's meals are unavailable. <button type="button" onClick={() => void loadPrevious()} className="underline">Try again</button></p>}
         {repeatError && <p role="alert" className="text-xs text-red-400">{repeatError}</p>}
-        {visibleCategories.map(category => {
+        <div className="grid gap-1.5">{visibleCategories.map(category => {
           const items = meals.filter(meal => meal.category === category);
           const previous = previousMeals.filter(meal => meal.category === category);
           const mealCalories = items.reduce((sum, item) => sum + item.calories, 0);
-          const recommended = calorieGoal !== null && mealCalorieShares[category] !== undefined ? Math.round(calorieGoal * mealCalorieShares[category]) : null;
-          return <div key={category} className="overflow-hidden rounded-[22px] bg-list-row text-on-bright">
-            <div className="px-4 pt-3 pb-2.5">
-              <div className="flex min-h-10 items-center justify-between gap-3">
+          const recommended = targets.get(category) ?? null;
+          return <div key={category} className="min-w-0 bg-surface text-ink">
+            <div className="px-3 py-2">
+              <div className="flex min-h-11 items-center justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <h3 className="break-words text-[15px] leading-tight font-bold">{defaultCategories.includes(category) ? t(category) : <button type="button" title={`Manage ${category} category`} onClick={() => { setDeleteCategoryError(null); setDeleteCategory(category); }} className="inline-flex items-center gap-1 text-left">{category}<MoreVertical size={14} aria-hidden="true" /></button>}</h3>
-                  <p className={`mt-1 text-[11px] ${recommended !== null && mealCalories > recommended ? "font-semibold text-[#c45b30]" : "text-[#55555d]"}`}>{Math.round(mealCalories).toLocaleString(locale)}{recommended !== null ? ` of ${recommended.toLocaleString(locale)}` : ""} Cal{items.some(item => item.missingNutrients?.includes("calories")) ? " · partial" : ""}</p>
+                  <h3 className="wrap-anywhere text-sm leading-tight font-bold">{defaultCategories.includes(category) ? t(category) : <button type="button" title={`Manage ${category} category`} onClick={() => { setDeleteCategoryError(null); setDeleteCategory(category); }} className="inline-flex items-center gap-1 text-left">{category}<MoreVertical size={14} aria-hidden="true" /></button>}</h3>
+                  <p className={`text-xs ${recommended !== null && mealCalories > recommended ? "font-semibold text-accent" : "text-muted"}`}>{Math.round(mealCalories).toLocaleString(locale)}{recommended !== null ? ` of ${recommended.toLocaleString(locale)}` : ""} Cal{items.some(item => item.missingNutrients?.includes("calories")) ? " · partial" : ""}</p>
                 </div>
-                <button type="button" onClick={() => openMeal(category)} className="grid size-10 shrink-0 place-items-center rounded-full bg-action text-on-bright" aria-label={`${t("Add")} ${defaultCategories.includes(category) ? t(category) : category}`}><Plus size={18} strokeWidth={2.5} /></button>
+                <button type="button" onClick={() => openMeal(category)} className="grid size-11 shrink-0 place-items-center bg-action text-on-bright hover:bg-action-hover" aria-label={`${t("Add")} ${defaultCategories.includes(category) ? t(category) : category}`}><Plus size={18} strokeWidth={2.5} aria-hidden="true" /></button>
               </div>
                 {items.length ? <div className="mt-2 flex flex-wrap gap-1 text-[11px] font-semibold">
-                  {([{ key: "protein", label: "Protein", color: "bg-lavender" }, { key: "carbs", label: "Carbs", color: "bg-butter" }, { key: "fat", label: "Fat", color: "bg-blush" }] as const).map(({ key, label, color }) => <span key={key} className={`rounded-full px-2 py-0.5 ${color}`}>{label} {items.reduce((sum, item) => sum + item[key], 0).toLocaleString(locale, { maximumFractionDigits: 2 })} g{items.some(item => item.missingNutrients?.includes(key)) ? " · partial" : ""}</span>)}
+                  {([{ key: "protein", label: "Protein" }, { key: "carbs", label: "Carbs" }, { key: "fat", label: "Fat" }] as const).map(({ key, label }) => <span key={key} className={`nutrition-macro-chip nutrition-macro-${key} px-2 py-0.5`}>{t(label)} {items.reduce((sum, item) => sum + item[key], 0).toLocaleString(locale, { maximumFractionDigits: 2 })} g{items.some(item => item.missingNutrients?.includes(key)) ? " · partial" : ""}</span>)}
                 </div> : null}
             </div>
-            {items.map(meal => <div key={meal.id} className="grid min-h-[66px] min-w-0 grid-cols-[minmax(0,1fr)_auto_40px] items-center gap-2 border-t border-black/10 px-4 py-2">
-              <div className="min-w-0"><p className="truncate text-[13px] font-semibold" title={meal.name}>{meal.foodId ? foodDisplayName(meal.name).name : meal.name}</p><p title={meal.serving?.label} className="truncate text-[11px] text-[#55555d]">{meal.serving ? servingText(meal.serving) : meal.grams !== null ? `${meal.grams.toLocaleString(locale, { maximumFractionDigits: 2 })} g` : meal.volumeMl !== null ? `${meal.volumeMl.toLocaleString(locale, { maximumFractionDigits: 2 })} ml` : ""}</p></div>
-              <span className="shrink-0 text-[11px] font-medium text-[#55555d]">{Math.round(meal.calories).toLocaleString(locale)} Cal{meal.missingNutrients?.includes("calories") ? "*" : ""}</span>
-              <button type="button" onClick={() => { setMealError(null); setMealActions(meal); }} aria-label={`Options for ${meal.name}`} className="grid size-10 shrink-0 place-items-center rounded-full hover:bg-black/5"><MoreVertical size={17} /></button>
+            {items.map(meal => <div key={meal.id} className="grid min-h-[66px] min-w-0 grid-cols-[minmax(0,1fr)_auto_40px] items-center gap-2 border-t border-line px-4 py-2">
+              <div className="min-w-0"><p className="truncate text-[13px] font-semibold" title={meal.name}>{meal.foodId ? foodDisplayName(meal.name).name : meal.name}</p><p title={meal.serving?.label} className="truncate text-[11px] text-muted">{meal.serving ? servingText(meal.serving) : meal.grams !== null ? `${meal.grams.toLocaleString(locale, { maximumFractionDigits: 2 })} g` : meal.volumeMl !== null ? `${meal.volumeMl.toLocaleString(locale, { maximumFractionDigits: 2 })} ml` : ""}</p></div>
+              <span className="shrink-0 text-[11px] font-medium text-muted">{Math.round(meal.calories).toLocaleString(locale)} Cal{meal.missingNutrients?.includes("calories") ? "*" : ""}</span>
+              <button type="button" onClick={() => { setMealError(null); setMealActions(meal); }} aria-label={`Options for ${meal.name}`} className="grid size-10 shrink-0 place-items-center hover:bg-soft"><MoreVertical size={17} /></button>
             </div>)}
-            {items.length > 0 && <button type="button" onClick={() => { savedMealRequest.current = null; setSavedMealName(category); setSavedMealError(null); setSaveMealItems(items); }} className="flex min-h-11 w-full items-center justify-between border-t border-black/10 px-5 text-left text-xs font-semibold">Save as meal <span aria-hidden="true">›</span></button>}
-            {previous.length > 0 && <button type="button" disabled={repeating !== null} aria-label={`Repeat yesterday's ${category}`} onClick={() => void repeatMeal(category)} className="flex min-h-12 w-full items-center justify-between gap-3 border-t border-black/10 px-5 py-2 text-left disabled:opacity-50"><span className="min-w-0"><strong className="block text-xs">{repeating === category ? "Adding…" : `Log yesterday's ${category.toLocaleLowerCase()} again`}</strong><span className="block truncate text-[11px] text-[#55555d]">{previous.map(item => item.foodId ? foodDisplayName(item.name).name : item.name).join(", ")}</span></span><Plus size={18} className="shrink-0" aria-hidden="true" /></button>}
+            {items.length > 0 && <button type="button" onClick={() => { savedMealRequest.current = null; setSavedMealName(category); setSavedMealError(null); setSaveMealItems(items); }} className="flex min-h-11 w-full items-center justify-between border-t border-line px-5 text-left text-xs font-semibold">Save as meal <span aria-hidden="true">›</span></button>}
+            {previous.length > 0 && <button type="button" disabled={repeating !== null} aria-label={`Repeat yesterday's ${category}`} onClick={() => void repeatMeal(category)} className="flex min-h-12 w-full items-center justify-between gap-3 border-t border-line px-5 py-2 text-left disabled:opacity-50"><span className="min-w-0"><strong className="block text-xs">{repeating === category ? "Adding…" : `Log yesterday's ${category.toLocaleLowerCase()} again`}</strong><span className="block truncate text-[11px] text-muted">{previous.map(item => item.foodId ? foodDisplayName(item.name).name : item.name).join(", ")}</span></span><Plus size={18} className="shrink-0" aria-hidden="true" /></button>}
           </div>;
-        })}
+        })}</div>
       </section>
-      <WeightSummary calorieGoal={calorieGoal} />
-      <DailyNutrientDetails intake={report.dailyNutrition} meals={meals} locale={locale} />
+      <WeightSummary />
     </>}
-    <Dialog open={categoryOpen} onOpenChange={open => { if (!categorySaving) setCategoryOpen(open); }} title="New meal category" popup hideHeader
-      className="!border-0 !bg-surface md:!w-[min(450px,calc(100vw-40px))]" contentClassName="!mt-0">
+    <Dialog open={categoryOpen} onOpenChange={open => { if (!categorySaving) setCategoryOpen(open); }} title="New meal category" popup squarePopup hideHeader
+      className="meal-category-sheet !border-0 !bg-surface md:!w-[min(450px,calc(100vw-40px))]" contentClassName="!mt-0">
       <form className="grid gap-3" onSubmit={createCategory}>
         <h2 className="text-[18px] font-bold tracking-[-.03em]">New meal category</h2>
         <label className="sr-only" htmlFor="new-meal-category">Category name</label>
-        <input id="new-meal-category" autoFocus required maxLength={40} placeholder="e.g. Pre-workout"
+        <input id="new-meal-category" required maxLength={40} placeholder="e.g. Pre-workout"
           value={categoryName} onChange={event => { setCategoryName(event.target.value); setCategoryError(null); }}
-          className="min-h-12 w-full rounded-full border border-action bg-canvas px-4 text-base text-ink placeholder:text-muted focus:outline-2 focus:outline-offset-2 focus:outline-accent" />
+          className="min-h-12 w-full bg-soft px-3 text-base text-ink placeholder:text-muted focus:outline-2 focus:outline-accent" />
         {categoryError && <p role="alert" className="text-sm text-red-400">{categoryError}</p>}
-        <button type="submit" disabled={categorySaving || !categoryName.trim()} className="min-h-12 w-full rounded-full bg-action px-5 text-sm font-bold text-on-bright disabled:opacity-50">{categorySaving ? "Adding…" : "Add category"}</button>
-        <button type="button" disabled={categorySaving} onClick={() => setCategoryOpen(false)} className="min-h-12 w-full rounded-full bg-canvas px-5 text-sm font-semibold text-ink hover:bg-soft">Cancel</button>
+        <button type="submit" disabled={categorySaving} className="min-h-12 w-full bg-action px-5 text-sm font-bold text-on-bright disabled:opacity-50">{categorySaving ? "Adding…" : "Add category"}</button>
+        <button type="button" disabled={categorySaving} onClick={() => setCategoryOpen(false)} className="min-h-12 w-full px-5 text-sm font-semibold text-accent hover:bg-soft">Cancel</button>
       </form>
     </Dialog>
-    <Dialog open={deleteCategory !== null} onOpenChange={open => { if (!open && !deletingCategory) setDeleteCategory(null); }} title="Delete meal category?" popup contentClassName="!mt-3">
-      <div className="grid gap-4"><p className="text-sm text-muted">Delete “{deleteCategory}”? Its logged foods will move to Snacks, and your nutrition totals will stay the same.</p>
+    <Dialog open={deleteCategory !== null} onOpenChange={open => { if (!open && !deletingCategory) setDeleteCategory(null); }} title="Delete meal category?" popup squarePopup hideHeader
+      className="meal-category-sheet !border-0 !bg-surface md:!w-[min(450px,calc(100vw-40px))]" contentClassName="!mt-0">
+      <div className="grid gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">Delete meal category?</h2>
+          <button type="button" aria-label="Close" disabled={deletingCategory} onClick={() => setDeleteCategory(null)} className="grid size-10 shrink-0 place-items-center text-muted hover:bg-soft"><X size={18} /></button>
+        </div>
+        <p className="text-sm leading-relaxed text-muted">Foods in “{deleteCategory}” will move to Snacks. Your nutrition totals stay the same.</p>
         {deleteCategoryError && <p role="alert" className="text-sm text-red-400">{deleteCategoryError}</p>}
-        <button type="button" disabled={deletingCategory} onClick={() => void removeCategory()} className="min-h-12 w-full rounded-full bg-action px-5 text-sm font-bold text-on-bright disabled:opacity-50">{deletingCategory ? "Deleting…" : "Delete category"}</button>
-        <button type="button" disabled={deletingCategory} onClick={() => setDeleteCategory(null)} className="min-h-12 w-full rounded-full bg-canvas px-5 text-sm font-semibold">Cancel</button>
+        <button type="button" disabled={deletingCategory} onClick={() => void removeCategory()} className="min-h-12 w-full bg-action px-5 text-sm font-bold text-on-bright disabled:opacity-50">{deletingCategory ? "Deleting…" : "Delete category"}</button>
+        <button type="button" disabled={deletingCategory} onClick={() => setDeleteCategory(null)} className="min-h-12 w-full px-5 text-sm font-semibold text-accent hover:bg-soft">Cancel</button>
       </div>
     </Dialog>
     <Dialog open={saveMealItems !== null} onOpenChange={open => { if (!open && !saving) setSaveMealItems(null); }} title="Save as meal" popup contentClassName="!mt-3">
@@ -461,14 +435,13 @@ export const NutritionPage = () => {
       </form>
     </Dialog>
     <Dialog open={dateOpen} onOpenChange={setDateOpen} title={t("Choose date")} popup>
-      <NutritionDatePicker selected={date} today={today} locale={locale} onSelect={value => { setDate(value); setDateOpen(false); }} />
+      <CalendarDatePicker selected={date} today={today} locale={locale} onSelect={value => { setDate(value); setDateOpen(false); }} />
     </Dialog>
-    <Dialog open={mealCategory !== null} onOpenChange={open => { if (!open && !saving) { setMealCategory(null); setFoodDetailOpen(false); void load(); } }} title={manualMeal ? t("Add meal") : `Add to ${mealCategory ?? ""}`}
-      hideHeader={foodDetailOpen}
-      className={foodDetailOpen ? "!h-[min(900px,calc(100dvh-48px))] !overflow-hidden !bg-canvas !p-0 ![scrollbar-gutter:auto] md:!w-[min(480px,calc(100vw-40px))] max-md:!h-dvh max-md:!p-0" : !manualMeal ? "!bg-canvas" : ""}
-      headerBackClassName={!manualMeal ? "!rounded-full border border-line" : ""}
-      contentClassName={foodDetailOpen ? "!mt-0 h-full min-h-0" : ""}>
-      {!manualMeal ? <FoodSearch categories={visibleCategories} onDetailViewChange={setFoodDetailOpen} category={mealCategory ?? "Breakfast"} onAdd={addFood} onQuickAdd={quickAddFood} onQuickRecipe={quickAddRecipe} onDone={() => { setMealCategory(null); void load(); }} onManual={() => setManualMeal(true)} saving={saving} error={mealError} /> : <form className="grid gap-4" onSubmit={saveMeal}>
+    <Dialog open={mealCategory !== null} onOpenChange={open => { if (!open && !saving) { setMealCategory(null); setFoodDetailOpen(false); mealSearchRoute.close(); void load(); } }} title={manualMeal ? t("Add meal") : `Add to ${mealCategory ?? ""}`}
+      page={!manualMeal} hideHeader={!manualMeal || foodDetailOpen}
+      className={!manualMeal ? "meal-picker-page !overflow-hidden !bg-canvas !p-0 max-md:!p-0" : ""}
+      contentClassName={!manualMeal ? "!mt-0 h-full min-h-0 !max-w-none" : ""}>
+      {!manualMeal ? <FoodSearch categories={visibleCategories} onDetailViewChange={setFoodDetailOpen} category={mealCategory ?? "Breakfast"} onAdd={addFood} onQuickAdd={quickAddFood} onQuickRecipe={quickAddRecipe} onBack={() => { setMealCategory(null); setFoodDetailOpen(false); mealSearchRoute.close(); void load(); }} onDone={() => { setMealCategory(null); mealSearchRoute.close(); void load(); }} onFoodDone={mealSearchRoute.returnFromDetail} onManual={() => setManualMeal(true)} saving={saving} error={mealError} /> : <form className="grid gap-4" onSubmit={saveMeal}>
         <label className="grid gap-1.5 text-sm font-medium">{t("Meal")}
           <select className="min-h-11 rounded-lg border border-line bg-surface px-3 text-ink" value={mealDraft.category ?? "Breakfast"} onChange={event => setMealDraft(d => ({ ...d, category: event.target.value }))}>
             {categories.map(category => <option key={category} value={category}>{t(category)}</option>)}
@@ -483,17 +456,16 @@ export const NutritionPage = () => {
         <Button type="button" variant="outline" onClick={() => { setMealError(null); setManualMeal(false); }}>Search foods</Button>
       </form>}
     </Dialog>
-    <Dialog open={mealActions !== null} onOpenChange={open => { if (!open) setMealActions(null); }} title="Meal options" description={mealActions?.name} popup contentClassName="!mt-3">
-      <div className="grid gap-2"><button type="button" onClick={() => { if (mealActions) void openEdit(mealActions); }} className="min-h-12 w-full rounded-full bg-canvas px-5 text-sm font-semibold text-ink">Edit</button>
-        <button type="button" onClick={() => { if (mealActions) { setRemove(mealActions); setMealActions(null); } }} className="min-h-12 w-full rounded-full bg-canvas px-5 text-sm font-semibold text-ink">Remove</button>
-        <button type="button" onClick={() => setMealActions(null)} className="min-h-12 w-full rounded-full bg-canvas px-5 text-sm font-semibold">Cancel</button></div>
+    <Dialog open={mealActions !== null} onOpenChange={open => { if (!open) setMealActions(null); }} title="Meal options" description={mealActions?.name} popup squarePopup contentClassName="!mt-3" className="meal-options-sheet !rounded-none !border-0 [&_button]:rounded-none">
+      <div className="grid gap-2"><button type="button" onClick={() => { if (mealActions) void openEdit(mealActions); }} className="min-h-12 w-full rounded-none bg-canvas px-5 text-sm font-semibold text-ink">Edit</button>
+        <button type="button" onClick={() => { if (mealActions) { setRemove(mealActions); setMealActions(null); } }} className="min-h-12 w-full rounded-none bg-canvas px-5 text-sm font-semibold text-ink">Remove</button>
+        <button type="button" onClick={() => setMealActions(null)} className="min-h-12 w-full rounded-none bg-canvas px-5 text-sm font-semibold">Cancel</button></div>
     </Dialog>
-    <Dialog open={editingMeal !== null && !!editingMeal.foodId} onOpenChange={open => { if (!open && !saving) closeEdit(); }} title="Edit food" hideHeader={!!editFood}
-      className={editFood ? "!h-[min(900px,calc(100dvh-48px))] !overflow-hidden !bg-canvas !p-0 ![scrollbar-gutter:auto] md:!w-[min(480px,calc(100vw-40px))] max-md:!h-dvh max-md:!p-0" : ""}
-      contentClassName={editFood ? "!mt-0 h-full min-h-0" : ""}>
-      {editingMeal && editFood ? <FoodDetail food={editFood} category={editingMeal.category} categories={visibleCategories} saving={saving} error={mealError} actionLabel="Save changes"
+    {editingMeal && editFood && <FoodDetailEntry food={editFood} category={editingMeal.category} categories={visibleCategories} actionLabel="Save changes"
         initialServing={editingMeal.serving?.id ? { id: editingMeal.serving.id, quantity: editingMeal.serving.quantity } : editingMeal.grams !== null ? { id: "g", quantity: editingMeal.grams } : editingMeal.volumeMl !== null ? { id: "ml", quantity: editingMeal.volumeMl } : null}
-        onBack={() => { if (!saving) closeEdit(); }} onAdd={saveFoodEdit} /> : <div className="grid gap-3">{editLoading && <p role="status" className="text-sm text-muted">Loading food…</p>}{mealError && <p role="alert" className="text-sm text-red-400">{mealError}</p>}{editingMeal && !editLoading && <Button type="button" onClick={() => void openEdit(editingMeal)}>Try again</Button>}</div>}
+        onBack={closeEdit} onAdd={saveFoodEdit} />}
+    <Dialog open={editingMeal !== null && !!editingMeal.foodId && !editFood} onOpenChange={open => { if (!open && !saving) closeEdit(); }} title="Edit food">
+      <div className="grid gap-3">{editLoading && <p role="status" className="text-sm text-muted">Loading food…</p>}{mealError && <p role="alert" className="text-sm text-red-400">{mealError}</p>}{editingMeal && !editLoading && <Button type="button" onClick={() => void openEdit(editingMeal)}>Try again</Button>}</div>
     </Dialog>
     <Dialog open={editingMeal !== null && !editingMeal.foodId} onOpenChange={open => { if (!open && !saving) closeEdit(); }} title="Edit meal" popup contentClassName="!mt-3">
       {editingMeal && <form className="grid gap-3" onSubmit={saveOtherEdit}>
@@ -507,10 +479,10 @@ export const NutritionPage = () => {
         <button type="button" disabled={saving} onClick={closeEdit} className="min-h-12 w-full rounded-full bg-canvas px-5 text-sm font-semibold">Cancel</button>
       </form>}
     </Dialog>
-    <Dialog open={remove !== null} onOpenChange={open => { if (!open && !saving) setRemove(null); }} title={t("Remove meal")} description={remove?.name} popup>
+    <Dialog open={remove !== null} onOpenChange={open => { if (!open && !saving) setRemove(null); }} title={t("Remove meal")} description={remove?.name} popup squarePopup className="!rounded-none !border-0 [&_button]:rounded-none">
       {mealError && <p role="alert" className="mb-3 text-sm text-red-500">{mealError}</p>}
-      <div className="grid grid-cols-2 gap-3"><Button variant="outline" className="min-h-12 w-full" onClick={() => setRemove(null)} disabled={saving}>{t("Cancel")}</Button><Button className="min-h-12 w-full" onClick={() => void deleteMeal()} disabled={saving}>{t("Remove")}</Button></div>
+      <div className="grid grid-cols-2 gap-3"><Button variant="outline" className="min-h-12 w-full rounded-none" onClick={() => setRemove(null)} disabled={saving}>{t("Cancel")}</Button><Button className="min-h-12 w-full rounded-none" onClick={() => void deleteMeal()} disabled={saving}>{t("Remove")}</Button></div>
     </Dialog>
-    {undo && mealCategory === null && <div role="status" className="fixed bottom-5 left-1/2 z-[205] flex w-[min(440px,calc(100vw-32px))] -translate-x-1/2 items-center justify-between gap-3 rounded-full bg-lavender px-5 py-2 text-on-bright shadow-lg max-md:bottom-[calc(80px+env(safe-area-inset-bottom))]"><span className="min-w-0 break-words text-xs font-semibold">{undo.name} added to {undo.category}</span><button type="button" disabled={undoBusy} onClick={() => void undoLastAddition()} className="min-h-10 shrink-0 px-2 text-xs font-bold underline disabled:opacity-50">{undoBusy ? "Undoing…" : "Undo"}</button></div>}
-  </div>;
+    {undo && mealCategory === null && <div role="status" className="fixed bottom-5 left-1/2 z-[205] flex w-[min(440px,calc(100vw-32px))] -translate-x-1/2 items-center justify-between gap-3 bg-accent-soft px-5 py-2 text-ink shadow-lg max-md:bottom-[calc(80px+env(safe-area-inset-bottom))]"><span className="min-w-0 break-words text-xs font-semibold">{undo.name} added to {undo.category}</span><button type="button" disabled={undoBusy} onClick={() => void undoLastAddition()} className="min-h-10 shrink-0 px-2 text-xs font-bold underline disabled:opacity-50">{undoBusy ? "Undoing…" : "Undo"}</button></div>}
+  </div></DialogTheme.Provider>;
 };
