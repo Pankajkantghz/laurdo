@@ -1,6 +1,7 @@
 import { ExerciseGuide, exerciseDisplayName } from "../exercises/ExerciseGuide";
 import { indexExercises } from "../exercises/exercise-search";
 import { ExerciseGif, MovementPreview, hasExerciseGif } from "../exercises/ExerciseGif";
+import { getExerciseMedia } from "../exercises/exercise-media";
 import { notify } from "../../lib/notifications";
 import { usePagination } from "../../lib/use-pagination";
 import { Pagination } from "../../components/common/Pagination";
@@ -14,7 +15,10 @@ function SelectedMovement({ exercise }: { exercise: ExerciseOption }) {
   return (
     <details className="rounded-xl border border-line bg-surface px-3" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary className="cursor-pointer py-3 text-xs font-semibold text-moss">View movement</summary>
-      {open && <div className="pb-3"><MovementPreview name={exercise.name} animationUrl={exercise.guide?.animationUrl} /><ExerciseGuide guide={exercise.guide} /></div>}
+      {open && <div className="pb-3">
+        <MovementPreview name={exercise.name} canonicalName={exercise.canonicalName} animationUrl={exercise.guide?.animationUrl} />
+        <ExerciseGuide guide={exercise.guide} showIllustrationNotice={!getExerciseMedia(exercise.name, exercise.canonicalName).hasHuman} />
+      </div>}
     </details>
   );
 }
@@ -94,7 +98,7 @@ export const ExercisePicker = ({ exercises, value, onChange }: {
         event.target.setCustomValidity(match ? "" : "Select a result or add this as a custom exercise.");
       }}
     />
-    {!expanded && selected && hasExerciseGif(selected.name) && (
+    {!expanded && selected && hasExerciseGif(selected.name, selected.canonicalName) && (
       <SelectedMovement key={selected.id} exercise={selected} />
     )}
     {expanded && <div id={`${id}-options`} className="exercise-search-results mt-2 max-h-52 overflow-y-auto rounded-xl border border-line">
@@ -107,7 +111,7 @@ export const ExercisePicker = ({ exercises, value, onChange }: {
           inputRef.current?.setCustomValidity("");
           setExpanded(false);
         }}
-      ><ExerciseGif name={exercise.name} animationUrl={exercise.guide?.animationUrl} compact />{exerciseDisplayName(exercise)}</button>)}
+      ><ExerciseGif name={exercise.name} canonicalName={exercise.canonicalName} compact />{exerciseDisplayName(exercise)}</button>)}
       {!matches.length && <p className="p-3 text-xs text-muted">No matching exercise. Add your own below.</p>}
       <Pagination {...pagination} label="exercises" disabled={creating} />
     </div>}

@@ -1,12 +1,11 @@
 import { useLanguage } from "../../lib/language";
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { notify } from "../../lib/notifications";
-import { LogEditor, type SavedWorkoutLog } from "../activity/LogEditor";
-import { ActivityDetailsPage } from "./ActivityDetailsPage";
+import { useOpenActivity } from "../../lib/activity-route";
 import { Feedback } from "../../components/common/Feedback";
 import { useState } from "react";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
-import { activityLabel } from "../../lib/activity-types";
+import { activityShareText, exerciseCompactSummary, exerciseSetSummary, metrics, sport, timeLabel, variableSetEntries } from "./activity-summary";
 import { ShareActivity } from "../sharing/ShareActivity";
 import { Avatar } from "../auth/Avatar";
 import { useApi } from "../../lib/api-context";
@@ -18,7 +17,6 @@ import {
   CardContent,
 } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
-import { prettyDate } from "../../lib/api";
 import type { TrainingEntry } from "./TrainingTracker";
 import { HomeSectionHeader } from "./HomeSectionHeader";
 import { FeedRunMap } from "./FeedRunMap";
@@ -26,111 +24,6 @@ import { FeedWorkoutExercises } from "./FeedWorkoutExercises";
 import { useLocation } from "react-router-dom";
 
 const feedActionClass = "grid min-h-12 w-full place-items-center text-ink/90 transition-colors hover:text-accent focus-visible:text-accent active:text-accent disabled:opacity-50 [&>svg]:size-[22px] [&>svg]:stroke-[2.1]";
-
-const sport = (entry: TrainingEntry) =>
-  entry.activityType ?? (entry.kind === "run" ? "RUN" : "GYM");
-const duration = (seconds?: number) => {
-  if (!seconds || seconds <= 0) return "—";
-  const minutes = Math.floor(seconds / 60);
-  return minutes >= 60
-    ? `${Math.floor(minutes / 60)}h ${minutes % 60}m`
-    : `${minutes}m ${Math.floor(seconds % 60)}s`;
-};
-const metrics = (entry: TrainingEntry) => {
-  const type = sport(entry);
-  if (type === "GYM")
-    return [
-      { label: "Exercises", value: String(entry.exerciseCount ?? 0), unit: "" },
-      { label: "Sets", value: String(entry.sets), unit: "" },
-      { label: "Duration", value: duration(entry.durationSeconds), unit: "" },
-    ];
-  const seconds =
-    entry.distanceKm > 0 && entry.durationSeconds
-      ? Math.round(entry.durationSeconds / entry.distanceKm)
-      : null;
-  return [
-    ...(type === "YOGA"
-      ? []
-      : [
-          {
-            label: "Distance",
-            value: entry.distanceKm > 0 ? entry.distanceKm.toFixed(2) : "—",
-            unit: entry.distanceKm > 0 ? "km" : "",
-          },
-        ]),
-    ...(type === "RUN"
-      ? [
-          {
-            label: "Average pace",
-            value:
-              seconds == null
-                ? "—"
-                : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`,
-            unit: seconds == null ? "" : "/km",
-          },
-        ]
-      : []),
-    { label: "Duration", value: duration(entry.durationSeconds), unit: "" },
-  ];
-};
-const timeLabel = (date: string) =>
-  `${prettyDate(date)} · ${new Intl.DateTimeFormat(typeof document === "undefined" ? "en" : document.documentElement.lang || "en", { hour: "numeric", minute: "2-digit" }).format(new Date(date))}`;
-type FeedExercise = NonNullable<TrainingEntry["exercises"]>[number];
-const entryFromSavedWorkout = (workout: SavedWorkoutLog, previous: TrainingEntry): TrainingEntry => {
-  const exercises = workout.workoutExercises.map((item) => ({
-    exerciseName: item.exerciseName ?? item.exercise?.name ?? "Exercise",
-    sets: item.sets,
-    reps: item.reps,
-    measurementType: item.measurementType,
-    weight: item.weight == null ? null : Number(item.weight),
-    isBodyweight: item.isBodyweight,
-    restSeconds: item.restSeconds,
-    notes: item.notes,
-    setEntries: item.setEntries?.map((set) => ({
-      ...set,
-      weight: set.weight == null ? null : Number(set.weight),
-    })) ?? null,
-  }));
-  return {
-    ...previous,
-    recordKind: "workout",
-    id: workout.id,
-    activityType: workout.activityType,
-    kind: workout.activityType === "RUN" ? "run" : "workout",
-    date: workout.scheduledAt,
-    title: workout.title,
-    distanceKm: Number(workout.distanceKm ?? 0),
-    durationSeconds: workout.durationSeconds ?? undefined,
-    comments: workout.comments,
-    exerciseCount: exercises.length,
-    exercises,
-    sets: exercises.reduce((sum, item) => sum + item.sets, 0),
-  };
-};
-const variableSetEntries = (exercise: FeedExercise) => {
-  const entries = exercise.setEntries ?? [];
-  const signatures = new Set(entries.map((set) => `${set.reps}:${exerciseWeightLabel(set)}`));
-  return entries.length > 1 && signatures.size > 1 ? entries : null;
-};
-const exerciseSetSummary = (exercise: FeedExercise) => {
-  const entries = variableSetEntries(exercise);
-  const unit = exercise.measurementType === "TIME" ? "sec" : "reps";
-  if (entries) {
-    return entries.map((set, index) => `${index + 1}: ${set.reps} ${unit} × ${exerciseWeightLabel(set)}`).join(" · ");
-  }
-  return `${exercise.reps} ${unit} · ${exerciseWeightLabel(exercise)}`;
-};
-const exerciseCompactSummary = (exercise: FeedExercise) => {
-  const entries = variableSetEntries(exercise);
-  if (!entries) return exerciseSetSummary(exercise);
-  const reps = entries.map((set) => set.reps);
-  const unit = exercise.measurementType === "TIME" ? "sec" : "reps";
-  const repsSummary = Math.min(...reps) === Math.max(...reps)
-    ? `${reps[0]} ${unit}`
-    : `${Math.min(...reps)}–${Math.max(...reps)} ${unit}`;
-  const weights = new Set(entries.map(entry => exerciseWeightLabel(entry)));
-  return `${repsSummary} · ${weights.size > 1 ? "weights vary" : [...weights][0]}`;
-};
 
 export const ActivityFeed = ({
   entries,
@@ -146,8 +39,7 @@ export const ActivityFeed = ({
   const { api, user } = useApi();
   const { state } = useLocation();
   const { t } = useLanguage();
-  const [editing, setEditing] = useState<TrainingEntry | null>(null);
-  const [editingFromDetails, setEditingFromDetails] = useState(false);
+  const openActivity = useOpenActivity();
   const [removing, setRemoving] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const remove = async (entry: TrainingEntry) => {
@@ -163,7 +55,6 @@ export const ActivityFeed = ({
         `/${(entry.recordKind ?? entry.kind) === "workout" ? "workouts" : "runs"}/${entry.id}`,
         { method: "DELETE" },
       );
-      setSelected(null);
       notify.success("Activity deleted.");
       await reload();
     } catch (error) {
@@ -174,26 +65,12 @@ export const ActivityFeed = ({
       setRemoving(null);
     }
   };
-  const [selected, setSelected] = useState<TrainingEntry | null>(null);
   const endToday = new Date();
   endToday.setHours(23, 59, 59, 999);
   const activities = entries
     .filter((entry) => new Date(entry.date) <= endToday)
     .sort((a, b) => b.date.localeCompare(a.date));
   const pagination = usePagination(activities, 7, "", reload);
-  const shareText = (entry: TrainingEntry) =>
-    [
-      `${user?.name ?? "My"} · ${entry.title}`,
-      `${activityLabel(sport(entry))} · ${timeLabel(entry.date)}`,
-      ...metrics(entry).map((stat) =>
-        `${stat.label}: ${stat.value} ${stat.unit}`.trim(),
-      ),
-      ...(entry.exercises ?? []).map(
-        (item) =>
-          `${item.exerciseName}: ${exerciseSetSummary(item)}`,
-      ),
-      "Logged with Laurdo",
-    ].join("\n");
   const statList = (entry: TrainingEntry) => (
     <dl className={`feed-metrics grid auto-cols-fr grid-flow-col gap-0.5 ${sport(entry) === "RUN" ? "feed-run-metrics" : ""}`}>
       {metrics(entry).map((stat) => (
@@ -235,7 +112,7 @@ export const ActivityFeed = ({
                         <MoreHorizontal size={20} aria-hidden="true" />
                       </summary>
                       <div className="absolute right-0 top-full z-20 mt-1 min-w-42.5 rounded-lg border border-line bg-surface p-1 shadow-lg">
-                        <button className="flex min-h-10 w-full items-center gap-2 rounded-md px-2.5 text-left text-xs hover:bg-soft disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={Boolean(removing)} onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); setActionError(null); setEditing(entry); }}>
+                        <button className="flex min-h-10 w-full items-center gap-2 rounded-md px-2.5 text-left text-xs hover:bg-soft disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={Boolean(removing)} onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); setActionError(null); openActivity(entry.recordKind ?? entry.kind, entry.id, true); }}>
                           <Pencil size={16} aria-hidden="true" />Edit activity
                         </button>
                         <button className="flex min-h-10 w-full items-center gap-2 rounded-md px-2.5 text-left text-xs text-red-400 hover:bg-soft disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled={Boolean(removing)} onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); void remove(entry); }}>
@@ -246,7 +123,7 @@ export const ActivityFeed = ({
                   </div>
                   <div className="flex items-start gap-2.5">
                     <span className="flex size-8 shrink-0 items-center justify-center self-center text-moss max-md:hidden [&>svg]:block"><ActivityTypeIcon type={sport(entry)} size={20} /></span>
-                    <div className="min-w-0"><h3 className="text-xl font-bold leading-tight tracking-tight max-md:text-lg"><button className="text-left wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss" type="button" onClick={() => setSelected(entry)}>{entry.title}</button></h3></div>
+                    <div className="min-w-0"><h3 className="text-xl font-bold leading-tight tracking-tight max-md:text-lg"><button className="text-left wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss" type="button" onClick={() => openActivity(entry.recordKind ?? entry.kind, entry.id)}>{entry.title}</button></h3></div>
                   </div>
                   <div className={sport(entry) === "GYM" && Boolean(entry.exercises?.length) ? "max-md:hidden" : ""}>{statList(entry)}</div>
                   {sport(entry) === "RUN" && entry.hasRoute && <div className="feed-map"><FeedRunMap id={entry.id} /></div>}
@@ -276,10 +153,10 @@ export const ActivityFeed = ({
                     </details>
                   )}
                   <footer className="feed-actions mx-auto grid w-full max-w-md grid-cols-3 max-md:-mt-1 max-md:pb-1">
-                    <button type="button" onClick={() => setSelected(entry)} aria-label={`View details for ${entry.title}`}
+                    <button type="button" onClick={() => openActivity(entry.recordKind ?? entry.kind, entry.id)} aria-label={`View details for ${entry.title}`}
                       title="View details" className={feedActionClass}><ClipboardList aria-hidden="true" /></button>
-                    <ShareActivity disabled={Boolean(removing)} iconOnly buttonClassName={feedActionClass} activity={entry} text={shareText(entry)} />
-                    <button type="button" onClick={() => setEditing(entry)} aria-label={`Edit ${entry.title}`}
+                    <ShareActivity disabled={Boolean(removing)} iconOnly buttonClassName={feedActionClass} activity={entry} text={activityShareText(entry, user?.name)} />
+                    <button type="button" onClick={() => openActivity(entry.recordKind ?? entry.kind, entry.id, true)} aria-label={`Edit ${entry.title}`}
                       title="Edit activity" className={feedActionClass}><SquarePen aria-hidden="true" /></button>
                   </footer>
                 </article>
@@ -298,43 +175,6 @@ export const ActivityFeed = ({
           )}
         </CardContent>
       </Card>
-      {selected && (
-        <ActivityDetailsPage
-          entry={selected}
-          shareText={shareText(selected)}
-          onClose={() => setSelected(null)}
-          onEdit={() => {
-            const entry = selected;
-            setSelected(null);
-            setActionError(null);
-            setEditingFromDetails(true);
-            setEditing(entry);
-          }}
-        />
-      )}
-      {editing && (
-        <LogEditor
-          entry={{ id: editing.id, kind: editing.recordKind ?? editing.kind }}
-          onClose={() => {
-            if (editingFromDetails) setSelected(editing);
-            setEditingFromDetails(false);
-            setEditing(null);
-          }}
-          onSaved={(workout) => {
-            const previous = editing;
-            setEditingFromDetails(false);
-            setEditing(null);
-            if (workout) setSelected(entryFromSavedWorkout(workout, previous));
-            void reload().catch((error) =>
-              setActionError(
-                error instanceof Error
-                  ? error.message
-                  : "Could not refresh activities.",
-              ),
-            );
-          }}
-        />
-      )}
     </>
   );
 };

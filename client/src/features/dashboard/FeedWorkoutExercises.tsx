@@ -1,3 +1,4 @@
+import { usePanelParam } from "../../lib/use-panel-param";
 import { useState } from "react";
 import { useLanguage } from "../../lib/language";
 import { ExerciseGif } from "../exercises/ExerciseGif";
@@ -19,6 +20,7 @@ function loggedVolume(exercise: Exercise) {
 
 export function FeedWorkoutExercises({ entry }: { entry: TrainingEntry }) {
   const { t, locale } = useLanguage();
+  const panel = usePanelParam("exercise");
   const exercises = entry.exercises ?? [];
   const [visibleCount, setVisibleCount] = useState(() => Math.min(exercises.length, 4));
   const volume = exercises.reduce((sum, exercise) => sum + loggedVolume(exercise), 0);
@@ -40,7 +42,11 @@ export function FeedWorkoutExercises({ entry }: { entry: TrainingEntry }) {
       <ol className="mt-4 flex flex-col gap-1">
         {visible.map((exercise, index) => (
           <li key={`${exercise.exerciseName}-${index}`} className="flex min-h-11 items-center gap-2 bg-soft p-1">
-            <span className="size-9 shrink-0 overflow-hidden [&>*]:!size-full [&>*]:!rounded-none"><ExerciseGif name={exercise.exerciseName} compact /></span>
+            <button type="button" aria-label={`View ${exercise.exerciseName} animation and details`}
+              disabled={!exercise.exerciseId} onClick={() => exercise.exerciseId && panel.open(exercise.exerciseId)}
+              className="size-9 shrink-0 overflow-hidden [&>*]:!size-full [&>*]:!rounded-none">
+              <ExerciseGif name={exercise.exerciseName} compact still />
+            </button>
             <span className="min-w-0 flex-1 text-xs leading-snug wrap-anywhere">
               <strong className="font-semibold tabular-nums">{exercise.sets} {t(exercise.sets === 1 ? "set" : "sets")}</strong> {exercise.exerciseName}
             </span>

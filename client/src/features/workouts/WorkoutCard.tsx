@@ -8,11 +8,13 @@ import { activityLabel } from "../../lib/activity-types";
 import type { Workout } from "./WorkoutsPage";
 import { TrainingSessionCard } from "./TrainingSessionCard";
 import { ExerciseGif } from "../exercises/ExerciseGif";
+import { useOpenExercise } from "./ExerciseRoute";
 import type { ExerciseOption } from "./WorkoutForm";
 import { useState } from "react";
 
 export const WorkoutCard = ({ workout, busy, view, edit, reuse, save, complete, remove, start, exercisesCatalog = [], compact = false, missed = false }: { workout: Workout; busy: boolean; view: () => void; edit: () => void; reuse: () => void; save: () => void; complete: () => void; remove: () => void; start: () => void; exercisesCatalog?: ExerciseOption[]; compact?: boolean; missed?: boolean }) => {
   const [showAllExercises, setShowAllExercises] = useState(false);
+  const openExercise = useOpenExercise();
   const canComplete = workout.status === "PENDING" && new Date(workout.scheduledAt).getTime() <= Date.now();
   const gym = !workout.activityType || workout.activityType === "GYM";
   const exercises = workout.workoutExercises;
@@ -67,7 +69,14 @@ export const WorkoutCard = ({ workout, busy, view, edit, reuse, save, complete, 
         <span className="font-semibold">{summary}</span>
         <button type="button" aria-expanded={gym ? showAllExercises : undefined} onClick={gym ? () => setShowAllExercises(current => !current) : view} className="shrink-0 font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent">{showAllExercises && gym ? "Hide details" : "See details"}</button>
       </div>
-      {gym && showAllExercises && <ul className="grid gap-1.5">{exercises.map(item => <li key={item.id} className="flex min-w-0 items-center gap-2 bg-soft px-2 py-1.5 text-xs"><ExerciseGif name={item.exerciseName} compact still /><span className="min-w-0 leading-snug"><strong className="font-semibold">{item.sets} {item.sets === 1 ? "set" : "sets"}</strong> {item.exerciseName}</span></li>)}</ul>}
+      {gym && showAllExercises && <ul className="grid gap-1.5">{exercises.map(item => <li key={item.id}>
+        <button type="button" className="flex w-full min-w-0 items-center gap-2 bg-soft px-2 py-1.5 text-left text-xs hover:bg-accent-soft"
+          aria-label={`View ${item.exerciseName} animation and details`}
+          onClick={() => openExercise(exercisesCatalog.find(exercise => exercise.id === item.exerciseId) ?? { id: item.exerciseId ?? item.id, name: item.exerciseName })}>
+          <ExerciseGif name={item.exerciseName} compact still />
+          <span className="min-w-0 leading-snug"><strong className="font-semibold">{item.sets} {item.sets === 1 ? "set" : "sets"}</strong> {item.exerciseName}</span>
+        </button>
+      </li>)}</ul>}
       <button type="button" title={gym ? "Start workout" : "Start session"} aria-label={`Start ${workout.title}`} disabled={busy || (gym && (!exercises.length || exercises.some(item => !item.exerciseId)))} onClick={start} className="flex min-h-11 w-full items-center justify-center gap-2 bg-action px-3 text-sm font-semibold text-on-bright hover:bg-action-hover disabled:bg-soft disabled:text-muted disabled:opacity-40"><Play size={14} fill="currentColor" aria-hidden="true" />{gym ? "Start workout" : "Start session"}</button>
     </article>;
   }

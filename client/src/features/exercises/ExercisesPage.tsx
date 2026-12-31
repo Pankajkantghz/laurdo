@@ -1,6 +1,7 @@
 import { ExerciseGuide, exerciseDisplayName, type GuidedExercise } from "./ExerciseGuide";
 import { Dialog } from "../../components/ui/dialog";
 import { ExerciseGif, MovementPreview, hasExerciseGif } from "./ExerciseGif";
+import { getExerciseMedia } from "./exercise-media";
 import { SelectMenu } from "../../components/common/SelectMenu";
 import { useExerciseSearch } from "./use-exercise-search";
 import { indexExercises } from "./exercise-search";
@@ -79,7 +80,7 @@ export const ExercisesPage = () => {
         <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((exercise) => (
             <div key={exercise.id} className="group relative flex min-w-0 gap-3 rounded-2xl border border-line bg-surface p-4 transition-shadow has-[button]:hover:shadow-md">
-              <ExerciseGif name={exercise.name} animationUrl={exercise.guide?.animationUrl} />
+              <ExerciseGif name={exercise.name} canonicalName={exercise.canonicalName} />
               <div className="min-w-0 flex-1">
                 <div className="text-sm leading-snug font-semibold">{exerciseDisplayName(exercise)}</div>
                 <div className="mt-1 line-clamp-2 min-h-8 text-[11px] leading-4 text-muted">{exercise.guide ? exercise.guide.equipment.join(" · ") : exercise.description}</div>
@@ -88,7 +89,7 @@ export const ExercisesPage = () => {
                   {exercise.guide && <span className="bg-accent-soft text-accent">{exercise.guide.difficulty}</span>}
                   {exercise.userId && <span className="bg-accent-soft text-accent">Yours</span>}
                 </div>
-                {hasExerciseGif(exercise.name) && (
+                {hasExerciseGif(exercise.name, exercise.canonicalName) && (
                   <button
                     type="button"
                     aria-label={`Preview ${exerciseDisplayName(exercise)}`}
@@ -108,8 +109,8 @@ export const ExercisesPage = () => {
 
     {preview && (
       <Dialog open title={exerciseDisplayName(preview)} className="max-w-md" onOpenChange={() => setPreview(null)}>
-        <MovementPreview name={preview.name} animationUrl={preview.guide?.animationUrl} />
-        <ExerciseGuide guide={preview.guide} />
+        <MovementPreview name={preview.name} canonicalName={preview.canonicalName} animationUrl={preview.guide?.animationUrl} />
+        <ExerciseGuide guide={preview.guide} showIllustrationNotice={!getExerciseMedia(preview.name, preview.canonicalName).hasHuman} />
         {!preview.guide && preview.description && <p className="mt-2 text-sm leading-relaxed text-muted">{preview.description}</p>}
       </Dialog>
     )}

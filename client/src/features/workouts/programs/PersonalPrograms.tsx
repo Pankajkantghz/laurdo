@@ -9,7 +9,7 @@ import { Feedback } from "../../../components/common/Feedback";
 import { ExerciseGif } from "../../exercises/ExerciseGif";
 import { exerciseDisplayName } from "../../exercises/ExerciseGuide";
 import { activityLabel, type ActivityType } from "../../../lib/activity-types";
-import { ExerciseDetailsDialog } from "../ExerciseDetailsDialog";
+import { useOpenExercise } from "../ExerciseRoute";
 import { ProgramEditor, dayLimit, type PersonalProgram } from "./ProgramEditor";
 import { programCatalog, programExamples, scheduledSession, type TrainingDay } from "./program-day";
 import type { ExerciseOption } from "../WorkoutForm";
@@ -32,7 +32,7 @@ export function PersonalPrograms({ exercises, schedule, startRoutine, search, se
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ program?: PersonalProgram; addDay?: boolean } | null>(null);
-  const [detail, setDetail] = useState<ExerciseOption | null>(null);
+  const openExercise = useOpenExercise();
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     const closeMenus = (event: PointerEvent) => {
@@ -144,7 +144,7 @@ export function PersonalPrograms({ exercises, schedule, startRoutine, search, se
               <div className="grid gap-2 pb-3">
                 {items.map(({ item, exercise }, i) => <button type="button" key={i} disabled={!exercise}
                   className="flex min-h-10 items-center gap-2 bg-soft px-2 text-left text-xs hover:bg-accent-soft"
-                  aria-haspopup="dialog" onClick={() => exercise && setDetail(exercise)}>
+                  aria-haspopup="dialog" onClick={() => exercise && openExercise(exercise)}>
                   {exercise && <ExerciseGif name={programExamples(exercise.name)[0] ?? exercise.name} compact still />}
                   <span className="min-w-0 flex-1 wrap-anywhere">{exercise ? exerciseDisplayName(exercise) : "Unavailable exercise"}</span>
                   <span className="tabular-nums text-muted">{item.sets} × {item.reps}{item.measurementType === "TIME" ? " sec" : ""}</span>
@@ -197,6 +197,6 @@ export function PersonalPrograms({ exercises, schedule, startRoutine, search, se
       </details>
     </article>)}
     {editor}
-    <ExerciseDetailsDialog exercise={detail} onClose={() => setDetail(null)} />
+
   </section>;
 }

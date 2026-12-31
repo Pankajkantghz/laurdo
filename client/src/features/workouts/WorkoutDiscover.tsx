@@ -156,7 +156,7 @@ export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart,
   onStart: () => void;
   onPrograms: () => void;
   onSchedule: (routine?: WorkoutTemplate) => void;
-  onQuickStart: (split: QuickWorkoutSplit) => void;
+  onQuickStart: (split: QuickWorkoutSplit | WorkoutTemplate) => void;
   onStartRoutine: (routine: WorkoutTemplate) => void;
   onCreateRoutine: () => void;
   onEditRoutine: (routine: WorkoutTemplate) => void;
@@ -214,7 +214,7 @@ export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart,
         id: split.id, title: action, subtitle: "Full body",
         detail: exercisesReady && !available ? "Unavailable" : label,
         ariaLabel: `Start ${split.title}`, disabled: !available,
-        onSelect: () => onStartRoutine({ id: split.id, title: split.title, activityType: "GYM", comments: "", exercises: resolved }),
+        onSelect: () => onQuickStart({ id: split.id, title: split.title, activityType: "GYM", comments: "", exercises: resolved }),
       };
     }),
   ];
@@ -302,7 +302,7 @@ export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart,
       </section>
 
       {warmupOpen && <WarmupGuide exercises={exercises} onClose={() => setWarmupOpen(false)}
-        onStart={routine => { setWarmupOpen(false); onStartRoutine(routine); }} />}
+        onStart={routine => { setWarmupOpen(false); onQuickStart(routine); }} />}
       <Dialog open={Boolean(routineToRemove)} popup title="Remove routine"
         onOpenChange={open => { if (!open && !removing) setRoutineToRemove(null); }}
         className="!w-[min(400px,calc(100vw-24px))] !rounded-2xl" contentClassName="!mt-4">

@@ -1,3 +1,6 @@
+import { activityDetailPath } from "../../lib/activity-route";
+import { returnFrom } from "../../lib/routes";
+import { useExercisePickerRoute } from "../../lib/use-panel-param";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -17,8 +20,7 @@ export function ScheduledWorkoutPage() {
   const [search] = useSearchParams();
   const fromRoutine = search.get("source") === "routine";
   const requestedReturn = (location.state as { returnTo?: string } | null)?.returnTo;
-  const returnTo = requestedReturn?.startsWith("/") && !requestedReturn.startsWith("//")
-    ? requestedReturn : "/workouts/gym/scheduled";
+  const picker = useExercisePickerRoute();
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [exercises, setExercises] = useState<ExerciseOption[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -85,13 +87,16 @@ export function ScheduledWorkoutPage() {
       if (draftKey) {
         try { sessionStorage.removeItem(draftKey); sessionStorage.removeItem(`${draftKey}:selection`); } catch { /* Storage is optional. */ }
       }
-      navigate(`/workouts/gym/scheduled?reviewSession=${encodeURIComponent(result.data.id)}`, {
-        replace: true, state: { sessionReturnTo: returnTo },
+      navigate(activityDetailPath("workout", result.data.id), {
+        replace: true, state: { returnTo: requestedReturn, fallback: fromRoutine ? "/workouts/gym/saved" : "/workouts/gym/scheduled" },
       });
     } catch (err) { setError(err instanceof Error ? err.message : "Could not finish workout"); }
     finally { setSaving(false); }
   };
-  const back = () => navigate(returnTo, { replace: true });
+  const back = () => {
+    if (picker.exercisePickerOpen) picker.onExercisePickerOpenChange(false);
+    else returnFrom(navigate, requestedReturn, fromRoutine ? "/workouts/gym/saved" : "/workouts/gym/scheduled");
+  };
   return <main className="flex h-dvh min-h-0 flex-col bg-canvas text-ink">
     <header className="mx-auto flex w-full max-w-2xl shrink-0 items-center gap-3 px-4 pt-[max(16px,env(safe-area-inset-top))] pb-4">
       <button type="button" onClick={back} aria-label={t("Back")} className="grid size-11 shrink-0 place-items-center border border-accent text-accent hover:bg-accent-soft"><ArrowLeft size={21} /></button>
@@ -100,7 +105,7 @@ export function ScheduledWorkoutPage() {
     <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col px-4">
       {loading ? <p role="status" className="text-sm text-muted">{t("Loading…")}</p> : !workout
         ? <Feedback error={error ?? "Workout not found."} />
-        : <WorkoutForm exercises={exercises} initial={initial} draftKey={draftKey} onSubmit={finish}
+        : <WorkoutForm {...picker} exercises={exercises} initial={initial} draftKey={draftKey} onSubmit={finish}
           submitting={saving} error={error} submitLabel="Finish workout" onCancel={back}
           activityTypeLocked startTimerOnOpen fullWidthActions />}
     </div>

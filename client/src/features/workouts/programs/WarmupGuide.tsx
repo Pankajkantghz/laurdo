@@ -5,7 +5,7 @@ import { Button } from "../../../components/ui/button";
 import { SelectField } from "../../../components/common/Field";
 import { ExerciseGif } from "../../exercises/ExerciseGif";
 import { exerciseDisplayName } from "../../exercises/ExerciseGuide";
-import { ExerciseDetailsDialog } from "../ExerciseDetailsDialog";
+import { useOpenExercise } from "../ExerciseRoute";
 import { programCatalog } from "./program-day";
 import type { ExerciseOption, WorkoutInput } from "../WorkoutForm";
 import type { WorkoutTemplate } from "../routines/SavedWorkouts";
@@ -40,7 +40,7 @@ export function WarmupGuide({ exercises, onClose, onStart }: {
   const [cardio, setCardio] = useState("Cycling");
   const [minutes, setMinutes] = useState("5");
   const [extras, setExtras] = useState<string[]>([]);
-  const [detail, setDetail] = useState<ExerciseOption | null>(null);
+  const openExercise = useOpenExercise();
   const catalog = useMemo(() => programCatalog(exercises), [exercises]);
   const suggestions = [
     ...(target !== "lower" ? optionalDrills.upper : []),
@@ -99,7 +99,7 @@ export function WarmupGuide({ exercises, onClose, onStart }: {
           </p>
           <div className="divide-y divide-line">
             {resolved.map(({ drill, exercise }) => <button key={drill.name} type="button" disabled={!exercise}
-              onClick={() => exercise && setDetail(exercise)} aria-label={`View ${drill.name}`}
+              onClick={() => exercise && openExercise(exercise)} aria-label={`View ${drill.name}`}
               className="flex min-h-14 w-full items-center gap-2.5 py-2 text-left">
               <ExerciseGif name={exercise?.name ?? drill.name} compact still />
               <span className="min-w-0 flex-1 text-xs font-medium">{exercise ? exerciseDisplayName(exercise) : drill.name}</span>
@@ -130,6 +130,6 @@ export function WarmupGuide({ exercises, onClose, onStart }: {
         </div>
       </div>
     </Dialog>
-    <ExerciseDetailsDialog exercise={detail} onClose={() => setDetail(null)} />
+
   </>;
 }

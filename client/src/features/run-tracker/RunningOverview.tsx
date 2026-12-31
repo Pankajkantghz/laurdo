@@ -21,7 +21,7 @@ export function RunningOverview({ entries, until, onRoute }: { entries: RunEntry
       {[["Runs", String(week.length)], ["Average pace", paceText(duration, distance) + " /km"], ["Time", clockText(duration)], ["Streak", streak + (streak === 1 ? " week" : " weeks")]].map(([label, value]) =>
         <div key={label} className="run-metric run-rule border-b py-3"><p className="run-muted text-xs uppercase">{label}</p><p className="mt-1 text-xl font-bold">{value}</p></div>)}
     </div>
-    <Link to="/run-tracker" className="run-primary flex min-h-12 items-center justify-center px-5 font-bold">Start run</Link>
+    <Link to="/run-tracker" state={{ returnTo: "/insights/runs" }} className="run-primary flex min-h-12 items-center justify-center px-5 font-bold">Start run</Link>
     <h2 className="pt-2 text-lg font-semibold">Recent runs</h2>
     {entries.length ? [...entries].sort((a, b) => b.ranAt.localeCompare(a.ranAt)).slice(0, 10).map(run =>
       <button type="button" key={run.id} onClick={() => onRoute(run)} className="run-rule flex w-full min-h-12 items-center justify-between gap-2 border-b py-2">

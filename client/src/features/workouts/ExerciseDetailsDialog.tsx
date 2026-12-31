@@ -1,14 +1,16 @@
 import { useLanguage } from "../../lib/language";
 import { Plus, X } from "lucide-react";
 import { ExerciseGuide, exerciseDisplayName } from "../exercises/ExerciseGuide";
-import { hasHumanDemonstration, MovementPreview } from "../exercises/ExerciseGif";
+import { MovementPreview } from "../exercises/ExerciseGif";
+import { getExerciseMedia } from "../exercises/exercise-media";
 import { Dialog } from "../../components/ui/dialog";
 import type { ExerciseOption } from "./WorkoutForm";
 import { programExamples } from "./programs/program-day";
 
 function Demonstration({ exercise }: { exercise: ExerciseOption }) {
   const { t } = useLanguage();
-  const examples = !exercise.guide && !hasHumanDemonstration(exercise.name) && programExamples(exercise.name);
+  const { hasHuman } = getExerciseMedia(exercise.name, exercise.canonicalName);
+  const examples = !exercise.guide && !hasHuman && programExamples(exercise.name);
   if (examples && examples.length) return <section className="grid gap-4">
     <h3 className="text-sm text-muted">{examples.length === 1 ? t("Base movement example") : t("Movements in this drill")}</h3>
     {examples.map(name => <div className="grid gap-2" key={name}>
@@ -17,8 +19,8 @@ function Demonstration({ exercise }: { exercise: ExerciseOption }) {
     </div>)}
   </section>;
   return <>
-    <MovementPreview key={exercise.id} name={exercise.canonicalName ?? exercise.name} animationUrl={exercise.guide?.animationUrl} detail />
-    <ExerciseGuide guide={exercise.guide} detail />
+    <MovementPreview key={exercise.id} name={exercise.name} canonicalName={exercise.canonicalName} animationUrl={exercise.guide?.animationUrl} detail />
+    <ExerciseGuide guide={exercise.guide} showIllustrationNotice={!hasHuman} detail />
     {!exercise.guide && <p className="text-sm text-muted">{t("Movement information isn’t available for this exercise yet.")}</p>}
   </>;
 }

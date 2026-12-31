@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { returnFrom } from "../../lib/routes";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronDown, Minus, Plus, SlidersHorizontal } from "lucide-react";
 import { useApi } from "../../lib/api-context";
 import { useReportDate } from "../../lib/date-context";
@@ -92,7 +93,13 @@ export const NutritionInsightsPage = () => {
   const [goals, setGoals] = useState<Goals>({});
   const [categories, setCategories] = useState<string[]>(["Breakfast", "Lunch", "Dinner", "Snacks"]);
   const [mealFilter, setMealFilter] = useState("All");
-  const [view, setView] = useState<"insights" | "macros" | "micros">("insights");
+  const { view = "insights" } = useParams();
+  const location = useLocation();
+  const setView = (next: "insights" | "macros" | "micros") => {
+    const base = "/insights/nutrition";
+    if (next === "insights") returnFrom(navigate, location.state?.returnTo, base);
+    else navigate(`${base}/${next}`, { state: { returnTo: base } });
+  };
   const [macro, setMacro] = useState<Macro>("protein");
   const [micro, setMicro] = useState<string>("calcium");
   const [loading, setLoading] = useState(true);

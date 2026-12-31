@@ -14,7 +14,7 @@ import { ExercisePicker } from "./ExercisePicker";
 import { ExerciseMultiSelect } from "./ExerciseMultiSelect";
 import { CountControl } from "./CountControl";
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
-import { ExerciseDetailsDialog } from "./ExerciseDetailsDialog";
+import { useOpenExercise } from "./ExerciseRoute";
 import { SetTimer } from "./SetTimer";
 import { programExamples } from "./programs/program-day";
 import { defaultRestSeconds } from "./workout-duration";
@@ -94,7 +94,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
   const [manualDurationError, setManualDurationError] = useState<string | null>(null);
   const [rows, setRows] = useState<Row[]>(() => rowsForInitial(initial, activityTypeLocked || Boolean(scheduleMode) || editLogMode));
   const [exerciseSelectionOpen, setExerciseSelectionOpen] = useState(false);
-  const [detailExercise, setDetailExercise] = useState<ExerciseOption | null>(null);
+  const openExercise = useOpenExercise();
   const [customExercises, setCustomExercises] = useState<ExerciseOption[]>([]);
   const [hydratedDraftKey, setHydratedDraftKey] = useState<string | null>(null);
   const allExercises = useMemo(() => [...exercises, ...customExercises], [exercises, customExercises]);
@@ -424,7 +424,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
         return <fieldset key={row.key} className={`exercise-edit-card min-w-0 ${exerciseBuilder ? "border-b border-line/80 pb-4" : ""} ${templateMode && !exerciseBuilder ? "mb-3 rounded-xl border border-line bg-surface p-4.5 max-md:p-3.5" : ""} ${row.isCompleted ? "exercise-edit-complete" : ""}`} disabled={submitting}>
         <legend className="sr-only">{formatMessage(t("Exercise {number}"), { number: index + 1 })}</legend>
         <div className={`flex items-center gap-2.5 ${exerciseBuilder ? "mb-3 border-b border-line/80 pb-3" : "mb-3"}`}>
-          {exerciseBuilder && <button type="button" disabled={!selectedExercise} onClick={() => selectedExercise && setDetailExercise(selectedExercise)} aria-label={selectedExercise ? formatMessage(t("View {name} details"), { name: exerciseDisplayName(selectedExercise) }) : t("Exercise details unavailable")} className="grid size-18 shrink-0 place-items-center overflow-hidden bg-canvas [&>img]:size-full [&>img]:rounded-none [&>img]:object-cover focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-default"><ExerciseGif name={selectedExercise ? programExamples(selectedExercise.name)[0] ?? selectedExercise.name : ""} animationUrl={selectedExercise?.guide?.animationUrl} medium /></button>}
+          {exerciseBuilder && <button type="button" disabled={!selectedExercise} onClick={() => selectedExercise && openExercise(selectedExercise)} aria-label={selectedExercise ? formatMessage(t("View {name} details"), { name: exerciseDisplayName(selectedExercise) }) : t("Exercise details unavailable")} className="grid size-18 shrink-0 place-items-center overflow-hidden bg-canvas [&>img]:size-full [&>img]:rounded-none [&>img]:object-cover focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-default"><ExerciseGif name={selectedExercise ? programExamples(selectedExercise.name)[0] ?? selectedExercise.name : ""} animationUrl={selectedExercise?.guide?.animationUrl} medium /></button>}
           {!exerciseBuilder && <span className="grid size-7.5 shrink-0 place-items-center rounded-lg bg-accent-soft text-[11px] font-[750] text-moss">{String(index + 1).padStart(2, "0")}</span>}
           <div className="min-w-0 flex-1"><h4 className={`${exerciseBuilder ? "text-sm tracking-tight text-accent" : "text-sm"} wrap-anywhere font-semibold leading-tight`}>{exerciseBuilder ? selectedExercise ? exerciseDisplayName(selectedExercise) : t("Choose an exercise") : templateMode ? selectedExercise?.name ?? t("Choose an exercise") : formatMessage(t("Exercise {number}"), { number: index + 1 })}</h4><p className="mt-1 text-[11px] text-muted">{formatTrainingCount(locale, row.setEntries.length, "set")} · {row.reps ? `${row.reps} ${t(row.measurementType === "TIME" ? "sec" : "reps")}` : t(row.measurementType === "TIME" ? "Time to log" : "Reps to log")} · {exerciseWeightLabel({ weight: row.weight, isBodyweight: row.isBodyweight }, locale, t)}</p></div>
           {!exerciseBuilder && <Button type="button" variant="ghost" size="icon" disabled={!row.exerciseId} title={row.notes?.trim() ? "Edit exercise note" : "Add exercise note"}
@@ -606,6 +606,6 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
       </div>
     </form>
   </Dialog>
-  <ExerciseDetailsDialog exercise={detailExercise} onClose={() => setDetailExercise(null)} />
+
   </>;
 };

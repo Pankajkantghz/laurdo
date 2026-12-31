@@ -4,7 +4,7 @@ import { Dumbbell, Signal } from "lucide-react";
 import type { GuidedExercise } from "./exercise-search";
 export { exerciseDisplayName, exerciseMatchScore, exercisePickerSearchScore, matchesExercise, type GuidedExercise } from "./exercise-search";
 
-export function ExerciseGuide({ guide, detail = false }: Pick<GuidedExercise, "guide"> & { detail?: boolean }) {
+export function ExerciseGuide({ guide, detail = false, showIllustrationNotice = true }: Pick<GuidedExercise, "guide"> & { detail?: boolean; showIllustrationNotice?: boolean }) {
   const { t } = useLanguage();
   if (!guide) return null;
   return (
@@ -38,7 +38,7 @@ export function ExerciseGuide({ guide, detail = false }: Pick<GuidedExercise, "g
           <h3 className="font-semibold">{t('Form and safety')}</h3>
           <p>{guide.safetyInstructions.join(" ")}</p>
           {guide.commonMistakes && <p className="text-muted">Avoid {guide.commonMistakes.map(item => item.toLowerCase()).join(" and ")}.</p>}
-          {guide.verificationStatus === "PENDING_HUMAN_REVIEW" && <p className="text-muted">{t('Illustration pending human review.')}</p>}
+          {showIllustrationNotice && guide.verificationStatus === "PENDING_HUMAN_REVIEW" && <p className="text-muted">{t('Illustration pending human review.')}</p>}
         </section>
       )}
       {guide.previewNote && <p className="border-l-2 border-accent pl-3 text-xs leading-relaxed text-muted">{guide.previewNote}</p>}

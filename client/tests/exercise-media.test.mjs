@@ -1,12 +1,39 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
+import { getExerciseMedia } from "../src/features/exercises/exercise-media.ts";
 
 const read = path => readFileSync(new URL(path, import.meta.url));
 const catalog = read("../../server/src/constants/exercise-catalog.ts").toString();
 const media = JSON.parse(read("../src/lib/exercise-gifs.json"));
 const localSources = existsSync(new URL("../media-source/exercises/", import.meta.url));
 const localCorrections = existsSync(new URL("../media-source/exercise-corrections/", import.meta.url));
+
+test("recorded demos take precedence over generated media, including for catalog aliases", () => {
+  const canonical = getExerciseMedia("Barbell Bent-Over Row");
+  assert.ok(canonical.video);
+  assert.equal(canonical.generated, undefined);
+  for (const name of ["Bent-Over Barbell Row", "Bent Over Barbell Row", " BENT–OVER BARBELL ROW "]) {
+    const media = getExerciseMedia(name);
+    assert.equal(media.video, canonical.video, name);
+    assert.equal(media.generated, undefined, name);
+  }
+  const bench = getExerciseMedia("Flat Barbell Bench Press", "Barbell Bench Press");
+  assert.ok(bench.video);
+  assert.ok(bench.frames?.length);
+  assert.equal(bench.generated, undefined);
+});
+
+test("real exercise photos exclude generated clips, and exercises without real media keep their fallback", () => {
+  const squat = getExerciseMedia("Goblet Squat");
+  assert.ok(media["goblet squat"]);
+  assert.ok(squat.frames?.length);
+  assert.equal(squat.generated, undefined);
+
+  const pullUp = getExerciseMedia("Commando Pull-Up");
+  assert.equal(pullUp.hasHuman, false);
+  assert.deepEqual(pullUp.generated, { base: "/exercise-corrections/commando-pull-ups", corrected: true });
+});
 
 test("every catalog movement has source art and optimized playback media", { skip: !localSources && "Local media is stored in R2" }, () => {
   const names = Array.from(catalog.matchAll(/name: "([^"]+)"/g), match => match[1]);

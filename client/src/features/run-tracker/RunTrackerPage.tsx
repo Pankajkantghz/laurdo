@@ -1,3 +1,4 @@
+import { returnFrom } from "../../lib/routes";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { ArrowLeft, Download, LocateFixed, Layers } from "lucide-react";
@@ -19,8 +20,8 @@ export function RunTrackerPage({ ownerId }: { ownerId: string }) {
   const navigate = useNavigate();
   const location = useLocation();
   const fromHome = location.state?.fromRunningHome === true;
-  const autoStart = useNavigationType() === "PUSH" && (fromHome || location.state?.startRun === true);
-  const returnToRuns = () => fromHome ? navigate(-1) : navigate("/insights/runs", { replace: true });
+  const autoStart = useNavigationType() !== "POP" && (fromHome || location.state?.startRun === true);
+  const returnToRuns = () => returnFrom(navigate, location.state?.returnTo, fromHome ? "/running" : "/insights/runs");
   const run = useRunTracker(ownerId, {
     plannedWorkoutId: location.state?.plannedWorkoutId, goalKm: location.state?.goalKm, planTitle: location.state?.planTitle,
   });

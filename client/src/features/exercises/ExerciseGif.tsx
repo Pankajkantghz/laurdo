@@ -2,48 +2,28 @@ import { useEffect, useRef, useState } from "react";
 import { Play, Pause, Dumbbell } from "lucide-react";
 
 import { CardioDemo, hasCardioDemo } from "./CardioDemo";
-import photoPairs from "../../lib/exercise-photo-pairs.json";
-import licensed from "../../lib/licensed-exercise-media.json";
-import corrections from "../../lib/exercise-gif-corrections.json";
-import animations from "../../lib/exercise-gifs.json";
-import freeExerciseDbImages from "../../lib/free-exercise-db-images.json";
+import { getExerciseMedia } from "./exercise-media";
 import { mediaUrl } from "../../lib/media-url";
 
-const photos = new Map(Object.entries(photoPairs));
-const demonstrations = new Map(Object.entries(licensed));
-const exercises = new Map(Object.entries(animations));
-const databaseImages = new Map(Object.entries(freeExerciseDbImages));
-const correctedGifs = new Map(Object.entries(corrections));
 const databaseImageUrl = (path: string) => `https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${path}`;
 
-function localPreview(name: string) {
-  const normalized = name.trim().toLowerCase();
-  const original = exercises.get(normalized);
-  const correction = correctedGifs.get(normalized);
-  if (correction) return { base: `/exercise-corrections/${correction}`, corrected: true };
-  if (original) return { base: `/exercises/${original}`, corrected: false };
-  return undefined;
-}
+type MediaProps = { name: string; canonicalName?: string; animationUrl?: string };
 
-type MediaProps = { name: string; animationUrl?: string };
-
-export function ExerciseGif({ name, compact = false, medium = false, prominent = false }: MediaProps & { compact?: boolean; medium?: boolean; prominent?: boolean; still?: boolean }) {
-  const key = name.trim().toLowerCase();
-  const preview = localPreview(name);
-  const databasePair = databaseImages.get(key);
+export function ExerciseGif({ name, canonicalName, compact = false, medium = false, prominent = false }: MediaProps & { compact?: boolean; medium?: boolean; prominent?: boolean; still?: boolean }) {
+  const { video, photo, frames, generated } = getExerciseMedia(name, canonicalName);
   const [failedSources, setFailedSources] = useState<string[]>([]);
   const size = compact ? "size-10" : medium ? "size-18" : prominent ? "size-24" : "size-20";
   const sources = [
-    demonstrations.get(key)?.thumbnailUrl,
-    photos.get(key)?.thumbnailUrl,
-    databasePair?.images[0] ? databaseImageUrl(databasePair.images[0]) : undefined,
-    preview ? `${preview.base}.thumb.webp` : undefined,
+    video?.thumbnailUrl,
+    photo?.thumbnailUrl,
+    ...(frames?.map(databaseImageUrl) ?? []),
+    generated ? `${generated.base}.thumb.webp` : undefined,
   ].filter((source): source is string => Boolean(source));
   const source = sources.find(candidate => !failedSources.includes(candidate));
 
   useEffect(() => {
     setFailedSources([]);
-  }, [name]);
+  }, [name, canonicalName]);
 
   if (source) {
     return <img loading="lazy" decoding="async" alt="" width="144" height="144"
@@ -57,47 +37,51 @@ export function ExerciseGif({ name, compact = false, medium = false, prominent =
   </span>;
 }
 
-export function hasHumanDemonstration(name: string) {
-  const key = name.trim().toLowerCase();
-  return demonstrations.has(key) || databaseImages.has(key) || photos.has(key);
+export function hasExerciseGif(name: string, canonicalName?: string) {
+  const { hasHuman, generated } = getExerciseMedia(name, canonicalName);
+  return hasHuman || Boolean(generated) || hasCardioDemo(canonicalName ?? name);
 }
 
-export function hasExerciseGif(name: string) {
-  const key = name.trim().toLowerCase();
-  return hasCardioDemo(name) || demonstrations.has(key) || photos.has(key) || databaseImages.has(key) || exercises.has(key) || correctedGifs.has(key);
+type PreviewProps = MediaProps & { detail?: boolean };
+
+export function MovementPreview(props: PreviewProps) {
+  return <ExerciseMovement key={JSON.stringify([props.name, props.canonicalName, props.animationUrl])} {...props} />;
 }
 
-export function MovementPreview({ name, animationUrl, detail = false }: MediaProps & { detail?: boolean }) {
-  const preview = localPreview(name);
+function ExerciseMovement({ name, canonicalName, animationUrl, detail = false }: PreviewProps) {
+  const { video, photo, frames, generated, hasHuman } = getExerciseMedia(name, canonicalName);
   const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [visible, setVisible] = useState(() => !window.IntersectionObserver);
   const [pageVisible, setPageVisible] = useState(() => !document.hidden);
   const containerRef = useRef<HTMLDivElement>(null);
   const [databaseFrame, setDatabaseFrame] = useState(0);
-  const [failedDatabaseImages, setFailedDatabaseImages] = useState(false);
+  const [failedSources, setFailedSources] = useState<string[]>([]);
   const Icon = playing ? Pause : Play;
-  const databasePair = databaseImages.get(name.trim().toLowerCase());
-  const databaseFrames = preview?.corrected ? undefined : databasePair?.images;
-  const media = demonstrations.get(name.trim().toLowerCase());
-  const localMedia = preview ? {
-    animationUrl: `${preview.base}.webm`,
-    fallbackUrl: `${preview.base}.mp4`,
-    thumbnailUrl: `${preview.base}.thumb.webp`,
-  } : undefined;
-  const [failedPhoto, setFailedPhoto] = useState("");
-  const [failedVideos, setFailedVideos] = useState<string[]>([]);
-  const [failedPreview, setFailedPreview] = useState("");
-  const [failedAnimation, setFailedAnimation] = useState("");
-  const photo = photos.get(name.trim().toLowerCase());
-  const selectedVideo = [media, localMedia].find(video =>
-    video && (!failedVideos.includes(video.animationUrl) || !failedVideos.includes(video.fallbackUrl))
-  );
-  const videoSource = selectedVideo && (failedVideos.includes(selectedVideo.animationUrl)
-    ? selectedVideo.fallbackUrl : selectedVideo.animationUrl);
-  const showDatabase = !selectedVideo && databaseFrames && !failedDatabaseImages;
-  const showPhoto = !selectedVideo && !showDatabase && Boolean(photo && failedPhoto !== photo.pairUrl);
-  const showPreview = !selectedVideo && !showPhoto && !showDatabase && preview && failedPreview !== preview.base;
   const active = playing && visible && pageVisible;
+  const available = (url: string | undefined): url is string => Boolean(url && !failedSources.includes(url));
+  const failSource = (url: string) =>
+    setFailedSources(current => current.includes(url) ? current : [...current, url]);
+
+  const localVideo = generated ? {
+    animationUrl: `${generated.base}.webm`,
+    fallbackUrl: `${generated.base}.mp4`,
+    thumbnailUrl: `${generated.base}.thumb.webp`,
+  } : undefined;
+  const demo = video ?? localVideo;
+  const videoSource = [demo?.animationUrl, demo?.fallbackUrl].find(available);
+  const poster = available(demo?.thumbnailUrl) ? demo.thumbnailUrl : undefined;
+  const databaseFrames = frames?.map(databaseImageUrl).filter(available) ?? [];
+  const databaseSource = databaseFrames[databaseFrame % databaseFrames.length];
+  const photoSource = [photo?.pairUrl, photo?.thumbnailUrl].find(available);
+  const animatedImage = generated && !generated.corrected && available(animationUrl) ? animationUrl : undefined;
+  const showVideo = Boolean(active && videoSource);
+  const showPoster = Boolean(!active && videoSource && poster);
+  const showDatabase = !showPoster && !showVideo && Boolean(databaseSource);
+  const cardioName = canonicalName ?? name;
+  const showCardio = !hasHuman && !videoSource && hasCardioDemo(cardioName);
+  const imageSource = showPoster ? poster : showDatabase ? databaseSource
+    : photoSource ?? (active ? animatedImage : undefined) ?? poster;
+  const canPlay = Boolean(videoSource || databaseFrames.length > 1 || showCardio || animatedImage);
 
   useEffect(() => {
     const node = containerRef.current;
@@ -114,56 +98,42 @@ export function MovementPreview({ name, animationUrl, detail = false }: MediaPro
   }, []);
 
   useEffect(() => {
-    if (!active || !showDatabase || !databaseFrames) return;
+    if (!active || !showDatabase || databaseFrames.length < 2) return;
     const timer = window.setInterval(() => {
       setDatabaseFrame(current => (current + 1) % databaseFrames.length);
     }, 800);
     return () => window.clearInterval(timer);
-  }, [active, databaseFrames, showDatabase]);
+  }, [active, databaseFrames.length, showDatabase]);
 
-  const showCardio = hasCardioDemo(name) && !media && !showDatabase && !showPhoto && !selectedVideo;
-  if (!showCardio && !showPreview && !showDatabase && !selectedVideo && !showPhoto) return null;
+  if (!showCardio && !videoSource && !imageSource) {
+    return hasHuman ? <p role="status" className="text-sm text-muted">Demonstration unavailable.</p> : null;
+  }
   const mediaClass = "block w-full object-contain";
   const frameClass = detail ? "aspect-[3/2] max-h-[44dvh]" : "aspect-[4/3] max-h-72";
 
   return (
     <div ref={containerRef} className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className={`relative grid place-items-center overflow-hidden bg-soft ${frameClass}`}>
-      {showCardio ? <CardioDemo name={name} active={active} /> : selectedVideo && videoSource && active ? (
+      {showCardio ? <CardioDemo name={cardioName} active={active} /> : showVideo && videoSource ? (
         <video
           key={videoSource}
           src={mediaUrl(videoSource)}
           autoPlay muted loop playsInline preload="none"
           aria-label={`${name} demonstration`}
-          poster={mediaUrl(selectedVideo.thumbnailUrl)}
+          poster={poster ? mediaUrl(poster) : undefined}
           className={`${mediaClass} ${frameClass}`}
-          onError={() => setFailedVideos(current => [...current, videoSource])}
+          onError={() => failSource(videoSource)}
         />
-      ) : selectedVideo ? (
-        <img className={`${mediaClass} ${frameClass}`} alt={`${name} demonstration still`} src={mediaUrl(selectedVideo.thumbnailUrl)} />
-      ) : showDatabase && databaseFrames ? (
-        <img className={`${mediaClass} ${frameClass}`}
-          alt={`${name} Free Exercise DB demonstration frame ${databaseFrame + 1}`}
-          src={databaseImageUrl(databaseFrames[databaseFrame])}
-          onError={() => setFailedDatabaseImages(true)} />
-      ) : showPhoto && photo ? (
-        <img className={`${mediaClass} ${frameClass}`}
-          alt={`${name} start and finish positions`}
-          src={mediaUrl(active ? photo.pairUrl : photo.thumbnailUrl)}
-          onError={() => setFailedPhoto(photo.pairUrl)} />
-      ) : preview ? <picture className="block w-full">
-        {active && !preview.corrected && animationUrl && failedAnimation !== animationUrl && <source type="image/webp" srcSet={mediaUrl(animationUrl)} />}
+      ) : imageSource ? (
         <img
+          key={imageSource}
           className={`${mediaClass} ${frameClass}`}
-          alt={`${name} movement illustration`}
-          src={mediaUrl(`${preview.base}.thumb.webp`)}
-          onError={() => {
-            if (active && !preview.corrected && animationUrl && failedAnimation !== animationUrl) setFailedAnimation(animationUrl);
-            else setFailedPreview(preview.base);
-          }}
+          alt={`${name} ${hasHuman ? "demonstration" : "movement illustration"}`}
+          src={mediaUrl(imageSource)}
+          onError={() => failSource(imageSource)}
         />
-      </picture> : <span className="grid h-full w-full place-items-center text-muted"><Dumbbell size={24} aria-hidden="true" /></span>}
-        {!showPhoto && <button
+      ) : <span className="grid h-full w-full place-items-center text-muted"><Dumbbell size={24} aria-hidden="true" /></span>}
+        {canPlay && <button
           type="button"
           className="absolute right-2 bottom-2 grid size-11 place-items-center rounded-xl border border-line bg-surface text-accent shadow-sm hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent"
           aria-label={playing ? "Pause" : "Play"}

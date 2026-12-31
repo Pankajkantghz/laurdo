@@ -1,3 +1,6 @@
+import { useLocation, useNavigate } from "react-router-dom";
+import { activityDetailPath } from "../../lib/activity-route";
+import { pathOf } from "../../lib/routes";
 import { useLanguage } from "../../lib/language";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, FileText, Maximize2, RectangleHorizontal, RectangleVertical, Share2, X } from "lucide-react";
@@ -9,6 +12,7 @@ import { drawStory, drawStyleSample, isLandscapeStory, storyAssets, storyData, s
 
 type ShareContent = { activity: ShareableActivity; text: string };
 type ShareProps = ShareContent & {
+  activity: ShareableActivity & { id: string; recordKind?: "run" | "workout" };
   disabled?: boolean;
   iconOnly?: boolean;
   showIcon?: boolean;
@@ -283,20 +287,31 @@ function StoryEditor({ activity, text }: ShareContent) {
 /** The dialog owns export actions. The story module renders the image designs used by the dialog. */
 export function ShareActivity({ activity, text, disabled = false, iconOnly = false, showIcon = true, buttonClassName }: ShareProps) {
   const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const share = () => {
+    const kind = activity.recordKind ?? ("kind" in activity && activity.kind === "run" ? "run" : "workout");
+    navigate(activityDetailPath(kind, activity.id) + "?share=1", {
+      state: { returnTo: pathOf(location), shareText: text },
+    });
+  };
   return (
     <>
       <span className="activity-share-control relative inline-flex shrink-0">
-        <button type="button" disabled={disabled} onClick={() => setOpen(true)} title={`Share ${activity.title}`} aria-label={`Share ${activity.title}`}
+        <button type="button" disabled={disabled} onClick={share} title={`Share ${activity.title}`} aria-label={`Share ${activity.title}`}
           className={buttonClassName ?? "inline-flex min-h-10 items-center gap-1.5 rounded-lg p-2 text-xs text-muted hover:bg-soft hover:text-moss disabled:cursor-not-allowed disabled:opacity-50"}>
           {(showIcon || iconOnly) && <Share2 size={15} />}{!iconOnly && t("Share")}
         </button>
       </span>
-      <Dialog open={open} onOpenChange={setOpen} title={t("Share activity")} compactMobileHeader elevated
+    </>
+  );
+}
+
+export function ShareActivityDialog({ activity, text, close }: ShareContent & { close: () => void }) {
+  const { t } = useLanguage();
+  return <Dialog open onOpenChange={open => { if (!open) close(); }} title={t("Share activity")} compactMobileHeader elevated
         className="flex flex-col !bg-canvas md:h-[min(710px,calc(100dvh-48px))] md:!w-[min(900px,calc(100vw-48px))] md:!p-6 md:[scrollbar-gutter:auto]"
         contentClassName="!mt-3 flex flex-1 flex-col md:flex-row md:gap-6">
         <StoryEditor activity={activity} text={text} />
-      </Dialog>
-    </>
-  );
+      </Dialog>;
 }

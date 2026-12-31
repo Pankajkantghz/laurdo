@@ -20,15 +20,16 @@ import { ExerciseGif } from "../../exercises/ExerciseGif";
 import type { ExerciseOption } from "../WorkoutForm";
 import type { Workout } from "../WorkoutsPage";
 import type { WorkoutTemplate } from "../routines/SavedWorkouts";
-import { ExerciseDetailsDialog } from "../ExerciseDetailsDialog";
+import { useOpenExercise } from "../ExerciseRoute";
 
 const runningPrograms = [...distancePrograms, ...sprintPrograms.filter(program => ["100m-medium", "400m-medium"].includes(program.id)).map(program => ({ ...program, title: program.title.replace(" · Medium", "") }))];
 const difficulty = (level: string) => level === "Beginner" ? "Easy" : level === "Intermediate" ? "Medium" : level;
 const programMark = (program: WorkoutProgram) => program.goal === "5K" ? "5K" : program.goal === "10K" ? "10K" : program.goal === "Half marathon" ? "21.1" : program.goal === "Marathon" ? "42.2" : program.goal === "1600 m" ? "1600" : program.goal.startsWith("100") ? "100" : program.goal.startsWith("400") ? "400" : program.activityType && !["GYM", "RUN"].includes(program.activityType) ? activityLabel(program.activityType).toUpperCase() : program.activityType === "RUN" ? "RUN" : ["ppl", "hypertrophy-matrix-ppl"].includes(program.id) ? "PPL" : program.id === "ulul" ? "U/L" : ["pplul", "hypertrophy-matrix-ppl-ul"].includes(program.id) ? "P/U" : program.id === "powerlifting" ? "SBD" : "GYM";
-export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, section, initialProgramId, onBackFromSuggestion, logNavigation }: {
-  initialProgramId?: string;
-  onBackFromSuggestion?: () => void;
-  logNavigation?: { program?: WorkoutProgram; select: (program: WorkoutProgram) => void; back: () => void };
+export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, section, programId, onSelect, onBack, compact }: {
+  programId?: string;
+  onSelect: (id: string) => void;
+  onBack: () => void;
+  compact: boolean;
   section: ActivityType | "all";
   exercises: ExerciseOption[];
   schedule: (workout: Workout) => void;
@@ -39,13 +40,15 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
   const { api, user } = useApi();
   const [managedIds, setManagedIds] = useState<string[]>([]);
   const [customPrograms, setCustomPrograms] = useState<WorkoutProgram[]>([]);
+  const [libraryLoading, setLibraryLoading] = useState(true);
   const [libraryError, setLibraryError] = useState("");
   const [libraryLimit, setLibraryLimit] = useState(6);
-  useEffect(() => { let active = true; api.request<{ data: WorkoutProgram[]; managedIds: string[] }>("/programs").then(result => { if (active) { setCustomPrograms(result.data); setManagedIds(result.managedIds ?? []); setLibraryError(""); } }).catch(() => { if (active) setLibraryError("Custom programs are unavailable. Showing the built-in library."); }); return () => { active = false; }; }, [api]);
+  useEffect(() => { let active = true; api.request<{ data: WorkoutProgram[]; managedIds: string[] }>("/programs").then(result => { if (active) { setCustomPrograms(result.data); setManagedIds(result.managedIds ?? []); setLibraryError(""); } }).catch(() => { if (active) setLibraryError("Custom programs are unavailable. Showing the built-in library."); }).finally(() => { if (active) setLibraryLoading(false); }); return () => { active = false; }; }, [api]);
   const gymLibrary = [...workoutPrograms.filter(program => !managedIds.includes(program.id)), ...customPrograms.filter(program => program.activityType === "GYM")];
   const runLibrary = [...runningPrograms.filter(program => !managedIds.includes(program.id)), ...customPrograms.filter(program => program.activityType === "RUN")];
-  const [selected, setSelected] = useState<WorkoutProgram | null>(() => logNavigation?.program ?? (section === "GYM" ? workoutPrograms.find(program => program.id === initialProgramId) ?? null : null));
-  const [openDay, setOpenDay] = useState<number | null>(() => logNavigation ? null : selected?.days[0]?.day ?? null);
+  const library = section === "all" ? [...gymLibrary, ...runLibrary, ...customPrograms.filter(program => !["GYM", "RUN"].includes(program.activityType ?? "GYM"))] : section === "GYM" ? gymLibrary : section === "RUN" ? runLibrary : customPrograms.filter(program => program.activityType === section);
+  const selected = programId ? library.find(program => program.id === programId) : undefined;
+  const [openDay, setOpenDay] = useState<number | null>(null);
   useEffect(() => {
     if (selected) window.scrollTo({ top: 0, behavior: "instant" });
   }, [selected]);
@@ -54,7 +57,7 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
     try { const stored: unknown = JSON.parse(localStorage.getItem(substitutionKey) ?? "{}"); return stored && typeof stored === "object" && !Array.isArray(stored) ? Object.fromEntries(Object.entries(stored).filter(([, value]) => typeof value === "string")) : {}; } catch { return {}; }
   });
   const [swap, setSwap] = useState<{ day: number; index: number; original: string } | null>(null);
-  const [detailExercise, setDetailExercise] = useState<ExerciseOption | null>(null);
+  const openExercise = useOpenExercise();
   const catalog = useMemo(() => programCatalog(exercises), [exercises]);
   const [importDay, setImportDay] = useState<TrainingDay | null>(null);
   const rememberSwaps = (next: Record<string, string>) => {
@@ -67,7 +70,6 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
   });
   const { level, days } = preferences;
   useEffect(() => { setLibraryLimit(6); }, [section, search, level, days, preferences.focus]);
-  const library = section === "all" ? [...gymLibrary, ...runLibrary, ...customPrograms.filter(program => !["GYM", "RUN"].includes(program.activityType ?? "GYM"))] : section === "GYM" ? gymLibrary : section === "RUN" ? runLibrary : customPrograms.filter(program => program.activityType === section);
   const focusOptions = section === "RUN" ? ["All", ...new Set(["Foundation", "5K", "10K", "Half marathon", "Marathon", "1600 m", "100 m", "400 m", "Speed", ...runLibrary.map(program => program.goal)])] : ["All", ...new Set(library.map(program => program.goal))];
   const focus = focusOptions.includes(preferences.focus) ? preferences.focus : "All";
   useEffect(() => { try { localStorage.setItem(preferenceKey, JSON.stringify(preferences)); } catch { /* Preferences remain usable in memory. */ } }, [preferenceKey, preferences]);
@@ -89,8 +91,7 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
         body: JSON.stringify({ title: program.title, description: "", days: daysToSave }),
       });
       notify.success(`“${result.data.title}” added to My programs.`);
-      if (logNavigation) logNavigation.back();
-      else setSelected(null);
+      onBack();
     } catch (err) { setError(err instanceof Error ? err.message : "Could not add this program to your account"); }
     finally { setAddingProgram(false); }
   };
@@ -116,6 +117,13 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
     } catch (err) { setError(err instanceof Error ? err.message : "Could not prepare this workout"); }
     finally { setBusy(null); }
   };
+  if (programId && !selected) {
+    if (libraryLoading) return <p role="status">Loading program…</p>;
+    return <section className="grid gap-3">
+      <button className="flex items-center gap-2 text-accent" onClick={onBack}><ArrowLeft size={16} />{t("Programs")}</button>
+      <p role="alert">{libraryError || "This program is unavailable."}</p>
+    </section>;
+  }
   if (selected) {
     const isStrengthProgram = (selected.activityType ?? "GYM") === "GYM";
     const disabled = addingProgram || Boolean(busy) || (isStrengthProgram && !exercises.length);
@@ -125,12 +133,8 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
     <section className="grid min-w-0 gap-3">
       <button type="button"
         className="programs-back-link inline-flex min-h-9 w-fit items-center gap-1.5 text-xs font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
-        onClick={() => {
-          if (logNavigation) logNavigation.back();
-          else if (onBackFromSuggestion) onBackFromSuggestion();
-          else { setSelected(null); setOpenDay(null); setSwap(null); setError(null); }
-        }}>
-        <ArrowLeft size={15} className="shrink-0" aria-hidden="true" />{onBackFromSuggestion ? t("Discover") : t("Programs")}
+        onClick={onBack}>
+        <ArrowLeft size={15} className="shrink-0" aria-hidden="true" />{t("Programs")}
       </button>
 
       <header className="bg-surface p-3.5 sm:p-5">
@@ -204,7 +208,7 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
                 return <li className="flex min-w-0 items-center gap-2 bg-soft px-2 py-1.5" key={index}>
                   {isStrengthProgram ? <button type="button" aria-label={`View details for ${name}`} aria-haspopup="dialog"
                     className="flex min-h-9 min-w-0 flex-1 items-center gap-2 text-left hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
-                    onClick={() => setDetailExercise(matchingExercise ?? { id: displayExercise.id, name })}>
+                    onClick={() => openExercise(matchingExercise ?? { id: displayExercise.id, name })}>
                     <span className="block size-8 shrink-0 overflow-hidden bg-soft [&>img]:!size-full [&>span]:!size-full [&>img]:rounded-none [&>span]:rounded-none">
                       <ExerciseGif name={programExamples(displayExercise.name)[0] ?? displayExercise.name} compact still />
                     </span>
@@ -245,23 +249,20 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
       {importDay && <PersonalPrograms exercises={exercises} schedule={schedule} startRoutine={startRoutine}
         search="" section={selected.activityType ?? "GYM"} importing={{ day: importDay, close: () => setImportDay(null) }}
         importedDescriptions={library.map(program => [program.description, program.schedule].filter(Boolean).join("\n\n").slice(0, 2000))} />}
-      <ExerciseDetailsDialog exercise={detailExercise} onClose={() => setDetailExercise(null)} />
+
       {swap && <ProgramExerciseSwap key={`${selected.id}:${swap.day}:${swap.index}`} original={swap.original} originalExercise={catalog.original(selected.id, swap.original)} currentId={substitutions[swapId(selected.id, swap.day, swap.index, swap.original)]} exercises={exercises} onClose={() => setSwap(null)} onSelect={exercise => { rememberSwaps({ ...substitutions, [swapId(selected.id, swap.day, swap.index, swap.original)]: exercise.id }); setSwap(null); }} />}
     </section>
     );
   }
-  const visible = logNavigation ? library : library.filter(program => (level === "All" || difficulty(program.level) === level) && (focus === "All" || (focus === "Gym" ? program.activityType !== "RUN" : focus === "Speed" ? ["100 m sprint", "400 m sprint", "General speed"].includes(program.goal) : program.goal.startsWith(focus))) && (days === "Any" || program.days.length <= Number(days)) && `${program.title} ${program.goal} ${difficulty(program.level)}`.toLowerCase().includes(search.toLowerCase()));
+  const visible = compact ? library : library.filter(program => (level === "All" || difficulty(program.level) === level) && (focus === "All" || (focus === "Gym" ? program.activityType !== "RUN" : focus === "Speed" ? ["100 m sprint", "400 m sprint", "General speed"].includes(program.goal) : program.goal.startsWith(focus))) && (days === "Any" || program.days.length <= Number(days)) && `${program.title} ${program.goal} ${difficulty(program.level)}`.toLowerCase().includes(search.toLowerCase()));
   return <section className="workout-programs pt-1"><PersonalPrograms exercises={exercises} schedule={schedule} startRoutine={startRoutine} search={search} section={section} importedDescriptions={library.map(program => [program.description, program.schedule].filter(Boolean).join("\n\n").slice(0, 2000))} /><header className="mb-4 flex items-center justify-between gap-3"><div className="flex items-center gap-2"><h2 className="text-base font-bold">{t("Program library")}</h2><span className="bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">{visible.length}</span></div>
-      {!logNavigation && (level !== "All" || focus !== "All" || days !== "Any") && <button type="button" className="inline-flex min-h-10 items-center gap-1.5 text-xs text-muted hover:text-ink" onClick={() => setPreferences({ level: "All", focus: "All", days: "Any" })}><RotateCcw size={14} aria-hidden="true" />{t("Reset")}</button>}</header>
+      {!compact && (level !== "All" || focus !== "All" || days !== "Any") && <button type="button" className="inline-flex min-h-10 items-center gap-1.5 text-xs text-muted hover:text-ink" onClick={() => setPreferences({ level: "All", focus: "All", days: "Any" })}><RotateCcw size={14} aria-hidden="true" />{t("Reset")}</button>}</header>
     {libraryError && <p role="status" className="text-xs text-muted">{libraryError}</p>}
-    {!logNavigation && <div className="program-library-filters mb-5 grid grid-cols-[repeat(3,minmax(0,190px))] gap-2 max-md:grid-cols-3"><SelectMenu icon={Target} label={t("Focus")} value={focus} onChange={value => setPreferences(current => ({ ...current, focus: value }))} options={focusOptions.map(value => ({ value, label: value === "All" ? "All goals" : value }))} /><SelectMenu icon={CalendarDays} label="Days per week" value={days} onChange={value => setPreferences(current => ({ ...current, days: value }))} options={["Any","2","3","4","5","6"].map(value => ({ value, label: value === "Any" ? "Any" : `Up to ${value} days` }))} /><SelectMenu icon={Signal} label="Level" value={level} onChange={value => setPreferences(current => ({ ...current, level: value }))} options={["All","Easy","Medium","Advanced"].map(value => ({ value, label: value === "All" ? "All levels" : value }))} /></div>}
+    {!compact && <div className="program-library-filters mb-5 grid grid-cols-[repeat(3,minmax(0,190px))] gap-2 max-md:grid-cols-3"><SelectMenu icon={Target} label={t("Focus")} value={focus} onChange={value => setPreferences(current => ({ ...current, focus: value }))} options={focusOptions.map(value => ({ value, label: value === "All" ? "All goals" : value }))} /><SelectMenu icon={CalendarDays} label="Days per week" value={days} onChange={value => setPreferences(current => ({ ...current, days: value }))} options={["Any","2","3","4","5","6"].map(value => ({ value, label: value === "Any" ? "Any" : `Up to ${value} days` }))} /><SelectMenu icon={Signal} label="Level" value={level} onChange={value => setPreferences(current => ({ ...current, level: value }))} options={["All","Easy","Medium","Advanced"].map(value => ({ value, label: value === "All" ? "All levels" : value }))} /></div>}
     <div className="grid grid-cols-1 gap-2.5">
       {visible.slice(0, libraryLimit).map(program => <button key={program.id} type="button" aria-label={`View program ${program.title}`}
         className="flex min-w-0 items-center gap-3 rounded-lg bg-surface px-3 py-2.5 text-left transition-colors hover:bg-soft sm:px-4"
-        onClick={() => {
-          if (logNavigation) logNavigation.select(program);
-          else { setOpenDay(null); setSelected(program); setError(null); }
-        }}>
+        onClick={() => onSelect(program.id)}>
         <span className="grid size-10 shrink-0 place-items-center bg-accent-soft text-xs font-semibold text-accent">
           {programMark(program).slice(0, 4)}
         </span>

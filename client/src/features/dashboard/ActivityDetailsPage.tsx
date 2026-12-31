@@ -28,11 +28,13 @@ export const ActivityDetailsPage = ({
   entry,
   onClose,
   onEdit,
+  onHome,
   shareText,
 }: {
   entry: TrainingEntry;
   onClose: () => void;
   onEdit: () => void;
+  onHome: () => void;
   shareText: string;
 }) => {
   const { t, locale } = useLanguage();
@@ -158,7 +160,7 @@ export const ActivityDetailsPage = ({
           {isWorkout ? t("Edit workout") : t("Edit activity")}
         </Button>
         <ShareActivity activity={entry} text={shareText} showIcon={false} buttonClassName="inline-flex min-h-12 w-full items-center justify-center bg-surface px-3 text-sm font-semibold text-ink hover:bg-soft" />
-        <Button type="button" className="min-h-12 w-full justify-center" onClick={onClose}>{t("Go to Home")}</Button>
+        <Button type="button" className="min-h-12 w-full justify-center" onClick={onHome}>{t("Go to Home")}</Button>
       </div>
     </Dialog>
   );

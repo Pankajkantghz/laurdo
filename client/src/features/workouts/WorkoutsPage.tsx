@@ -6,13 +6,14 @@ import { activityTypes, activityLabel, type ActivityType } from "../../lib/activ
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { SortControl } from "../../components/common/SortControl";
 import { ShareActivity } from "../sharing/ShareActivity";
-import { usePagination } from "../../lib/use-pagination";
-import { workoutPrograms, type WorkoutProgram } from "./programs/workout-programs";
+import { activityDetailPath, useOpenActivity } from "../../lib/activity-route";
+import { pathOf, returnFrom, trainingPath } from "../../lib/routes";
+import { useExercisePickerRoute, usePanelParam } from "../../lib/use-panel-param";
 import { scheduledSession } from "./programs/program-day";
 import { WorkoutDiscover, resolveQuickStartExercises, type QuickWorkoutSplit } from "./WorkoutDiscover";
 import { WorkoutPrograms } from "./programs/WorkoutPrograms";
 import { SavedWorkouts, type WorkoutTemplate } from "./routines/SavedWorkouts";
-import { RoutineEditor } from "./routines/RoutineEditor";
+import { RoutineRoute } from "./routines/RoutineRoute";
 import { WorkoutCard } from "./WorkoutCard";
 import { ExerciseGif } from "../exercises/ExerciseGif";
 import { ActivityIntro } from "./ActivityIntro";
@@ -33,7 +34,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 
 export type Workout = { id: string; title: string; scheduledAt: string; status: string; wasScheduled?: boolean; hasRoute?: boolean; comments?: string | null; activityType?: ActivityType; distanceKm?: number | null; durationSeconds?: number | null; workoutExercises: { id: string; exerciseId: string | null; exerciseName: string; isCompleted?: boolean; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight: number | string | null; isBodyweight?: boolean; setEntries?: WorkoutSetInput[] | null; restSeconds?: number | null; notes?: string | null }[] };
 const workoutSetCount = (workout: Workout) => workout.workoutExercises.reduce((total, item) => total + (item.setEntries?.length || item.sets), 0);
-type WorkoutFlowHistory = { kind: "new" | "quick" | "routine" | "schedule"; draftId?: string; quickStartSplit?: QuickWorkoutSplit | WorkoutTemplate; routine?: WorkoutTemplate; scheduledWorkout?: Workout; exercisePicker?: boolean };
+type WorkoutFlowHistory = { kind: "new" | "quick" | "schedule"; draftId?: string; quickStartSplit?: QuickWorkoutSplit | WorkoutTemplate; scheduledWorkout?: Workout; exercisePicker?: boolean };
 type SessionAction = "edit" | "routine" | "schedule" | "complete";
 
 // Phones often open the local app over HTTP, where crypto.randomUUID is unavailable.
@@ -52,20 +53,30 @@ const activityChoiceDetails: Record<ActivityType, { title: string; subtitle: str
   OTHER: { title: "Other", subtitle: "More activities" },
 };
 
-export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogRequest?: boolean; onLogOpened?: () => void }) => {
+export const WorkoutsPage = () => {
   const { api, user } = useApi();
   const { t } = useLanguage();
   const dataRevision = useDataRevision();
   const requestId = useRef(0);
-  const directWorkout = useRef(false);
   const previousWorkflow = useRef(false);
-  const handledLogChooser = useRef("");
   const navigate = useNavigate();
   const location = useLocation();
-  const { sport: sportPath, view: viewPath } = useParams();
-  const locationState = location.state as { workoutFlow?: WorkoutFlowHistory; logChooser?: boolean; fromLog?: boolean; logProgram?: WorkoutProgram; startScheduledId?: string; sessionReturnTo?: string } | null;
-  const workoutFlow = locationState?.workoutFlow;
-  const workoutDraftKey = user && workoutFlow && workoutFlow.kind !== "routine" && !workoutFlow.scheduledWorkout
+  const openActivity = useOpenActivity();
+  const program = usePanelParam("program");
+  const picker = useExercisePickerRoute();
+  const { sport: sportPath, view: viewPath, activity } = useParams();
+  const logRoute = location.pathname === "/log" || Boolean(activity);
+  const locationState = location.state as {
+    workoutFlow?: WorkoutFlowHistory; fromLog?: boolean; returnTo?: string;
+    sessionReturnTo?: string; actionFrom?: string;
+  } | null;
+  const [routeSearch, setRouteSearch] = useSearchParams();
+  const flowKind = routeSearch.get("flow");
+  const workoutFlow = useMemo<WorkoutFlowHistory | undefined>(() => {
+    if (locationState?.workoutFlow?.kind === flowKind) return locationState.workoutFlow;
+    if (flowKind === "new" && viewPath === "discover") return { kind: "new" };
+  }, [locationState?.workoutFlow, flowKind, viewPath]);
+  const workoutDraftKey = user && workoutFlow && !workoutFlow.scheduledWorkout
     ? `laurdo:workout-draft:${user.id}:${location.pathname}:${workoutFlow.draftId ?? `${workoutFlow.kind}:${workoutFlow.quickStartSplit?.id ?? "new"}`}`
     : undefined;
   const clearWorkoutDraft = () => {
@@ -75,46 +86,60 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       window.sessionStorage.removeItem(`${workoutDraftKey}:selection`);
     } catch { /* Storage is optional. */ }
   };
-  const fromLogFlow = Boolean(locationState?.logChooser || locationState?.fromLog);
-  const [routeSearch] = useSearchParams();
+  const fromLogFlow = logRoute || Boolean(locationState?.fromLog);
+  const routineId = routeSearch.get("routine");
+  const create = routeSearch.get("create");
+  const openPanel = (fields: Record<string, string>) => {
+    const next = new URLSearchParams(location.search);
+    for (const [key, value] of Object.entries(fields)) next.set(key, value);
+    navigate({ search: next.toString() }, { state: { ...locationState, actionFrom: pathOf(location) } });
+  };
+  const closePanel = () => {
+    const next = new URLSearchParams(location.search);
+    for (const key of ["sessionAction", "sessionId", "reviewSession", "routine", "create", "picker"]) next.delete(key);
+    returnFrom(navigate, locationState?.actionFrom, location.pathname + (next.size ? `?${next}` : ""));
+  };
   const sessionAction = routeSearch.get("sessionAction");
   const sessionId = routeSearch.get("sessionId");
   const reviewSession = routeSearch.get("reviewSession");
   const activeSessionAction = useRef("");
   const openSessionAction = (workout: Workout, action: SessionAction) => {
-    const params = new URLSearchParams(location.search);
-    params.set("sessionAction", action);
-    params.set("sessionId", workout.id);
-    navigate(`${location.pathname}?${params.toString()}`, { state: locationState });
-  };
-  const clearSessionAction = () => {
-    if (!sessionAction && !sessionId) return;
-    const params = new URLSearchParams(location.search);
-    params.delete("sessionAction");
-    params.delete("sessionId");
-    navigate(`${location.pathname}${params.size ? `?${params.toString()}` : ""}`, { replace: true, state: locationState });
+    if (action === "edit" && workout.status === "COMPLETED" && workout.workoutExercises.every(item => item.exerciseId)) {
+      openActivity("workout", workout.id, true);
+      return;
+    }
+    openPanel({ sessionAction: action, sessionId: workout.id });
   };
   const sportId = sportPath?.toUpperCase();
   const sport = sportId && activityTypes.some(item => item.id === sportId) ? sportId : "all";
   const view = ["scheduled", "saved", "programs"].includes(viewPath ?? "") ? viewPath! : "completed";
   const discoverView = viewPath === "discover";
-  const programId = routeSearch.get("program") ?? undefined;
+  const programId = program.value || undefined;
   const programView = view === "programs";
   const logPrograms = programView && Boolean(locationState?.fromLog);
   const logScheduledView = view === "scheduled" && Boolean(locationState?.fromLog);
-  const suggestedProgramView = programView && sport === "GYM" && workoutPrograms.some(program => program.id === programId);
+  const programDetail = programView && Boolean(programId);
   const savedView = view === "saved";
   const status = view === "scheduled" ? "PENDING" : "COMPLETED";
   const goToView = (nextSport: string, nextView: string) => {
-    if (view !== nextView) setSearch("");
-    if (view !== nextView || nextSport !== sport) { setDateFrom(""); setDateTo(""); }
-    const sportSlug = nextSport === "all" ? "all" : nextSport.toLowerCase();
-    navigate(nextView === "discover" ? "/workouts/gym/discover" : nextSport === "all" && nextView === "completed" ? "/workouts" : `/workouts/${sportSlug}${nextView === "completed" ? "" : `/${nextView}`}`);
+    const path = trainingPath(nextSport, nextView);
+    if (path !== location.pathname) navigate(path);
   };
-  const [sort, setSort] = useState("newest");
-  const [search, setSearch] = useState("");
-  const [dateFrom, setDateFrom] = useState("");
-  const [dateTo, setDateTo] = useState("");
+  const sort = routeSearch.get("sort") ?? "newest";
+  const search = routeSearch.get("q") ?? "";
+  const dateFrom = routeSearch.get("from") ?? "";
+  const dateTo = routeSearch.get("to") ?? "";
+  const filter = (values: Record<string, string>) => {
+    const next = new URLSearchParams(routeSearch);
+    for (const [key, value] of Object.entries(values)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    next.delete("page");
+    setRouteSearch(next, { replace: true, state: location.state });
+  };
+  const setSearch = (q: string) => filter({ q });
+  const setSort = (value: string) => filter({ sort: value === "newest" ? "" : value });
   const dateFilterRef = useRef<HTMLDetailsElement>(null);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const hasDateFilter = Boolean(dateFrom || dateTo);
@@ -149,79 +174,67 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
   const [quickStartSplit, setQuickStartSplit] = useState<QuickWorkoutSplit | WorkoutTemplate | null>(null);
   const [reusing, setReusing] = useState<Workout | null>(null);
   const [editing, setEditing] = useState<Workout | null>(null);
-  const [editingReview, setEditingReview] = useState(false);
   const [startingScheduledWorkout, setStartingScheduledWorkout] = useState(false);
   const [workoutToDelete, setWorkoutToDelete] = useState<Workout | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [routineEditor, setRoutineEditor] = useState<WorkoutTemplate | "new" | null>(null);
   const [routineSource, setRoutineSource] = useState<Workout | null>(null);
   const [routineName, setRoutineName] = useState("");
   const [routineError, setRoutineError] = useState<string | null>(null);
   const beginSaveRoutine = (workout: Workout) => { setSelected(null); setRoutineName(workout.title); setRoutineSource(workout); setRoutineError(null); };
   const [selected, setSelectedWorkout] = useState<Workout | null>(null);
   const [showWorkoutSaved, setShowWorkoutSaved] = useState(false);
-  const [reviewReturnTo, setReviewReturnTo] = useState<"home" | "scheduled" | null>(null);
   const setSelected = (workout: Workout | null, justFinished = Boolean((workout?.status === "COMPLETED" || workout?.status === "PENDING") && (!workout.activityType || workout.activityType === "GYM"))) => {
     setSelectedWorkout(workout);
     setShowWorkoutSaved(justFinished);
   };
   const closeWorkoutReview = () => {
     setSelected(null);
-    const returnPath = locationState?.sessionReturnTo;
-    if (returnPath?.startsWith("/") && !returnPath.startsWith("//")) {
-      setReviewReturnTo(null);
-      navigate(returnPath, { replace: true });
-      return;
-    }
-    if (!reviewReturnTo) return;
-    setReviewReturnTo(null);
-    if (reviewReturnTo === "scheduled" && fromLogFlow) {
-      navigate("/workouts/gym/scheduled", { replace: true, state: { fromLog: true, scheduleList: true } });
-    } else {
-      navigate(reviewReturnTo === "scheduled" ? "/workouts/gym/scheduled" : "/", { replace: true });
-    }
+    if (reviewSession) closePanel();
   };
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pageError, setPageError] = useState<string | null>(null);
   const isMobile = () => window.matchMedia("(max-width: 767px)").matches;
   useEffect(() => {
-    const routeState = location.state as { logChooser?: boolean } | null;
-    if (!openLogRequest && !routeState?.logChooser) {
-      if (handledLogChooser.current && handledLogChooser.current !== location.key) handledLogChooser.current = "";
-      return;
-    }
-    if (handledLogChooser.current === location.key) return;
-    handledLogChooser.current = location.key;
-    directWorkout.current = false;
-    setReusing(null); setEditing(null); setQuickStartSplit(null); setSelected(null); setError(null); setActivityQuery(""); setShowMoreActivities(false); setQuickLog(true); setSelectedLogActivity(null); setChoosingActivity(true); setOpen(true);
-    if (openLogRequest) onLogOpened?.();
-  }, [openLogRequest, onLogOpened, location.key]);
+    setMobileFiltersOpen(false);
+    setShowAllUpcoming(false);
+    setShowAllMissed(false);
+    if (dateFilterRef.current) dateFilterRef.current.open = false;
+  }, [location.pathname]);
+  useEffect(() => {
+    if (!logRoute && create !== "schedule" && create !== "log") return;
+    setError(null);
+    setChoosingActivity(logRoute && !activity);
+    setSelectedLogActivity(activity ? activity.toUpperCase() as ActivityType : null);
+    setQuickLog(logRoute || create === "log");
+    setOpen(true);
+    return () => {
+      setOpen(false);
+      setChoosingActivity(false);
+      setSelectedLogActivity(null);
+    };
+  }, [logRoute, activity, create]);
 
   useEffect(() => {
     const flow = workoutFlow;
     if (!flow) {
       if (previousWorkflow.current) {
         previousWorkflow.current = false;
-        directWorkout.current = false;
         setOpen(false);
         setChoosingActivity(false);
         setSelectedLogActivity(null);
         setQuickStartSplit(null);
         setEditing(null);
         setReusing(null);
-        setRoutineEditor(null);
       }
       return;
     }
 
     previousWorkflow.current = true;
-    directWorkout.current = true;
     setError(null);
     setChoosingActivity(false);
-    setSelectedLogActivity(flow.scheduledWorkout?.activityType ?? "GYM");
+    setSelectedLogActivity(flow.scheduledWorkout?.activityType ?? (flow.quickStartSplit && "activityType" in flow.quickStartSplit ? flow.quickStartSplit.activityType ?? "GYM" : "GYM"));
     setQuickLog(flow.kind !== "schedule");
-    setEditingReview(false);
     setEditing(null);
     setReusing(current => {
       const source = flow.scheduledWorkout ?? null;
@@ -229,34 +242,17 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     });
     setSelected(null);
 
-    if (flow.kind === "routine") {
-      setOpen(false);
-      setQuickStartSplit(null);
-      setRoutineEditor(current => {
-        const next = flow.routine ?? "new";
-        return current !== "new" && next !== "new" && current?.id === next.id ? current : current === next ? current : next;
-      });
-      return;
-    }
-
-    setRoutineEditor(null);
     setQuickStartSplit(current => {
       const next = flow.kind === "quick" ? flow.quickStartSplit ?? null : null;
       return current && next && current.id === next.id ? current : current === next ? current : next;
     });
     setOpen(true);
-  }, [location.key]);
+  }, [workoutFlow]);
 
   const updateWorkflowHistory = (flow: WorkoutFlowHistory) => {
-    navigate(`${location.pathname}${location.search}`, { state: { ...locationState, workoutFlow: flow } });
-  };
-  const setExercisePickerHistory = (isOpen: boolean) => {
-    if (!workoutFlow || editing) return;
-    if (isOpen && !workoutFlow.exercisePicker) {
-      updateWorkflowHistory({ ...workoutFlow, exercisePicker: true });
-    } else if (!isOpen && workoutFlow.exercisePicker) {
-      navigate(-1);
-    }
+    const params = new URLSearchParams(location.search);
+    params.set("flow", flow.kind);
+    navigate({ search: params.toString() }, { state: { ...locationState, workoutFlow: flow, actionFrom: pathOf(location) } });
   };
 
   const load = useCallback(async (throwOnError = false) => {
@@ -277,16 +273,22 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
   }, [api, status]);
   useEffect(() => { void load(); }, [load, dataRevision]);
   useEffect(() => {
-    if (!reviewSession) return;
+    if (!reviewSession || sessionAction) {
+      setSelected(null);
+      return;
+    }
     let cancelled = false;
     void api.request<{ data: Workout }>(`/workouts/${encodeURIComponent(reviewSession)}`).then(({ data }) => {
       if (cancelled) return;
-      if (data.status !== "COMPLETED") { setPageError("Workout has not been completed."); return; }
-      setSelected(data, true);
-      setReviewReturnTo(locationState?.sessionReturnTo === "/" ? "home" : "scheduled");
+      if (data.status === "COMPLETED") {
+        navigate(activityDetailPath("workout", data.id), {
+          replace: true, state: { returnTo: locationState?.sessionReturnTo ?? locationState?.actionFrom },
+        });
+      } else if (data.status === "PENDING") setSelected(data);
+      else setPageError("This session is no longer available.");
     }).catch(err => { if (!cancelled) setPageError(err instanceof Error ? err.message : "Could not load workout summary"); });
     return () => { cancelled = true; };
-  }, [api, reviewSession]);
+  }, [api, reviewSession, sessionAction, navigate, locationState?.actionFrom, locationState?.sessionReturnTo]);
 
   const saveWorkout = async (value: WorkoutInput) => {
     setLoading(true); setError(null);
@@ -294,45 +296,25 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       const path = editing ? `/workouts/${editing.id}` : "/workouts";
       const result = await api.request<{ data: Workout }>(path, { method: editing ? "PATCH" : "POST", body: JSON.stringify(value) });
       clearWorkoutDraft();
-      if (result.data.status === "PENDING") {
-        closeLogDialog();
-        setSelected(result.data, true);
-        setReviewReturnTo(fromLogFlow || !editing || reviewReturnTo === "scheduled" ? "scheduled" : null);
-        return;
-      }
-      if (startingScheduledWorkout && result.data.status === "COMPLETED") {
-        closeLogDialog();
-        setSelected(result.data, true);
-        setReviewReturnTo(fromLogFlow ? "home" : "scheduled");
-        return;
-      }
-      const justFinished = !editing && selectedLogActivity === "GYM" && result.data.status === "COMPLETED";
-      if (!editing && fromLogFlow && result.data.status === "COMPLETED" && selectedLogActivity === "GYM") {
-        closeLogDialog();
-        setSelected(result.data, true);
-        setReviewReturnTo("home");
-        return;
-      }
-      if (!editing && fromLogFlow && result.data.status === "COMPLETED") {
-        closeLogDialog();
-        setSelected(null);
+      const saved = result.data;
+      closeLogDialog();
+      const origin = locationState?.actionFrom ?? locationState?.returnTo;
+      if (saved.status === "PENDING" && reviewSession === saved.id && locationState?.actionFrom) {
+        closePanel();
+      } else if (saved.status === "PENDING") {
+        const list = trainingPath(saved.activityType ?? "GYM", "scheduled");
+        navigate(`${list}?reviewSession=${encodeURIComponent(saved.id)}`, {
+          replace: true, state: { actionFrom: origin },
+        });
+      } else if (saved.status === "CANCELLED") {
+        notify.success("Cancelled activity saved.");
+        navigate(trainingPath(saved.activityType ?? "GYM", "scheduled"), { replace: true });
+      } else if (fromLogFlow && !editing && saved.activityType !== "GYM") {
         notify.success("Activity saved.");
         navigate("/", { replace: true });
-        return;
+      } else {
+        navigate(activityDetailPath("workout", saved.id), { replace: true, state: { returnTo: origin, fallback: "/" } });
       }
-      if (justFinished) {
-        closeLogDialog();
-        setSelected(result.data, true);
-        setReviewReturnTo("home");
-        return;
-      }
-      notify.success(value.status === "COMPLETED" ? "Activity saved. Progress has been updated." : value.status === "CANCELLED" ? "Cancelled activity saved." : `Workout scheduled for ${prettyDate(result.data.scheduledAt)}.`);
-      closeLogDialog();
-      setSelected(result.data, editingReview);
-      if (!editingReview) {
-        goToView(result.data.activityType ?? "GYM", "completed");
-      }
-      if (result.data.status === status) await load();
     } catch (err) { setError(err instanceof Error ? err.message : "Could not save workout"); }
     finally { setLoading(false); }
   };
@@ -343,7 +325,7 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     setLoading(true); setPageError(null);
     try {
       await api.request("/workouts/templates", { method: "POST", body: JSON.stringify({ activityType: workout.activityType ?? "GYM", title: routineName.trim(), comments: workout.comments ?? "", exercises: workout.workoutExercises.map(item => ({ exerciseId: item.exerciseId, sets: item.sets, reps: item.reps, measurementType: item.measurementType ?? "REPS", weight: item.weight == null ? null : Number(item.weight), isBodyweight: item.isBodyweight ?? false, setEntries: item.setEntries ?? undefined, restSeconds: item.restSeconds, notes: item.notes })) }) });
-      setSelected(null); setRoutineSource(null); clearSessionAction(); setSearch(""); goToView(workout.activityType ?? "GYM", "saved"); notify.success((workout.activityType ?? "GYM") === "GYM" ? "Routine saved. Start it from Saved routines." : "Routine saved.");
+      setSelected(null); setRoutineSource(null); navigate(trainingPath(workout.activityType ?? "GYM", "saved"), { replace: true }); notify.success((workout.activityType ?? "GYM") === "GYM" ? "Routine saved. Start it from Saved routines." : "Routine saved.");
     } catch (err) { setRoutineError(err instanceof Error ? err.message : "Could not save routine"); }
     finally { setLoading(false); }
   };
@@ -357,12 +339,23 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     finally { setLoading(false); }
   };
 
-  const startEdit = (workout: Workout, fromReview = false) => {
-    setEditingReview(fromReview);
+  const startEdit = (workout: Workout) => {
     setStartingScheduledWorkout(false);
     setQuickStartSplit(null); setReusing(null); setEditing(workout); setSelected(null); setError(null); setChoosingActivity(false); setSelectedLogActivity(null); setOpen(true);
   };
-  const startScheduledWorkout = (workout: Workout) => {
+  const startScheduledWorkout = (workout: Workout, fromHome = false) => {
+    if (!fromHome && workout.activityType && !["RUN", "GYM"].includes(workout.activityType)) {
+      openPanel({ sessionAction: "start", sessionId: workout.id });
+      return;
+    }
+    const returnTo = fromHome ? locationState?.returnTo ?? locationState?.actionFrom : pathOf(location);
+    if (workout.activityType === "RUN") {
+      navigate("/run-tracker", { replace: fromHome, state: {
+        startRun: true, plannedWorkoutId: workout.id, goalKm: Number(workout.distanceKm) || undefined,
+        planTitle: workout.title, returnTo,
+      } });
+      return;
+    }
     if (workout.workoutExercises.some(item => !item.exerciseId)) {
       setPageError("Replace deleted exercises before starting this workout.");
       return;
@@ -370,32 +363,22 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     const begin = () => {
       if (!workout.activityType || workout.activityType === "GYM") {
         navigate(`/workouts/session/${encodeURIComponent(workout.id)}`, {
-          state: { returnTo: locationState?.startScheduledId ? "/" : location.pathname + location.search },
+          replace: fromHome, state: { returnTo },
         });
         return;
       }
-      directWorkout.current = true;
       setStartingScheduledWorkout(true);
-      setEditingReview(false); setQuickStartSplit(null); setReusing(null); setEditing(workout); setSelected(null); setError(null); setChoosingActivity(false); setSelectedLogActivity(workout.activityType ?? "GYM"); setQuickLog(true); setOpen(true);
+      setQuickStartSplit(null); setReusing(null); setEditing(workout); setSelected(null); setError(null); setChoosingActivity(false); setSelectedLogActivity(workout.activityType ?? "GYM"); setQuickLog(true); setOpen(true);
     };
     if (!workout.activityType || workout.activityType === "GYM") playWorkoutIntro(begin);
     else begin();
   };
-  const handledScheduledStart = useRef("");
-  useEffect(() => {
-    const id = locationState?.startScheduledId;
-    if (!id || handledScheduledStart.current === location.key) return;
-    const workout = workouts.find(item => item.id === id);
-    if (!workout) return;
-    handledScheduledStart.current = location.key;
-    startScheduledWorkout(workout);
-  }, [location.key, locationState?.startScheduledId, workouts]);
   const reuseWorkout = (workout: Workout) => {
     if (workout.workoutExercises.some((item) => !item.exerciseId)) {
       setPageError("This workout contains a deleted exercise. Edit it and replace the missing exercise before using it again.");
       return;
     }
-    if (logPrograms || discoverView) {
+    if (!sessionAction) {
       updateWorkflowHistory({ kind: "schedule", scheduledWorkout: workout });
       return;
     }
@@ -420,7 +403,7 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       };
       return {
         activityType: selectedLogActivity ?? ((sport === "all" ? "GYM" : sport) as ActivityType),
-        status: workoutFlow?.kind === "schedule" ? "PENDING" : quickLog ? "COMPLETED" : status,
+        status: workoutFlow?.kind === "schedule" || create === "schedule" ? "PENDING" : quickLog ? "COMPLETED" : status,
         title: quickStartSplit ? `${quickStartSplit.title} workout` : "",
         ...(quickStartSplit ? { exercises: resolveQuickStartExercises(quickStartSplit, splitCatalog ?? []) } : {}),
       };
@@ -438,16 +421,17 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
         exerciseId: exercise.exerciseId!, isCompleted: reusing || startingScheduledWorkout ? false : exercise.isCompleted, sets: exercise.sets, reps: exercise.reps, measurementType: exercise.measurementType ?? "REPS", weight: exercise.weight == null ? null : Number(exercise.weight), isBodyweight: exercise.isBodyweight ?? false, setEntries: reusing || startingScheduledWorkout ? exercise.setEntries?.map(set => ({ ...set, isCompleted: false })) : exercise.setEntries ?? undefined, restSeconds: exercise.restSeconds ?? undefined, notes: exercise.notes,
       })),
     };
-  }, [editing, reusing, startingScheduledWorkout, sport, quickLog, selectedLogActivity, status, quickStartSplit, splitCatalog, workoutFlow?.kind]);
+  }, [editing, reusing, startingScheduledWorkout, sport, quickLog, selectedLogActivity, status, quickStartSplit, splitCatalog, workoutFlow?.kind, create]);
   const scheduling = !choosingActivity && initial.status === "PENDING";
-  const compactDialog = choosingActivity || selectedLogActivity === "GYM" || editingReview || scheduling;
+  const compactDialog = choosingActivity || selectedLogActivity === "GYM" || scheduling;
 
   useEffect(() => {
-    const validAction = sessionAction === "edit" || sessionAction === "routine" || sessionAction === "schedule" || sessionAction === "complete";
+    const validAction = sessionAction === "edit" || sessionAction === "routine" || sessionAction === "schedule" || sessionAction === "complete" || sessionAction === "start";
     if (!validAction || !sessionId) {
       if (activeSessionAction.current) {
         activeSessionAction.current = "";
-        setOpen(false); setEditing(null); setReusing(null); setRoutineSource(null); setEditingReview(false);
+        setIntroActivity(null); introAction.current = null; setStartingScheduledWorkout(false);
+        setOpen(false); setEditing(null); setReusing(null); setRoutineSource(null);
       }
       return;
     }
@@ -458,7 +442,10 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       if (cancelled) return;
       activeSessionAction.current = key;
       setPageError(null);
-      if (sessionAction === "edit") startEdit(data);
+      if (sessionAction === "start") {
+        if (data.status !== "PENDING") { setPageError("This session is already closed."); return; }
+        startScheduledWorkout(data, true);
+      } else if (sessionAction === "edit") startEdit(data);
       else if (sessionAction === "complete") {
         if (data.status !== "PENDING") { setPageError("This session is already closed."); return; }
         startEdit({ ...data, status: "COMPLETED" });
@@ -474,7 +461,16 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     const date = localDateKey(workout.scheduledAt);
     return (logScheduledView || workout.title.toLowerCase().includes(search.toLowerCase())) && (!dateFrom || date >= dateFrom) && (!dateTo || date <= dateTo);
   }).sort((a, b) => sort === "title" ? a.title.localeCompare(b.title) : sort === "duration" ? (b.durationSeconds ?? -1) - (a.durationSeconds ?? -1) : sort === "sets" ? b.workoutExercises.reduce((sum, item) => sum + item.sets, 0) - a.workoutExercises.reduce((sum, item) => sum + item.sets, 0) : sort === "newest" ? b.scheduledAt.localeCompare(a.scheduledAt) : a.scheduledAt.localeCompare(b.scheduledAt));
-  const pagination = usePagination(filtered, 6, `${status}:${search}:${sort}:${sport}:${dateFrom}:${dateTo}`);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / 6));
+  const requestedPage = Number(routeSearch.get("page"));
+  const page = Number.isInteger(requestedPage) ? Math.min(totalPages, Math.max(1, requestedPage)) : 1;
+  const setPage = (nextPage: number) => {
+    const next = new URLSearchParams(routeSearch);
+    if (nextPage === 1) next.delete("page");
+    else next.set("page", String(nextPage));
+    setRouteSearch(next, { state: location.state });
+    window.scrollTo({ top: 0 });
+  };
   const nowTimestamp = Date.now();
   const scheduledView = view === "scheduled";
   const scheduleLoaded = scheduledView && loadedWorkoutStatus === status;
@@ -484,21 +480,22 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
   const visibleUpcoming = upcomingSessions.slice(0, logScheduledView ? 7 : showAllUpcoming ? undefined : 3);
   const missedSessions = scheduledView ? filtered.filter(workout => new Date(workout.scheduledAt).getTime() < nowTimestamp) : [];
   const visibleMissed = showAllMissed ? missedSessions : missedSessions.slice(0, 7);
-  const pageItems = pagination.items.slice((pagination.page - 1) * 6, pagination.page * 6);
+  const pageItems = filtered.slice((page - 1) * 6, page * 6);
   const visible = logScheduledView ? visibleUpcoming : pageItems;
-  const pageNumbers: (number | "ellipsis")[] = pagination.totalPages <= 5
-    ? Array.from({ length: pagination.totalPages }, (_, index) => index + 1)
-    : pagination.page <= 3
-      ? [1, 2, 3, 4, "ellipsis", pagination.totalPages]
-      : pagination.page >= pagination.totalPages - 2
-        ? [1, "ellipsis", pagination.totalPages - 3, pagination.totalPages - 2, pagination.totalPages - 1, pagination.totalPages]
-        : [1, "ellipsis", pagination.page - 1, pagination.page, pagination.page + 1, "ellipsis", pagination.totalPages];
-  const scheduledCard = (workout: Workout, missed = false) => <WorkoutCard key={workout.id} workout={workout} exercisesCatalog={exercises} busy={loading} compact missed={missed} view={() => setSelected(workout)} start={() => startScheduledWorkout(workout)} edit={() => openSessionAction(workout, "edit")} reuse={() => openSessionAction(workout, "schedule")} save={() => openSessionAction(workout, "routine")} complete={() => openSessionAction(workout, "complete")} remove={() => remove(workout)} />;
+  const pageNumbers: (number | "ellipsis")[] = totalPages <= 5
+    ? Array.from({ length: totalPages }, (_, index) => index + 1)
+    : page <= 3
+      ? [1, 2, 3, 4, "ellipsis", totalPages]
+      : page >= totalPages - 2
+        ? [1, "ellipsis", totalPages - 3, totalPages - 2, totalPages - 1, totalPages]
+        : [1, "ellipsis", page - 1, page, page + 1, "ellipsis", totalPages];
+  const scheduledCard = (workout: Workout, missed = false) => <WorkoutCard key={workout.id} workout={workout} exercisesCatalog={exercises} busy={loading} compact missed={missed} view={() => openPanel({ reviewSession: workout.id })} start={() => startScheduledWorkout(workout)} edit={() => openSessionAction(workout, "edit")} reuse={() => openSessionAction(workout, "schedule")} save={() => openSessionAction(workout, "routine")} complete={() => openSessionAction(workout, "complete")} remove={() => remove(workout)} />;
   const createNew = () => {
-    directWorkout.current = false;
-    setStartingScheduledWorkout(false);
-    const quick = status === "COMPLETED";
-    setQuickStartSplit(null); setQuickLog(quick); setReusing(null); setEditing(null); setSelectedLogActivity(null); setChoosingActivity(quick && isMobile()); setError(null); setOpen(true);
+    if (status === "COMPLETED" && isMobile()) {
+      navigate("/log", { state: { returnTo: pathOf(location) } });
+      return;
+    }
+    openPanel({ create: status === "COMPLETED" ? "log" : "schedule" });
   };
   const startWorkout = () => {
     playWorkoutIntro(() => updateWorkflowHistory({ kind: "new", draftId: createWorkoutDraftId() }));
@@ -510,51 +507,42 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
   };
   const startSavedRoutine = (routine: WorkoutTemplate) => {
     playWorkoutIntro(() => navigate(`/workouts/session/${encodeURIComponent(routine.id)}?source=routine`, {
-      state: { returnTo: location.pathname + location.search },
+      replace: Boolean(routineId),
+      state: { returnTo: routineId ? locationState?.actionFrom : pathOf(location) },
     }));
   };
   const openRoutineEditor = (routine?: WorkoutTemplate) => {
-    updateWorkflowHistory({ kind: "routine", ...(routine ? { routine } : {}) });
+    openPanel({ routine: routine?.id ?? "new" });
   };
-  const closeRoutineEditor = () => {
-    if (workoutFlow?.kind === "routine") navigate(-1);
-    else setRoutineEditor(null);
-  };
-  const closeLogDialog = () => { clearSessionAction(); setEditingReview(false); setStartingScheduledWorkout(false); setOpen(false); setChoosingActivity(false); setSelectedLogActivity(null); setEditing(null); setReusing(null); setQuickStartSplit(null); setError(null); };
+  const closeLogDialog = () => { setStartingScheduledWorkout(false); setOpen(false); setChoosingActivity(false); setSelectedLogActivity(null); setEditing(null); setReusing(null); setQuickStartSplit(null); setError(null); };
   const cancelWorkoutEdit = () => {
-    if (editingReview && editing) {
-      setSelected(editing, true);
-      closeLogDialog();
-      return;
-    }
+    if (picker.exercisePickerOpen) { picker.onExercisePickerOpenChange(false); return; }
     clearWorkoutDraft();
-    if (workoutFlow || locationState?.logChooser) { navigate(-1); return; }
+    if (logRoute) { returnFrom(navigate, locationState?.returnTo, activity ? "/log" : "/"); return; }
+    if (workoutFlow) { returnFrom(navigate, locationState?.actionFrom, location.pathname); return; }
+    if (sessionAction === "start" && locationState?.returnTo) { returnFrom(navigate, locationState.returnTo, location.pathname); return; }
+    if (sessionAction || create) { closePanel(); return; }
     closeLogDialog();
   };
   const handleLogDialogChange = (value: boolean) => {
-    if (!value && !directWorkout.current && quickLog && isMobile() && selectedLogActivity && !editing && !reusing) {
-      setSelectedLogActivity(null); setChoosingActivity(true); setError(null); return;
-    }
     if (value) setOpen(true); else cancelWorkoutEdit();
   };
   const openChosenActivity = (activity: ActivityType) => {
     setIntroActivity(null);
-    if (activity === "RUN" && locationState?.logChooser) {
-      closeLogDialog();
-      navigate("/running");
-      return;
-    }
-    if (activity === "GYM") {
-      closeLogDialog();
-      setSearch("");
-      navigate("/workouts/gym/discover", { state: { fromLog: true } });
-      return;
-    }
-    setSelectedLogActivity(activity);
-    setChoosingActivity(false);
-    setError(null);
+    const destination = activity === "RUN" ? "/running" : activity === "GYM"
+      ? trainingPath("GYM", "discover") : `/log/${activity.toLowerCase()}`;
+    navigate(destination, { state: { fromLog: true, returnTo: pathOf(location) } });
   };
   return <div className={`workouts-page grid min-w-0 gap-5 ${discoverView ? "mx-auto w-full max-w-[440px] max-md:px-1 max-md:pt-1" : ""} [&_button:not(:disabled)]:cursor-pointer [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-moss [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-[.45]`}>
+    {flowKind && !workoutFlow && <div role="alert" className="flex items-center justify-between gap-2 bg-surface p-3 text-sm">
+      {t("This workout draft is unavailable. Please start again.")}
+      <button type="button" className="p-2 text-accent" onClick={() => {
+        const next = new URLSearchParams(routeSearch);
+        next.delete("flow");
+        next.delete("picker");
+        setRouteSearch(next, { replace: true });
+      }}>{t("Dismiss")}</button>
+    </div>}
     {introActivity && <ActivityIntro activity={introActivity} onComplete={() => {
       const action = introAction.current;
       introAction.current = null;
@@ -562,40 +550,38 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       else openChosenActivity(introActivity);
     }} />}
     {logScheduledView && <header className="flex items-center gap-2">
-      <button type="button" onClick={() => navigate(-1)} aria-label={t("Back to workout")} className="grid size-[46px] shrink-0 place-items-center border border-ink text-ink hover:bg-soft"><ArrowLeft size={21} aria-hidden="true" /></button><h1 className="text-xl font-semibold tracking-tight">{t('Scheduled workouts')}</h1>
+      <button type="button" onClick={() => returnFrom(navigate, locationState?.returnTo, "/workouts/gym/discover")} aria-label={t("Back to workout")} className="grid size-[46px] shrink-0 place-items-center border border-ink text-ink hover:bg-soft"><ArrowLeft size={21} aria-hidden="true" /></button><h1 className="text-xl font-semibold tracking-tight">{t('Scheduled workouts')}</h1>
     </header>}
     {discoverView ? <>
       <header className="mb-0.5 flex items-center gap-3">
-        {fromLogFlow && <button type="button" onClick={() => navigate(-1)} aria-label={t("Back to activity selection")} className="grid size-[46px] shrink-0 place-items-center border border-ink text-ink hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent"><ArrowLeft size={21} aria-hidden="true" /></button>}
+        {fromLogFlow && <button type="button" onClick={() => returnFrom(navigate, locationState?.returnTo, "/log")} aria-label={t("Back to activity selection")} className="grid size-[46px] shrink-0 place-items-center border border-ink text-ink hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent"><ArrowLeft size={21} aria-hidden="true" /></button>}
         <h1 className="flex-1 text-2xl font-bold leading-tight tracking-tight">{t('Workout')}</h1>
-        {fromLogFlow && <ProfileButton />}
+        {fromLogFlow && <ProfileButton onNavigate={() => navigate("/profile")} />}
       </header>
     <Feedback error={pageError} />
-    <WorkoutDiscover onStart={startWorkout} onQuickStart={startQuickWorkout} onStartRoutine={startQuickWorkout}
+    <WorkoutDiscover onStart={startWorkout} onQuickStart={startQuickWorkout} onStartRoutine={startSavedRoutine}
       onPrograms={() => {
-        setSearch("");
         goToView("GYM", "programs");
       }}
       onSchedule={routine => routine ? reuseWorkout(scheduledSession(routine, exercises)) : goToView("GYM", "scheduled")}
       onCreateRoutine={() => openRoutineEditor()} onEditRoutine={routine => openRoutineEditor(routine)} exercises={exercises} />
-    {routineEditor && <RoutineEditor exercises={exercises} activityType="GYM" activityTypeLocked routine={routineEditor === "new" ? undefined : routineEditor} onClose={closeRoutineEditor} onStart={startQuickWorkout} exercisePickerOpen={workoutFlow?.kind === "routine" ? Boolean(workoutFlow.exercisePicker) : undefined} onExercisePickerOpenChange={setExercisePickerHistory} />}
     </> : <>
-    {logPrograms && !locationState?.logProgram && <header className="flex items-center gap-2">
-      <button type="button" onClick={() => navigate(-1)} aria-label={t("Back to workout")} className="-ml-2 grid size-11 place-items-center rounded-lg hover:bg-soft"><ArrowLeft size={21} /></button>
+    {logPrograms && !programId && <header className="flex items-center gap-2">
+      <button type="button" onClick={() => returnFrom(navigate, locationState?.returnTo, "/workouts/gym/discover")} aria-label={t("Back to workout")} className="-ml-2 grid size-11 place-items-center rounded-lg hover:bg-soft"><ArrowLeft size={21} /></button>
       <h1 className="text-2xl font-semibold tracking-tight">{t('Programs')}</h1>
     </header>}
-    {!suggestedProgramView && !logPrograms && !logScheduledView && <>
+    {!programDetail && !logPrograms && !logScheduledView && <>
     <section className="training-filters grid gap-2.5" aria-label={t("Training filters")}>
-      <header className="hidden items-center justify-between gap-6 md:flex"><div><h1 className="text-[28px] font-bold leading-tight tracking-tight">{t('Training')}</h1><p className="mt-2 text-[13px] leading-relaxed text-muted">{t('Log and review every session.')}</p></div><div className="flex items-center gap-2">{sport === "RUN" && !savedView && !programView && <Link to="/run-tracker" state={{ startRun: true }} className="inline-flex min-h-11 items-center justify-center bg-action px-4 text-sm font-bold text-on-bright hover:bg-action-hover">Start run</Link>}{!savedView && !programView && <Button className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-none px-4 text-xs font-semibold" onClick={createNew}>{status === "PENDING" && !savedView && !programView ? <CalendarPlus size={17} /> : <Plus size={17} />}{status === "PENDING" && !savedView && !programView ? scheduleActionLabel : sport === "all" ? t("Log activity") : sport === "GYM" ? t("Log workout") : `${t("Log")} ${activityLabel(sport).toLowerCase()}`}</Button>}</div></header>
+      <header className="hidden items-center justify-between gap-6 md:flex"><div><h1 className="text-[28px] font-bold leading-tight tracking-tight">{t('Training')}</h1><p className="mt-2 text-[13px] leading-relaxed text-muted">{t('Log and review every session.')}</p></div><div className="flex items-center gap-2">{sport === "RUN" && !savedView && !programView && <Link to="/run-tracker" state={{ startRun: true, returnTo: pathOf(location) }} className="inline-flex min-h-11 items-center justify-center bg-action px-4 text-sm font-bold text-on-bright hover:bg-action-hover">Start run</Link>}{!savedView && !programView && <Button className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-none px-4 text-xs font-semibold" onClick={createNew}>{status === "PENDING" && !savedView && !programView ? <CalendarPlus size={17} /> : <Plus size={17} />}{status === "PENDING" && !savedView && !programView ? scheduleActionLabel : sport === "all" ? t("Log activity") : sport === "GYM" ? t("Log workout") : `${t("Log")} ${activityLabel(sport).toLowerCase()}`}</Button>}</div></header>
         <div className="training-view-tabs grid grid-cols-4 gap-1 border border-line bg-surface p-1" role="group" aria-label={`${(sport === "all" ? "All activities" : activityLabel(sport))} views`}>
           {[{ id: "COMPLETED", label: "Completed", icon: <Check size={15} aria-hidden="true" /> }, { id: "PENDING", label: "Scheduled", icon: <CalendarDays size={15} aria-hidden="true" /> }].map(item => <button className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10px] text-muted transition-colors hover:text-ink aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent" type="button" key={item.id} aria-pressed={!savedView && !programView && status === item.id} onClick={() => { goToView(sport, item.id === "PENDING" ? "scheduled" : "completed"); }}>{item.icon}<span>{t(item.label)}</span></button>)}
           <button className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10px] text-muted transition-colors hover:text-ink aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent" type="button" aria-label={t("Saved routines")} aria-pressed={savedView} onClick={() => { goToView(sport, "saved"); }}><Bookmark size={15} aria-hidden="true" /><span>{t('Routines')}</span></button>
-          <button className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10px] text-muted transition-colors hover:text-ink aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent" type="button" aria-label={t("Recommended programs")} aria-pressed={programView} onClick={() => { goToView(sport, "programs"); setSearch(""); }}><Layers3 size={15} aria-hidden="true" /><span>{t('Programs')}</span></button>
+          <button className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10px] text-muted transition-colors hover:text-ink aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent" type="button" aria-label={t("Recommended programs")} aria-pressed={programView} onClick={() => { goToView(sport, "programs"); }}><Layers3 size={15} aria-hidden="true" /><span>{t('Programs')}</span></button>
         </div>
       <div className="training-activity-filters flex min-w-0 snap-x snap-proximity flex-nowrap items-center gap-1.5 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden" aria-label={t("Filter by activity type")}>
         {[{ id: "all", label: "All" }, ...activityTypes].map(filter => {
           const selected = sport === (filter.id === "all" ? "all" : filter.id);
-          return <button key={filter.id} type="button" aria-pressed={selected} onClick={() => { goToView(filter.id === "all" ? "all" : filter.id, view); setSort("newest"); setSearch(""); setPageError(null); }} className={`inline-flex min-h-10.5 shrink-0 snap-start items-center justify-center gap-2 border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${selected ? "border-accent bg-action text-on-bright" : "border-line bg-surface text-muted hover:bg-soft hover:text-ink"}`}><span className="shrink-0 [&>svg]:block" aria-hidden="true"><ActivityTypeIcon type={filter.id.toUpperCase()} size={16} /></span>{t(filter.label)}</button>;
+          return <button key={filter.id} type="button" aria-pressed={selected} onClick={() => { goToView(filter.id === "all" ? "all" : filter.id, view); setPageError(null); }} className={`inline-flex min-h-10.5 shrink-0 snap-start items-center justify-center gap-2 border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${selected ? "border-accent bg-action text-on-bright" : "border-line bg-surface text-muted hover:bg-soft hover:text-ink"}`}><span className="shrink-0 [&>svg]:block" aria-hidden="true"><ActivityTypeIcon type={filter.id.toUpperCase()} size={16} /></span>{t(filter.label)}</button>;
         })}
       </div>
       <div className="training-search-wrap grid gap-3">
@@ -608,25 +594,25 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
             <label className="grid gap-2 text-xs font-semibold text-muted">{t("Sort sessions")}<select className="min-h-11 w-full border border-line bg-canvas px-3 text-sm text-ink" value={sort} onChange={event => setSort(event.target.value)}>{sortOptions.map(option => <option key={option.id} value={option.id}>{t(option.label)}</option>)}</select></label>
             <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("Date presets")}>
               <span className="col-span-2 text-xs font-semibold text-muted">{t("Date range")}</span>
-              {datePresets.map(preset => <button key={preset.id} type="button" aria-pressed={activeDatePreset?.id === preset.id} className={`min-h-10 px-2 text-xs font-semibold ${activeDatePreset?.id === preset.id ? "bg-action text-on-bright" : "bg-canvas text-ink"}`} onClick={() => { setDateFrom(preset.from); setDateTo(preset.to); }}>{t(preset.label)}</button>)}
+              {datePresets.map(preset => <button key={preset.id} type="button" aria-pressed={activeDatePreset?.id === preset.id} className={`min-h-10 px-2 text-xs font-semibold ${activeDatePreset?.id === preset.id ? "bg-action text-on-bright" : "bg-canvas text-ink"}`} onClick={() => { filter({ from: preset.from, to: preset.to }); }}>{t(preset.label)}</button>)}
             </div>
             <div className="grid gap-3">
-              <label className="grid min-w-0 gap-1.5 text-xs text-muted">{t("From date")}<input type="date" className="min-h-11 w-full min-w-0 border border-line bg-canvas px-3 text-sm text-ink" value={dateFrom} max={dateTo || undefined} onChange={event => setDateFrom(event.target.value)} /></label>
-              <label className="grid min-w-0 gap-1.5 text-xs text-muted">{t("To date")}<input type="date" className="min-h-11 w-full min-w-0 border border-line bg-canvas px-3 text-sm text-ink" value={dateTo} min={dateFrom || undefined} onChange={event => setDateTo(event.target.value)} /></label>
+              <label className="grid min-w-0 gap-1.5 text-xs text-muted">{t("From date")}<input type="date" className="min-h-11 w-full min-w-0 border border-line bg-canvas px-3 text-sm text-ink" value={dateFrom} max={dateTo || undefined} onChange={event => filter({ from: event.target.value })} /></label>
+              <label className="grid min-w-0 gap-1.5 text-xs text-muted">{t("To date")}<input type="date" className="min-h-11 w-full min-w-0 border border-line bg-canvas px-3 text-sm text-ink" value={dateTo} min={dateFrom || undefined} onChange={event => filter({ to: event.target.value })} /></label>
             </div>
-            <div className="flex items-center justify-between gap-3 border-t border-line pt-3"><button type="button" className="min-h-10 px-1 text-xs font-semibold text-accent" onClick={() => { setDateFrom(""); setDateTo(""); setSort("newest"); }}>{t("Clear filters")}</button><button type="button" className="min-h-10 bg-action px-5 text-xs font-semibold text-on-bright" onClick={() => setMobileFiltersOpen(false)}>{t("Done")}</button></div>
+            <div className="flex items-center justify-between gap-3 border-t border-line pt-3"><button type="button" className="min-h-10 px-1 text-xs font-semibold text-accent" onClick={() => { filter({ from: "", to: "", sort: "" }); }}>{t("Clear filters")}</button><button type="button" className="min-h-10 bg-action px-5 text-xs font-semibold text-on-bright" onClick={() => setMobileFiltersOpen(false)}>{t("Done")}</button></div>
           </div>}
         </>}
         {!savedView && !programView && !logScheduledView && <details ref={dateFilterRef} className="relative justify-self-start max-md:hidden" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
           <summary className={`inline-flex min-h-10 cursor-pointer list-none items-center gap-2 px-3 text-xs font-semibold [&::-webkit-details-marker]:hidden ${hasDateFilter ? "bg-accent-soft text-accent" : "bg-surface text-muted"}`}><CalendarDays size={16} aria-hidden="true" />{hasDateFilter ? t("Date range") : t("Date")}<span aria-hidden="true">▾</span></summary>
           <div className="absolute left-0 top-full z-40 mt-1 grid w-64 max-w-[calc(100vw-3rem)] gap-3 border border-line bg-surface p-3 shadow-lg">
             <div className="grid grid-cols-2 gap-1.5" role="group" aria-label={t("Date presets")}>
-              {datePresets.map(preset => <button key={preset.id} type="button" aria-pressed={activeDatePreset?.id === preset.id} className={`min-h-10 px-2 text-xs font-semibold ${activeDatePreset?.id === preset.id ? "bg-action text-on-bright" : "bg-soft text-ink hover:bg-accent-soft"}`} onClick={() => { setDateFrom(preset.from); setDateTo(preset.to); if (dateFilterRef.current) dateFilterRef.current.open = false; }}>{t(preset.label)}</button>)}
+              {datePresets.map(preset => <button key={preset.id} type="button" aria-pressed={activeDatePreset?.id === preset.id} className={`min-h-10 px-2 text-xs font-semibold ${activeDatePreset?.id === preset.id ? "bg-action text-on-bright" : "bg-soft text-ink hover:bg-accent-soft"}`} onClick={() => { filter({ from: preset.from, to: preset.to }); if (dateFilterRef.current) dateFilterRef.current.open = false; }}>{t(preset.label)}</button>)}
             </div>
             <p className="text-xs font-semibold text-muted">{t("Custom date range")}</p>
-            <label className="grid gap-1 text-xs text-muted">{t("From date")}<input type="date" className="min-h-10 w-full border border-line bg-canvas px-2 text-sm text-ink" value={dateFrom} max={dateTo || undefined} onChange={event => setDateFrom(event.target.value)} /></label>
-            <label className="grid gap-1 text-xs text-muted">{t("To date")}<input type="date" className="min-h-10 w-full border border-line bg-canvas px-2 text-sm text-ink" value={dateTo} min={dateFrom || undefined} onChange={event => setDateTo(event.target.value)} /></label>
-            <div className="flex justify-between gap-2"><button type="button" className="min-h-10 px-2 text-xs font-semibold text-accent" onClick={() => { setDateFrom(""); setDateTo(""); if (dateFilterRef.current) dateFilterRef.current.open = false; }}>{t("Clear dates")}</button><button type="button" className="min-h-10 bg-action px-3 text-xs font-semibold text-on-bright" onClick={() => { if (dateFilterRef.current) dateFilterRef.current.open = false; }}>{t("Done")}</button></div>
+            <label className="grid gap-1 text-xs text-muted">{t("From date")}<input type="date" className="min-h-10 w-full border border-line bg-canvas px-2 text-sm text-ink" value={dateFrom} max={dateTo || undefined} onChange={event => filter({ from: event.target.value })} /></label>
+            <label className="grid gap-1 text-xs text-muted">{t("To date")}<input type="date" className="min-h-10 w-full border border-line bg-canvas px-2 text-sm text-ink" value={dateTo} min={dateFrom || undefined} onChange={event => filter({ to: event.target.value })} /></label>
+            <div className="flex justify-between gap-2"><button type="button" className="min-h-10 px-2 text-xs font-semibold text-accent" onClick={() => { filter({ from: "", to: "" }); if (dateFilterRef.current) dateFilterRef.current.open = false; }}>{t("Clear dates")}</button><button type="button" className="min-h-10 bg-action px-3 text-xs font-semibold text-on-bright" onClick={() => { if (dateFilterRef.current) dateFilterRef.current.open = false; }}>{t("Done")}</button></div>
           </div>
         </details>}
         </div>
@@ -634,14 +620,10 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
     </section>
     </>}
     {(savedView || programView) && <Feedback error={pageError} />}
-    {programView ? <WorkoutPrograms key={`${sport}:${programId ?? ""}:${locationState?.logProgram?.id ?? ""}`}
-      initialProgramId={programId} onBackFromSuggestion={suggestedProgramView ? () => navigate("/workouts/gym/discover") : undefined}
-      logNavigation={logPrograms ? {
-        program: locationState?.logProgram,
-        select: program => navigate(location.pathname, { state: { fromLog: true, logProgram: program } }),
-        back: () => navigate(-1),
-      } : undefined}
-      section={sport as ActivityType | "all"} exercises={exercises} schedule={reuseWorkout} startRoutine={startQuickWorkout} search={search} /> : savedView ? <SavedWorkouts onStartRoutine={startSavedRoutine} onEditRoutine={openRoutineEditor} key={sport} sport={sport as ActivityType | "all"} onSportChange={(next) => goToView(next, "saved")} exercises={exercises} schedule={workout => updateWorkflowHistory({ kind: "schedule", scheduledWorkout: workout })} search={search} /> : <>
+    {programView ? <WorkoutPrograms key={`${sport}:${programId ?? ""}`}
+      programId={programId} compact={logPrograms}
+      onSelect={program.open} onBack={program.close}
+      section={sport as ActivityType | "all"} exercises={exercises} schedule={reuseWorkout} startRoutine={startQuickWorkout} search={search} /> : savedView ? <SavedWorkouts onStartRoutine={startSavedRoutine} onEditRoutine={openRoutineEditor} key={sport} sport={sport as ActivityType | "all"} exercises={exercises} schedule={workout => updateWorkflowHistory({ kind: "schedule", scheduledWorkout: workout })} search={search} /> : <>
     {scheduledView ? <>
       <Feedback error={pageError} loading={loading || (!scheduleLoaded && !pageError)} />
       {scheduleLoaded && logScheduledView && filtered.length > 0 && (
@@ -655,7 +637,7 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
           <div className="flex min-w-0 items-center justify-between gap-2"><div className="flex min-w-0 items-baseline gap-1.5"><h2 id="scheduled-upcoming-heading" className="text-lg font-bold">{t("Upcoming")}</h2><span className="shrink-0 text-xs text-muted">{upcomingSessions.length} {upcomingSessions.length === 1 ? "session" : "sessions"}</span></div>{!logScheduledView && <button type="button" className="inline-flex min-h-10 shrink-0 items-center gap-1 px-1 text-xs font-semibold text-accent" onClick={createNew}><Plus size={14} aria-hidden="true" />{scheduleActionLabel}</button>}</div>
           {visibleUpcoming.length > 0 ? <div className="grid gap-2">{visibleUpcoming.map(workout => scheduledCard(workout))}</div> : <div className="flex items-center gap-3 bg-surface px-3 py-4 text-sm text-muted">
             <CalendarDays size={20} className="shrink-0 text-accent" aria-hidden="true" />
-            {search || hasDateFilter ? <button type="button" className="text-left text-xs text-accent hover:underline" onClick={() => { setSearch(""); setDateFrom(""); setDateTo(""); }}>{t("No matching sessions")} · {t("Clear filters")}</button> : <span>{t("No upcoming workouts")}</span>}
+            {search || hasDateFilter ? <button type="button" className="text-left text-xs text-accent hover:underline" onClick={() => { filter({ q: "", from: "", to: "" }); }}>{t("No matching sessions")} · {t("Clear filters")}</button> : <span>{t("No upcoming workouts")}</span>}
           </div>}
           {!logScheduledView && upcomingSessions.length > 3 && <button type="button" aria-expanded={showAllUpcoming} className="min-h-10 justify-self-center px-3 text-sm font-semibold text-accent" onClick={() => setShowAllUpcoming(value => !value)}>{showAllUpcoming ? t("Show less") : `See ${upcomingSessions.length - 3} more`}</button>}
         </section>
@@ -666,23 +648,25 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
         {missedSessions.length > 7 && <button type="button" className="min-h-10 justify-self-center px-3 text-xs font-semibold text-accent hover:underline" aria-expanded={showAllMissed} onClick={() => setShowAllMissed(value => !value)}>{showAllMissed ? "Show less" : `Show all ${missedSessions.length} missed workouts`}</button>}
       </section>}
     </> : <>
-      <Feedback error={pageError} loading={loading && !pagination.pageLoading} />
+      <Feedback error={pageError} loading={loading} />
       {!loading && !pageError && <section className="flex min-w-0 items-center justify-between gap-3" aria-label={t("Completed sessions")}>
         <div className="flex min-w-0 items-baseline gap-1.5"><h2 className="text-sm font-bold">{t("Completed")}</h2><span className="whitespace-nowrap text-[11px] text-muted">{filtered.length} {filtered.length === 1 ? t("session") : t("sessions")}</span></div>
         <button type="button" className="inline-flex min-h-10 shrink-0 items-center gap-1 text-xs font-semibold text-accent hover:underline md:hidden" onClick={createNew}><Plus size={14} aria-hidden="true" />{t("Log activity")}</button>
       </section>}
-      {!loading && !pageError && hasDateFilter && !visible.length && <section className="py-8 text-center"><h2 className="text-lg font-semibold">{t("No matching sessions")}</h2><button type="button" className="mt-2 min-h-11 px-3 text-sm font-semibold text-accent" onClick={() => { setDateFrom(""); setDateTo(""); }}>{t("Clear dates")}</button></section>}
-      {!loading && visible.length > 0 && <div className="-my-1 hidden text-xs text-muted md:block"><span>Showing {(pagination.page - 1) * 6 + 1}–{(pagination.page - 1) * 6 + visible.length} of {filtered.length} {filtered.length === 1 ? "session" : "sessions"}</span></div>}
-      <div className="grid min-w-0 grid-cols-1 gap-3.5">{visible.map((workout) => <WorkoutCard key={workout.id} workout={workout} exercisesCatalog={exercises} busy={loading} view={() => setSelected(workout)} start={() => startScheduledWorkout(workout)} edit={() => openSessionAction(workout, "edit")} reuse={() => openSessionAction(workout, "schedule")} save={() => openSessionAction(workout, "routine")} complete={() => openSessionAction(workout, "complete")} remove={() => remove(workout)} />)}</div>
-      {!logScheduledView && pagination.totalPages > 1 && <nav className="mt-2 flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between" aria-label="Session pagination"><span className="text-center text-[11px] text-muted sm:text-left">Page {pagination.page} of {pagination.totalPages}</span><div className="flex items-center justify-center gap-1"><button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg border border-line text-muted transition-colors hover:bg-soft hover:text-ink disabled:opacity-40" aria-label="Previous page" disabled={pagination.page <= 1 || loading || pagination.pageLoading} onClick={() => void pagination.setPage(pagination.page - 1)}><ChevronLeft size={17} aria-hidden="true" /></button>{pageNumbers.map((pageNumber, index) => pageNumber === "ellipsis" ? <span key={`ellipsis-${index}`} className="grid size-8 place-items-center text-xs text-subtle" aria-hidden="true">…</span> : <button key={pageNumber} type="button" className="grid size-10 shrink-0 place-items-center rounded-lg text-xs font-medium text-muted transition-colors hover:bg-soft hover:text-ink aria-current:bg-accent-soft aria-current:text-accent" aria-label={`Page ${pageNumber}`} aria-current={pagination.page === pageNumber ? "page" : undefined} disabled={loading || pagination.pageLoading} onClick={() => void pagination.setPage(pageNumber)}>{pageNumber}</button>)}<button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg border border-line text-muted transition-colors hover:bg-soft hover:text-ink disabled:opacity-40" aria-label="Next page" disabled={pagination.page >= pagination.totalPages || loading || pagination.pageLoading} onClick={() => void pagination.setPage(pagination.page + 1)}><ChevronRight size={17} aria-hidden="true" /></button></div></nav>}
+      {!loading && !pageError && hasDateFilter && !visible.length && <section className="py-8 text-center"><h2 className="text-lg font-semibold">{t("No matching sessions")}</h2><button type="button" className="mt-2 min-h-11 px-3 text-sm font-semibold text-accent" onClick={() => { filter({ from: "", to: "" }); }}>{t("Clear dates")}</button></section>}
+      {!loading && visible.length > 0 && <div className="-my-1 hidden text-xs text-muted md:block"><span>Showing {(page - 1) * 6 + 1}–{(page - 1) * 6 + visible.length} of {filtered.length} {filtered.length === 1 ? "session" : "sessions"}</span></div>}
+      <div className="grid min-w-0 grid-cols-1 gap-3.5">{visible.map((workout) => <WorkoutCard key={workout.id} workout={workout} exercisesCatalog={exercises} busy={loading} view={() => openActivity("workout", workout.id)} start={() => startScheduledWorkout(workout)} edit={() => openSessionAction(workout, "edit")} reuse={() => openSessionAction(workout, "schedule")} save={() => openSessionAction(workout, "routine")} complete={() => openSessionAction(workout, "complete")} remove={() => remove(workout)} />)}</div>
+      {!logScheduledView && totalPages > 1 && <nav className="mt-2 flex flex-col gap-3 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between" aria-label="Session pagination"><span className="text-center text-[11px] text-muted sm:text-left">Page {page} of {totalPages}</span><div className="flex items-center justify-center gap-1"><button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg border border-line text-muted transition-colors hover:bg-soft hover:text-ink disabled:opacity-40" aria-label="Previous page" disabled={page <= 1 || loading} onClick={() => setPage(page - 1)}><ChevronLeft size={17} aria-hidden="true" /></button>{pageNumbers.map((pageNumber, index) => pageNumber === "ellipsis" ? <span key={`ellipsis-${index}`} className="grid size-8 place-items-center text-xs text-subtle" aria-hidden="true">…</span> : <button key={pageNumber} type="button" className="grid size-10 shrink-0 place-items-center rounded-lg text-xs font-medium text-muted transition-colors hover:bg-soft hover:text-ink aria-current:bg-accent-soft aria-current:text-accent" aria-label={`Page ${pageNumber}`} aria-current={page === pageNumber ? "page" : undefined} disabled={loading} onClick={() => setPage(pageNumber)}>{pageNumber}</button>)}<button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg border border-line text-muted transition-colors hover:bg-soft hover:text-ink disabled:opacity-40" aria-label="Next page" disabled={page >= totalPages || loading} onClick={() => setPage(page + 1)}><ChevronRight size={17} aria-hidden="true" /></button></div></nav>}
       {!loading && !pageError && !hasDateFilter && !visible.length && <Card className="mt-5 rounded-none border-0 bg-surface shadow-none"><CardContent className="px-6 py-11 text-center"><CalendarDays className="mx-auto box-content rounded-xl bg-soft p-3 text-muted" size={24} /><h2 className="mt-4 text-lg font-medium tracking-[-.02em]">{search ? t("No matching sessions") : status === "PENDING" ? t("Your next session starts here") : t("No sessions here yet")}</h2><p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-muted">{search ? t("Try another workout name.") : sport === "GYM" ? t("Build a workout with your exercises, sets, and reps.") : sport === "all" ? t("Log an activity or schedule your next session.") : `Add a ${activityLabel(sport).toLowerCase()} session or schedule your next one.`}</p></CardContent></Card>}
     </>}
     </>}
     </>}
+    {routineId && (savedView || discoverView) && <RoutineRoute key={routineId} id={routineId}
+      sport={sport as ActivityType | "all"} exercises={exercises} onClose={closePanel} onStart={startSavedRoutine} />}
     <Dialog open={Boolean(workoutToDelete)} onOpenChange={value => { if (!value && !loading) { setWorkoutToDelete(null); setDeleteError(null); } }} title={t("Delete workout?")} description={workoutToDelete ? `“${workoutToDelete.title}” will be permanently deleted.` : undefined} popup className="!w-[min(440px,100vw)]" contentClassName="!mt-4">
       {workoutToDelete && <div className="grid gap-3"><Feedback error={deleteError} /><div className="grid grid-cols-2 gap-2"><Button variant="outline" className="rounded-none" type="button" disabled={loading} onClick={() => setWorkoutToDelete(null)}>{t('Cancel')}</Button><Button className="rounded-none" type="button" disabled={loading} onClick={() => void confirmRemove()}>{loading ? t("Deleting…") : t("Delete workout")}</Button></div></div>}
     </Dialog>
-    <Dialog page open={Boolean(routineSource)} onOpenChange={value => { if (!value && !loading) { setRoutineSource(null); clearSessionAction(); } }} title={t("Save as routine")} className="!flex !flex-col !overflow-hidden !pb-0 [&>header]:shrink-0" contentClassName="!mt-4 !flex !min-h-0 !flex-1 !flex-col !overflow-hidden">
+    <Dialog page open={Boolean(routineSource)} onOpenChange={value => { if (!value && !loading) { setRoutineSource(null); closePanel(); } }} title={t("Save as routine")} className="!flex !flex-col !overflow-hidden !pb-0 [&>header]:shrink-0" contentClassName="!mt-4 !flex !min-h-0 !flex-1 !flex-col !overflow-hidden">
       {routineSource && <form className="flex min-h-0 flex-1 flex-col" onSubmit={event => { event.preventDefault(); void saveRoutine(routineSource); }}>
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pb-5">
           <p className="text-sm leading-relaxed text-muted">{t("Keep this workout as your own reusable session, like Push day or Pull day.")}</p>
@@ -703,13 +687,13 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
       page={Boolean(!choosingActivity && (scheduling || editing || reusing) && ((editing ?? reusing)?.activityType ?? initial.activityType ?? "GYM") === "GYM")}
       compactMobileHeader={compactDialog}
       className={`${compactDialog ? "!bg-canvas" : ""} ${choosingActivity ? "max-md:!pt-[max(24px,env(safe-area-inset-top))]" : "!flex !flex-col !overflow-hidden !pb-0 max-md:!pb-0 [&>div:first-child]:shrink-0"}`}
-      title={choosingActivity ? t("Choose an activity") : editing && (editing.activityType ?? "GYM") === "GYM" ? t("Edit workout") : editingReview ? t("Edit workout") : editing ? scheduling ? t("Edit scheduled session") : t("Edit activity")
+      title={choosingActivity ? t("Choose an activity") : editing && (editing.activityType ?? "GYM") === "GYM" ? t("Edit workout") : editing ? scheduling ? t("Edit scheduled session") : t("Edit activity")
         : scheduling ? initial.activityType === "GYM" ? t("Schedule workout") : t("Schedule session")
         : quickStartTitle || (selectedLogActivity === "GYM" ? t("New workout") : t("Log activity"))}
-      titleClassName={editing || choosingActivity || (selectedLogActivity === "GYM" && !scheduling && !editingReview) ? "!text-2xl !font-bold tracking-tight" : ""}
-      headerBackClassName={editing || choosingActivity || (selectedLogActivity === "GYM" && !scheduling && !editingReview) ? "!ml-0 !size-[44px] !rounded-none !border !border-accent !text-accent" : ""}
+      titleClassName={editing || choosingActivity || (selectedLogActivity === "GYM" && !scheduling) ? "!text-2xl !font-bold tracking-tight" : ""}
+      headerBackClassName={editing || choosingActivity || (selectedLogActivity === "GYM" && !scheduling) ? "!ml-0 !size-[44px] !rounded-none !border !border-accent !text-accent" : ""}
       contentClassName={`${compactDialog ? "!mt-4" : ""} ${choosingActivity ? "" : "!flex !min-h-0 !flex-1 !flex-col !overflow-hidden"}`}
-      description={selectedLogActivity === "GYM" && !scheduling && !editingReview ? undefined : choosingActivity ? t("Pick what you want to track today") : compactDialog ? undefined : t("Choose your activity and record your session.")}>
+      description={selectedLogActivity === "GYM" && !scheduling ? undefined : choosingActivity ? t("Pick what you want to track today") : compactDialog ? undefined : t("Choose your activity and record your session.")}>
       {choosingActivity ? <div className="grid gap-2" aria-label={t("Activity types")}>
         <label className="mb-1 flex h-13 items-center gap-3 border border-accent px-4 text-accent">
           <Search size={20} aria-hidden="true" /><input type="search" value={activityQuery} onChange={event => setActivityQuery(event.target.value)} className="w-full min-w-0 bg-transparent text-sm text-ink outline-none" placeholder={t("Search activities")} aria-label={t("Search activities")} />
@@ -738,11 +722,10 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
         {(!activityQuery.trim() || "nutrition add food".includes(activityQuery.trim().toLowerCase())) && <button type="button" onClick={() => { closeLogDialog(); navigate("/nutrition"); }} className="flex min-h-16 items-center gap-3 bg-surface px-3.5 text-left"><span className="grid size-10 place-items-center bg-action text-on-bright"><Utensils size={20} /></span><span className="flex-1"><strong className="block text-sm">{t("Nutrition")}</strong><span className="block text-xs text-muted">{t("Add food")}</span></span><ChevronRight size={19} className="text-muted" /></button>}
       </div> : <WorkoutForm onCancel={cancelWorkoutEdit} exercises={exercises} initial={initial} draftKey={workoutDraftKey}
         onSubmit={saveWorkout} submitting={loading} error={error} fullWidthActions
-        activityTypeLocked={Boolean(selectedLogActivity) || editingReview}
-        scheduleMode={scheduling ? editing ? "edit" : "create" : undefined} showWorkoutTimer={!editing && !editingReview && !scheduling} editLogMode={Boolean(editing && !scheduling)}
-        startTimerOnOpen={!scheduling && !editingReview && (Boolean(quickStartSplit) || startingScheduledWorkout || (!editing && selectedLogActivity === "GYM"))}
-        exercisePickerOpen={!editing && workoutFlow && workoutFlow.kind !== "routine" ? Boolean(workoutFlow.exercisePicker) : undefined}
-        onExercisePickerOpenChange={setExercisePickerHistory}
+        activityTypeLocked={Boolean(selectedLogActivity)}
+        scheduleMode={scheduling ? editing ? "edit" : "create" : undefined} showWorkoutTimer={!editing && !scheduling} editLogMode={Boolean(editing && !scheduling)}
+        startTimerOnOpen={!scheduling && (Boolean(quickStartSplit) || startingScheduledWorkout || (!editing && selectedLogActivity === "GYM"))}
+        {...picker}
         submitLabel={startingScheduledWorkout ? "Finish" : editing ? "Save changes" : selectedLogActivity === "GYM" ? "Finish" : "Save activity"}
         scheduledSubmitLabel={editing ? "Save changes" : "Schedule"} />}
     </Dialog>
@@ -835,8 +818,8 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
         {selected.comments && <div><h3 className="text-xs font-semibold text-muted">SESSION NOTES</h3><p className="mt-2 whitespace-pre-wrap text-sm leading-6">{selected.comments}</p></div>}
         <Feedback error={pageError} />
         {!showWorkoutSaved && selected.status === "PENDING" && <div className="grid grid-cols-2 gap-2.5">
-          <Button className="min-h-11 justify-center px-2 text-xs" variant="outline" disabled={loading} onClick={() => startEdit(selected, true)}><Pencil size={15} aria-hidden="true" />{t('Edit schedule')}</Button>
-          <Button className="min-h-11 justify-center px-2 text-xs" disabled={loading || !selected.workoutExercises.length || selected.workoutExercises.some(item => !item.exerciseId)} onClick={() => startScheduledWorkout(selected)}><Play size={15} fill="currentColor" aria-hidden="true" />{t('Start workout')}</Button>
+          <Button className="min-h-11 justify-center px-2 text-xs" variant="outline" disabled={loading} onClick={() => openSessionAction(selected, "edit")}><Pencil size={15} aria-hidden="true" />{t('Edit schedule')}</Button>
+          <Button className="min-h-11 justify-center px-2 text-xs" disabled={loading || selected.workoutExercises.some(item => !item.exerciseId)} onClick={() => startScheduledWorkout(selected)}><Play size={15} fill="currentColor" aria-hidden="true" />{t('Start workout')}</Button>
         </div>}
         {!showWorkoutSaved && (
         <details className="rounded-xl border border-line">
@@ -844,18 +827,22 @@ export const WorkoutsPage = ({ openLogRequest = false, onLogOpened }: { openLogR
             <MoreHorizontal size={18} aria-hidden="true" />More actions
           </summary>
           <div className="grid gap-1 border-t border-line p-1.5 [&_button]:justify-start">
-            <Button variant="ghost" disabled={loading || ((selected.activityType ?? "GYM") === "GYM" && !selected.workoutExercises.length)} onClick={() => beginSaveRoutine(selected)}><Bookmark size={16} />{t('Save as routine')}</Button>
-            <Button variant="ghost" disabled={loading} onClick={() => reuseWorkout(selected)}><CalendarPlus size={16} />{t('Schedule again')}</Button>
-            {selected.status !== "PENDING" && <Button variant="ghost" disabled={loading} onClick={() => startEdit(selected)}><Pencil size={16} />{t('Edit session')}</Button>}
+            <Button variant="ghost" disabled={loading || ((selected.activityType ?? "GYM") === "GYM" && !selected.workoutExercises.length)} onClick={() => openSessionAction(selected, "routine")}><Bookmark size={16} />{t('Save as routine')}</Button>
+            <Button variant="ghost" disabled={loading} onClick={() => openSessionAction(selected, "schedule")}><CalendarPlus size={16} />{t('Schedule again')}</Button>
+            {selected.status !== "PENDING" && <Button variant="ghost" disabled={loading} onClick={() => openSessionAction(selected, "edit")}><Pencil size={16} />{t('Edit session')}</Button>}
             <Button variant="ghost" disabled={loading} onClick={() => void remove(selected)}><Trash2 size={16} />{t('Delete')}</Button>
           </div>
         </details>
         )}
         </div>
         <div className={`grid gap-2.5 ${showWorkoutSaved ? "shrink-0 bg-canvas pt-3 pb-[max(12px,env(safe-area-inset-bottom))]" : "mt-5 border-t border-line pt-4"} ${selected.status === "COMPLETED" ? "grid-cols-2" : ""}`}>
-          {showWorkoutSaved && <Button className="col-span-full min-h-12 w-full justify-center" variant="outline" type="button" disabled={loading} onClick={() => startEdit(selected, true)}>{selected.status === "PENDING" ? t("Edit schedule") : t("Edit workout")}</Button>}
+          {showWorkoutSaved && <Button className="col-span-full min-h-12 w-full justify-center" variant="outline" type="button" disabled={loading} onClick={() => openSessionAction(selected, "edit")}>{selected.status === "PENDING" ? t("Edit schedule") : t("Edit workout")}</Button>}
           {selected.status === "COMPLETED" && <ShareActivity activity={selected} showIcon={!showWorkoutSaved} buttonClassName="inline-flex min-h-12 w-full items-center justify-center gap-2 bg-surface px-3 text-sm font-semibold text-ink hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50" text={[selected.title, `${activityLabel(selected.activityType)} · ${prettyDate(selected.scheduledAt)} · Completed`, ...(selected.distanceKm == null ? [] : [`Distance: ${selected.distanceKm} km`]), ...(selected.durationSeconds == null ? [] : [`Duration: ${Math.floor(selected.durationSeconds / 60)}m ${selected.durationSeconds % 60}s`]), ...selected.workoutExercises.map((item) => `${item.exerciseName}: ${item.sets} × ${item.reps} ${item.measurementType === "TIME" ? "sec" : "reps"} · ${exerciseWeightLabel(item)}`), "Logged with Laurdo"].join("\n")} />}
-          <Button className="min-h-11 w-full justify-center" onClick={() => { if (showWorkoutSaved && selected.status === "PENDING") { setSelected(null); setReviewReturnTo(null); navigate("/workouts/gym/scheduled", { replace: true }); } else if (showWorkoutSaved && !reviewReturnTo) { setSelected(null); navigate("/"); } else closeWorkoutReview(); }}>{selected.status === "PENDING" && showWorkoutSaved || reviewReturnTo === "scheduled" ? "Go to Schedule" : reviewReturnTo === "home" || showWorkoutSaved ? t("Go to Home") : "Done"}</Button>
+          <Button className="min-h-11 w-full justify-center" onClick={() => {
+            if (showWorkoutSaved && !locationState?.actionFrom?.split("?")[0].endsWith("/scheduled")) {
+              navigate(trainingPath(selected.activityType ?? "GYM", "scheduled"), { replace: true });
+            } else closeWorkoutReview();
+          }}>{showWorkoutSaved ? t("Go to Schedule") : "Done"}</Button>
         </div>
       </div>}
     </Dialog>

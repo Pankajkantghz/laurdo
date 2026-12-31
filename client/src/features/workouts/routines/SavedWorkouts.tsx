@@ -8,10 +8,9 @@ import { Button } from "../../../components/ui/button";
 import { Dialog } from "../../../components/ui/dialog";
 import { ActivityTypeIcon } from "../../../components/common/ActivityTypeIcon";
 import { publishDataChange } from "../../../lib/data-sync";
-import { RoutineEditor } from "./RoutineEditor";
 import { Feedback } from "../../../components/common/Feedback";
 import { ExerciseGif } from "../../exercises/ExerciseGif";
-import { ExerciseDetailsDialog } from "../ExerciseDetailsDialog";
+import { useOpenExercise } from "../ExerciseRoute";
 import {
   type WorkoutInput,
   type ExerciseOption,
@@ -33,19 +32,16 @@ export const SavedWorkouts = ({
   onEditRoutine,
   search,
   sport,
-  onSportChange,
 }: {
   sport: ActivityType | "all";
-  onSportChange: (sport: ActivityType) => void;
   exercises: ExerciseOption[];
   schedule: (workout: Workout) => void;
   onStartRoutine: (routine: WorkoutTemplate) => void;
-  onEditRoutine: (routine: WorkoutTemplate) => void;
+  onEditRoutine: (routine?: WorkoutTemplate) => void;
   search: string;
 }) => {
   const { api } = useApi();
-  const [open, setOpen] = useState(false);
-  const [detailExercise, setDetailExercise] = useState<ExerciseOption | null>(null);
+  const openExercise = useOpenExercise();
   const [removing, setRemoving] = useState<string | null>(null);
   const [removeTarget, setRemoveTarget] = useState<WorkoutTemplate | null>(null);
   const { templates, loading, error, setError } = useWorkoutTemplates();
@@ -80,14 +76,14 @@ export const SavedWorkouts = ({
           className="inline-flex min-h-10 shrink-0 items-center gap-1.5 px-1 text-xs font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
           onClick={() => {
             setError(null);
-            setOpen(true);
+            onEditRoutine();
           }}
         >
           <Plus size={14} aria-hidden="true" />
           New routine
         </button>
       </div>
-      <Feedback loading={loading} error={!open && !removeTarget ? error : null} />
+      <Feedback loading={loading} error={!removeTarget ? error : null} />
       <div className="grid gap-3">
         {filtered.map(template => {
           const gym = (template.activityType ?? "GYM") === "GYM";
@@ -146,7 +142,7 @@ export const SavedWorkouts = ({
                   const exercise = exercises.find(exercise => exercise.id === item.exerciseId);
                   const name = exercise?.name ?? "Unavailable exercise";
                   return <li key={index} className="flex min-w-0 items-center gap-2.5 bg-canvas px-2 py-1.5">
-                    <button type="button" disabled={!exercise} aria-label={`View ${name} animation and details`} onClick={() => exercise && setDetailExercise(exercise)}
+                    <button type="button" disabled={!exercise} aria-label={`View ${name} animation and details`} onClick={() => exercise && openExercise(exercise)}
                       className="block size-10 shrink-0 overflow-hidden bg-soft focus-visible:outline-2 focus-visible:outline-accent [&>img]:!size-full [&>span]:!size-full [&>img]:rounded-none [&>span]:rounded-none">
                       <ExerciseGif name={name} compact />
                     </button>
@@ -183,9 +179,6 @@ export const SavedWorkouts = ({
           </p>
         </div>
       )}
-      {open && <RoutineEditor exercises={exercises} activityType={sport === "all" ? "GYM" : sport} activityTypeLocked onClose={() => setOpen(false)}
-        onStart={routine => { setOpen(false); onStartRoutine(routine); }}
-        onSaved={activity => { if (sport !== "all" && sport !== activity) onSportChange(activity); }} />}
       <Dialog popup open={Boolean(removeTarget)} title="Remove routine?"
         description={removeTarget ? `“${removeTarget.title}” will be removed. Scheduled sessions will stay.` : undefined}
         onOpenChange={open => { if (!open && !removing) { setRemoveTarget(null); setError(null); } }}
@@ -198,7 +191,7 @@ export const SavedWorkouts = ({
           </div>
         </div>
       </Dialog>
-      <ExerciseDetailsDialog exercise={detailExercise} onClose={() => setDetailExercise(null)} />
+
     </section>
   );
 };

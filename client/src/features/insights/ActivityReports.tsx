@@ -1,3 +1,4 @@
+import { usePanelParam } from "../../lib/use-panel-param";
 import { useLanguage } from "../../lib/language";
 import { formatMessage } from "../../lib/format-count";
 import { StreakBadge } from "../../components/common/StreakBadge";
@@ -19,7 +20,8 @@ export type OtherReport = { type: string; count: number; distanceKm: number; dur
 const pace = (value: number | null) => value == null ? "—" : `${Math.floor(Math.round(value) / 60)}:${String(Math.round(value) % 60).padStart(2, "0")}`;
 export const RunningProgressReport = ({ report, until = todayKey() }: { report: RunningReport; until?: string }) => {
   const { t } = useLanguage();
-  const [selectedRun, setSelectedRun] = useState<RunningReport["entries"][number] | null>(null);
+  const runPanel = usePanelParam("run");
+  const selectedRun = report.entries.find(entry => entry.id === runPanel.value);
   const byDay = new Map<string, { distanceKm: number; durationSeconds: number }>();
   for (const run of report.entries) {
     const day = localDateKey(run.ranAt);
@@ -30,9 +32,9 @@ export const RunningProgressReport = ({ report, until = todayKey() }: { report: 
   }
   const dailyEntries = [...byDay].sort(([a], [b]) => a.localeCompare(b));
   return <div className="grid gap-3.5">
-    <RunningOverview entries={report.entries} until={until} onRoute={setSelectedRun} />
+    <RunningOverview entries={report.entries} until={until} onRoute={run => runPanel.open(run.id)} />
     <ProgressMetricGrid metrics={[{ label: "Runs", value: report.runsCount }, { label: "Total distance", value: report.totalDistanceKm.toFixed(1), unit: "km" }, { label: "Duration", value: Math.round(report.totalDurationSeconds / 60), unit: "min" }, { label: "Average pace", value: pace(report.averagePaceSecPerKm), unit: "/km" }]} /><div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2"><Card className="min-w-0 rounded-xl border border-line bg-surface shadow-none"><CardHeader className="px-4.5 pt-5 pb-3 md:px-6 md:pt-5.5 md:pb-3.5"><CardTitle className="text-[15px] font-semibold">{t('Distance over time')}</CardTitle></CardHeader><CardContent className="min-w-0 px-4.5 pt-0 pb-5 md:px-6 md:pb-5.5"><DateRangeChart until={until} label={t("Run distance by date")} unit="km" points={dailyEntries.map(([date, totals]) => ({ date, label: prettyDate(date), value: totals.distanceKm }))} /></CardContent></Card><Card className="min-w-0 rounded-xl border border-line bg-surface shadow-none"><CardHeader className="px-4.5 pt-5 pb-3 md:px-6 md:pt-5.5 md:pb-3.5"><CardTitle className="text-[15px] font-semibold">{t('Pace over time')}</CardTitle><p className="text-xs text-muted">{t('Lower is faster · Minutes per kilometre.')}</p></CardHeader><CardContent className="min-w-0 px-4.5 pt-0 pb-5 md:px-6 md:pb-5.5"><DateRangeChart until={until} label={t("Run pace by date")} unit="min/km" points={dailyEntries.filter(([, totals]) => totals.distanceKm > 0).map(([date, totals]) => ({ date, label: prettyDate(date), value: totals.durationSeconds / totals.distanceKm / 60 }))} /></CardContent></Card></div>
-    {selectedRun && <Suspense fallback={<p role="status">Loading run…</p>}><RunRouteDialog run={selectedRun} close={() => setSelectedRun(null)} /></Suspense>}
+    {selectedRun && <Suspense fallback={<p role="status">Loading run…</p>}><RunRouteDialog run={selectedRun} close={runPanel.close} /></Suspense>}
   </div>;
 };
 export const OtherProgressReport = ({ reports, until = todayKey(), fixedSport }: { reports: OtherReport[]; until?: string; fixedSport?: string }) => {

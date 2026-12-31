@@ -1,3 +1,4 @@
+import { pathOf, resolvePath, safeReturnPath } from "../lib/routes";
 import { LaurdoMark } from "../components/common/LaurdoMark";
 import { LanguageProvider, useLanguage } from "../lib/language";
 import { LanguageSelector } from "../components/common/LanguageSelector";
@@ -33,7 +34,9 @@ import { AuthPage } from "../features/auth/AuthPage";
 import { LandingPage } from "../features/landing/LandingPage";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { ActivityPage } from "../features/activity/ActivityPage";
+import { ActivityDetailRoute } from "../features/activity/ActivityDetailRoute";
 import { ProgressPage } from "../features/insights/ProgressPage";
+import { ExerciseRoute } from "../features/workouts/ExerciseRoute";
 import { WorkoutsPage } from "../features/workouts/WorkoutsPage";
 import { ScheduledWorkoutPage } from "../features/workouts/ScheduledWorkoutPage";
 import { ApiProvider, useApi } from "../lib/api-context";
@@ -63,6 +66,14 @@ const pagePaths: Record<PageId, string> = {
   runs: "/insights/runs",
 };
 
+const PageNotFound = () => (
+  <section className="mx-auto grid max-w-md gap-4 py-16 text-center">
+    <h1 className="text-2xl font-bold">Page not found</h1>
+    <p className="text-sm text-muted">Check the link or return to your dashboard.</p>
+    <NavLink to="/" replace className="bg-action px-5 py-3 font-semibold text-on-bright">Go to Home</NavLink>
+  </section>
+);
+
 const Shell = () => {
   const { user, offlineRunOwner, sessionLoading } = useApi();
   const { t } = useLanguage();
@@ -85,7 +96,7 @@ const Shell = () => {
     };
   }, [nutritionRoute]);
   useLayoutEffect(() => {
-    if (pathname !== "/" && !/^\/workouts(?:\/|$)/.test(pathname)) return;
+    if (pathname !== "/" && !/^\/(?:workouts|log)(?:\/|$)/.test(pathname)) return;
     document.documentElement.classList.add("home-theme");
     const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     const original = meta?.content;
@@ -101,10 +112,14 @@ const Shell = () => {
   }, [pathname]);
   const routeState = location.state as { fromLog?: boolean; logChooser?: boolean } | null;
   const workoutSessionRoute = /^\/workouts\/session\/[^/]+\/?$/.test(pathname);
-  const hideWorkoutAppNav = workoutSessionRoute || pathname === "/running" || pathname === "/run-tracker" || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
+  const hideWorkoutAppNav = /^\/log(?:\/|$)/.test(pathname) || workoutSessionRoute || pathname === "/running" || pathname === "/run-tracker" || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
+  const target = resolvePath(pathname);
+  if (target && target !== pathname) {
+    return <Navigate replace to={{ pathname: target, search: location.search, hash: location.hash }} state={location.state} />;
+  }
   const trackerOwner = user?.id ?? offlineRunOwner;
   if (/^\/run-tracker\/?$/.test(pathname) && trackerOwner) {
     return <Suspense fallback={<p role="status">Loading tracker…</p>}>
@@ -117,12 +132,12 @@ const Shell = () => {
       return (
         <div className="scientific-app"><AuthPage
           mode={pathname === "/login" ? "login" : "register"}
-          onModeChange={(mode) => navigate(`/${mode}`, { state: location.state })}
+          onModeChange={(mode) => navigate(`/${mode}`, { replace: true, state: location.state })}
           onHome={() => navigate("/")}
           onAuthenticated={(newAccount) => {
             if (newAccount) { navigate("/welcome", { replace: true }); return; }
             const from: unknown = location.state?.from;
-            navigate(typeof from === "string" && from.startsWith("/") && !from.startsWith("//") ? from : "/", { replace: true });
+            navigate(safeReturnPath(from, "/"), { replace: true });
           }}
         /></div>
       );
@@ -130,13 +145,14 @@ const Shell = () => {
     return <div className="scientific-app"><LandingPage onAuth={(mode) => navigate(`/${mode}`)} /></div>;
   }
 
+  if (pathname === "/login" || pathname === "/register") return <Navigate replace to={safeReturnPath(location.state?.from, "/")} />;
   if (pathname === "/welcome") return <div className="scientific-app"><OnboardingPage /></div>;
 
   const closeMobile = (id: PageId) => {
     navigate(pagePaths[id]);
   };
   const openLog = () => {
-    navigate(pagePaths.workouts, { state: { logChooser: true } });
+    navigate("/log", { state: { returnTo: pathOf(location) } });
   };
 
   return (
@@ -152,7 +168,7 @@ const Shell = () => {
                 <NavLink
                   key={id}
                   to={pagePaths[id]}
-                  end={id !== "progress" && id !== "workouts"}
+                  end={id === "overview"}
                   className="inline-flex min-h-10 items-center justify-center rounded-full px-4 text-sm font-medium text-muted no-underline transition-colors hover:text-ink aria-[current=page]:bg-action aria-[current=page]:text-on-bright"
                 >
                   {t(label)}
@@ -167,19 +183,20 @@ const Shell = () => {
           </div>
         </header>}
         <div className={`app-page mx-auto w-full min-w-0 max-w-7xl px-7 pt-7 pb-8 *:min-w-0 *:max-w-full xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 xl:max-[1399px]:pt-6 max-[1279px]:px-5 max-lg:px-6 max-lg:pt-6 max-md:px-4 max-md:pt-5 max-md:pb-6 max-[359px]:px-3 ${pathname === "/nutrition" ? "nutrition-shell" : ""} ${workoutSessionRoute ? "!max-w-none !p-0" : ""}`}>
-          <Routes>
+          {target === null ? <PageNotFound /> : <Routes>
             <Route
               path="/"
               element={<DashboardPage navigate={closeMobile} onLogActivity={openLog} />}
             />
             <Route
-              path="/profile"
+              path="/profile/:tab?"
               element={<ProfilePage navigate={closeMobile} />}
             />
             <Route
               path="/workouts/session/:id"
               element={<ScheduledWorkoutPage />}
             />
+            <Route path="/log/:activity?" element={<WorkoutsPage key="log" />} />
             <Route
               path="/workouts/:sport?/:view?"
               element={<WorkoutsPage />}
@@ -193,25 +210,18 @@ const Shell = () => {
               }
             />
             <Route path="/running" element={<Suspense fallback={<p>Loading runs…</p>}><RunningHome /></Suspense>} />
-            <Route path="/runs" element={<Navigate to="/insights/runs" replace />} />
             <Route path="/activities" element={<ActivityPage />} />
+            <Route path="/activities/:kind/:id" element={<ActivityDetailRoute />} />
             <Route path="/insights" element={<ProgressPage />} />
-            <Route path="/insights/nutrition" element={<NutritionInsightsPage />} />
+            <Route path="/insights/nutrition/:view?" element={<NutritionInsightsPage />} />
             <Route path="/insights/:section" element={<ProgressPage />} />
             <Route path="/nutrition" element={<NutritionPage />} />
             <Route path="/nutrition/weight" element={<WeightPage mode="history" />} />
             <Route path="/nutrition/weight/add" element={<WeightPage mode="add" />} />
             <Route path="/media-credits" element={<Suspense fallback={<p role="status">Loading media credits…</p>}><MediaCreditsPage /></Suspense>} />
-            <Route
-              path="/activity"
-              element={<Navigate to="/activities" replace />}
-            />
-            <Route
-              path="/progress"
-              element={<Navigate to="/insights" replace />}
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+            <Route path="*" element={<PageNotFound />} />
+          </Routes>}
+          {target && !nutritionRoute && new URLSearchParams(location.search).has("exercise") && <ExerciseRoute />}
         </div>
       </main>
       {!hideWorkoutAppNav && <Footer />}
@@ -234,7 +244,7 @@ const Shell = () => {
             <NavLink
               key={id}
               to={pagePaths[id]}
-              end={id !== "progress" && id !== "workouts"}
+              end={id === "overview"}
               aria-label={t(label)}
               className={({ isActive }) =>
                 `group flex min-h-14 touch-manipulation flex-col items-center justify-center gap-0.5 rounded-[14px] px-0.5 py-0.5 text-[12px] no-underline active:bg-soft max-md:min-w-0 ${isActive ? "text-accent" : "text-muted"}`
