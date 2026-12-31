@@ -167,7 +167,7 @@ export const SavedWorkouts = ({
         })}
       </div>
       {!loading && !error && !filtered.length && (
-        <div className="mt-5 rounded-xl border border-line bg-surface px-6 py-11 text-center">
+        <div className="mt-5 bg-surface px-6 py-11 text-center">
           <Bookmark className="mx-auto box-content rounded-xl bg-soft p-3 text-muted" size={26} />
           <h3 className="mt-4 text-lg font-medium tracking-[-.02em]">
             {search ? "No matching routines" : "Build once. Train again."}

@@ -635,9 +635,13 @@ export const WorkoutsPage = () => {
       {scheduleLoaded && !pageError && (
         <section className="grid gap-2.5" aria-labelledby="scheduled-upcoming-heading">
           <div className="flex min-w-0 items-center justify-between gap-2"><div className="flex min-w-0 items-baseline gap-1.5"><h2 id="scheduled-upcoming-heading" className="text-lg font-bold">{t("Upcoming")}</h2><span className="shrink-0 text-xs text-muted">{upcomingSessions.length} {upcomingSessions.length === 1 ? "session" : "sessions"}</span></div>{!logScheduledView && <button type="button" className="inline-flex min-h-10 shrink-0 items-center gap-1 px-1 text-xs font-semibold text-accent" onClick={createNew}><Plus size={14} aria-hidden="true" />{scheduleActionLabel}</button>}</div>
-          {visibleUpcoming.length > 0 ? <div className="grid gap-2">{visibleUpcoming.map(workout => scheduledCard(workout))}</div> : <div className="flex items-center gap-3 bg-surface px-3 py-4 text-sm text-muted">
-            <CalendarDays size={20} className="shrink-0 text-accent" aria-hidden="true" />
-            {search || hasDateFilter ? <button type="button" className="text-left text-xs text-accent hover:underline" onClick={() => { filter({ q: "", from: "", to: "" }); }}>{t("No matching sessions")} · {t("Clear filters")}</button> : <span>{t("No upcoming workouts")}</span>}
+          {visibleUpcoming.length > 0 ? <div className="grid gap-2">{visibleUpcoming.map(workout => scheduledCard(workout))}</div> : <div className="bg-surface px-6 py-10 text-center">
+            <CalendarDays size={22} className="mx-auto box-content bg-soft p-3 text-muted" aria-hidden="true" />
+            <h3 className="mt-4 text-base font-semibold">
+              {search || hasDateFilter ? t("No matching sessions") : t("No upcoming workouts")}
+            </h3>
+            {search || hasDateFilter ? <button type="button" className="mt-2 min-h-10 text-sm text-accent hover:underline" onClick={() => { filter({ q: "", from: "", to: "" }); }}>{t("Clear filters")}</button>
+              : <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-muted">{t("Schedule a workout and it will appear here.")}</p>}
           </div>}
           {!logScheduledView && upcomingSessions.length > 3 && <button type="button" aria-expanded={showAllUpcoming} className="min-h-10 justify-self-center px-3 text-sm font-semibold text-accent" onClick={() => setShowAllUpcoming(value => !value)}>{showAllUpcoming ? t("Show less") : `See ${upcomingSessions.length - 3} more`}</button>}
         </section>
