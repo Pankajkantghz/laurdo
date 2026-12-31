@@ -18,6 +18,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Feedback } from "../../components/common/Feedback";
 import { useApi } from "../../lib/api-context";
 import { useNavigate, useParams } from "react-router-dom";
+import { legacyWorkoutInsights } from "./legacy-workout-insights";
+import type { Workout } from "../workouts/WorkoutsPage";
 
 type RepPoint = { workoutId: string; date: string; totalReps: number };
 type LiftAnalytics = { bestSet?: { weight: number; reps: number } | null; estimatedOneRepMax?: number | null; repProgression?: RepPoint[]; label: string; matchedExercises?: string[]; supportedExercises?: string[]; maxWeight: number; totalVolume: number; sessionsCount: number; totalSets: number; totalReps: number; progression: { workoutId: string; date: string; maxWeight: number; totalVolume: number; totalSets: number; totalReps: number }[] };
@@ -31,7 +33,11 @@ type Progress = {
   scheduledCompletion: { from: string; to: string; scheduledCount: number; completedCount: number };
   averageWorkoutDuration: { averageSeconds: number | null; sessionsCount: number };
   movementFocusAnalytics: Record<string, LiftAnalytics>;
-  exerciseAnalytics?: (LiftAnalytics & { id: string })[];
+  exerciseAnalytics?: {
+    id: string; label: string; maxWeight: number; sessionsCount: number;
+    progression: { date: string; maxWeight: number }[];
+    bestSet?: { weight: number; reps: number } | null; estimatedOneRepMax?: number | null;
+  }[];
   muscleVolume: { category: string; label: string; totalVolume: number; sessionsCount: number; totalSets: number; totalReps: number }[];
   dailyNutrition: Nutrition;
   nutritionHistory: { from: string; to: string; days: number; totals: Record<string, number>; averages: Record<string, number>; entries: Nutrition[] };
@@ -78,10 +84,22 @@ export const ProgressPage = () => {
     setLoading(true); setError(null);
     try {
       const result = await api.request<{ data: Progress }>(`/reports/progress?date=${encodeURIComponent(day)}`);
-      if (currentRequest === requestId.current) setReport(result.data);
+      let data = result.data;
+      if ((section === "GYM" || section === "all") && (!data.workoutHistory || !data.muscleHistory || !data.exerciseAnalytics)) {
+        try {
+          const completed = await api.request<{ data: Workout[] }>("/workouts?status=COMPLETED");
+          const fallback = legacyWorkoutInsights(completed.data, day);
+          data = { ...data, workoutHistory: data.workoutHistory ?? fallback.workoutHistory,
+            muscleHistory: data.muscleHistory ?? fallback.muscleHistory,
+            exerciseAnalytics: data.exerciseAnalytics ?? fallback.exerciseAnalytics };
+        } catch {
+          // Keep the available summary if the older API cannot return workouts.
+        }
+      }
+      if (currentRequest === requestId.current) setReport(data);
     } catch (err) { if (currentRequest === requestId.current) setError(err instanceof Error ? err.message : "Could not load progress"); }
     finally { if (currentRequest === requestId.current) setLoading(false); }
-  }, [api, date]);
+  }, [api, date, section]);
   useEffect(() => { void load(date); }, [load, dataRevision]);
 
   const exerciseChoices = new Map<string, InsightExercise>(exerciseCatalog.map(item => [item.id, item]));
