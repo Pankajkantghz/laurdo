@@ -1,6 +1,7 @@
 import { activityLabel } from "../../lib/activity-types";
 import { prettyDate } from "../../lib/api";
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
+import { isGpsActivity } from "../../lib/routes";
 import type { TrainingEntry } from "./TrainingTracker";
 
 export const sport = (entry: TrainingEntry) =>
@@ -34,7 +35,7 @@ export const metrics = (entry: TrainingEntry) => {
             unit: entry.distanceKm > 0 ? "km" : "",
           },
         ]),
-    ...(type === "RUN"
+    ...(isGpsActivity(type)
       ? [
           {
             label: "Average pace",

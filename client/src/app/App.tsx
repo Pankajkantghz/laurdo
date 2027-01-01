@@ -123,7 +123,8 @@ const Shell = () => {
   }, [pathname, nutritionDashboard]);
   const routeState = location.state as { fromLog?: boolean; logChooser?: boolean } | null;
   const workoutSessionRoute = /^\/workouts\/session\/[^/]+\/?$/.test(pathname);
-  const hideWorkoutAppNav = /^\/log(?:\/|$)/.test(pathname) || workoutSessionRoute || pathname === "/running" || pathname === "/run-tracker" || /^\/nutrition\/planner(?:\/custom)?$/.test(pathname) || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
+  const trackedActivity = /^\/walk-tracker\/?$/.test(pathname) ? "WALK" : /^\/run-tracker\/?$/.test(pathname) ? "RUN" : null;
+  const hideWorkoutAppNav = /^\/log(?:\/|$)/.test(pathname) || workoutSessionRoute || pathname === "/running" || pathname === "/walking" || Boolean(trackedActivity) || /^\/nutrition\/planner(?:\/custom)?$/.test(pathname) || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
@@ -132,9 +133,9 @@ const Shell = () => {
     return <Navigate replace to={{ pathname: target, search: location.search, hash: location.hash }} state={location.state} />;
   }
   const trackerOwner = user?.id ?? offlineRunOwner;
-  if (/^\/run-tracker\/?$/.test(pathname) && trackerOwner) {
+  if (trackedActivity && trackerOwner) {
     return <Suspense fallback={<p role="status">Loading tracker…</p>}>
-      <RunTrackerPage key={trackerOwner} ownerId={trackerOwner} />
+      <RunTrackerPage key={`${trackerOwner}:${trackedActivity}`} ownerId={trackerOwner} activity={trackedActivity} />
     </Suspense>;
   }
   if (sessionLoading) return <p role="status" className="mx-auto w-full max-w-7xl px-6 max-md:px-4 max-[359px]:px-3">Loading…</p>;
@@ -224,6 +225,7 @@ const Shell = () => {
               }
             />
             <Route path="/running" element={<Suspense fallback={<p>Loading runs…</p>}><RunningHome /></Suspense>} />
+            <Route path="/walking" element={<Suspense fallback={<p>Loading walks…</p>}><RunningHome activity="WALK" /></Suspense>} />
             <Route path="/activities/:kind/:id" element={<ActivityDetailRoute />} />
             <Route path="/insights" element={<ProgressPage />} />
             <Route path="/insights/gym/statement" element={<TrainingStatementPage />} />

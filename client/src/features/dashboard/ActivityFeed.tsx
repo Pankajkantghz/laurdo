@@ -24,6 +24,7 @@ import { FeedRunMap } from "./FeedRunMap";
 import { FeedWorkoutExercises } from "./FeedWorkoutExercises";
 import { ExerciseRow } from "../exercises/ExerciseRow";
 import { useLocation } from "react-router-dom";
+import { isGpsActivity } from "../../lib/routes";
 
 const feedActionClass = "grid min-h-12 w-full place-items-center text-ink/90 transition-colors hover:text-accent focus-visible:text-accent active:text-accent disabled:opacity-50 [&>svg]:size-[22px] [&>svg]:stroke-[2.1]";
 
@@ -75,7 +76,7 @@ export const ActivityFeed = ({
     .sort((a, b) => b.date.localeCompare(a.date));
   const pagination = usePagination(activities, 7, "", reload);
   const statList = (entry: TrainingEntry) => (
-    <dl className={`feed-metrics grid auto-cols-fr grid-flow-col gap-0.5 ${sport(entry) === "RUN" ? "feed-run-metrics" : ""}`}>
+    <dl className={`feed-metrics grid auto-cols-fr grid-flow-col gap-0.5 ${isGpsActivity(sport(entry)) ? "feed-run-metrics" : ""}`}>
       {metrics(entry).map((stat) => (
         <div key={stat.label}>
           <dt>{t(stat.label)}</dt>
@@ -129,7 +130,7 @@ export const ActivityFeed = ({
                     <div className="min-w-0"><h3 className="text-xl font-bold leading-tight tracking-tight max-md:text-lg"><button className="text-left wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss" type="button" onClick={() => openActivity(entry.recordKind ?? entry.kind, entry.id)}>{entry.title}</button></h3></div>
                   </div>
                   <div className={sport(entry) === "GYM" && Boolean(entry.exercises?.length) ? "max-md:hidden" : ""}>{statList(entry)}</div>
-                  {sport(entry) === "RUN" && entry.hasRoute && <div className="feed-map"><FeedRunMap id={entry.id} /></div>}
+                  {entry.hasRoute && <div className="feed-map"><FeedRunMap id={entry.id} activity={sport(entry) === "WALK" ? "WALK" : "RUN"} /></div>}
                   {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && <FeedWorkoutExercises entry={entry} />}
                   {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && (
                     <details className="group/exercises min-w-0 max-md:hidden">

@@ -2,6 +2,9 @@ import { activityTypes } from "./activity-types.ts";
 import type { NavigateFunction } from "react-router-dom";
 
 export const isActivity = (slug: string) => activityTypes.some(({ id }) => id.toLowerCase() === slug);
+export const isGpsActivity = (activity: unknown): activity is "RUN" | "WALK" => activity === "RUN" || activity === "WALK";
+export const gpsActivityHome = (activity: "RUN" | "WALK") => activity === "WALK" ? "/walking" : "/running";
+export const gpsActivityTracker = (activity: "RUN" | "WALK") => activity === "WALK" ? "/walk-tracker" : "/run-tracker";
 
 export function trainingPath(sport: string, view = "completed") {
   if (view === "discover") return "/workouts/gym/discover";
@@ -40,6 +43,7 @@ export function resolvePath(pathname: string): string | null {
       if (second) return null;
       if (tab === "gym") return trainingPath("gym", "discover");
       if (tab === "run") return "/running";
+      if (tab === "walk") return "/walking";
       return !tab ? "/log" : isActivity(tab) ? `/log/${tab}` : null;
     case "profile":
       if (second) return null;

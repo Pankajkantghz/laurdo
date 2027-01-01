@@ -9,6 +9,7 @@ import { useOpenExercise } from "./ExerciseRoute";
 import type { ExerciseOption } from "./WorkoutForm";
 import type { Workout } from "./WorkoutsPage";
 import { FeedRunMap } from "../dashboard/FeedRunMap";
+import { isGpsActivity } from "../../lib/routes";
 
 export function TrainingSessionCard({ workout, busy, view, edit, reuse, save, remove, shareText, exercisesCatalog }: {
   workout: Workout; busy: boolean; view: () => void; edit: () => void; reuse: () => void;
@@ -25,7 +26,7 @@ export function TrainingSessionCard({ workout, busy, view, edit, reuse, save, re
     return sum + item.sets * item.reps * (Number(item.weight) || 0);
   }, 0);
   const duration = workout.durationSeconds == null ? "—" : `${Math.floor(workout.durationSeconds / 60)}m ${Math.floor(workout.durationSeconds % 60)}s`;
-  const isRun = workout.activityType === "RUN";
+  const gpsActivity = isGpsActivity(workout.activityType) ? workout.activityType : null;
   const distance = Number(workout.distanceKm ?? 0);
   const paceSeconds = distance > 0 && workout.durationSeconds ? Math.round(workout.durationSeconds / distance) : null;
   const pace = paceSeconds == null ? "—" : `${Math.floor(paceSeconds / 60)}:${String(paceSeconds % 60).padStart(2, "0")}`;
@@ -46,7 +47,7 @@ export function TrainingSessionCard({ workout, busy, view, edit, reuse, save, re
         </div>
       </details>
     </div>
-    {isRun ? <>
+    {gpsActivity ? <>
       <dl className="grid grid-cols-3 gap-2 text-xs">
         {[
           { label: "Distance", value: distance > 0 ? `${distance.toFixed(2)} km` : "—" },
@@ -54,7 +55,7 @@ export function TrainingSessionCard({ workout, busy, view, edit, reuse, save, re
           { label: "Duration", value: duration },
         ].map(stat => <div key={stat.label} className="min-w-0"><dt className="text-muted">{t(stat.label)}</dt><dd className="mt-0.5 wrap-anywhere text-base font-bold leading-tight tabular-nums">{stat.value}</dd></div>)}
       </dl>
-      {workout.hasRoute && <FeedRunMap id={workout.id} />}
+      {workout.hasRoute && <FeedRunMap id={workout.id} activity={gpsActivity} />}
     </> : <dl className="grid grid-cols-2 gap-2 text-xs"><div><dt className="text-muted">{t("Time")}</dt><dd className="mt-0.5 text-base font-bold leading-tight tabular-nums">{duration}</dd></div>
       <div><dt className="text-muted">{t(gym ? "Logged volume" : "Distance")}</dt><dd className="mt-0.5 text-base font-bold leading-tight tabular-nums">{gym ? volume > 0 ? `${Math.round(volume).toLocaleString(locale)} kg` : "—" : workout.distanceKm == null ? "—" : `${Number(workout.distanceKm).toFixed(2)} km`}</dd></div></dl>
     }

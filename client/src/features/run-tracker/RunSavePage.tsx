@@ -7,7 +7,8 @@ export function clearRunDetailsDraft(key: string) {
   try { localStorage.removeItem(key); } catch { /* Storage may be unavailable. */ }
 }
 
-export function RunSavePage({ points, draftKey, initialTitle, saving, error, onSave, onBack }: {
+export function RunSavePage({ activity = "run", points, draftKey, initialTitle, saving, error, onSave, onBack }: {
+  activity?: "run" | "walk";
   points: RoutePoint[]; draftKey: string; initialTitle?: string;
   saving: boolean; error: string; onSave: (details: RunActivityDetails) => void;
   onBack: () => void;
@@ -20,7 +21,7 @@ export function RunSavePage({ points, draftKey, initialTitle, saving, error, onS
         effort: saved.effort, gear: saved.gear,
       };
     } catch { /* Start with defaults when storage is unavailable. */ }
-    return { title: initialTitle || "Run", description: "" };
+    return { title: initialTitle || (activity === "walk" ? "Walk" : "Run"), description: "" };
   });
   useEffect(() => {
     try { localStorage.setItem(draftKey, JSON.stringify(details)); } catch { /* The route draft remains independent. */ }
@@ -36,14 +37,14 @@ export function RunSavePage({ points, draftKey, initialTitle, saving, error, onS
     <form onSubmit={submit} className="mx-auto flex min-h-full w-full max-w-[480px] flex-col px-5 pt-[max(24px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
       <header className="mb-3 flex items-center gap-3">
         <BackButton onClick={onBack} label="Back to review" disabled={saving} />
-        <h1 className="text-2xl font-bold">Save run</h1>
+        <h1 className="text-2xl font-bold">Save {activity}</h1>
       </header>
       <div className="mb-4">
         <RunRoutePreview points={points} />
       </div>
       <div className="grid gap-2">
         <label className="sr-only" htmlFor="run-title">Activity title</label>
-        <input id="run-title" className={field} required maxLength={200} placeholder="Title your run" value={details.title} onChange={event => update("title", event.target.value)} />
+        <input id="run-title" className={field} required maxLength={200} placeholder={`Title your ${activity}`} value={details.title} onChange={event => update("title", event.target.value)} />
         <label className="sr-only" htmlFor="run-description">Description</label>
         <textarea id="run-description" className={field + " min-h-[60px] resize-y py-3"} maxLength={2000} placeholder="+ Add note" value={details.description ?? ""} onChange={event => update("description", event.target.value)} />
       </div>
@@ -51,7 +52,7 @@ export function RunSavePage({ points, draftKey, initialTitle, saving, error, onS
         <label className="grid gap-1 text-xs">Activity tag
           <select className={field} value={details.activityTag ?? ""} onChange={e => update("activityTag", e.target.value || undefined)}>
             <option value="">None</option>
-            {["Easy", "Long run", "Tempo", "Intervals", "Race", "Other"].map(tag => <option key={tag}>{tag}</option>)}
+            {(activity === "walk" ? ["Easy", "Brisk", "Long walk", "Other"] : ["Easy", "Long run", "Tempo", "Intervals", "Race", "Other"]).map(tag => <option key={tag}>{tag}</option>)}
           </select>
         </label>
         <label className="grid gap-1 text-xs">Effort
@@ -61,13 +62,13 @@ export function RunSavePage({ points, draftKey, initialTitle, saving, error, onS
           </select>
         </label>
         <label className="col-span-2 grid gap-1 text-xs">Gear · Optional
-          <input className={field} maxLength={200} placeholder="e.g. Running shoes" value={details.gear ?? ""} onChange={e => update("gear", e.target.value || undefined)} />
+          <input className={field} maxLength={200} placeholder={activity === "walk" ? "e.g. Walking shoes" : "e.g. Running shoes"} value={details.gear ?? ""} onChange={e => update("gear", e.target.value || undefined)} />
         </label>
       </div>
       <div className="mt-auto grid gap-2 pt-6">
         <p className="run-muted text-center text-xs">Saving requires an internet connection.</p>
         {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
-        <button type="submit" disabled={saving} className="run-primary min-h-[54px] font-semibold disabled:opacity-50">{saving ? "Saving…" : "Save run"}</button>
+        <button type="submit" disabled={saving} className="run-primary min-h-[54px] font-semibold disabled:opacity-50">{saving ? "Saving…" : `Save ${activity}`}</button>
       </div>
     </form>
   </section>;

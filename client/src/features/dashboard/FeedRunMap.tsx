@@ -4,7 +4,7 @@ import { RunMap } from "../run-tracker/RunMap";
 import type { RoutePoint } from "../run-tracker/types";
 import "../run-tracker/run-theme.css";
 
-export function FeedRunMap({ id }: { id: string }) {
+export function FeedRunMap({ id, activity = "RUN" }: { id: string; activity?: "RUN" | "WALK" }) {
   const { api } = useApi();
   const [points, setPoints] = useState<RoutePoint[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -20,7 +20,7 @@ export function FeedRunMap({ id }: { id: string }) {
   if (!points?.length) return <p role="status" className="px-4 py-3 text-xs text-muted">
     {failed ? "Couldn’t load the route." : points ? "No GPS route recorded." : "Loading route…"}
   </p>;
-  return <div role="region" aria-label="Run route map" className="run-theme relative isolate h-[clamp(160px,42vw,260px)] w-full overflow-hidden">
+  return <div role="region" aria-label={activity === "WALK" ? "Walk route map" : "Run route map"} className="run-theme relative isolate h-[clamp(160px,42vw,260px)] w-full overflow-hidden">
     <RunMap points={points} position={null} history staticMap />
   </div>;
 }

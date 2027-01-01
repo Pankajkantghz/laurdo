@@ -21,10 +21,11 @@ import { useReportDate, useToday } from "../../lib/date-context";
 import { CalendarDatePicker } from "../../components/common/CalendarDatePicker";
 import { Dialog } from "../../components/ui/dialog";
 import { localDateKey } from "../../lib/dates";
+import { gpsActivityTracker, isGpsActivity } from "../../lib/routes";
 
 type Props = { navigate: (page: "workouts" | "runs" | "activity" | "progress" | "nutrition") => void; onLogActivity: () => void };
 type Progress = { weeklyTrainingVolume?: { totalSets: number; from: string; to: string }; overallWorkoutTotals?: { totalWorkouts: number; totalSets: number; totalVolume: number }; runSummary?: { runsCount: number; totalDistanceKm: number; entries: { source?: string; hasRoute?: boolean; id: string; ranAt: string; distanceKm: number; durationSeconds: number }[] }; habitSummary?: { completedToday: number; totalHabits: number }; dailyNutrition?: { calories: number; protein: number; carbs?: number; fat?: number; fibre?: number; waterMl: number; missingNutrients?: string[] }; movementFocusAnalytics?: Record<string, { label: string; progression: { workoutId: string; date: string; totalVolume: number; maxWeight: number }[] }>; };
-type Workout = { activityType?: string; distanceKm?: number | null; durationSeconds?: number | null; id: string; title: string; scheduledAt: string; status: string; comments?: string | null; workoutExercises?: { exerciseId?: string | null; exerciseName: string; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight?: number | string | null; isBodyweight?: boolean; restSeconds?: number | null; notes?: string | null; setEntries?: { reps: number; weight?: number | string | null; isBodyweight?: boolean; isCompleted?: boolean }[] | null }[] };
+type Workout = { activityType?: string; hasRoute?: boolean; distanceKm?: number | null; durationSeconds?: number | null; id: string; title: string; scheduledAt: string; status: string; comments?: string | null; workoutExercises?: { exerciseId?: string | null; exerciseName: string; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight?: number | string | null; isBodyweight?: boolean; restSeconds?: number | null; notes?: string | null; setEntries?: { reps: number; weight?: number | string | null; isBodyweight?: boolean; isCompleted?: boolean }[] | null }[] };
 
 // Keep short columns below the header; let taller columns scroll until their bottom is visible.
 const useStickyColumnTop = (ref: RefObject<HTMLElement | null>) => {
@@ -82,7 +83,7 @@ export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
   const runs = reportedRuns.filter(run => run.source !== "WORKOUT");
   const linkedRuns = new Map(reportedRuns.filter(run => run.source === "WORKOUT").map(run => [run.id, run]));
   const trainingEntries: TrainingEntry[] = [
-    ...completed.filter(workout => !runs.some(run => run.id === workout.id)).map((workout): TrainingEntry => ({ recordKind: "workout", hasRoute: linkedRuns.get(workout.id)?.hasRoute, id: workout.id, date: workout.scheduledAt, kind: workout.activityType === "RUN" ? "run" : "workout", activityType: workout.activityType, title: workout.title, distanceKm: workout.distanceKm ?? 0, durationSeconds: workout.durationSeconds ?? undefined, comments: workout.comments, exerciseCount: workout.workoutExercises?.length ?? 0, exercises: workout.workoutExercises, sets: workout.workoutExercises?.reduce((sum, item) => sum + item.sets, 0) ?? 0 })),
+    ...completed.filter(workout => !runs.some(run => run.id === workout.id)).map((workout): TrainingEntry => ({ recordKind: "workout", hasRoute: workout.hasRoute ?? linkedRuns.get(workout.id)?.hasRoute, id: workout.id, date: workout.scheduledAt, kind: workout.activityType === "RUN" ? "run" : "workout", activityType: workout.activityType, title: workout.title, distanceKm: workout.distanceKm ?? 0, durationSeconds: workout.durationSeconds ?? undefined, comments: workout.comments, exerciseCount: workout.workoutExercises?.length ?? 0, exercises: workout.workoutExercises, sets: workout.workoutExercises?.reduce((sum, item) => sum + item.sets, 0) ?? 0 })),
     ...runs.map((run): TrainingEntry => ({ recordKind: "run", hasRoute: run.hasRoute, id: run.id, date: run.ranAt, kind: "run", title: completed.find(workout => workout.id === run.id)?.title ?? "Run", distanceKm: Number(run.distanceKm), durationSeconds: run.durationSeconds, sets: 0 })),
   ];
   const firstName = user?.name?.split(" ")[0] ?? t("athlete");
@@ -112,8 +113,8 @@ export const DashboardPage = ({ navigate, onLogActivity }: Props) => {
           <button type="button" onClick={() => navigateTo("/workouts/all/scheduled")}
             className="mt-1 min-h-8 text-left text-xs font-semibold text-accent">{t("View all scheduled workouts")}</button>
         </div>
-        <button type="button" onClick={() => nextWorkout.activityType === "RUN"
-          ? navigateTo("/run-tracker", { state: { returnTo: "/", startRun: true, plannedWorkoutId: nextWorkout.id, goalKm: Number(nextWorkout.distanceKm) || undefined, planTitle: nextWorkout.title } })
+        <button type="button" onClick={() => isGpsActivity(nextWorkout.activityType)
+          ? navigateTo(gpsActivityTracker(nextWorkout.activityType), { state: { returnTo: "/", startRun: true, plannedWorkoutId: nextWorkout.id, goalKm: Number(nextWorkout.distanceKm) || undefined, planTitle: nextWorkout.title } })
           : navigateTo(`/workouts/all/scheduled?sessionAction=start&sessionId=${encodeURIComponent(nextWorkout.id)}`, { state: { returnTo: "/" } })} aria-label={`Start ${nextWorkout.title}`} className="grid size-11 shrink-0 place-items-center bg-action text-on-bright"><Play size={20} fill="currentColor" /></button></> : <div className="min-w-0"><p className="text-xs text-muted">{t("Next scheduled workout")}</p><h2 className="mt-1 text-lg font-bold">{t("No upcoming workouts")}</h2></div>}
       </div>
       {!nextWorkout && <button type="button" onClick={() => navigateTo("/workouts/all/scheduled")} className="mt-px min-h-10 w-full bg-surface text-sm font-semibold text-accent hover:bg-soft">{t("View all scheduled workouts")}</button>}

@@ -80,17 +80,19 @@ export default (app: Router) => {
       comments: z.string().trim().max(2000).optional(),
     })).min(1).max(42),
   }).refine(data => new Set(data.sessions.map(session => session.id)).size === data.sessions.length, "Session IDs must be unique");
-  route.post("/run-plans", isAuth, async (req, res, next) => {
+  route.post(["/run-plans", "/walk-plans"], isAuth, async (req, res, next) => {
     try {
       const userId = getAuthenticatedUserId(req, res);
       if (!userId) return;
+      const activityType = req.path.toLowerCase().replace(/\/$/, "") === "/walk-plans" ? "WALK" : "RUN";
+      const activityName = activityType === "WALK" ? "walk" : "run";
       const parsed = runPlanSchema.safeParse(req.body);
-      if (!parsed.success) { res.status(400).json({ message: "Invalid run plan" }); return; }
+      if (!parsed.success) { res.status(400).json({ message: `Invalid ${activityName} plan` }); return; }
       // Stable client session IDs make retrying a failed response safe.
       await prisma.workout.createMany({ data: parsed.data.sessions.map(session => ({
-        ...session, userId, activityType: "RUN", status: "PENDING", wasScheduled: true,
+        ...session, userId, activityType, status: "PENDING", wasScheduled: true,
       })), skipDuplicates: true });
-      res.status(201).json({ message: "Runs added to schedule" });
+      res.status(201).json({ message: activityType === "WALK" ? "Walks added to schedule" : "Runs added to schedule" });
     } catch (error) { next(error); }
   });
 

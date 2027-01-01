@@ -21,7 +21,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate" && /^\/run-tracker\/?$/.test(url.pathname)) {
+  if (request.mode === "navigate" && /^\/(?:run|walk)-tracker\/?$/.test(url.pathname)) {
     event.respondWith(fetch(request).catch(async () => {
       const cache = await caches.open(SHELL_CACHE);
       return (await cache.match("/index.html")) ?? Response.error();

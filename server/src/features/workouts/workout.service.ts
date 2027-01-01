@@ -144,7 +144,7 @@ export const getWorkoutsForUser = async (
     orderBy: { scheduledAt: "asc" },
     include: workoutDetails,
   });
-  const runIds = workouts.filter(workout => workout.activityType === "RUN").map(workout => workout.id);
+  const runIds = workouts.filter(workout => workout.activityType === "RUN" || workout.activityType === "WALK").map(workout => workout.id);
   const trackedRuns = runIds.length ? await prisma.run.findMany({
     where: { userId, id: { in: runIds }, trackingId: { not: null } },
     select: { id: true },
@@ -154,10 +154,13 @@ export const getWorkoutsForUser = async (
 };
 
 export const getWorkoutForUser = async (userId: string, workoutId: string) => {
-  return prisma.workout.findFirst({
+  const workout = await prisma.workout.findFirst({
     where: { id: workoutId, userId },
     include: workoutDetails,
   });
+  if (!workout || !["RUN", "WALK"].includes(workout.activityType)) return workout;
+  const track = await prisma.run.findFirst({ where: { id: workoutId, userId, trackingId: { not: null } }, select: { id: true } });
+  return { ...workout, hasRoute: Boolean(track) };
 };
 
 export const updateWorkoutForUser = async (

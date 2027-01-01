@@ -20,7 +20,7 @@ const trackedRunSchema = createRunSchema.extend({
   activityDetails: z.object({
     title: z.string().trim().min(1).max(200),
     description: z.string().trim().max(2000).optional(),
-    activityTag: z.enum(["Easy", "Long run", "Tempo", "Intervals", "Race", "Other"]).optional(),
+    activityTag: z.enum(["Easy", "Long run", "Long walk", "Brisk", "Tempo", "Intervals", "Race", "Other"]).optional(),
     effort: z.number().int().min(1).max(10).optional(),
     privateNotes: z.string().trim().max(2000).optional(),
     gear: z.string().trim().max(200).optional(),
@@ -82,14 +82,16 @@ export default (app: Router) => {
   });
 
   route.post(
-    "/",
+    ["/", "/walk"],
     isAuth,
     async (req: Request, res: Response, next: NextFunction) => {
       try {
         const userId = getAuthenticatedUserId(req, res);
         if (!userId) return;
 
-        const parsed = (req.body && typeof req.body === "object" && "trackingId" in req.body ? trackedRunSchema : createRunSchema.strict()).safeParse(req.body);
+        const activityType = /^\/walk\/?$/i.test(req.path) ? "WALK" : "RUN";
+        const tracked = req.body && typeof req.body === "object" && "trackingId" in req.body;
+        const parsed = (activityType === "WALK" || tracked ? trackedRunSchema : createRunSchema.strict()).safeParse(req.body);
         if (!parsed.success) {
           res.status(400).json({
             message: "Validation failed",
@@ -98,7 +100,7 @@ export default (app: Router) => {
           return;
         }
 
-        const run = await createRunForUser(userId, parsed.data);
+        const run = await createRunForUser(userId, parsed.data, activityType);
         res.status(201).json({ data: run });
       } catch (error) {
         next(error);

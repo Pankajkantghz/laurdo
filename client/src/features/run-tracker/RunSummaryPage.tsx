@@ -5,18 +5,20 @@ import { RunRoutePreview } from "./RunRoutePreview";
 import { clockText, paceText, runDistanceText } from "./gps-utils";
 import type { RoutePoint } from "./types";
 
-export function RunSummaryPage({ points, average, peak, splits, distanceKm, seconds, elevationM, onContinue, onLeave, onDiscard }: {
+export function RunSummaryPage({ activity = "run", points, average, peak, splits, distanceKm, seconds, elevationM, onContinue, onLeave, onDiscard }: {
+  activity?: "run" | "walk";
   points: RoutePoint[]; average: number | null; peak: number | null; splits: number[];
   distanceKm: number; seconds: number; elevationM: number | null;
   onContinue: () => void; onLeave: () => void; onDiscard: () => void;
 }) {
   const [confirm, setConfirm] = useState(false);
-  return <section className="run-theme run-summary fixed inset-0 z-50 flex flex-col" aria-label="Run complete">
+  const label = activity === "walk" ? "Walk" : "Run";
+  return <section className="run-theme run-summary fixed inset-0 z-50 flex flex-col" aria-label={`${label} complete`}>
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[480px] px-5 pt-4">
         <header className="mb-5 flex items-center gap-3 pt-[env(safe-area-inset-top)]">
           <BackButton onClick={() => setConfirm(true)} />
-          <h1 className="text-2xl font-semibold">Run complete</h1>
+          <h1 className="text-2xl font-semibold">{label} complete</h1>
         </header>
         <div className="mb-4"><RunRoutePreview points={points} /></div>
         <div className="grid grid-cols-2 gap-4 border-b border-line pb-3">
@@ -28,7 +30,7 @@ export function RunSummaryPage({ points, average, peak, splits, distanceKm, seco
         </div>
         <div className="mt-3"><RunSpeedChart points={points} average={average} initialInspect /></div>
         <section className="run-rule border-y py-3">
-          <h2 className="mb-3 text-base font-semibold">Run summary</h2>
+          <h2 className="mb-3 text-base font-semibold">{label} summary</h2>
           <div className="grid grid-cols-3 gap-y-3 text-center">
             {[
               [runDistanceText(distanceKm) + " km", "Distance"],
@@ -51,12 +53,12 @@ export function RunSummaryPage({ points, average, peak, splits, distanceKm, seco
       <button type="button" onClick={onContinue} className="run-primary min-h-[52px] w-full text-sm font-semibold">Review and save</button>
     </footer>
     {confirm && <div className="fixed inset-0 z-[1100] grid place-items-center bg-black/70 p-5">
-      <div role="dialog" aria-modal="true" aria-label="Leave run" className="w-full max-w-sm border border-line bg-canvas p-5">
-        <h2 className="text-lg font-semibold">Leave this run?</h2>
+      <div role="dialog" aria-modal="true" aria-label={`Leave ${activity}`} className="w-full max-w-sm border border-line bg-canvas p-5">
+        <h2 className="text-lg font-semibold">Leave this {activity}?</h2>
         <p className="run-muted my-3 text-sm">Keep the draft to save later or discard the recording.</p>
         <div className="grid gap-2">
           <button className="run-primary min-h-11" onClick={onLeave}>Keep draft and leave</button>
-          <button className="run-secondary min-h-11" onClick={onDiscard}>Discard run</button>
+          <button className="run-secondary min-h-11" onClick={onDiscard}>Discard {activity}</button>
           <button className="min-h-11" onClick={() => setConfirm(false)}>Cancel</button>
         </div>
       </div>

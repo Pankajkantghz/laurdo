@@ -3,7 +3,7 @@ import express from "express";
 import { expect, it } from "vitest";
 
 const databaseUrl = process.env.RUN_TRACKER_TEST_DATABASE_URL;
-it.skipIf(!databaseUrl)("saves a tracked run once, exposes its route only to its owner, and preserves manual runs", async () => {
+it.skipIf(!databaseUrl)("saves runs and walks once, assigns the proper activity type, and protects route access", async () => {
   const url = new URL(databaseUrl!);
   if (!["localhost", "127.0.0.1"].includes(url.hostname) || !url.pathname.startsWith("/laurdo_run_tracker_test_"))
     throw new Error("Use an isolated local run tracker test database.");
@@ -69,10 +69,53 @@ it.skipIf(!databaseUrl)("saves a tracked run once, exposes its route only to its
     expect(details.data).toMatchObject(activityDetails);
     expect((await fetch(base + "/runs/" + planId + "/route", { headers: second })).status).toBe(404);
     expect((await post({ distanceKm: 5, durationSeconds: 1800 })).status).toBe(201);
+
+    const walkId = randomUUID();
+    const addWalk = await fetch(base + "/workouts/walk-plans", {
+      method: "POST", headers: first, body: JSON.stringify({ sessions: [{ ...planBody.sessions[0], id: walkId, title: "Morning walk" }] }),
+    });
+    expect(addWalk.status).toBe(201);
+    expect(await prisma.workout.findUnique({ where: { id: walkId } })).toMatchObject({ activityType: "WALK", status: "PENDING" });
+    const walkPoints = points.map((point, index) => ({ ...point, timestamp: now + index * 8000, speedKmh: 5 }));
+    const walkInput = {
+      ...input, plannedWorkoutId: walkId, trackingId: randomUUID(), activeMs: 8100, durationSeconds: 8,
+      elapsedSeconds: 9, maxSpeedKmh: 5, routePoints: walkPoints,
+      activityDetails: { title: "Morning walk", activityTag: "Brisk" },
+    };
+    expect((await post(walkInput)).status).toBe(400);
+    const saveWalk = () => fetch(base + "/runs/walk", { method: "POST", headers: first, body: JSON.stringify(walkInput) });
+    for (const response of await Promise.all([saveWalk(), saveWalk()])) {
+      expect(response.status).toBe(201);
+      expect((await response.json()).data.id).toBe(walkId);
+    }
+    expect(await prisma.workout.findUnique({ where: { id: walkId } })).toMatchObject({ activityType: "WALK", status: "COMPLETED", wasScheduled: true });
+    const walk = await (await fetch(base + "/workouts/" + walkId, { headers: first })).json();
+    expect(walk.data).toMatchObject({ activityType: "WALK", hasRoute: true });
+    const walkRoute = await (await fetch(base + "/runs/" + walkId + "/route", { headers: first })).json();
+    expect(walkRoute.data).toMatchObject({ routePoints: walkPoints, activityTag: "Brisk" });
+    expect((await fetch(base + "/runs/" + walkId + "/route", { headers: second })).status).toBe(404);
+    const updatedReport = await (await fetch(base + "/reports/progress", { headers: first })).json();
+    expect(updatedReport.data.runSummary.entries.map((entry: { id: string }) => entry.id)).not.toContain(walkId);
+    expect(updatedReport.data.otherActivitySummary.find((entry: { type: string }) => entry.type === "WALK")).toMatchObject({ count: 1, entries: [{ id: walkId }] });
+
+    const freeWalk = await fetch(base + "/runs/walk", {
+      method: "POST", headers: first,
+      body: JSON.stringify({ ...walkInput, plannedWorkoutId: undefined, trackingId: randomUUID() }),
+    });
+    expect(freeWalk.status).toBe(201);
+    const { data: freeWalkData } = await freeWalk.json();
+    expect(await prisma.workout.findUnique({ where: { id: freeWalkData.id } })).toMatchObject({ activityType: "WALK", status: "COMPLETED", wasScheduled: false });
+    const manualWalk = await fetch(base + "/workouts", {
+      method: "POST", headers: first,
+      body: JSON.stringify({ title: "Lunch walk", activityType: "WALK", status: "COMPLETED", scheduledAt: new Date(now).toISOString(), distanceKm: 2, durationSeconds: 1500, exercises: [] }),
+    });
+    expect(manualWalk.status).toBe(201);
+    expect((await manualWalk.json()).data).toMatchObject({ activityType: "WALK", status: "COMPLETED" });
+
     expect((await fetch(base + "/runs/" + id, { method: "DELETE", headers: first })).status).toBe(204);
   } finally {
     await prisma.user.deleteMany({ where: { email: { in: emails } } });
     await new Promise<void>((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
     await prisma.$disconnect();
   }
-});
+}, 15_000);

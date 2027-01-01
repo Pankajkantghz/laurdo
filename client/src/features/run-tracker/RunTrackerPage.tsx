@@ -1,5 +1,5 @@
 import { BackButton } from "../../components/common/BackButton";
-import { returnFrom } from "../../lib/routes";
+import { gpsActivityHome, returnFrom } from "../../lib/routes";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { Download, LocateFixed, Layers } from "lucide-react";
@@ -16,16 +16,19 @@ import { downloadOfflineMap, locateMapCenter, readOfflineMap, type OfflineMap } 
 import { enableOfflineTracker, readOfflineTrackerOwner } from "../../lib/offline-tracker";
 import "./run-theme.css";
 
-export function RunTrackerPage({ ownerId }: { ownerId: string }) {
+export function RunTrackerPage({ ownerId, activity = "RUN" }: { ownerId: string; activity?: "RUN" | "WALK" }) {
   const { api, user } = useApi();
   const navigate = useNavigate();
   const location = useLocation();
+  const walking = activity === "WALK";
+  const name = walking ? "walk" : "run";
+  const label = walking ? "Walk" : "Run";
   const fromHome = location.state?.fromRunningHome === true;
   const autoStart = useNavigationType() !== "POP" && (fromHome || location.state?.startRun === true);
-  const returnToRuns = () => returnFrom(navigate, location.state?.returnTo, fromHome ? "/running" : "/insights/runs");
+  const returnToActivity = () => returnFrom(navigate, location.state?.returnTo, walking || fromHome ? gpsActivityHome(activity) : "/insights/runs");
   const run = useRunTracker(ownerId, {
     plannedWorkoutId: location.state?.plannedWorkoutId, goalKm: location.state?.goalKm, planTitle: location.state?.planTitle,
-  });
+  }, name);
   const { state, start } = run;
   useEffect(() => {
     if (!autoStart || state !== "ready") return;
@@ -34,7 +37,7 @@ export function RunTrackerPage({ ownerId }: { ownerId: string }) {
     return () => window.clearTimeout(timer);
   }, [autoStart, state, start]);
   const status = state === "tracking" ? (run.error ? "Searching for GPS…" : run.position ? "GPS connected" : "Waiting for GPS…")
-    : state === "paused" ? "Run paused" : state === "finished" ? "Tracking stopped" : "Ready to run";
+    : state === "paused" ? `${label} paused` : state === "finished" ? "Tracking stopped" : `Ready to ${name}`;
   const [focusKey, setFocusKey] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
@@ -110,43 +113,44 @@ export function RunTrackerPage({ ownerId }: { ownerId: string }) {
     return () => window.clearTimeout(timer);
   }, [showIntro]);
   const leave = () => {
-    if (run.state === "ready") { returnToRuns(); return; }
+    if (run.state === "ready") { returnToActivity(); return; }
     if (run.state === "tracking") run.pause();
     setConfirm(true);
   };
-  const detailsKey = `laurdo.run-details.${ownerId}.${run.trackingId}`;
+  const detailsKey = `laurdo.${name}-details.${ownerId}.${run.trackingId}`;
   const save = async (activityDetails: RunActivityDetails) => {
     if (saving) return;
     if (user?.id !== ownerId) {
-      setSaveError("Run kept on this device. Reconnect or sign in to save it to your account.");
+      setSaveError(`${label} kept on this device. Reconnect or sign in to save it to your account.`);
       return;
     }
     if (run.distanceKm < 0.01 || run.seconds < 1) { setSaveError("At least 10 m of valid GPS distance and 1 second are needed to save."); return; }
     setSaving(true); setSaveError("");
     try {
-      await api.request("/runs", { method: "POST", body: JSON.stringify({
+      await api.request(walking ? "/runs/walk" : "/runs", { method: "POST", body: JSON.stringify({
         trackingId: run.trackingId, plannedWorkoutId: run.plan?.plannedWorkoutId, activityDetails,
         distanceKm: run.distanceKm, durationSeconds: run.seconds,
         activeMs: run.activeMs, maxSpeedKmh: run.maxSpeedKmh,
         elapsedSeconds: run.elapsedSeconds, elevationM: run.elevationM, routePoints: run.points,
         ranAt: new Date(run.startedAt).toISOString(),
       }) }, false);
-      clearRunDetailsDraft(detailsKey); run.clear(); navigate("/", { replace: true, state: { savedRun: true } });
+      clearRunDetailsDraft(detailsKey); run.clear();
+      navigate(walking ? "/workouts/walk" : "/", { replace: true, state: walking ? undefined : { savedRun: true } });
     } catch (e) {
-      setSaveError(!navigator.onLine ? "Run kept on this device. Reconnect and tap Save run again." :
-        e instanceof Error ? e.message : "Could not save run. Your draft is still available.");
+      setSaveError(!navigator.onLine ? `${label} kept on this device. Reconnect and tap Save ${name} again.` :
+        e instanceof Error ? e.message : `Could not save ${name}. Your draft is still available.`);
     }
     finally { setSaving(false); }
   };
-  if (state === "finished" && !reviewed) return <RunSummaryPage points={run.points}
+  if (state === "finished" && !reviewed) return <RunSummaryPage activity={name} points={run.points}
     distanceKm={run.distanceKm} seconds={run.seconds} elevationM={run.elevationM}
     average={run.averageSpeedKmh} peak={run.maxSpeedKmh} splits={kilometreSplits(run.points)}
-    onContinue={() => setReviewed(true)} onLeave={returnToRuns}
-    onDiscard={() => { clearRunDetailsDraft(detailsKey); run.clear(); returnToRuns(); }} />;
-  if (state === "finished") return <RunSavePage points={run.points}
+    onContinue={() => setReviewed(true)} onLeave={returnToActivity}
+    onDiscard={() => { clearRunDetailsDraft(detailsKey); run.clear(); returnToActivity(); }} />;
+  if (state === "finished") return <RunSavePage activity={name} points={run.points}
     draftKey={detailsKey} initialTitle={run.plan?.planTitle} saving={saving} error={saveError}
     onSave={details => void save(details)} onBack={() => setReviewed(false)} />;
-  return <section className="run-theme fixed inset-0 z-50 flex flex-col" aria-label="Live run tracker">
+  return <section className="run-theme fixed inset-0 z-50 flex flex-col" aria-label={`Live ${name} tracker`}>
     <div className="relative isolate min-h-0 flex-1 overflow-hidden">
       <RunMap points={run.points} position={run.position} focusKey={focusKey} plain={offlineGrid} downloadedMap={downloadedMap} />
       <BackButton onClick={leave} disabled={saving} className="absolute top-[max(24px,env(safe-area-inset-top))] left-4 z-[1000]" />
@@ -173,7 +177,7 @@ export function RunTrackerPage({ ownerId }: { ownerId: string }) {
         <div role="progressbar" aria-label="Distance goal" aria-valuenow={Math.min(run.distanceKm, run.plan.goalKm)} aria-valuemax={run.plan.goalKm} className="h-1.5 bg-line"><div className="h-full bg-action" style={{ width: Math.min(100, run.distanceKm / run.plan.goalKm * 100) + "%" }} /></div>
       </div> : null}
       {(run.error || run.storageError || saveError) && <p role="alert" className="mt-3 text-sm text-[var(--danger)]">{run.error || (run.storageError ? "Local draft storage is unavailable. Keep this page open." : saveError)}</p>}
-      <div className="mt-4"><RunControls state={state} onStart={start} onPause={run.pause} onFinish={run.finish} onSave={() => {}} saving={saving} /></div>
+      <div className="mt-4"><RunControls activity={name} state={state} onStart={start} onPause={run.pause} onFinish={run.finish} onSave={() => {}} saving={saving} /></div>
       <div className="mt-2 text-center">
         <button type="button" disabled={mapDownloading} onClick={() => void downloadMap()}
           className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold disabled:opacity-60">
@@ -191,15 +195,15 @@ export function RunTrackerPage({ ownerId }: { ownerId: string }) {
       </div>
     </div>
     {showIntro && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1200] grid place-items-center bg-canvas text-ink">
-      <span className="text-3xl leading-none font-semibold tracking-widest">RUN<br /><span className="text-accent">/ON</span></span>
+      <span className="text-3xl leading-none font-semibold tracking-widest">{activity}<br /><span className="text-accent">/ON</span></span>
     </div>}
     {confirm && <div className="absolute inset-0 z-[700] grid place-items-center bg-black/65 p-5">
-      <div role="dialog" aria-modal="true" aria-label="Discard run" className="w-full max-w-sm border border-line bg-canvas p-5">
-        <h2 className="text-lg font-bold">Leave this run?</h2>
-        <p className="run-muted my-3 text-sm">Your run is paused. Keep it as a draft or discard it.</p>
+      <div role="dialog" aria-modal="true" aria-label={`Discard ${name}`} className="w-full max-w-sm border border-line bg-canvas p-5">
+        <h2 className="text-lg font-bold">Leave this {name}?</h2>
+        <p className="run-muted my-3 text-sm">Your {name} is paused. Keep it as a draft or discard it.</p>
         <div className="flex flex-col gap-2">
-          <button className="run-primary min-h-11 font-bold" onClick={() => { setConfirm(false); returnToRuns(); }}>Keep draft and leave</button>
-          <button className="run-secondary min-h-11" onClick={() => { run.clear(); returnToRuns(); }}>Discard run</button>
+          <button className="run-primary min-h-11 font-bold" onClick={() => { setConfirm(false); returnToActivity(); }}>Keep draft and leave</button>
+          <button className="run-secondary min-h-11" onClick={() => { run.clear(); returnToActivity(); }}>Discard {name}</button>
           <button className="min-h-11" onClick={() => setConfirm(false)}>Cancel</button>
         </div>
       </div>

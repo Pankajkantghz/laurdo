@@ -10,6 +10,8 @@ import type { TrainingEntry } from "./TrainingTracker";
 import { Check } from "lucide-react";
 import { ShareActivity } from "../sharing/ShareActivity";
 import { ExerciseRow } from "../exercises/ExerciseRow";
+import { FeedRunMap } from "./FeedRunMap";
+import { isGpsActivity } from "../../lib/routes";
 
 const durationLabel = (seconds?: number) => {
   if (seconds == null || seconds <= 0) return "—";
@@ -51,7 +53,7 @@ export const ActivityDetailsPage = ({
     : [
         ...(type === "YOGA" ? [] : [{ label: "Distance", value: entry.distanceKm > 0 ? `${entry.distanceKm.toFixed(2)} km` : "—" }]),
         { label: "Duration", value: durationLabel(entry.durationSeconds) },
-        ...(type === "RUN" ? [{ label: "Average pace", value: `${paceLabel(entry.distanceKm, entry.durationSeconds)}${entry.distanceKm > 0 && entry.durationSeconds ? " /km" : ""}` }] : []),
+        ...(isGpsActivity(type) ? [{ label: "Average pace", value: `${paceLabel(entry.distanceKm, entry.durationSeconds)}${entry.distanceKm > 0 && entry.durationSeconds ? " /km" : ""}` }] : []),
       ];
   const time = new Intl.DateTimeFormat(typeof document === "undefined" ? "en" : document.documentElement.lang || "en", { hour: "numeric", minute: "2-digit" }).format(new Date(entry.date));
 
@@ -87,6 +89,8 @@ export const ActivityDetailsPage = ({
             </div>
           ))}
         </section>
+
+        {isGpsActivity(type) && entry.hasRoute && <FeedRunMap id={entry.id} activity={type} />}
 
         {entry.comments?.trim() && (
           <section className="bg-activity-card p-3.5">

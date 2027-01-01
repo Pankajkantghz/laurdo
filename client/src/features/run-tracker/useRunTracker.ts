@@ -14,8 +14,8 @@ function readDraft(key: string): RunDraft | null {
   } catch { return null; }
 }
 
-export function useRunTracker(userId: string, plan?: { plannedWorkoutId?: string; goalKm?: number; planTitle?: string }) {
-  const key = "laurdo.run-draft." + userId;
+export function useRunTracker(userId: string, plan?: { plannedWorkoutId?: string; goalKm?: number; planTitle?: string }, activity: "run" | "walk" = "run") {
+  const key = `laurdo.${activity}-draft.${userId}`;
   const [initial] = useState(() => readDraft(key));
   const planRef = useRef(initial ? { plannedWorkoutId: initial.plannedWorkoutId, goalKm: initial.goalKm, planTitle: initial.planTitle } : plan);
   const [state, setState] = useState<TrackerState>(initial?.state ?? "ready");
@@ -99,18 +99,18 @@ export function useRunTracker(userId: string, plan?: { plannedWorkoutId?: string
         } else setError("Waiting for a more accurate GPS signal.");
         return;
       }
-      if (pointsRef.current.length >= 10000) { setError("Route limit reached. Finish and save this run."); pause(); return; }
+      if (pointsRef.current.length >= 10000) { setError(`Route limit reached. Finish and save this ${activity}.`); pause(); return; }
       if (decision === "new-segment") { segment.current += 1; p.segment = segment.current; }
       previous.current = p; setPosition(p); setError("");
       pointsRef.current = [...pointsRef.current, p]; setPoints(pointsRef.current);
       persist();
     }, err => {
       if (stateRef.current !== "tracking") return;
-      setError(err.code === 1 ? "Location permission was denied. Enable it in your browser to track a run." : "GPS signal unavailable. Move to an open area and try again.");
+      setError(err.code === 1 ? `Location permission was denied. Enable it in your browser to track a ${activity}.` : "GPS signal unavailable. Move to an open area and try again.");
       if (err.code === 1) pause();
     }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
     persist();
-  }, [changeState, persist, pause]);
+  }, [activity, changeState, persist, pause]);
   const finish = useCallback(() => {
     if (stateRef.current !== "tracking" && stateRef.current !== "paused") return;
     if (stateRef.current === "tracking") pause();

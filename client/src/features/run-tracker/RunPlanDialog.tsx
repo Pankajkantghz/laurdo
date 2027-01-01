@@ -19,11 +19,13 @@ function addDays(date: Date, days: number) {
   return next;
 }
 
-export function RunPlanDialog({ choice, close, saved }: { choice: PlanChoice; close: () => void; saved: () => void }) {
+export function RunPlanDialog({ activity = "RUN", choice, close, saved }: { activity?: "RUN" | "WALK"; choice: PlanChoice; close: () => void; saved: () => void }) {
   const { api } = useApi();
+  const walking = activity === "WALK";
+  const name = walking ? "walk" : "run";
   const program = choice.kind === "program" ? runPrograms.find(p => p.id === choice.id) : undefined;
   const [distance, setDistance] = useState(choice.kind === "single" ? choice.distance : 5);
-  const title = program?.title ?? distance + "K run";
+  const title = program?.title ?? `${distance}K ${name}`;
   const [date, setDate] = useState(() => localDateKey(addDays(new Date(), 1)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -41,19 +43,19 @@ export function RunPlanDialog({ choice, close, saved }: { choice: PlanChoice; cl
         comments: program.note + " Warm up and cool down with an easy walk. Rest between runs.",
       }))) : [{
         title, scheduledAt: first.toISOString(), distanceKm: distance,
-        comments: "Easy run. Warm up and cool down before and after.",
+        comments: walking ? undefined : "Easy run. Warm up and cool down before and after.",
       }];
     if (!ids.current.length) ids.current = sessions.map(() => createRequestId());
     setBusy(true); setError("");
     try {
-      await api.request("/workouts/run-plans", { method: "POST", body: JSON.stringify({
+      await api.request(`/workouts/${name}-plans`, { method: "POST", body: JSON.stringify({
         sessions: sessions.map((session, index) => ({ ...session, id: ids.current[index] })),
       }) });
       saved();
     } catch (err) { setError(err instanceof Error ? err.message : "Could not add the plan. Retry to check."); }
     finally { setBusy(false); }
   };
-  return <Dialog open className="run-theme run-dialog" title={program ? "Add running program" : "Plan a run"} popup
+  return <Dialog open className="run-theme run-dialog" title={program ? "Add running program" : `Plan a ${name}`} popup
     onOpenChange={open => { if (!open && !busy) close(); }}>
     <form onSubmit={submit} className="grid gap-4">
       <div className="run-feature p-4"><h3 className="text-xl font-semibold">{title}</h3>
@@ -63,20 +65,20 @@ export function RunPlanDialog({ choice, close, saved }: { choice: PlanChoice; cl
       {choice.kind === "single" && <label className="grid gap-2 text-sm">Distance
         <select value={distance} disabled={busy || ids.current.length > 0} onChange={event => setDistance(Number(event.target.value))}
           className="min-h-12 bg-surface px-3 text-ink">
-          {[3, 5, 10, 21.1, 42.2].map(km => <option key={km} value={km}>{km} km</option>)}
+          {(walking ? [1, 2, 3, 5, 10] : [3, 5, 10, 21.1, 42.2]).map(km => <option key={km} value={km}>{km} km</option>)}
         </select>
       </label>}
       {program && <div className="run-rule grid gap-2 border-y py-3 text-sm">
         {program.distances.map((km, index) => <div key={index} className="flex justify-between"><span>Week {index + 1}</span><strong>{km} km long run</strong></div>)}
       </div>}
-      <label className="grid gap-2 text-sm"> {program ? "Start date" : "Run date"}
+      <label className="grid gap-2 text-sm"> {program ? "Start date" : walking ? "Walk date" : "Run date"}
         <input type="date" required min={localDateKey(new Date())} value={date} disabled={busy || ids.current.length > 0}
           onChange={event => setDate(event.target.value)}
           className="min-h-12 bg-surface px-3 text-ink" />
       </label>
       {program && <p className="run-muted text-xs">12 sessions, spaced across four weeks. Adjust individual runs in Scheduled after adding.</p>}
       {error && <p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
-      <button type="submit" disabled={busy} className="run-primary min-h-12 font-semibold disabled:opacity-50">{busy ? "Adding…" : program ? "Add to schedule" : "Schedule run"}</button>
+      <button type="submit" disabled={busy} className="run-primary min-h-12 font-semibold disabled:opacity-50">{busy ? "Adding…" : program ? "Add to schedule" : `Schedule ${name}`}</button>
       <button type="button" disabled={busy} onClick={close} className="run-secondary min-h-11">Cancel</button>
     </form>
   </Dialog>;
