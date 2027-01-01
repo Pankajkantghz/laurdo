@@ -75,6 +75,10 @@ export const ActivityFeed = ({
     .filter((entry) => new Date(entry.date) <= endToday)
     .sort((a, b) => b.date.localeCompare(a.date));
   const pagination = usePagination(activities, 7, "", reload);
+  const gpsSport = (entry: TrainingEntry) => {
+    const type = sport(entry);
+    return isGpsActivity(type) ? type : undefined;
+  };
   const statList = (entry: TrainingEntry) => (
     <dl className={`feed-metrics grid auto-cols-fr grid-flow-col gap-0.5 ${isGpsActivity(sport(entry)) ? "feed-run-metrics" : ""}`}>
       {metrics(entry).map((stat) => (
@@ -130,7 +134,7 @@ export const ActivityFeed = ({
                     <div className="min-w-0"><h3 className="text-xl font-bold leading-tight tracking-tight max-md:text-lg"><button className="text-left wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-moss" type="button" onClick={() => openActivity(entry.recordKind ?? entry.kind, entry.id)}>{entry.title}</button></h3></div>
                   </div>
                   <div className={sport(entry) === "GYM" && Boolean(entry.exercises?.length) ? "max-md:hidden" : ""}>{statList(entry)}</div>
-                  {entry.hasRoute && <div className="feed-map"><FeedRunMap id={entry.id} activity={sport(entry) === "WALK" ? "WALK" : "RUN"} /></div>}
+                  {entry.hasRoute && <div className="feed-map"><FeedRunMap id={entry.id} activity={gpsSport(entry)} /></div>}
                   {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && <FeedWorkoutExercises entry={entry} />}
                   {sport(entry) === "GYM" && Boolean(entry.exercises?.length) && (
                     <details className="group/exercises min-w-0 max-md:hidden">

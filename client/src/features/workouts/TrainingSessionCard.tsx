@@ -10,6 +10,8 @@ import type { ExerciseOption } from "./WorkoutForm";
 import type { Workout } from "./WorkoutsPage";
 import { FeedRunMap } from "../dashboard/FeedRunMap";
 import { isGpsActivity } from "../../lib/routes";
+import { gpsVariant } from "../../lib/activity-types";
+import { paceText } from "../run-tracker/gps-utils";
 
 export function TrainingSessionCard({ workout, busy, view, edit, reuse, save, remove, shareText, exercisesCatalog }: {
   workout: Workout; busy: boolean; view: () => void; edit: () => void; reuse: () => void;
@@ -28,15 +30,18 @@ export function TrainingSessionCard({ workout, busy, view, edit, reuse, save, re
   const duration = workout.durationSeconds == null ? "—" : `${Math.floor(workout.durationSeconds / 60)}m ${Math.floor(workout.durationSeconds % 60)}s`;
   const gpsActivity = isGpsActivity(workout.activityType) ? workout.activityType : null;
   const distance = Number(workout.distanceKm ?? 0);
-  const paceSeconds = distance > 0 && workout.durationSeconds ? Math.round(workout.durationSeconds / distance) : null;
-  const pace = paceSeconds == null ? "—" : `${Math.floor(paceSeconds / 60)}:${String(paceSeconds % 60).padStart(2, "0")}`;
+  const swimming = gpsActivity === "SWIMMING";
+  const speedBased = gpsActivity === "CYCLING" || gpsActivity === "SKATING";
+  const pace = distance > 0 && workout.durationSeconds ? speedBased ? `${(distance * 3600 / workout.durationSeconds).toFixed(1)} km/h`
+    : `${paceText(workout.durationSeconds, distance, swimming ? 0.1 : 1)} ${swimming ? "/100 m" : "/km"}` : "—";
+  const variant = gpsActivity && workout.activityVariant ? gpsVariant(gpsActivity, workout.activityVariant).label : null;
   const actionClass = "grid min-h-11 w-full place-items-center text-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent";
   const menuAction = (label: string, icon: React.ReactNode, action: () => void) => <button type="button" disabled={busy} className="flex min-h-11 w-full items-center gap-3 px-3 text-left text-sm font-medium text-ink hover:bg-soft focus-visible:bg-soft disabled:opacity-50" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); action(); }}><span className="shrink-0 text-accent">{icon}</span><span>{label}</span></button>;
   return <article className="grid min-w-0 gap-3 bg-activity-card p-3 md:hidden">
     <div className="flex min-w-0 items-center gap-2.5">
       <span className="grid size-10 shrink-0 place-items-center bg-accent-soft text-accent"><ActivityTypeIcon type={workout.activityType ?? "GYM"} size={20} /></span>
       <div className="min-w-0 flex-1"><button type="button" onClick={view} className="text-left text-sm font-bold leading-tight wrap-anywhere">{workout.title}</button>
-        <p className="mt-0.5 text-xs text-muted">{prettyDate(workout.scheduledAt)} · {new Date(workout.scheduledAt).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}</p></div>
+        <p className="mt-0.5 text-xs text-muted">{variant && `${t(variant)} · `}{prettyDate(workout.scheduledAt)} · {new Date(workout.scheduledAt).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}</p></div>
       <details className="relative shrink-0" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.removeAttribute("open"); }}
         onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.removeAttribute("open"); event.currentTarget.querySelector("summary")?.focus(); } }}>
         <summary className="grid size-10 cursor-pointer list-none place-items-center text-accent [&::-webkit-details-marker]:hidden" aria-label={`More actions for ${workout.title}`}><MoreHorizontal size={22} /></summary>
@@ -50,8 +55,8 @@ export function TrainingSessionCard({ workout, busy, view, edit, reuse, save, re
     {gpsActivity ? <>
       <dl className="grid grid-cols-3 gap-2 text-xs">
         {[
-          { label: "Distance", value: distance > 0 ? `${distance.toFixed(2)} km` : "—" },
-          { label: "Average pace", value: paceSeconds == null ? pace : `${pace} /km` },
+          { label: "Distance", value: distance > 0 ? swimming ? `${Math.round(distance * 1000)} m` : `${distance.toFixed(2)} km` : "—" },
+          { label: speedBased ? "Average speed" : "Average pace", value: pace },
           { label: "Duration", value: duration },
         ].map(stat => <div key={stat.label} className="min-w-0"><dt className="text-muted">{t(stat.label)}</dt><dd className="mt-0.5 wrap-anywhere text-base font-bold leading-tight tabular-nums">{stat.value}</dd></div>)}
       </dl>

@@ -2,6 +2,7 @@ import { activityLabel } from "../../lib/activity-types";
 import { prettyDate } from "../../lib/api";
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { isGpsActivity } from "../../lib/routes";
+import { paceText } from "../run-tracker/gps-utils";
 import type { TrainingEntry } from "./TrainingTracker";
 
 export const sport = (entry: TrainingEntry) =>
@@ -21,29 +22,26 @@ export const metrics = (entry: TrainingEntry) => {
       { label: "Sets", value: String(entry.sets), unit: "" },
       { label: "Duration", value: duration(entry.durationSeconds), unit: "" },
     ];
-  const seconds =
-    entry.distanceKm > 0 && entry.durationSeconds
-      ? Math.round(entry.durationSeconds / entry.distanceKm)
-      : null;
+  const swimming = type === "SWIMMING";
+  const speedBased = type === "CYCLING" || type === "SKATING";
+  const hasPace = entry.distanceKm > 0 && (entry.durationSeconds ?? 0) > 0;
   return [
     ...(type === "YOGA"
       ? []
       : [
           {
             label: "Distance",
-            value: entry.distanceKm > 0 ? entry.distanceKm.toFixed(2) : "—",
-            unit: entry.distanceKm > 0 ? "km" : "",
+            value: entry.distanceKm > 0 ? swimming ? String(Math.round(entry.distanceKm * 1000)) : entry.distanceKm.toFixed(2) : "—",
+            unit: entry.distanceKm > 0 ? swimming ? "m" : "km" : "",
           },
         ]),
     ...(isGpsActivity(type)
       ? [
           {
-            label: "Average pace",
-            value:
-              seconds == null
-                ? "—"
-                : `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`,
-            unit: seconds == null ? "" : "/km",
+            label: speedBased ? "Average speed" : "Average pace",
+            value: !hasPace ? "—" : speedBased ? (entry.distanceKm * 3600 / entry.durationSeconds!).toFixed(1)
+              : paceText(entry.durationSeconds!, entry.distanceKm, swimming ? 0.1 : 1),
+            unit: !hasPace ? "" : speedBased ? "km/h" : swimming ? "/100 m" : "/km",
           },
         ]
       : []),

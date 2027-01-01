@@ -8,7 +8,7 @@ export function clearRunDetailsDraft(key: string) {
 }
 
 export function RunSavePage({ activity = "run", points, draftKey, initialTitle, saving, error, onSave, onBack }: {
-  activity?: "run" | "walk";
+  activity?: string;
   points: RoutePoint[]; draftKey: string; initialTitle?: string;
   saving: boolean; error: string; onSave: (details: RunActivityDetails) => void;
   onBack: () => void;
@@ -21,7 +21,7 @@ export function RunSavePage({ activity = "run", points, draftKey, initialTitle, 
         effort: saved.effort, gear: saved.gear,
       };
     } catch { /* Start with defaults when storage is unavailable. */ }
-    return { title: initialTitle || (activity === "walk" ? "Walk" : "Run"), description: "" };
+    return { title: initialTitle || activity[0].toUpperCase() + activity.slice(1), description: "" };
   });
   useEffect(() => {
     try { localStorage.setItem(draftKey, JSON.stringify(details)); } catch { /* The route draft remains independent. */ }
@@ -52,7 +52,7 @@ export function RunSavePage({ activity = "run", points, draftKey, initialTitle, 
         <label className="grid gap-1 text-xs">Activity tag
           <select className={field} value={details.activityTag ?? ""} onChange={e => update("activityTag", e.target.value || undefined)}>
             <option value="">None</option>
-            {(activity === "walk" ? ["Easy", "Brisk", "Long walk", "Other"] : ["Easy", "Long run", "Tempo", "Intervals", "Race", "Other"]).map(tag => <option key={tag}>{tag}</option>)}
+            {(activity === "run" ? ["Easy", "Long run", "Tempo", "Intervals", "Race", "Other"] : activity === "walk" ? ["Easy", "Brisk", "Long walk", "Other"] : ["Easy", "Intervals", "Race", "Other"]).map(tag => <option key={tag}>{tag}</option>)}
           </select>
         </label>
         <label className="grid gap-1 text-xs">Effort
@@ -62,7 +62,7 @@ export function RunSavePage({ activity = "run", points, draftKey, initialTitle, 
           </select>
         </label>
         <label className="col-span-2 grid gap-1 text-xs">Gear · Optional
-          <input className={field} maxLength={200} placeholder={activity === "walk" ? "e.g. Walking shoes" : "e.g. Running shoes"} value={details.gear ?? ""} onChange={e => update("gear", e.target.value || undefined)} />
+          <input className={field} maxLength={200} placeholder="Add gear" value={details.gear ?? ""} onChange={e => update("gear", e.target.value || undefined)} />
         </label>
       </div>
       <div className="mt-auto grid gap-2 pt-6">

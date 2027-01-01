@@ -7,7 +7,7 @@ import { useApi } from "../../lib/api-context";
 import { useToday } from "../../lib/date-context";
 import { Feedback } from "../../components/common/Feedback";
 
-type Steps = { date: string; steps: number; goal: number | null };
+type Steps = { date: string; steps: number; goal: number | null; source?: "manual" | "device" | null };
 export const DailySteps = ({ onSaved, compact = false, homeCard = false, className = "", selectedDate }: { onSaved?: () => void; compact?: boolean; homeCard?: boolean; className?: string; selectedDate?: string }) => {
   const { api } = useApi();
   const dataRevision = useDataRevision();
@@ -21,6 +21,18 @@ export const DailySteps = ({ onSaved, compact = false, homeCard = false, classNa
     api.request<{ data: Steps }>(`/reports/steps?date=${date}`).then((result) => { if (active) { setData(result.data); setError(null); } }).catch((err) => { if (active) setError(err instanceof Error ? err.message : "Could not load steps"); });
     return () => { active = false; };
   }, [api, date, dataRevision]);
+  const todayIsSelected = date === today;
+  useEffect(() => {
+    if (!todayIsSelected) return;
+    let active = true;
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      api.request<{ data: Steps }>(`/reports/steps?date=${date}`, {}, false)
+        .then(result => { if (active) setData(result.data); }).catch(() => {});
+    };
+    const timer = window.setInterval(refresh, 60000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [api, date, todayIsSelected]);
   const edit = () => { setError(null); setOpen(true); };
   const current = data?.date === date ? data : null;
   const percent = current?.goal ? Math.min(100, current.steps / current.goal * 100) : 0;
@@ -28,7 +40,7 @@ export const DailySteps = ({ onSaved, compact = false, homeCard = false, classNa
   if (homeCard) return <section className={`home-daily-steps bg-surface p-3 ${className}`} aria-label="Daily steps">
     <button type="button" onClick={edit} disabled={!current} className="flex min-h-11 w-full items-center gap-3 text-left disabled:opacity-70" aria-label="Log steps or change daily step goal">
       <span className="grid size-10 shrink-0 place-items-center bg-action text-on-bright"><StepsIcon size={22} /></span>
-      <span className="min-w-0 flex-1"><span className="block text-xs text-muted">Daily steps</span><span className="flex items-baseline gap-1 whitespace-nowrap"><strong className="text-xl font-bold leading-none text-accent tabular-nums">{current ? current.steps.toLocaleString() : "—"}</strong><span className="text-xs text-muted">/ {current?.goal ? current.goal.toLocaleString() : "Set goal"}</span></span></span>
+      <span className="min-w-0 flex-1"><span className="block text-xs text-muted">{current?.source === "device" ? "Daily steps · synced" : "Daily steps"}</span><span className="flex items-baseline gap-1 whitespace-nowrap"><strong className="text-xl font-bold leading-none text-accent tabular-nums">{current ? current.steps.toLocaleString() : "—"}</strong><span className="text-xs text-muted">/ {current?.goal ? current.goal.toLocaleString() : "Set goal"}</span></span></span>
       <strong className="text-sm font-bold text-accent tabular-nums">{current?.goal ? `${Math.round(percent)}%` : "—"}</strong>
     </button>
     <div className="mt-2 grid grid-cols-10 gap-1" role="progressbar" aria-label="Daily step goal progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percent)} aria-valuetext={current?.goal ? `${current.steps.toLocaleString()} of ${current.goal.toLocaleString()} steps` : "No daily goal set"}>

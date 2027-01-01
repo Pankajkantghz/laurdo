@@ -5,19 +5,18 @@ import { notify } from "../../lib/notifications";
 import { useReportDate } from "../../lib/date-context";
 import { activityTypes } from "../../lib/activity-types";
 import { useDataRevision } from "../../lib/data-sync";
-import { AllProgressReport, type ActivitySummary, RunningProgressReport, OtherProgressReport, type RunningReport, type OtherReport } from "./ActivityReports";
-import { DailyMovementSummary } from "./DailyMovementSummary";
+import { type ActivitySummary, RunningProgressReport, WalkingProgressReport, CyclingProgressReport, SkatingProgressReport, HikingProgressReport, RowingProgressReport, SwimmingProgressReport, YogaProgressReport, MiscProgressReport, type RunningReport, type OtherReport } from "./ActivityReports";
+import { AllActivityInsights } from "./AllActivityInsights";
 import { ProgressMetricGrid } from "./ProgressMetrics";
-import { StepsHistory } from "../runs/StepsHistory";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
-import { StepsIcon } from "../../components/common/StepsIcon";
 import type { MuscleHistoryDay } from "./muscle-balance-data";
 import { ReportDatePicker } from "../../components/common/ReportDatePicker";
 import { type Nutrition } from "../nutrition/NutritionSection";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Feedback } from "../../components/common/Feedback";
 import { useApi } from "../../lib/api-context";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { legacyWorkoutInsights } from "./legacy-workout-insights";
 import type { Workout } from "../workouts/WorkoutsPage";
 
@@ -72,7 +71,7 @@ export const ProgressPage = () => {
   const navigate = useNavigate();
   const { section: sectionPath } = useParams();
   const sectionId = sectionPath === "runs" ? "RUN" : sectionPath?.toUpperCase();
-  const section = sectionId === "STEPS" || activityTypes.some(type => type.id === sectionId && type.id !== "WALK") ? sectionId! : "all";
+  const section = sectionId === "STEPS" ? "WALK" : activityTypes.some(type => type.id === sectionId) ? sectionId! : "all";
   const setSection = (next: string) => navigate(next === "all" ? "/insights" : `/insights/${next === "RUN" ? "runs" : next.toLowerCase()}`);
   const [lift, setLift] = useState<string>();
   const [date, setDate] = useReportDate();
@@ -107,26 +106,28 @@ export const ProgressPage = () => {
     const catalogItem = exerciseChoices.get(item.id);
     exerciseChoices.set(item.id, { ...catalogItem, id: item.id, name: catalogItem?.name ?? item.label, sessionsCount: item.sessionsCount });
   }
-  const filters = [{ id: "all", label: "All" }, ...activityTypes.filter(type => type.id !== "WALK").flatMap(type => type.id === "RUN" ? [type, { id: "STEPS", label: "Steps" }] : [type])];
+  const filters = [{ id: "all", label: "All" }, ...activityTypes];
   return <div className={`insights-page mx-auto w-full min-w-0 ${section === "GYM" ? "workout-insights-page" : ""}`}>
     <header className="insights-heading">
-      <h1>{t("Insights")}</h1>
-      <div className="insights-subtitle">
-        <p>{t("Your training, at a glance.")}</p>
-      </div>
+      {["RUN", "WALK", "CYCLING", "SKATING", "HIKING", "ROWING", "SWIMMING", "YOGA", "OTHER"].includes(section) ? <div className="flex items-center gap-3">
+        <Link to="/insights" aria-label={t("Back")} className="grid size-11 shrink-0 place-items-center bg-surface"><ArrowLeft size={18} /></Link>
+        <div><h1>{t("Insights")}</h1><div className="insights-subtitle"><p>{t("Your training, at a glance.")}</p></div></div>
+      </div> : <>
+        <h1>{t("Insights")}</h1>
+        <div className="insights-subtitle"><p>{t("Your training, at a glance.")}</p></div>
+      </>}
       <ReportDatePicker date={date} onChange={setDate} />
     </header>
     <div className="insights-activity-filters mb-3 flex gap-1.5 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden" aria-label={t("Activity filters. Scroll horizontally for more activities.")}>
       {filters.map(tab => <button key={tab.id} type="button" aria-pressed={section === tab.id} onClick={() => setSection(tab.id)}
         className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-2 px-3 text-xs font-medium transition-colors ${section === tab.id ? "bg-action text-on-bright" : "bg-surface text-muted hover:bg-soft hover:text-ink"}`}>
-        {tab.id === "STEPS" ? <StepsIcon size={17} /> : <ActivityTypeIcon type={tab.id.toUpperCase()} size={17} />}
+        <ActivityTypeIcon type={tab.id.toUpperCase()} size={17} />
         {t(tab.label)}
       </button>)}
     </div>
     <Feedback error={error} loading={loading} />
     {choosingExercise && <InsightExercisePicker exercises={[...exerciseChoices.values()].sort((a, b) => a.name.localeCompare(b.name))} selected={trackedExercises.map(item => item.id)} loading={catalogLoading} error={catalogError} onClose={() => setChoosingExercise(false)} onChoose={exercise => { if (!trackedExercises.some(item => item.id === exercise.id)) saveTracked([...trackedExercises, { id: exercise.id, name: exercise.name }]); setLift(exercise.id); setChoosingExercise(false); }} />}
-    {report && section === "all" && report.workoutHistory && <WorkoutAnalytics history={report.workoutHistory} exercises={report.exerciseAnalytics ?? []} until={date} compact />}
-    {report && section === "all" && <AllProgressReport until={date} report={report.activitySummary} />}
+    {report && section === "all" && <AllActivityInsights until={date} entries={report.activitySummary.entries} runs={report.runSummary} lifts={report.exerciseAnalytics ?? []} />}
     {report && section === "GYM" && (report.workoutHistory ?
       <WorkoutAnalytics history={report.workoutHistory} exercises={report.exerciseAnalytics ?? []} until={date}
         selected={lift} choices={trackedExercises} muscles={report.weeklyTrainingVolume?.muscleGroups ?? []}
@@ -141,8 +142,14 @@ export const ProgressPage = () => {
         { label: t("Average workout duration"), value: report.averageWorkoutDuration.averageSeconds == null ? "—" : Math.round(report.averageWorkoutDuration.averageSeconds / 60), unit: "min" },
       ]} />)}
     {report && section === "RUN" && <RunningProgressReport until={date} report={report.runSummary} />}
-    {report && !["all", "GYM", "RUN", "STEPS"].includes(section) && <OtherProgressReport key={section} reports={report.otherActivitySummary ?? []} until={date} fixedSport={section} />}
-    {report && section === "STEPS" && <section className="mt-6 grid gap-5 max-md:mt-4.5"><DailyMovementSummary date={date} /><StepsHistory revision={dataRevision} showGoalProgress={false} until={date} /></section>}
+    {report && section === "WALK" && <WalkingProgressReport until={date} report={report.otherActivitySummary?.find(item => item.type === "WALK")} />}
+    {report && section === "CYCLING" && <CyclingProgressReport until={date} report={report.otherActivitySummary?.find(item => item.type === "CYCLING")} />}
+    {report && section === "SKATING" && <SkatingProgressReport until={date} report={report.otherActivitySummary?.find(item => item.type === "SKATING")} />}
+    {report && section === "HIKING" && <HikingProgressReport until={date} report={report.otherActivitySummary?.find(item => item.type === "HIKING")} />}
+    {report && section === "ROWING" && <RowingProgressReport until={date} report={report.otherActivitySummary?.find(item => item.type === "ROWING")} />}
+    {report && section === "SWIMMING" && <SwimmingProgressReport until={date} report={report.otherActivitySummary?.find(item => item.type === "SWIMMING")} />}
+    {report && section === "YOGA" && <YogaProgressReport until={date} report={report.otherActivitySummary?.find(item => item.type === "YOGA")} />}
+    {report && section === "OTHER" && <MiscProgressReport until={date} report={report.otherActivitySummary?.find(item => item.type === "OTHER")} />}
 
   </div>;
 };

@@ -1,9 +1,8 @@
 import { BackButton } from "../../components/common/BackButton";
-import { Link } from "react-router-dom";
 import { exerciseWeightLabel } from "../../lib/exercise-weight";
 import { notify } from "../../lib/notifications";
 import { useDataRevision } from "../../lib/data-sync";
-import { activityTypes, activityLabel, type ActivityType } from "../../lib/activity-types";
+import { activityTypes, activityLabel, gpsActivities, gpsVariant, type ActivityType } from "../../lib/activity-types";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { SortControl } from "../../components/common/SortControl";
 import { ShareActivity } from "../sharing/ShareActivity";
@@ -34,7 +33,7 @@ import { localDateKey } from "../../lib/dates";
 import { WorkoutForm, type ExerciseOption, type WorkoutInput, type WorkoutSetInput } from "./WorkoutForm";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
-export type Workout = { id: string; title: string; scheduledAt: string; status: string; wasScheduled?: boolean; hasRoute?: boolean; comments?: string | null; activityType?: ActivityType; distanceKm?: number | null; durationSeconds?: number | null; workoutExercises: { id: string; exerciseId: string | null; exerciseName: string; isCompleted?: boolean; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight: number | string | null; isBodyweight?: boolean; setEntries?: WorkoutSetInput[] | null; restSeconds?: number | null; notes?: string | null }[] };
+export type Workout = { id: string; title: string; scheduledAt: string; status: string; wasScheduled?: boolean; hasRoute?: boolean; comments?: string | null; activityType?: ActivityType; activityVariant?: string | null; estimatedCalories?: number | null; maxSpeedKmh?: number | null; elevationM?: number | null; distanceKm?: number | null; durationSeconds?: number | null; workoutExercises: { id: string; exerciseId: string | null; exerciseName: string; isCompleted?: boolean; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight: number | string | null; isBodyweight?: boolean; setEntries?: WorkoutSetInput[] | null; restSeconds?: number | null; notes?: string | null }[] };
 const workoutSetCount = (workout: Workout) => workout.workoutExercises.reduce((total, item) => total + (item.setEntries?.length || item.sets), 0);
 type WorkoutFlowHistory = { kind: "new" | "quick" | "schedule"; draftId?: string; quickStartSplit?: QuickWorkoutSplit | WorkoutTemplate; scheduledWorkout?: Workout; exercisePicker?: boolean };
 type SessionAction = "edit" | "routine" | "schedule" | "complete";
@@ -48,6 +47,7 @@ const activityChoiceDetails: Record<ActivityType, { title: string; subtitle: str
   RUN: { title: "Run", subtitle: "Running" },
   CYCLING: { title: "Cycling", subtitle: "Ride" },
   WALK: { title: "Walk", subtitle: "Walking" },
+  SKATING: { title: "Skate", subtitle: "Roller or inline" },
   SWIMMING: { title: "Swim", subtitle: "Swimming" },
   HIKING: { title: "Hiking", subtitle: "Explore" },
   ROWING: { title: "Rowing", subtitle: "Row" },
@@ -91,6 +91,7 @@ export const WorkoutsPage = () => {
   const fromLogFlow = logRoute || Boolean(locationState?.fromLog);
   const routineId = routeSearch.get("routine");
   const create = routeSearch.get("create");
+  const requestedVariant = routeSearch.get("variant");
   const openPanel = (fields: Record<string, string>) => {
     const next = new URLSearchParams(location.search);
     for (const [key, value] of Object.entries(fields)) next.set(key, value);
@@ -98,7 +99,7 @@ export const WorkoutsPage = () => {
   };
   const closePanel = () => {
     const next = new URLSearchParams(location.search);
-    for (const key of ["sessionAction", "sessionId", "reviewSession", "routine", "create", "picker"]) next.delete(key);
+    for (const key of ["sessionAction", "sessionId", "reviewSession", "routine", "create", "picker", "variant"]) next.delete(key);
     returnFrom(navigate, locationState?.actionFrom, location.pathname + (next.size ? `?${next}` : ""));
   };
   const sessionAction = routeSearch.get("sessionAction");
@@ -207,7 +208,7 @@ export const WorkoutsPage = () => {
     if (!logRoute && create !== "schedule" && create !== "log") return;
     setError(null);
     setChoosingActivity(logRoute && !activity);
-    setSelectedLogActivity(activity ? activity.toUpperCase() as ActivityType : create === "log" && sport === "WALK" ? "WALK" : null);
+    setSelectedLogActivity(activity ? activity.toUpperCase() as ActivityType : create === "log" && isGpsActivity(sport) ? sport : null);
     setQuickLog(logRoute || create === "log");
     setOpen(true);
     return () => {
@@ -346,15 +347,17 @@ export const WorkoutsPage = () => {
     setQuickStartSplit(null); setReusing(null); setEditing(workout); setSelected(null); setError(null); setChoosingActivity(false); setSelectedLogActivity(null); setOpen(true);
   };
   const startScheduledWorkout = (workout: Workout, fromHome = false) => {
-    if (!fromHome && workout.activityType && workout.activityType !== "GYM" && !isGpsActivity(workout.activityType)) {
+    const gpsType = isGpsActivity(workout.activityType) ? workout.activityType : null;
+    const variant = gpsType ? gpsVariant(gpsType, workout.activityVariant) : null;
+    if (!fromHome && workout.activityType && workout.activityType !== "GYM" && (!gpsType || variant?.manualOnly)) {
       openPanel({ sessionAction: "start", sessionId: workout.id });
       return;
     }
     const returnTo = fromHome ? locationState?.returnTo ?? locationState?.actionFrom : pathOf(location);
-    if (isGpsActivity(workout.activityType)) {
-      navigate(gpsActivityTracker(workout.activityType), { replace: fromHome, state: {
+    if (gpsType && !variant?.manualOnly) {
+      navigate(gpsActivityTracker(gpsType), { replace: fromHome, state: {
         startRun: true, plannedWorkoutId: workout.id, goalKm: Number(workout.distanceKm) || undefined,
-        planTitle: workout.title, returnTo,
+        planTitle: workout.title, activityVariant: variant?.id, returnTo,
       } });
       return;
     }
@@ -405,6 +408,7 @@ export const WorkoutsPage = () => {
       };
       return {
         activityType: selectedLogActivity ?? ((sport === "all" ? "GYM" : sport) as ActivityType),
+        activityVariant: create === "log" && isGpsActivity(sport) ? gpsVariant(sport, requestedVariant).id : undefined,
         status: workoutFlow?.kind === "schedule" || create === "schedule" ? "PENDING" : quickLog ? "COMPLETED" : status,
         title: quickStartSplit ? `${quickStartSplit.title} workout` : "",
         ...(quickStartSplit ? { exercises: resolveQuickStartExercises(quickStartSplit, splitCatalog ?? []) } : {}),
@@ -412,6 +416,7 @@ export const WorkoutsPage = () => {
     }
     return {
       activityType: source.activityType ?? "GYM",
+      activityVariant: source.activityVariant,
       wasScheduled: Boolean(source.wasScheduled),
       distanceKm: reusing ? null : source.distanceKm,
       title: source.title,
@@ -423,7 +428,7 @@ export const WorkoutsPage = () => {
         exerciseId: exercise.exerciseId!, isCompleted: reusing || startingScheduledWorkout ? false : exercise.isCompleted, sets: exercise.sets, reps: exercise.reps, measurementType: exercise.measurementType ?? "REPS", weight: exercise.weight == null ? null : Number(exercise.weight), isBodyweight: exercise.isBodyweight ?? false, setEntries: reusing || startingScheduledWorkout ? exercise.setEntries?.map(set => ({ ...set, isCompleted: false })) : exercise.setEntries ?? undefined, restSeconds: exercise.restSeconds ?? undefined, notes: exercise.notes,
       })),
     };
-  }, [editing, reusing, startingScheduledWorkout, sport, quickLog, selectedLogActivity, status, quickStartSplit, splitCatalog, workoutFlow?.kind, create]);
+  }, [editing, reusing, startingScheduledWorkout, sport, quickLog, selectedLogActivity, status, quickStartSplit, splitCatalog, workoutFlow?.kind, create, requestedVariant]);
   const scheduling = !choosingActivity && initial.status === "PENDING";
   const compactDialog = choosingActivity || selectedLogActivity === "GYM" || scheduling;
 
@@ -493,7 +498,7 @@ export const WorkoutsPage = () => {
         : [1, "ellipsis", page - 1, page, page + 1, "ellipsis", totalPages];
   const scheduledCard = (workout: Workout, missed = false) => <WorkoutCard key={workout.id} workout={workout} exercisesCatalog={exercises} busy={loading} compact missed={missed} view={() => openPanel({ reviewSession: workout.id })} start={() => startScheduledWorkout(workout)} edit={() => openSessionAction(workout, "edit")} reuse={() => openSessionAction(workout, "schedule")} save={() => openSessionAction(workout, "routine")} complete={() => openSessionAction(workout, "complete")} remove={() => remove(workout)} />;
   const createNew = () => {
-    if (status === "COMPLETED" && isMobile() && sport !== "WALK") {
+    if (status === "COMPLETED" && isMobile() && !isGpsActivity(sport)) {
       navigate("/log", { state: { returnTo: pathOf(location) } });
       return;
     }
@@ -562,6 +567,7 @@ export const WorkoutsPage = () => {
       </header>
     <Feedback error={pageError} />
     <WorkoutDiscover onStart={startWorkout} onQuickStart={startQuickWorkout} onStartRoutine={startSavedRoutine}
+      onStartScheduledWorkout={id => openPanel({ sessionAction: "start", sessionId: id })}
       onPrograms={() => {
         goToView("GYM", "programs");
       }}
@@ -574,12 +580,13 @@ export const WorkoutsPage = () => {
     </header>}
     {!programDetail && !logPrograms && !logScheduledView && <>
     <section className="training-filters grid gap-2.5" aria-label={t("Training filters")}>
-      <header className="hidden items-center justify-between gap-6 md:flex"><div><h1 className="text-[28px] font-bold leading-tight tracking-tight">{t('Training')}</h1><p className="mt-2 text-[13px] leading-relaxed text-muted">{t('Log and review every session.')}</p></div><div className="flex items-center gap-2">{sport === "RUN" && !savedView && !programView && <Link to="/run-tracker" state={{ startRun: true, returnTo: pathOf(location) }} className="inline-flex min-h-11 items-center justify-center bg-action px-4 text-sm font-bold text-on-bright hover:bg-action-hover">Start run</Link>}{!savedView && !programView && <Button className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-none px-4 text-xs font-semibold" onClick={createNew}>{status === "PENDING" && !savedView && !programView ? <CalendarPlus size={17} /> : <Plus size={17} />}{status === "PENDING" && !savedView && !programView ? scheduleActionLabel : sport === "all" ? t("Log activity") : sport === "GYM" ? t("Log workout") : `${t("Log")} ${activityLabel(sport).toLowerCase()}`}</Button>}</div></header>
+      <header className="mb-2"><h1 className="text-2xl font-bold leading-tight tracking-tight md:text-[28px]">{t("Training")}</h1><p className="mt-2 text-[13px] leading-relaxed text-muted">{t("Log and review every session.")}</p></header>
         <div className="training-view-tabs grid grid-cols-4 gap-1 border border-line bg-surface p-1" role="group" aria-label={`${(sport === "all" ? "All activities" : activityLabel(sport))} views`}>
           {[{ id: "COMPLETED", label: "Completed", icon: <Check size={15} aria-hidden="true" /> }, { id: "PENDING", label: "Scheduled", icon: <CalendarDays size={15} aria-hidden="true" /> }].map(item => <button className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10px] text-muted transition-colors hover:text-ink aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent" type="button" key={item.id} aria-pressed={!savedView && !programView && status === item.id} onClick={() => { goToView(sport, item.id === "PENDING" ? "scheduled" : "completed"); }}>{item.icon}<span>{t(item.label)}</span></button>)}
           <button className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10px] text-muted transition-colors hover:text-ink aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent" type="button" aria-label={t("Saved routines")} aria-pressed={savedView} onClick={() => { goToView(sport, "saved"); }}><Bookmark size={15} aria-hidden="true" /><span>{t('Routines')}</span></button>
           <button className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[10px] text-muted transition-colors hover:text-ink aria-pressed:bg-accent-soft aria-pressed:font-semibold aria-pressed:text-accent" type="button" aria-label={t("Recommended programs")} aria-pressed={programView} onClick={() => { goToView(sport, "programs"); }}><Layers3 size={15} aria-hidden="true" /><span>{t('Programs')}</span></button>
         </div>
+      <p className="training-filter-caption">{t("Activity type")}</p>
       <div className="training-activity-filters flex min-w-0 snap-x snap-proximity flex-nowrap items-center gap-1.5 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden" aria-label={t("Filter by activity type")}>
         {[{ id: "all", label: "All" }, ...activityTypes].map(filter => {
           const selected = sport === (filter.id === "all" ? "all" : filter.id);
@@ -587,12 +594,7 @@ export const WorkoutsPage = () => {
         })}
       </div>
       <div className="training-search-wrap grid gap-3">
-        {sport === "WALK" && !savedView && !programView && <Link to={gpsActivityHome("WALK")} state={{ returnTo: pathOf(location) }}
-          className="inline-flex min-h-11 w-fit items-center justify-center gap-2 bg-action px-4 text-sm font-semibold text-on-bright hover:bg-action-hover">
-          <Play size={15} fill="currentColor" aria-hidden="true" />{t("Start walk")}
-        </Link>}
-
-        <div className={`training-filter-controls grid min-w-0 items-center gap-2 ${savedView || programView ? "training-search-only" : ""}`}><label className="flex min-h-11 w-full min-w-0 max-w-75 items-center gap-2.5 rounded-lg border border-line bg-transparent px-3 text-muted focus-within:border-moss focus-within:outline-2 focus-within:outline-accent-soft md:px-3.5"><Search size={16} aria-hidden="true" /><input className="w-full min-w-0 bg-transparent text-xs text-ink outline-none placeholder:text-muted" aria-label={`Search ${(sport === "all" ? "All activities" : activityLabel(sport))}`} placeholder={programView ? t("Search programs") : savedView ? t("Search saved workouts") : t("Search sessions")} value={search} onChange={(event) => setSearch(event.target.value)} />{search && <button type="button" className="grid size-7 shrink-0 place-items-center rounded text-muted hover:bg-soft" aria-label={t("Clear search")} onClick={() => setSearch("")}><X size={14} /></button>}</label>{!savedView && !programView && <SortControl className="max-md:hidden" value={sort} onChange={setSort} label="Sort sessions" options={sortOptions} /> }
+        <div className={`training-filter-controls grid min-w-0 items-center gap-2 ${savedView || programView ? "training-search-only" : ""}`}><label className="training-search-field flex min-h-11 w-full min-w-0 max-w-75 items-center gap-2.5 rounded-lg border border-line bg-transparent px-3 text-muted focus-within:border-moss focus-within:outline-2 focus-within:outline-accent-soft md:px-3.5"><Search size={16} aria-hidden="true" /><input className="w-full min-w-0 bg-transparent text-xs text-ink outline-none placeholder:text-muted" aria-label={`Search ${(sport === "all" ? "All activities" : activityLabel(sport))}`} placeholder={programView ? t("Search programs") : savedView ? t("Search saved workouts") : t("Search sessions")} value={search} onChange={(event) => setSearch(event.target.value)} />{search && <button type="button" className="grid size-7 shrink-0 place-items-center rounded text-muted hover:bg-soft" aria-label={t("Clear search")} onClick={() => setSearch("")}><X size={14} /></button>}</label>{!savedView && !programView && <SortControl className="max-md:hidden" value={sort} onChange={setSort} label="Sort sessions" options={sortOptions} /> }
         {!savedView && !programView && <>
           <button type="button" title={t("Filters")} aria-label={t("Filters")} aria-expanded={mobileFiltersOpen} aria-controls="training-mobile-filter-panel" className={`training-filter-toggle grid size-10 place-items-center md:hidden ${hasDateFilter || sort !== "newest" || mobileFiltersOpen ? "bg-accent-soft text-accent" : "bg-surface text-muted"}`} onClick={() => setMobileFiltersOpen(open => !open)}><SlidersHorizontal size={17} aria-hidden="true" /></button>
           {mobileFiltersOpen && <div id="training-mobile-filter-panel" className="training-mobile-filter-panel col-span-2 grid min-w-0 gap-4 border border-line bg-surface p-4 md:hidden" onKeyDown={event => { if (event.key === "Escape") setMobileFiltersOpen(false); }}>
@@ -661,7 +663,6 @@ export const WorkoutsPage = () => {
       <Feedback error={pageError} loading={loading} />
       {!loading && !pageError && <section className="flex min-w-0 items-center justify-between gap-3" aria-label={t("Completed sessions")}>
         <div className="flex min-w-0 items-baseline gap-1.5"><h2 className="text-sm font-bold">{t("Completed")}</h2><span className="whitespace-nowrap text-[11px] text-muted">{filtered.length} {filtered.length === 1 ? t("session") : t("sessions")}</span></div>
-        <button type="button" className="inline-flex min-h-10 shrink-0 items-center gap-1 text-xs font-semibold text-accent hover:underline md:hidden" onClick={createNew}><Plus size={14} aria-hidden="true" />{sport === "WALK" ? t("Log manually") : t("Log activity")}</button>
       </section>}
       {!loading && !pageError && hasDateFilter && !visible.length && <section className="py-8 text-center"><h2 className="text-lg font-semibold">{t("No matching sessions")}</h2><button type="button" className="mt-2 min-h-11 px-3 text-sm font-semibold text-accent" onClick={() => { filter({ from: "", to: "" }); }}>{t("Clear dates")}</button></section>}
       {!loading && visible.length > 0 && <div className="-my-1 hidden text-xs text-muted md:block"><span>Showing {(page - 1) * 6 + 1}–{(page - 1) * 6 + visible.length} of {filtered.length} {filtered.length === 1 ? "session" : "sessions"}</span></div>}
@@ -694,26 +695,31 @@ export const WorkoutsPage = () => {
       </form>}
     </Dialog>
     <Dialog open={open} onOpenChange={handleLogDialogChange}
-      page={Boolean(!choosingActivity && (scheduling || editing || reusing) && ((editing ?? reusing)?.activityType ?? initial.activityType ?? "GYM") === "GYM")}
+      page={Boolean(!choosingActivity && (((scheduling || editing || reusing) && ((editing ?? reusing)?.activityType ?? initial.activityType ?? "GYM") === "GYM") || (selectedLogActivity && selectedLogActivity !== "GYM" && !scheduling && !editing && !reusing)))}
       compactMobileHeader={compactDialog}
       className={`${compactDialog ? "!bg-canvas" : ""} ${choosingActivity ? "max-md:!pt-[max(24px,env(safe-area-inset-top))]" : "!flex !flex-col !overflow-hidden !pb-0 max-md:!pb-0 [&>div:first-child]:shrink-0"}`}
       title={choosingActivity ? t("Choose an activity") : editing && (editing.activityType ?? "GYM") === "GYM" ? t("Edit workout") : editing ? scheduling ? t("Edit scheduled session") : t("Edit activity")
         : scheduling ? initial.activityType === "GYM" ? t("Schedule workout") : t("Schedule session")
-        : quickStartTitle || (selectedLogActivity === "GYM" ? t("New workout") : selectedLogActivity === "WALK" ? t("Log walk") : t("Log activity"))}
+        : quickStartTitle || (selectedLogActivity === "GYM" ? t("New workout") : isGpsActivity(selectedLogActivity) ? t(`Log ${gpsActivities[selectedLogActivity].name}`) : t("Log activity"))}
       titleClassName={editing || choosingActivity || (selectedLogActivity === "GYM" && !scheduling) ? "!text-2xl !font-bold tracking-tight" : ""}
       contentClassName={`${compactDialog ? "!mt-4" : ""} ${choosingActivity ? "" : "!flex !min-h-0 !flex-1 !flex-col !overflow-hidden"}`}
-      description={selectedLogActivity === "GYM" && !scheduling ? undefined : choosingActivity ? t("Pick what you want to track today") : compactDialog ? undefined : t("Choose your activity and record your session.")}>
+      description={selectedLogActivity && !scheduling && !editing && !reusing ? undefined : choosingActivity ? t("Pick what you want to track today") : compactDialog ? undefined : t("Choose your activity and record your session.")}>
       {choosingActivity ? <div className="grid gap-2" aria-label={t("Activity types")}>
         <label className="mb-1 flex h-13 items-center gap-3 border border-accent px-4 text-accent">
           <Search size={20} aria-hidden="true" /><input type="search" value={activityQuery} onChange={event => setActivityQuery(event.target.value)} className="w-full min-w-0 bg-transparent text-sm text-ink outline-none" placeholder={t("Search activities")} aria-label={t("Search activities")} />
         </label>
-        {activityTypes.filter((activity, index) => (showMoreActivities || activityQuery.trim() || index < 5) && `${activityChoiceDetails[activity.id].title} ${activityChoiceDetails[activity.id].subtitle}`.toLowerCase().includes(activityQuery.trim().toLowerCase())).map(activity => {
+        {activityTypes.filter(activity => {
+          const detail = activityChoiceDetails[activity.id];
+          const variants = isGpsActivity(activity.id) ? gpsActivities[activity.id].variants.map(variant => variant.label) : [];
+          const query = activityQuery.trim().toLowerCase();
+          return (showMoreActivities || query || activity.id === "GYM" || isGpsActivity(activity.id)) &&
+            [detail.title, detail.subtitle, ...variants].join(" ").toLowerCase().includes(query);
+        }).map(activity => {
           const detail = activityChoiceDetails[activity.id];
           return (
             <button key={activity.id} type="button"
               onClick={() => {
-                if (isGpsActivity(activity.id) || activity.id === "GYM") openChosenActivity(activity.id);
-                else setIntroActivity(activity.id);
+                openChosenActivity(activity.id);
               }}
               className="group flex min-h-16 min-w-0 items-center gap-3 bg-surface px-3.5 py-2 text-left transition-colors hover:bg-soft">
               <span className="grid size-10 shrink-0 place-items-center bg-action text-on-bright">

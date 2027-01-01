@@ -10,12 +10,19 @@ describe("GPS tracking", () => {
   it("keeps speed on saved route points and rejects implausible speeds", () => {
     const fix = { ...point(0, 1000), speedKmh: 10.8 };
     expect(routePointSchema.parse(fix)).toEqual(fix);
-    expect(routePointSchema.safeParse({ ...fix, speedKmh: 90 }).success).toBe(false);
+    expect(routePointSchema.safeParse({ ...fix, speedKmh: 120 }).success).toBe(false);
   });
   it("calculates distance and agrees with server validation", () => {
     const points = [point(0, 1000), point(.0001, 3000), point(.0002, 5000)];
     expect(haversineMeters(points[0], points[1])).toBeCloseTo(11.1195, 3);
     expect(validateTrack(points)).toBeCloseTo(routeStats(points).distanceKm, 8);
+  });
+  it("uses cycling speed limits without relaxing running limits", () => {
+    const points = [point(0, 1000), point(.0003, 3000)];
+    expect(classifyPoint(points[0], points[1])).toBe("reject");
+    expect(validateTrack(points)).toBeNull();
+    expect(classifyPoint(points[0], points[1], 30)).toBe("accept");
+    expect(validateTrack(points, 30)).toBeCloseTo(routeStats(points).distanceKm);
   });
   it("rejects inaccurate, stationary, stale and impossible fixes", () => {
     const a = point(0, 1000);

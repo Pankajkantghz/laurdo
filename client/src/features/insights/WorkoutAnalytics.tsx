@@ -1,3 +1,4 @@
+import { InsightHabitTracker } from "./InsightHabitTracker";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUp, Dumbbell, Plus, X } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -5,7 +6,7 @@ import { useLanguage } from "../../lib/language";
 import { Dialog } from "../../components/ui/dialog";
 import { MuscleBalanceRadar } from "./MuscleBalanceRadar";
 import type { MuscleHistoryDay } from "./muscle-balance-data";
-import { periodData, quarterlyChartData, recentWorkoutDays, summarize, weekOf, type WorkoutHistoryPoint, type WorkoutRange } from "./workout-analytics-data";
+import { periodData, quarterlyChartData, summarize, weekOf, type WorkoutHistoryPoint, type WorkoutRange } from "./workout-analytics-data";
 export type { WorkoutHistoryPoint } from "./workout-analytics-data";
 
 type ExerciseRecord = {
@@ -16,9 +17,10 @@ type ExerciseRecord = {
 type Muscle = { category: string; label: string; totalSets: number };
 type Choice = { id: string; name: string };
 const rangeChoices: [WorkoutRange, string][] = [
-  ["1W", "Weekly"], ["1M", "Monthly"], ["3M", "Quarterly"], ["1Y", "Yearly"], ["ALL", "All time"],
+  ["1W", "Weekly"], ["1M", "Monthly"], ["6M", "6 months"], ["3M", "Quarterly"], ["1Y", "Yearly"], ["ALL", "All time"],
 ];
 const rangeCaptions: Record<WorkoutRange, string> = {
+  TODAY: "Today", "6M": "Last 6 months",
   "1W": "Last 7 days", "1M": "Last month", "4W": "Last 4 weeks",
   "3M": "This quarter", "1Y": "Last 12 months", ALL: "All time",
 };
@@ -27,8 +29,8 @@ export function WorkoutAnalytics({ history, exercises, until, compact = false, s
   selected?: string; choices?: Choice[]; muscles?: Muscle[]; muscleHistory?: MuscleHistoryDay[]; weeklyGoal?: number; onSelect?: (id: string) => void; onAdd?: () => void; onRemove?: (id: string) => void;
 }) {
   const { t, locale } = useLanguage();
-  const [range, setRange] = useState<WorkoutRange>("1M");
-  const [chartRange, setChartRange] = useState<WorkoutRange>("1Y");
+  const [range, setRange] = useState<WorkoutRange>("TODAY");
+  const [chartRange, setChartRange] = useState<WorkoutRange>("TODAY");
   const [metric, setMetric] = useState<"workouts" | "seconds" | "volume" | "sets">("sets");
   const [reportOpen, setReportOpen] = useState(false);
   const [month, setMonth] = useState(until.slice(0, 7));
@@ -64,7 +66,7 @@ export function WorkoutAnalytics({ history, exercises, until, compact = false, s
   }, [activeId]);
   const monthName = new Date(until.slice(0, 7) + "-01T00:00:00Z").toLocaleDateString(locale, { month: "long", timeZone: "UTC" });
   const lift = exercises.find(e => e.id === activeId);
-  const liftPoints = [...new Map((lift?.progression ?? []).filter(p => p.date >= from && p.date <= until && p.maxWeight > 0)
+  const liftPoints = [...new Map((lift?.progression ?? []).filter(p => p.date >= (range === "TODAY" ? "0000-01-01" : from) && p.date <= until && p.maxWeight > 0)
     .map(p => [p.date, Math.max(p.maxWeight, ...(lift?.progression.filter(q => q.date === p.date).map(q => q.maxWeight) ?? []))])).entries()]
     .sort(([a], [b]) => a.localeCompare(b));
   const firstWeight = liftPoints[0]?.[1];
@@ -103,14 +105,13 @@ export function WorkoutAnalytics({ history, exercises, until, compact = false, s
     { label: "Legs", keys: ["LEG", "GLUTES"] },
     { label: "Cardio", keys: ["CARDIO"] }, { label: "Flexibility", keys: ["FLEXIBILITY"] },
     { label: "Other", keys: ["OTHER"] },
-  ].map(group => ({ label: group.label, sets: muscles.filter(m => group.keys.includes(m.category)).reduce((n, m) => n + m.totalSets, 0) }));
+  ].map(group => ({ label: group.label, sets: muscleHistory ? muscleHistory.filter(day => day.date >= from && day.date <= until)
+    .reduce((sum, day) => sum + group.keys.reduce((n, key) => n + (day.sets[key] ?? 0), 0), 0) : muscles.filter(m => group.keys.includes(m.category)).reduce((n, m) => n + m.totalSets, 0) }));
   const muscleMax = Math.max(1, ...grouped.map(m => m.sets));
   const muscleTotal = grouped.reduce((n, m) => n + m.sets, 0);
   const loggedGroups = grouped.filter(m => m.sets > 0);
   const least = loggedGroups.filter(m => m.sets === Math.min(...loggedGroups.map(g => g.sets)));
   const rangeCaption = t(rangeCaptions[range]);
-  const recentDays = recentWorkoutDays(history, until);
-  const trainedDays = recentDays.filter(day => day.trained).length;
   const metrics = [
     { label: "Workouts", value: number(totals.workouts), detail: null },
     { label: "Sets", value: number(totals.sets), detail: change(totals.sets, previous.sets) },
@@ -121,39 +122,38 @@ export function WorkoutAnalytics({ history, exercises, until, compact = false, s
     <div>
       <h2 id="workout-summary-period" className="mb-1.5 text-xs font-semibold text-muted">{t("Workout summary period")}</h2>
       <div className="grid grid-cols-5 gap-1.5" role="group" aria-labelledby="workout-summary-period">
-      {rangeChoices.map(([id, label]) =>
-        <button key={id} type="button" aria-pressed={range === id} onClick={() => setRange(id)}
+      {([["TODAY", "Today"], ["1M", "1M"], ["6M", "6M"], ["1Y", "1Y"], ["ALL", "All time"]] as [WorkoutRange, string][]).map(([id, label]) =>
+        <button key={id} type="button" aria-pressed={range === id} onClick={() => { setRange(id); setChartRange(id); }}
           className={`min-h-11 px-1 text-xs font-semibold sm:text-sm ${range === id ? "bg-action text-on-bright" : "bg-soft text-ink hover:bg-canvas"}`}>{t(label)}</button>)}
       </div>
     </div>
     <dl className="grid grid-cols-2 gap-3">
-      {metrics.map(item => <div key={item.label} className="min-w-0 bg-surface p-4">
+      {(range === "TODAY" ? [
+        { label: "Duration", value: totals.timed ? number(Math.round(totals.seconds / 60)) + " min" : "—", detail: null },
+        { label: "Exercises", value: number(new Set(periodData(history, until, range).rows.flatMap(row => row.exercises?.map(item => item.name) ?? [])).size), detail: null },
+        metrics[1], metrics[3],
+      ] : metrics).map(item => <div key={item.label} className="min-w-0 bg-surface p-4">
         <dt className="text-xs text-muted">{t(item.label)}</dt>
         <dd className="mt-1 wrap-anywhere text-2xl font-bold tracking-tight tabular-nums">{item.value}</dd>
         <div className="mt-1 min-h-4">{item.detail ?? <span className="text-[11px] text-muted">{rangeCaption}</span>}</div>
       </div>)}
     </dl>
+    {range === "TODAY" && <article className="min-w-0 bg-surface p-4">
+      <div className="flex items-center justify-between"><h3 className="font-semibold">{t("Exercises")}</h3><span className="text-xs text-muted">{labelDate(until)}</span></div>
+      {periodData(history, until, range).rows.some(row => row.exercises?.length) ? <div className="mt-2 divide-y divide-line">
+        {periodData(history, until, range).rows.flatMap(row => row.exercises ?? []).map((item, index) => <div key={`${item.name}-${index}`} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+          <div className="min-w-0"><strong className="block">{item.name}</strong><span className="text-xs text-muted">{item.sets} {t("sets")} · {item.seconds != null ? `${item.seconds} s` : `${item.reps} ${t("reps")}`} · {item.maxWeight ? `${number(item.maxWeight)} kg` : t("Bodyweight")}</span></div>
+          <strong className="shrink-0 text-xs">{item.volume ? `${number(item.volume)} kg` : "—"}</strong>
+        </div>)}
+      </div> : <p className="mt-3 bg-canvas p-3 text-sm text-muted">{t("No exercise details for this date.")}</p>}
+    </article>}
     {range === "3M" && totals.workouts === 0 && <p className="text-xs text-muted">{t("No workouts logged this quarter yet.")}</p>}
-    <article className="min-w-0 bg-surface p-4">
-      <div className="flex flex-wrap items-center justify-between gap-1">
-        <h3 className="text-sm font-semibold">{t("Last 30 days")}</h3>
-        <p className="text-xs text-muted">
-          {number(trainedDays)} {t(trainedDays === 1 ? "day" : "days")}
-          {weeklyGoal != null && <> · {t("goal")} {number(weeklyGoal)}/{t("week")}</>}
-        </p>
-      </div>
-      <ol className="mt-3 grid grid-cols-10 gap-1.5" aria-label={t("Workout activity over the last 30 days")}>
-        {recentDays.map(day => {
-          const description = `${labelDate(day.date)} · ${t(day.trained ? "Workout logged" : "No workout logged")}`;
-          return <li key={day.date} title={description} className={`aspect-[1.2] min-w-0 ${day.trained ? "bg-action" : "bg-soft"}`}>
-            <span className="sr-only">{description}</span>
-          </li>;
-        })}
-      </ol>
-    </article>
+    <InsightHabitTracker dates={history.map(row => row.date)} until={until}
+      range={range === "TODAY" ? "Today" : range === "ALL" ? "All time" : range}
+      from={range === "ALL" || range === "TODAY" ? undefined : from} weeklyGoal={weeklyGoal} />
     {muscleHistory && <MuscleBalanceRadar history={muscleHistory} until={until} />}
     <article className="min-w-0 bg-surface p-4 sm:p-5">
-      <h3 className="font-semibold">{t("Training sets · This week")}</h3>
+      <h3 className="font-semibold">{t("Training sets")} · {t(rangeCaptions[range])}</h3>
       {muscleTotal > 0 ? <>
         <div className="muscle-chart mt-4 grid grid-cols-9 gap-1 sm:gap-2" aria-label={t("Weekly sets by category")}>
           {grouped.map(m => <div key={m.label} className="flex min-w-0 flex-col items-center gap-1">
@@ -174,6 +174,7 @@ export function WorkoutAnalytics({ history, exercises, until, compact = false, s
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">{t(metric === "seconds" ? "Duration" : metric === "sets" ? "Sets" : metric === "volume" ? "Volume" : "Workouts")} · {t(chartRange === "3M" ? "Last 4 quarters" : rangeCaptions[chartRange])}</h3>
         <select aria-label={t("Chart time range")} value={chartRange} onChange={event => setChartRange(event.target.value as WorkoutRange)} className="chart-range-select min-h-8 bg-soft px-2 text-xs text-muted">
+          <option value="TODAY">{t("Today")}</option>
           {rangeChoices.map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}
         </select>
       </div>

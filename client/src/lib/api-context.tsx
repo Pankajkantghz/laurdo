@@ -1,12 +1,14 @@
 import { isLocale, useLanguage, type Locale } from "./language";
-import type { TrainingPreferences } from "../features/workouts/programs/program-recommendations";
+import type { HomeEquipment, TrainingPreferences } from "../features/workouts/programs/program-recommendations";
+export type { HomeEquipment } from "../features/workouts/programs/program-recommendations";
+import type { OnboardingSetup } from "../features/auth/onboarding-options";
 import { notify } from "./notifications";
 import { useDataRevision } from "./data-sync";
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ApiClient, type ApiError } from "./api";
 import { clearOfflineTrackerOwner, readOfflineTrackerOwner } from "./offline-tracker";
 
-export type OnboardingPreferences = { completed: true; goal: "muscle" | "lose" | "maintain" | "fitness" | "running"; units: { weight: "kg" | "lb"; height: "cm" | "ft"; distance: "km" | "mi" }; training: "gym" | "running" | "both" | "home" | "nutrition"; equipment?: "full" | "barbell" | "dumbbells" | "machines"; runningLevel?: "new" | "2-3" | "5" | "10"; trainingDays: number };
+export type OnboardingPreferences = { completed: true; goal: "muscle" | "strength" | "lose" | "maintain" | "fitness" | "running" | "mobility" | "habit"; units: { weight: "kg" | "lb"; height: "cm" | "ft"; distance: "km" | "mi" }; training: "gym" | "running" | "both" | "home" | "nutrition" | "activities"; equipment?: "full" | "barbell" | "dumbbells" | "machines" | "home" | "none" | "kettlebells" | "bands" | "pullup"; homeEquipment?: HomeEquipment[]; runningLevel?: "new" | "2-3" | "5" | "10" | "half"; trainingDays: number; setup?: OnboardingSetup };
 export type User = { onboardingPreferences?: OnboardingPreferences | null; dailyStepGoal?: number | null; preferredLanguage?: string | null; trainingPreferences?: TrainingPreferences | null; id: string; email: string; name: string; avatarId?: string; heightCm?: number | null; weightKg?: number | null; targetWeightKg?: number | null; goalStartWeightKg?: number | null; weightGoalDate?: string | null; goalDurationDays?: number; goalStartedAt?: string | null; age?: number | null; nutritionGoal?: string | null; nutritionSex?: string | null; activityLevel?: string | null };
 type ApiContextValue = { api: ApiClient; user: User | null; offlineRunOwner: string | null; sessionLoading: boolean; baseUrl: string; setBaseUrl: (url: string) => void; setSession: (user: User) => void; logout: () => Promise<void>; saveLanguage: (locale: Locale) => void };
 const ApiContext = createContext<ApiContextValue | null>(null);

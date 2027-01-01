@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
-import { activityTypes } from "../../lib/activity-types";
+import { activityTypes, isGpsActivity } from "../../lib/activity-types";
 import { TrendChart } from "../../components/common/TrendChart";
 import { localDateKey } from "../../lib/dates";
 
@@ -25,7 +25,7 @@ export const ProfileTrainingOverview = ({ entries, date, loading, onInsights }: 
     return { from, to, count: records.length, distance: records.reduce((sum, entry) => sum + Number(entry.distanceKm ?? 0), 0), seconds: records.reduce((sum, entry) => sum + (entry.durationSeconds ?? 0), 0), recordedDistances: records.filter(entry => entry.distanceKm != null).length, sets: records.reduce((sum, entry) => sum + (entry.exercises ?? []).reduce((total, exercise) => total + exercise.sets, 0), 0), recordedDurations: records.filter(entry => entry.durationSeconds != null).length };
   });
   const current = weeks[selected];
-  const distanceSport = ["RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING"].includes(sport);
+  const distanceSport = isGpsActivity(sport) || sport === "ROWING";
   const unit = distanceSport ? "km" : "sessions";
   const value = (week: typeof current) => distanceSport ? week.distance : week.count;
   const minutes = Math.round(current.seconds / 60);

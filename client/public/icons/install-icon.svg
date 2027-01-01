@@ -1,13 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 730 730">
-  <defs>
-    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#ff6525"/>
-      <stop offset="1" stop-color="#ff894c"/>
-    </linearGradient>
-  </defs>
-  <rect width="730" height="730" fill="url(#orange)"/>
-  <rect x="22" y="22" width="686" height="686" rx="145" fill="none" stroke="#e9561d" stroke-width="8"/>
-  <g transform="translate(-400 -149)" fill="#141318">
+  <rect width="730" height="730" fill="#3b47c4"/>
+  <g transform="translate(73 73) scale(.8) translate(-400 -149)" fill="#ffffff">
     <path d="M512 722Q496 722 504 706L649 449Q682 392 742 392H803Q815 392 810 403L701 610H942Q953 610 947 621Q885 722 824 722Z"/>
     <path d="M772 564Q759 564 765 552L886 315Q891 306 902 306H1007Q1020 306 1014 318L893 554Q888 564 877 564Z"/>
   </g>

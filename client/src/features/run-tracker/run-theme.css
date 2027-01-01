@@ -12,13 +12,13 @@
 .run-theme .run-rule { border-color: var(--run-line); }
 .run-theme .run-muted { color: var(--run-muted); }
 .run-theme .run-primary {
-  background: var(--run-accent);
+  background: var(--action);
   color: var(--on-bright);
   border-radius: 0;
   text-transform: uppercase;
   letter-spacing: .1em;
 }
-.run-theme .run-brand-button { background: var(--run-accent); }
+.run-theme .run-brand-button { background: var(--action); }
 .run-theme .run-brand-button:hover, .run-theme .run-primary:hover { background: var(--action-hover); }
 .run-theme .run-secondary:hover { background: var(--soft); }
 .run-theme .run-secondary {
@@ -89,7 +89,7 @@
   background: var(--surface);
   color: var(--run-ink);
 }
-.run-theme .run-map-control[aria-pressed="true"] { background: var(--run-accent); color: var(--on-bright); }
+.run-theme .run-map-control[aria-pressed="true"] { background: var(--action); color: var(--on-bright); }
 .run-theme .run-map-control:disabled { opacity: .55; cursor: not-allowed; }
 .run-summary .run-chart { border: 0; padding: 0; }
 .run-summary .run-chart [role="slider"] { height: clamp(120px, 20dvh, 210px); }

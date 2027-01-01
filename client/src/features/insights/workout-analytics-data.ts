@@ -1,7 +1,8 @@
 export type WorkoutHistoryPoint = {
   id: string; date: string; sets: number; reps: number; volume: number; durationSeconds: number | null;
+  exercises?: { name: string; sets: number; reps: number; volume: number; maxWeight: number; seconds?: number }[];
 };
-export type WorkoutRange = "1W" | "1M" | "4W" | "3M" | "1Y" | "ALL";
+export type WorkoutRange = "TODAY" | "1W" | "1M" | "4W" | "3M" | "6M" | "1Y" | "ALL";
 export const shiftDay = (day: string, offset: number) => {
   const d = new Date(day + "T00:00:00Z");
   d.setUTCDate(d.getUTCDate() + offset);
@@ -20,9 +21,9 @@ export const shiftCalendarDay = (day: string, offset: number) => {
   return month.slice(0, 8) + String(Math.min(Number(day.slice(8)), Number(lastDay.slice(8)))).padStart(2, "0");
 };
 export const rangeFrom = (until: string, range: WorkoutRange, history: WorkoutHistoryPoint[]) =>
-  range === "1W" ? shiftDay(until, -6) : range === "1M" ? shiftDay(shiftCalendarDay(until, -1), 1) :
+  range === "TODAY" ? until : range === "1W" ? shiftDay(until, -6) : range === "1M" ? until.slice(0, 7) + "-01" : range === "6M" ? shiftMonth(until, -5) :
   range === "4W" ? shiftDay(until, -27) : range === "3M" ? shiftMonth(until, -((Number(until.slice(5, 7)) - 1) % 3)) :
-  range === "1Y" ? shiftMonth(until, -11) : history.filter(row => row.date <= until).map(row => row.date).sort()[0] ?? until;
+  range === "1Y" ? until.slice(0, 4) + "-01-01" : history.filter(row => row.date <= until).map(row => row.date).sort()[0] ?? until;
 export const workoutWeekStreak = (history: WorkoutHistoryPoint[], until: string) => {
   const weeks = new Set(history.filter(row => row.date <= until).map(row => weekOf(row.date)));
   let week = weekOf(until);
@@ -66,7 +67,7 @@ export const periodData = (history: WorkoutHistoryPoint[], until: string, range:
   const previousThrough = range === "3M" ? shiftCalendarDay(until, -3) : shiftDay(from, -1);
   const previous = range === "ALL" ? [] : history.filter(row => row.date >= previousFrom && row.date <= previousThrough);
   const buckets: { date: string; totals: ReturnType<typeof summarize> }[] = [];
-  const daily = range === "1W";
+  const daily = range === "1W" || range === "TODAY";
   const weekly = range === "1M" || range === "4W";
   let cursor = daily ? from : weekly ? weekOf(from) : from.slice(0, 7) + "-01";
   while (cursor <= until) {

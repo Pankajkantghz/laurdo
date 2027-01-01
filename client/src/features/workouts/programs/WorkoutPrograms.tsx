@@ -23,6 +23,8 @@ import type { ExerciseOption } from "../WorkoutForm";
 import type { Workout } from "../WorkoutsPage";
 import type { WorkoutTemplate } from "../routines/SavedWorkouts";
 import { useOpenExercise } from "../ExerciseRoute";
+import { planFromProfile } from "../../auth/personalized-plan";
+import { PersonalizedPlanDialog } from "../../auth/PersonalizedPlanDialog";
 
 const runningPrograms = [...distancePrograms, ...sprintPrograms.filter(program => ["100m-medium", "400m-medium"].includes(program.id)).map(program => ({ ...program, title: program.title.replace(" · Medium", "") }))];
 const difficulty = (level: string) => level === "Beginner" ? "Easy" : level === "Intermediate" ? "Medium" : level;
@@ -39,6 +41,8 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
 }) => {
   const { t, locale } = useLanguage();
   const { api, user } = useApi();
+  const profilePlan = useMemo(() => planFromProfile(user), [user]);
+  const [profilePlanOpen, setProfilePlanOpen] = useState(false);
   const [managedIds, setManagedIds] = useState<string[]>([]);
   const [customPrograms, setCustomPrograms] = useState<WorkoutProgram[]>([]);
   const [libraryLoading, setLibraryLoading] = useState(true);
@@ -259,6 +263,12 @@ export const WorkoutPrograms = ({ exercises, schedule, startRoutine, search, sec
   const visible = compact ? library : library.filter(program => (level === "All" || difficulty(program.level) === level) && (focus === "All" || (focus === "Gym" ? program.activityType !== "RUN" : focus === "Speed" ? ["100 m sprint", "400 m sprint", "General speed"].includes(program.goal) : program.goal.startsWith(focus))) && (days === "Any" || program.days.length <= Number(days)) && `${program.title} ${program.goal} ${difficulty(program.level)}`.toLowerCase().includes(search.toLowerCase()));
   const hasFilters = level !== "All" || focus !== "All" || days !== "Any";
   return <section className="workout-programs min-w-0 pt-1">
+    {profilePlan && (section === "all" || profilePlan.sessions.some(session => session.activityType === section)) && <div className="mb-4 grid gap-2 bg-accent-soft p-3">
+      <h2 className="font-semibold">{t("Program from your onboarding")}</h2>
+      <p className="text-xs text-muted">{t("Build a starting week using your goals, equipment and training days.")}</p>
+      <button type="button" className="min-h-11 bg-action px-3 text-sm font-semibold text-on-bright" onClick={() => setProfilePlanOpen(true)}>{t("Preview my program")}</button>
+    </div>}
+    {profilePlan && profilePlanOpen && <PersonalizedPlanDialog plan={profilePlan} close={() => setProfilePlanOpen(false)} />}
     <PersonalPrograms exercises={exercises} schedule={schedule} startRoutine={startRoutine} search={search} section={section} importedDescriptions={library.map(program => [program.description, program.schedule].filter(Boolean).join("\n\n").slice(0, 2000))} />
     <header className="mb-3 flex items-center justify-between gap-3">
       <div className="flex items-center gap-2"><h2 className="text-base font-bold">{t("Program library")}</h2><span className="bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">{visible.length}</span></div>

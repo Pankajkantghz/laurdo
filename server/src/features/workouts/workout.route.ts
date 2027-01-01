@@ -1,5 +1,7 @@
 import { NextFunction, Request, Response, Router } from "express";
 import { z } from "zod";
+import { ActivityType } from "../../generated/prisma/client.js";
+import { gpsSports, isGpsSport, validateActivityVariant } from "../runs/gps-activities.js";
 
 import { prisma } from "../../loaders/prisma.js";
 import { isAuth } from "../../api/middlewares/isAuth";
@@ -36,7 +38,8 @@ const createWorkoutSchema = z.object({
   wasScheduled: z.boolean().default(false),
   title: z.string().trim().min(1).max(200),
   scheduledAt: z.coerce.date(),
-  activityType: z.enum(["GYM", "RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING", "YOGA", "OTHER"]).optional(),
+  activityType: z.enum(ActivityType).optional(),
+  activityVariant: z.string().max(32).nullable().optional(),
   distanceKm: z.number().positive().max(9999.99).nullable().optional(),
   durationSeconds: z.number().int().min(1).max(86400).nullable().optional(),
   comments: z.string().trim().max(2000).nullable().optional(),
@@ -49,7 +52,8 @@ const updateWorkoutSchema = z
     scheduledAt: z.coerce.date(),
     status: z.enum(["PENDING", "COMPLETED", "CANCELLED"]),
     wasScheduled: z.boolean().optional(),
-    activityType: z.enum(["GYM", "RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING", "YOGA", "OTHER"]).optional(),
+    activityType: z.enum(ActivityType).optional(),
+    activityVariant: z.string().max(32).nullable().optional(),
   distanceKm: z.number().positive().max(9999.99).nullable().optional(),
   durationSeconds: z.number().int().min(1).max(86400).nullable().optional(),
   comments: z.string().trim().max(2000).nullable(),
@@ -77,26 +81,29 @@ export default (app: Router) => {
       title: z.string().trim().min(1).max(200),
       scheduledAt: z.coerce.date(),
       distanceKm: z.number().positive().max(100).optional(),
+      activityVariant: z.string().max(32).optional(),
       comments: z.string().trim().max(2000).optional(),
     })).min(1).max(42),
   }).refine(data => new Set(data.sessions.map(session => session.id)).size === data.sessions.length, "Session IDs must be unique");
-  route.post(["/run-plans", "/walk-plans"], isAuth, async (req, res, next) => {
+  route.post(["/run-plans", "/walk-plans", "/gps-plans/:sport"], isAuth, async (req, res, next) => {
     try {
       const userId = getAuthenticatedUserId(req, res);
       if (!userId) return;
-      const activityType = req.path.toLowerCase().replace(/\/$/, "") === "/walk-plans" ? "WALK" : "RUN";
-      const activityName = activityType === "WALK" ? "walk" : "run";
+      const activityType = req.params.sport?.toString().toUpperCase() ?? (/^\/walk-plans\/?$/i.test(req.path) ? "WALK" : "RUN");
+      if (!isGpsSport(activityType)) { res.status(400).json({ message: "Choose a supported sport." }); return; }
+      const activityName = gpsSports[activityType].name;
       const parsed = runPlanSchema.safeParse(req.body);
       if (!parsed.success) { res.status(400).json({ message: `Invalid ${activityName} plan` }); return; }
+      for (const session of parsed.data.sessions) validateActivityVariant(activityType, session.activityVariant);
       // Stable client session IDs make retrying a failed response safe.
       await prisma.workout.createMany({ data: parsed.data.sessions.map(session => ({
         ...session, userId, activityType, status: "PENDING", wasScheduled: true,
       })), skipDuplicates: true });
-      res.status(201).json({ message: activityType === "WALK" ? "Walks added to schedule" : "Runs added to schedule" });
+      res.status(201).json({ message: "Activities added to schedule" });
     } catch (error) { next(error); }
   });
 
-  const templateSchema = z.object({ activityType: z.enum(["GYM", "RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING", "YOGA", "OTHER"]).default("GYM"), title: z.string().trim().min(1).max(200), comments: z.string().max(2000).default(""), exercises: z.array(workoutExerciseSchema).max(100) }).refine(value => value.activityType !== "GYM" || value.exercises.length > 0, "Add at least one exercise");
+  const templateSchema = z.object({ activityType: z.enum(ActivityType).default("GYM"), title: z.string().trim().min(1).max(200), comments: z.string().max(2000).default(""), exercises: z.array(workoutExerciseSchema).max(100) }).refine(value => value.activityType !== "GYM" || value.exercises.length > 0, "Add at least one exercise");
   const personalProgramSchema = z.object({ title: z.string().trim().min(1).max(200), description: z.string().trim().max(2000).default(""), days: z.array(templateSchema).min(1).max(14) });
   route.get("/personal-programs", isAuth, async (req, res, next) => {
     try { const userId = getAuthenticatedUserId(req, res); if (!userId) return;

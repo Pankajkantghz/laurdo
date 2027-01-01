@@ -1,42 +1,44 @@
-import { usePanelParam } from "../../lib/use-panel-param";
 import { useLanguage } from "../../lib/language";
 import { formatMessage } from "../../lib/format-count";
 import { StreakBadge } from "../../components/common/StreakBadge";
 import { WeightGoal } from "../auth/WeightGoal";
 import { localDateKey } from "../../lib/dates";
 import { DateRangeChart } from "../../components/common/DateRangeChart";
-import { lazy, Suspense, useState } from "react";
-import { RunningOverview } from "../run-tracker/RunningOverview";
-const RunRouteDialog = lazy(() => import("../run-tracker/RunRouteDialog").then(m => ({ default: m.RunRouteDialog })));
+import { useState } from "react";
+import { RunInsights } from "./RunTodayInsights";
+import { WalkInsights } from "./WalkInsights";
+import { CyclingInsights, SkatingInsights } from "./CyclingInsights";
+import { HikingInsights, RowingInsights } from "./HikingRowingInsights";
+import { SimpleActivityInsights } from "./SimpleActivityInsights";
 import { ChartNoAxesCombined, Layers3 } from "lucide-react";
 import { ActivityTypeIcon } from "../../components/common/ActivityTypeIcon";
 import { Card, CardHeader, CardTitle, CardContent } from "../../components/ui/card";
 import { prettyDate, todayKey } from "../../lib/api";
-import { activityLabel } from "../../lib/activity-types";
+import { activityLabel, isGpsActivity } from "../../lib/activity-types";
 import { AdditionalMetrics, ProgressMetricGrid } from "./ProgressMetrics";
+import { GpsActivitySummary } from "./GpsActivitySummary";
 
-export type RunningReport = { runsCount: number; totalDistanceKm: number; totalDurationSeconds: number; averagePaceSecPerKm: number | null; entries: { id: string; ranAt: string; distanceKm: number; durationSeconds: number; hasRoute?: boolean }[] };
-export type OtherReport = { type: string; count: number; distanceKm: number; durationSeconds: number; entries: { id: string; date: string; distanceKm: number | null; durationSeconds: number | null }[] };
-const pace = (value: number | null) => value == null ? "—" : `${Math.floor(Math.round(value) / 60)}:${String(Math.round(value) % 60).padStart(2, "0")}`;
-export const RunningProgressReport = ({ report, until = todayKey() }: { report: RunningReport; until?: string }) => {
-  const { t } = useLanguage();
-  const runPanel = usePanelParam("run");
-  const selectedRun = report.entries.find(entry => entry.id === runPanel.value);
-  const byDay = new Map<string, { distanceKm: number; durationSeconds: number }>();
-  for (const run of report.entries) {
-    const day = localDateKey(run.ranAt);
-    const current = byDay.get(day) ?? { distanceKm: 0, durationSeconds: 0 };
-    current.distanceKm += Number(run.distanceKm);
-    current.durationSeconds += run.durationSeconds;
-    byDay.set(day, current);
-  }
-  const dailyEntries = [...byDay].sort(([a], [b]) => a.localeCompare(b));
-  return <div className="grid gap-3.5">
-    <RunningOverview entries={report.entries} until={until} onRoute={run => runPanel.open(run.id)} />
-    <ProgressMetricGrid metrics={[{ label: "Runs", value: report.runsCount }, { label: "Total distance", value: report.totalDistanceKm.toFixed(1), unit: "km" }, { label: "Duration", value: Math.round(report.totalDurationSeconds / 60), unit: "min" }, { label: "Average pace", value: pace(report.averagePaceSecPerKm), unit: "/km" }]} /><div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2"><Card className="min-w-0 rounded-xl border border-line bg-surface shadow-none"><CardHeader className="px-4.5 pt-5 pb-3 md:px-6 md:pt-5.5 md:pb-3.5"><CardTitle className="text-[15px] font-semibold">{t('Distance over time')}</CardTitle></CardHeader><CardContent className="min-w-0 px-4.5 pt-0 pb-5 md:px-6 md:pb-5.5"><DateRangeChart until={until} label={t("Run distance by date")} unit="km" points={dailyEntries.map(([date, totals]) => ({ date, label: prettyDate(date), value: totals.distanceKm }))} /></CardContent></Card><Card className="min-w-0 rounded-xl border border-line bg-surface shadow-none"><CardHeader className="px-4.5 pt-5 pb-3 md:px-6 md:pt-5.5 md:pb-3.5"><CardTitle className="text-[15px] font-semibold">{t('Pace over time')}</CardTitle><p className="text-xs text-muted">{t('Lower is faster · Minutes per kilometre.')}</p></CardHeader><CardContent className="min-w-0 px-4.5 pt-0 pb-5 md:px-6 md:pb-5.5"><DateRangeChart until={until} label={t("Run pace by date")} unit="min/km" points={dailyEntries.filter(([, totals]) => totals.distanceKm > 0).map(([date, totals]) => ({ date, label: prettyDate(date), value: totals.durationSeconds / totals.distanceKm / 60 }))} /></CardContent></Card></div>
-    {selectedRun && <Suspense fallback={<p role="status">Loading run…</p>}><RunRouteDialog run={selectedRun} close={runPanel.close} /></Suspense>}
-  </div>;
-};
+type TrackTotals = { caloriesBurned?: number | null; maxSpeedKmh?: number | null; elevationM?: number | null };
+export type RunningReport = { runsCount: number; totalDistanceKm: number; totalDurationSeconds: number; averagePaceSecPerKm: number | null; entries: (TrackTotals & { id: string; ranAt: string; distanceKm: number; durationSeconds: number; hasRoute?: boolean })[] };
+export type OtherReport = { type: string; count: number; distanceKm: number; durationSeconds: number; entries: (TrackTotals & { id: string; date: string; title?: string; activityVariant?: string | null; distanceKm: number | null; durationSeconds: number | null; hasRoute?: boolean })[] };
+export const RunningProgressReport = ({ report, until = todayKey() }: { report: RunningReport; until?: string }) =>
+  <RunInsights entries={report.entries} until={until} />;
+export const WalkingProgressReport = ({ report, until = todayKey() }: { report: OtherReport | undefined; until?: string }) =>
+  <WalkInsights entries={report?.entries ?? []} until={until} />;
+export const CyclingProgressReport = ({ report, until = todayKey() }: { report: OtherReport | undefined; until?: string }) =>
+  <CyclingInsights entries={report?.entries ?? []} until={until} />;
+export const SkatingProgressReport = ({ report, until = todayKey() }: { report: OtherReport | undefined; until?: string }) =>
+  <SkatingInsights entries={report?.entries ?? []} until={until} />;
+export const HikingProgressReport = ({ report, until = todayKey() }: { report: OtherReport | undefined; until?: string }) =>
+  <HikingInsights entries={report?.entries ?? []} until={until} />;
+export const RowingProgressReport = ({ report, until = todayKey() }: { report: OtherReport | undefined; until?: string }) =>
+  <RowingInsights entries={report?.entries ?? []} until={until} />;
+export const SwimmingProgressReport = ({ report, until = todayKey() }: { report: OtherReport | undefined; until?: string }) =>
+  <SimpleActivityInsights entries={report?.entries ?? []} until={until} sport="SWIMMING" />;
+export const YogaProgressReport = ({ report, until = todayKey() }: { report: OtherReport | undefined; until?: string }) =>
+  <SimpleActivityInsights entries={report?.entries ?? []} until={until} sport="YOGA" />;
+export const MiscProgressReport = ({ report, until = todayKey() }: { report: OtherReport | undefined; until?: string }) =>
+  <SimpleActivityInsights entries={report?.entries ?? []} until={until} sport="OTHER" />;
 export const OtherProgressReport = ({ reports, until = todayKey(), fixedSport }: { reports: OtherReport[]; until?: string; fixedSport?: string }) => {
   const { t, locale } = useLanguage();
   const [selectedSport, setSport] = useState("all");
@@ -61,17 +63,17 @@ export const OtherProgressReport = ({ reports, until = todayKey(), fixedSport }:
   return <section className="w-full min-w-0 max-w-full space-y-5">
     {!fixedSport && <header className="mb-5 flex items-center justify-between gap-5"><div><h2 className="text-xl font-semibold tracking-tight">{t('Activity progress')}</h2><p className="mt-1.75 text-xs leading-relaxed text-muted">{formatMessage(t("Completed sessions · Through {date}"), { date: prettyDate(until) })}</p></div></header>}
     {!fixedSport && <div className="mb-4 flex gap-1.5 overflow-x-auto pb-2 [scrollbar-width:thin]" aria-label={t("Choose activity")}>{[<button key="all" className="inline-flex min-h-11 shrink-0 items-center gap-1.75 rounded-lg border border-line px-3.25 py-2.5 text-xs text-muted hover:bg-soft hover:text-ink aria-pressed:bg-soft aria-pressed:text-ink" type="button" aria-pressed={sport === "all"} onClick={() => setSport("all")}><ActivityTypeIcon type="OTHER" size={18} />{t("All")}</button>, ...reports.map((report) => <button className="inline-flex min-h-11 shrink-0 items-center gap-1.75 rounded-lg border border-line px-3.25 py-2.5 text-xs text-muted hover:bg-soft hover:text-ink aria-pressed:bg-soft aria-pressed:text-ink" key={report.type} type="button" aria-pressed={sport === report.type} onClick={() => setSport(report.type)}><ActivityTypeIcon type={report.type} size={16} />{t(activityLabel(report.type))}</button>)]}</div>}
-    <ProgressMetricGrid metrics={[
+    {isGpsActivity(sport) ? <GpsActivitySummary key={sport} activity={sport} entries={entries} until={until} /> : <ProgressMetricGrid metrics={[
       { label: "Completed sessions", value: entries.length, unit: "" },
       { label: hasDistance ? "Total distance" : "Total duration", value: hasDistance ? totalDistance.toFixed(1) : Math.round(totalTime / 60).toLocaleString(locale), unit: hasDistance ? "km" : "min" },
       { label: hasDistance ? "Duration" : "Average session", value: Math.round((hasDistance ? totalTime : totalTime / Math.max(1, entries.length)) / 60).toLocaleString(locale), unit: "min" },
       { label: "Active days", value: activeDays, unit: "days" },
-    ]} />
+    ]} />}
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2"><Card className="min-w-0 rounded-xl border border-line bg-surface shadow-none"><CardHeader className="px-4.5 pt-5 pb-3 md:px-6 md:pt-5.5 md:pb-3.5"><CardTitle className="text-[15px] font-semibold"><span className="inline-flex items-center gap-2"><ActivityTypeIcon type={sport} size={16} />{sport === "all" ? t("Your activity rhythm") : formatMessage(t("{activity} over time"), { activity: t(activityLabel(sport)) })}</span></CardTitle><p className="text-xs text-muted">{t('Total active minutes each day')}</p></CardHeader><CardContent className="min-w-0 px-4.5 pt-0 pb-5 md:px-6 md:pb-5.5"><DateRangeChart until={until} label={t("Other activity minutes by date")} unit="min" points={[...dailyMinutes].map(([day, value]) => ({ date: day, label: prettyDate(day), value }))} />{!entries.length && <p className="py-3 text-xs leading-[1.7] text-muted">{t('Log an activity in Workouts to start this report.')}</p>}</CardContent></Card><Card className="min-w-0 rounded-xl border border-line bg-surface shadow-none"><CardHeader className="px-4.5 pt-5 pb-3 md:px-6 md:pt-5.5 md:pb-3.5"><CardTitle className="text-[15px] font-semibold">{t(hasDistance ? "Distance over time" : "Sessions over time")}</CardTitle><p className="text-xs text-muted">{t(hasDistance ? "Recorded distance each day" : "Completed sessions each day")}</p></CardHeader><CardContent className="min-w-0 px-4.5 pt-0 pb-5 md:px-6 md:pb-5.5"><DateRangeChart until={until} bars={!hasDistance} label={t(hasDistance ? "Distance by date" : "Sessions by date")} unit={hasDistance ? "km" : t("sessions")} points={[...(hasDistance ? dailyDistance : dailySessions)].map(([date, value]) => ({ date, label: prettyDate(date), value }))} /></CardContent></Card></div>
   </section>;
 };
 
-export type ActivitySummary = { totalSessions: number; totalDurationSeconds: number; totalDistanceKm: number; entries: { date: string; type: string }[] };
+export type ActivitySummary = { totalSessions: number; totalDurationSeconds: number; totalDistanceKm: number; entries: { id?: string; date: string; type: string; distanceKm?: number | null; durationSeconds?: number | null }[] };
 export const AllProgressReport = ({ report, until = todayKey() }: { report: ActivitySummary; until?: string }) => {
   const { t, locale } = useLanguage();
   const daily = new Map<string, number>();

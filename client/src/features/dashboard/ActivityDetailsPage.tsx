@@ -12,6 +12,8 @@ import { ShareActivity } from "../sharing/ShareActivity";
 import { ExerciseRow } from "../exercises/ExerciseRow";
 import { FeedRunMap } from "./FeedRunMap";
 import { isGpsActivity } from "../../lib/routes";
+import { gpsVariant } from "../../lib/activity-types";
+import { metrics } from "./activity-summary";
 
 const durationLabel = (seconds?: number) => {
   if (seconds == null || seconds <= 0) return "—";
@@ -21,11 +23,6 @@ const durationLabel = (seconds?: number) => {
     : `${minutes}m ${String(seconds % 60).padStart(2, "0")}s`;
 };
 
-const paceLabel = (distanceKm: number, durationSeconds?: number) => {
-  if (!durationSeconds || distanceKm <= 0) return "—";
-  const secondsPerKm = Math.round(durationSeconds / distanceKm);
-  return `${Math.floor(secondsPerKm / 60)}:${String(secondsPerKm % 60).padStart(2, "0")}`;
-};
 
 export const ActivityDetailsPage = ({
   entry,
@@ -50,11 +47,12 @@ export const ActivityDetailsPage = ({
         { label: "Sets", value: String(exercises.reduce((sum, item) => sum + item.sets, 0)) },
         { label: "Duration", value: durationLabel(entry.durationSeconds) },
       ]
-    : [
-        ...(type === "YOGA" ? [] : [{ label: "Distance", value: entry.distanceKm > 0 ? `${entry.distanceKm.toFixed(2)} km` : "—" }]),
-        { label: "Duration", value: durationLabel(entry.durationSeconds) },
-        ...(isGpsActivity(type) ? [{ label: "Average pace", value: `${paceLabel(entry.distanceKm, entry.durationSeconds)}${entry.distanceKm > 0 && entry.durationSeconds ? " /km" : ""}` }] : []),
-      ];
+    : metrics(entry).map(metric => ({ label: metric.label, value: metric.unit ? `${metric.value} ${metric.unit}` : metric.value }));
+  const gpsStats = [
+    ...(entry.maxSpeedKmh != null ? [{ label: "Max speed", value: `${entry.maxSpeedKmh.toFixed(1)} km/h` }] : []),
+    ...(entry.elevationM != null && type !== "SWIMMING" ? [{ label: "Elevation gain", value: `${Math.round(entry.elevationM)} m` }] : []),
+    ...(entry.estimatedCalories != null ? [{ label: "Est. calories", value: `${entry.estimatedCalories} kcal` }] : []),
+  ];
   const time = new Intl.DateTimeFormat(typeof document === "undefined" ? "en" : document.documentElement.lang || "en", { hour: "numeric", minute: "2-digit" }).format(new Date(entry.date));
 
   return (
@@ -70,7 +68,7 @@ export const ActivityDetailsPage = ({
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pb-5">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
           <span className="inline-flex min-h-8 items-center gap-2 rounded-lg bg-soft px-2.5">
-            <ActivityTypeIcon type={type} size={15} />{t(activityLabel(type))}
+            <ActivityTypeIcon type={type} size={15} />{t(isGpsActivity(type) && entry.activityVariant ? gpsVariant(type, entry.activityVariant).label : activityLabel(type))}
           </span>
           <span>{prettyDate(entry.date)} · {time}</span>
           <span className="ml-auto rounded-full border border-line px-2.5 py-1 text-[10px] text-subtle">{t('Completed')}</span>
@@ -91,6 +89,12 @@ export const ActivityDetailsPage = ({
         </section>
 
         {isGpsActivity(type) && entry.hasRoute && <FeedRunMap id={entry.id} activity={type} />}
+        {gpsStats.length > 0 && <dl className="grid grid-cols-3 gap-2">
+          {gpsStats.map(stat => <div key={stat.label} className="min-w-0 bg-activity-card p-3">
+            <dt className="text-[11px] text-muted">{t(stat.label)}</dt>
+            <dd className="mt-1 font-semibold tabular-nums">{stat.value}</dd>
+          </div>)}
+        </dl>}
 
         {entry.comments?.trim() && (
           <section className="bg-activity-card p-3.5">

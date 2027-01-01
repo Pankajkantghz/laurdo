@@ -20,6 +20,8 @@ public final class RunActivity extends Activity {
     private TextView stats;
     private Button action;
     private TextView syncStatus;
+    private TextView stepStatus;
+    private Button stepAction;
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
             updateStats();
@@ -54,10 +56,54 @@ public final class RunActivity extends Activity {
         connect.setText("Sign in to Laurdo");
         connect.setOnClickListener(v -> signIn());
         layout.addView(connect);
+        stepStatus = label("", 16);
+        stepStatus.setPadding(0, dp(20), 0, dp(8));
+        layout.addView(stepStatus);
+        stepAction = new Button(this);
+        stepAction.setOnClickListener(v -> toggleSteps());
+        layout.addView(stepAction);
         syncStatus = label("", 14);
         layout.addView(syncStatus);
         setContentView(layout);
         RunSync.schedule(this);
+    }
+
+    private void toggleSteps() {
+        StepStore steps = new StepStore(this);
+        if (steps.enabled()) {
+            StepTrackerService.disable(this);
+            updateStats();
+            return;
+        }
+        if (RunSync.account(this) == null || !RunSync.hasSession(this)) {
+            Toast.makeText(this, "Sign in before enabling daily steps.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (!StepTrackerService.available(this)) {
+            Toast.makeText(this, "This phone has no step counter sensor.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= 29 && checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION}, 3);
+            return;
+        }
+        requestStepNotifications();
+    }
+
+    private void requestStepNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                && !getPreferences(MODE_PRIVATE).getBoolean("stepNotificationPrompt", false)) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("stepNotificationPrompt", true).apply();
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 4);
+        } else startSteps();
+    }
+
+    private void startSteps() {
+        try { StepTrackerService.start(this); }
+        catch (RuntimeException error) {
+            Toast.makeText(this, "Could not start step tracking on this device.", Toast.LENGTH_LONG).show();
+        }
+        updateStats();
     }
 
     private void signIn() {
@@ -114,11 +160,25 @@ public final class RunActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
+        if (code == 3) {
+            if (Build.VERSION.SDK_INT < 29 || checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED)
+                requestStepNotifications();
+            else Toast.makeText(this, "Motion permission is needed to count steps.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (code == 4) { startSteps(); return; }
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) startRun();
         else RunService.status = "Allow precise location to record a run.";
     }
 
     private void updateStats() {
+        StepStore steps = new StepStore(this);
+        String account = RunSync.account(this);
+        stepStatus.setText("Daily steps · " + (steps.enabled() && account != null
+            ? String.format(Locale.getDefault(), "%,d today%s", steps.today(account), StepTrackerService.running ? "" : " · tap to stop and restart")
+            : "Automatic tracking off"));
+        if (steps.enabled()) stepStatus.append("\n" + StepSync.status(this));
+        stepAction.setText(steps.enabled() ? "Stop automatic steps" : "Enable automatic steps");
         syncStatus.setText(RunSync.status(this));
         RunStore.Run latest = store.latest();
         action.setText(RunService.recording ? "Finish run" : "Start run");
@@ -190,7 +250,15 @@ public final class RunActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("Run details").setView(panel).setPositiveButton("Close", null).show();
     }
 
-    @Override protected void onStart() { super.onStart(); handler.post(refresh); }
+    @Override protected void onStart() {
+        super.onStart();
+        if (new StepStore(this).enabled() && !StepTrackerService.running) {
+            try { startForegroundService(new Intent(this, StepTrackerService.class)); }
+            catch (RuntimeException ignored) { }
+        }
+        StepSync.schedule(this);
+        handler.post(refresh);
+    }
     @Override protected void onStop() { handler.removeCallbacks(refresh); super.onStop(); }
     @Override protected void onDestroy() { store.close(); super.onDestroy(); }
 }

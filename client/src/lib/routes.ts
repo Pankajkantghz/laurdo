@@ -1,10 +1,10 @@
-import { activityTypes } from "./activity-types.ts";
+import { activityTypes, gpsActivities, isGpsActivity, type GpsActivityType } from "./activity-types.ts";
 import type { NavigateFunction } from "react-router-dom";
 
 export const isActivity = (slug: string) => activityTypes.some(({ id }) => id.toLowerCase() === slug);
-export const isGpsActivity = (activity: unknown): activity is "RUN" | "WALK" => activity === "RUN" || activity === "WALK";
-export const gpsActivityHome = (activity: "RUN" | "WALK") => activity === "WALK" ? "/walking" : "/running";
-export const gpsActivityTracker = (activity: "RUN" | "WALK") => activity === "WALK" ? "/walk-tracker" : "/run-tracker";
+export { isGpsActivity };
+export const gpsActivityHome = (activity: GpsActivityType) => gpsActivities[activity].home;
+export const gpsActivityTracker = (activity: GpsActivityType) => gpsActivities[activity].tracker;
 
 export function trainingPath(sport: string, view = "completed") {
   if (view === "discover") return "/workouts/gym/discover";
@@ -40,10 +40,11 @@ export function resolvePath(pathname: string): string | null {
       return trainingPath(sport, view === "routines" ? "saved" : view);
     }
     case "log":
+      if (tab === "session" && sub === "new") return "/log/session/new";
       if (second) return null;
       if (tab === "gym") return trainingPath("gym", "discover");
-      if (tab === "run") return "/running";
-      if (tab === "walk") return "/walking";
+      const sport = tab?.toUpperCase();
+      if (isGpsActivity(sport)) return gpsActivityHome(sport);
       return !tab ? "/log" : isActivity(tab) ? `/log/${tab}` : null;
     case "profile":
       if (second) return null;
@@ -65,7 +66,7 @@ export function resolvePath(pathname: string): string | null {
       if (second) return null;
       if (!tab || tab === "all") return "/insights";
       if (tab === "run" || tab === "runs") return "/insights/runs";
-      if (tab === "walk" || tab === "steps") return "/insights/steps";
+      if (tab === "steps") return "/insights/walk";
       return isActivity(tab) ? `/insights/${tab}` : null;
     default:
       return path.toLowerCase();

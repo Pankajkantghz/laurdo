@@ -18,6 +18,7 @@ export const StepsEditor = ({ open, initialDate, onOpenChange, onSaved }: { open
   const [date, setDate] = useState(initialDate);
   const [steps, setSteps] = useState("");
   const [goal, setGoal] = useState("");
+  const [loadedSteps, setLoadedSteps] = useState<number | null>(null);
   const [goalChanged, setGoalChanged] = useState(false);
   const [loadedDate, setLoadedDate] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -32,7 +33,7 @@ export const StepsEditor = ({ open, initialDate, onOpenChange, onSaved }: { open
     if (!date || date > today) { setLoading(false); return; }
     setLoading(true); setSteps("");
     api.request<{ data: DailyStepRecord }>(`/reports/steps?date=${encodeURIComponent(date)}`)
-      .then(result => { if (active) { setSteps(String(result.data.steps)); setGoal(result.data.goal?.toString() ?? ""); setLoadedDate(date); } })
+      .then(result => { if (active) { setSteps(String(result.data.steps)); setLoadedSteps(result.data.steps); setGoal(result.data.goal?.toString() ?? ""); setLoadedDate(date); } })
       .catch(err => { if (active) setError(err instanceof Error ? err.message : "Could not load steps for this date"); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -41,9 +42,10 @@ export const StepsEditor = ({ open, initialDate, onOpenChange, onSaved }: { open
     event.preventDefault();
     if (!date || date > today) { setError("Choose today or an earlier date."); return; }
     if (loading || loadedDate !== date) return;
+    if (Number(steps) === loadedSteps && !goalChanged) { onOpenChange(false); return; }
     setSaving(true); setError(null);
     try {
-      const result = await api.request<{ data: DailyStepRecord }>(`/reports/steps?date=${encodeURIComponent(date)}`, { method: "PUT", body: JSON.stringify({ steps: Number(steps), ...(goalChanged ? { goal: goal ? Number(goal) : null } : {}) }) });
+      const result = await api.request<{ data: DailyStepRecord }>(`/reports/steps?date=${encodeURIComponent(date)}`, { method: "PUT", body: JSON.stringify({ ...(Number(steps) !== loadedSteps ? { steps: Number(steps) } : {}), ...(goalChanged ? { goal: goal ? Number(goal) : null } : {}) }) });
       onSaved?.(result.data); onOpenChange(false);
       notify.success(`Steps saved for ${date === today ? "today" : prettyDate(date)}.`);
     } catch (err) { setError(err instanceof Error ? err.message : "Could not save steps"); }
@@ -82,6 +84,9 @@ export const StepsEditor = ({ open, initialDate, onOpenChange, onSaved }: { open
             className="w-24 min-w-0 bg-transparent text-right text-sm font-bold text-ink outline-none focus-visible:outline-2 focus-visible:outline-accent [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
         </label>
         <p className="text-xs leading-relaxed text-muted">This goal applies to all days. Clear it to remove the goal.</p>
+        <p className="bg-surface px-3 py-3 text-xs leading-relaxed text-muted">
+          Automatic steps can be enabled in the Laurdo Android companion app. Sign in there and select Enable automatic steps. Editing a day’s total keeps your manual value for that day.
+        </p>
         <Feedback loading={loading} error={error} />
         <div className="mt-auto grid gap-2 pt-6">
           <button type="submit" disabled={saving || loading || loadedDate !== date || date > today}

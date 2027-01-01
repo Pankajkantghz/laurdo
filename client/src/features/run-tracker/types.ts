@@ -11,10 +11,13 @@ export type TrackerState = "ready" | "tracking" | "paused" | "finished";
 export type RunActivityDetails = {
   title: string; description?: string; activityTag?: string; effort?: number; privateNotes?: string; gear?: string;
 };
-export type RunDraft = {
+export type TrackerPlan = {
   plannedWorkoutId?: string;
   goalKm?: number;
   planTitle?: string;
+  activityVariant?: string;
+};
+export type RunDraft = TrackerPlan & {
   trackingId: string;
   startedAt: number;
   endedAt?: number;

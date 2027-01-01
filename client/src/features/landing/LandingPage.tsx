@@ -2,13 +2,14 @@ import { LaurdoMark } from "../../components/common/LaurdoMark";
 import { LanguageSelector } from "../../components/common/LanguageSelector";
 import {
   ChartNoAxesColumnIncreasing,
-  Check,
   Dumbbell,
   Footprints,
   ListChecks,
   UtensilsCrossed,
 } from "lucide-react";
 import { Footer } from "../../components/common/Footer";
+import { useLanguage } from "../../lib/language";
+import { ArrowRight, CalendarDays, Flame } from "lucide-react";
 
 const features = [
   {
@@ -41,160 +42,94 @@ const features = [
   },
 ];
 
+function JournalPreview() {
+  const { t } = useLanguage();
+  const days = [35, 66, 43, 82, 52, 100, 70];
+  return <figure className="min-w-0 bg-surface p-4 sm:p-6 lg:p-7">
+    <figcaption className="flex items-center justify-between gap-2 border-b border-line pb-3">
+      <span className="inline-flex items-center gap-2 text-xs font-semibold text-muted"><CalendarDays size={16} className="text-accent" />{t("Training journal")}</span>
+      <span className="bg-accent-soft px-2 py-1 text-[10px] font-semibold text-accent">{t("Example data")}</span>
+    </figcaption>
+    <div className="mt-4 flex items-start justify-between gap-3">
+      <div><p className="text-xs text-muted">{t("Weekly activity")}</p>
+        <h2 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{t("Your progress")}</h2></div>
+      <span className="grid size-10 shrink-0 place-items-center bg-accent-soft text-accent"><ChartNoAxesColumnIncreasing size={21} /></span>
+    </div>
+    <div className="mt-4 grid grid-cols-3 gap-1.5">
+      {[[t("Workouts"), "4"], [t("Active days"), "3"], [t("Time"), "2h 15m"]].map(([label, value]) =>
+        <div key={label} className="min-w-0 bg-canvas p-2.5 sm:p-3">
+          <p className="text-[11px] text-muted">{label}</p><strong className="mt-1 block text-base font-bold tabular-nums sm:text-xl">{value}</strong>
+        </div>)}
+    </div>
+    <div className="mt-4">
+      <div className="relative grid h-24 grid-cols-7 items-end gap-2 border-b border-line sm:h-32" aria-hidden="true">
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
+          {[0, 1, 2].map(i => <span key={i} className="border-t border-line" />)}
+        </div>
+        {days.map((height, i) => <span key={i} className={`relative mx-auto w-full max-w-9 ${i === 5 ? "bg-accent" : "bg-action"}`} style={{ height: `${height}%` }} />)}
+      </div>
+      <div className="mt-2 grid grid-cols-7 gap-2 text-center text-[10px] text-muted" aria-hidden="true">
+        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(day => <span key={day}>{t(day)}</span>)}
+      </div>
+    </div>
+    <div className="mt-4 flex items-center gap-2 border-t border-line pt-3 text-xs text-muted">
+      <Flame size={16} className="text-accent" />{t("3 active days this week")}
+    </div>
+  </figure>;
+}
+
 export function LandingPage({
   onAuth,
 }: {
   onAuth: (mode: "login" | "register") => void;
 }) {
+  const { t } = useLanguage();
   return (
-    <div className="bg-canvas text-ink ">
-      <header className="bg-canvas">
-        <div className="mx-auto grid min-h-19 w-[min(1120px,calc(100%_-_64px))] grid-cols-[1fr_auto_1fr] items-center gap-8 max-[800px]:flex max-[800px]:min-h-17 max-[800px]:w-full max-[800px]:gap-2 max-[800px]:px-4 max-[359px]:px-3">
-          <a
-            className="inline-flex shrink-0 items-center gap-2 text-[28px] font-[850] leading-none tracking-[-.07em] text-accent no-underline focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[800px]:text-[26px] max-[480px]:text-[22px]"
-            href="#top"
-          >
-            <LaurdoMark className="size-9 max-[800px]:size-8 max-[480px]:size-7" /> <span>laurdo</span>
+    <div className="bg-canvas text-ink">
+      <header className="border-b border-line bg-canvas">
+        <div className="mx-auto flex min-h-16 w-[min(1120px,calc(100%_-_48px))] items-center justify-between gap-3 max-[800px]:w-full max-[800px]:px-4 max-[360px]:gap-1 max-[360px]:px-3">
+          <a href="#top" className="inline-flex shrink-0 items-center gap-2 text-[27px] font-extrabold leading-none tracking-[-.07em] text-accent no-underline focus-visible:outline-2 focus-visible:outline-accent max-[480px]:gap-1.5 max-[480px]:text-[22px]">
+            <LaurdoMark className="size-9 max-[480px]:size-7" /> <span>laurdo</span>
           </a>
-          <nav
-            className="flex items-center justify-center gap-8 max-[800px]:hidden"
-            aria-label="Landing page navigation"
-          >
-            <a
-              className="text-[13px] font-semibold text-subtle no-underline hover:text-ink focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
-              href="#features"
-            >
-              What you can do
-            </a>
-            <a
-              className="text-[13px] font-semibold text-subtle no-underline hover:text-ink focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
-              href="#how-it-works"
-            >
-              How it works
-            </a>
+          <nav className="flex items-center gap-7 max-[900px]:hidden" aria-label={t("Landing page navigation")}>
+            <a className="text-sm font-semibold text-muted hover:text-ink" href="#features">{t("What you can do")}</a>
+            <a className="text-sm font-semibold text-muted hover:text-ink" href="#how-it-works">{t("How it works")}</a>
           </nav>
-          <div className="ml-auto flex min-w-0 items-center justify-end gap-3 max-[800px]:gap-1 max-[480px]:gap-1">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3 max-[480px]:gap-1">
             <div className="max-[480px]:hidden"><LanguageSelector /></div>
-            <div className="hidden max-[480px]:block"><LanguageSelector compact /></div>
-            <button
-              className="min-h-11 whitespace-nowrap rounded-[7px] border-0 bg-transparent px-3 text-[13px] font-semibold text-subtle hover:text-ink focus-visible:rounded-[7px] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2 max-[480px]:text-[11px]"
-              onClick={() => onAuth("login")}
-            >
-              Sign in
-            </button>
-            <button
-              className="inline-flex min-h-11 items-center justify-center gap-2.5 whitespace-nowrap rounded-none bg-action px-4.5 py-3 text-[13px] font-bold text-on-bright hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px] max-[480px]:px-2 max-[480px]:text-[11px]"
-              onClick={() => onAuth("register")}
-            >
-              Create account
-            </button>
+            <div className="hidden max-[480px]:block"><LanguageSelector iconOnly /></div>
+            <button type="button" className="min-h-11 whitespace-nowrap px-3 text-sm font-semibold text-muted hover:text-ink max-[480px]:px-2 max-[480px]:text-xs"
+              onClick={() => onAuth("login")}>{t("Sign in")}</button>
+            <button type="button" className="min-h-11 whitespace-nowrap bg-action px-4 text-sm font-bold text-on-bright hover:bg-action-hover max-[480px]:px-2.5 max-[480px]:text-xs"
+              onClick={() => onAuth("register")}>{t("Create account")}</button>
           </div>
         </div>
       </header>
       <main id="top">
-        <section className="mx-auto grid w-[min(1120px,calc(100%_-_64px))] grid-cols-[1.1fr_.9fr] items-center gap-22.5 py-25 pb-27.5 max-[800px]:w-[min(calc(100%_-_40px),620px)] max-[800px]:grid-cols-1 max-[800px]:gap-11.25 max-[800px]:py-16.25">
-          <div>
-            <p className="text-[11px] font-extrabold tracking-[.14em] text-accent">
-              <span className="mr-2 inline-block h-2 w-2 rounded-full bg-accent" />
-              YOUR PERSONAL TRAINING JOURNAL
+        <section className="mx-auto grid w-[min(1120px,calc(100%_-_48px))] grid-cols-[1.08fr_.92fr] items-center gap-12 py-20 lg:gap-20 lg:py-24 max-[800px]:w-full max-[800px]:grid-cols-1 max-[800px]:gap-7 max-[800px]:px-4 max-[800px]:py-8 max-[800px]:pb-10">
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-2 text-[11px] font-bold tracking-[.12em] text-accent">
+              <span className="size-2 bg-accent" />{t("YOUR PERSONAL TRAINING JOURNAL")}
             </p>
-            <h1 className="my-5.5 text-[clamp(48px,5.7vw,76px)] font-[750] leading-[1.06] tracking-[-.055em] max-[800px]:max-w-150">
-              Progress is built{" "}
-              <em className="not-italic text-accent">
-                one day at a time.
-              </em>
+            <h1 className="mt-4 text-[clamp(42px,5.7vw,76px)] font-[750] leading-[1.05] tracking-[-.055em] max-[800px]:max-w-xl max-[480px]:text-[clamp(36px,10vw,48px)]">
+              {t("Progress is built")}{" "}<span className="text-accent">{t("one day at a time.")}</span>
             </h1>
-            <p className="max-w-117.5 text-base leading-[1.75] text-subtle">
-              Workouts, movement, and nutrition all in one place. Laurdo helps
-              you see the effort you put in and keep moving toward your goals.
+            <p className="mt-4 max-w-[460px] text-base leading-relaxed text-muted max-[480px]:text-sm">
+              {t("Workouts, movement, and nutrition all in one place. Laurdo helps you see the effort you put in and keep moving toward your goals.")}
             </p>
-            <div className="mt-8 flex items-center gap-7 max-[480px]:flex-col max-[480px]:items-start max-[480px]:gap-5">
-              <button
-                className="inline-flex items-center justify-center gap-5 rounded-full bg-action px-5.5 py-4.25 text-sm font-bold text-on-bright hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
-                onClick={() => onAuth("register")}
-              >
-                Create account
-              </button>
-              <a
-                className="inline-flex items-center gap-2 text-[13px] font-bold text-ink no-underline"
-                href="#how-it-works"
-              >
-                See how it works
+            <div className="mt-6 grid max-w-[440px] grid-cols-2 gap-2 max-[350px]:grid-cols-1">
+              <button type="button" className="inline-flex min-h-12 items-center justify-center gap-2 bg-action px-3 text-sm font-bold text-on-bright hover:bg-action-hover"
+                onClick={() => onAuth("register")}>{t("Create account")}<ArrowRight size={17} aria-hidden="true" /></button>
+              <a href="#how-it-works" className="inline-flex min-h-12 items-center justify-center gap-2 border border-line bg-surface px-3 text-center text-sm font-semibold hover:bg-soft">
+                {t("See how it works")}
               </a>
             </div>
-            <p className="mt-7 flex items-center gap-2 text-xs text-subtle">
-              <Check className="text-accent" size={15} /> Your journey,
-              at your own pace.
-            </p>
-          </div>
-          <div
-            className="rounded-panel bg-surface p-7 shadow-[0_25px_70px_#0000000d] max-[800px]:w-full max-[800px]:max-w-125"
-            aria-label="Illustration of a training journal"
-          >
-            <div className="flex justify-between text-[10px] font-bold tracking-[.1em] text-subtle">
-              <span>YOUR JOURNAL</span>
-              <span>LAURDO / 01</span>
-            </div>
-            <div className="mt-11.25 flex items-start justify-between">
-              <div>
-                <p className="text-[10px] font-bold tracking-[.12em] text-subtle">
-                  THE BIG PICTURE
-                </p>
-                <h2 className="mt-3 text-[38px] font-[750] leading-[1.06] tracking-[-.055em]">
-                  Every effort
-                  <br />
-                  <em className="not-italic text-accent">adds up.</em>
-                </h2>
-              </div>
-              <span className="grid h-11 w-11 place-items-center bg-accent-soft text-accent">
-                <ChartNoAxesColumnIncreasing size={23} />
-              </span>
-            </div>
-            <div
-              className="mt-8.75 flex h-35 items-end gap-3 border-b border-line"
-              aria-hidden="true"
-            >
-              {[
-                "h-[40%]",
-                "h-[62%]",
-                "h-[47%]",
-                "h-[78%]",
-                "h-[60%]",
-                "h-[92%] bg-accent",
-                "h-[70%]",
-              ].map((height, i) => (
-                <i
-                  key={i}
-                  className={`flex-1 rounded-t-[5px] bg-accent-soft ${height}`}
-                />
-              ))}
-            </div>
-            <div
-              className="flex justify-between px-2 py-3 text-[10px] font-bold tracking-[.1em] text-subtle"
-              aria-hidden="true"
-            >
-              <span>M</span>
-              <span>T</span>
-              <span>W</span>
-              <span>T</span>
-              <span>F</span>
-              <span>S</span>
-              <span>S</span>
-            </div>
-            <div className="mt-3.75 flex justify-between gap-2 border-t border-line pt-5.5 max-[480px]:text-[10px]">
-              <span className="flex items-center gap-1.75 text-[11px] font-semibold text-subtle">
-                <Dumbbell className="text-accent" size={18} /> Training
-              </span>
-              <span className="flex items-center gap-1.75 text-[11px] font-semibold text-subtle">
-                <Footprints className="text-accent" size={18} />{" "}
-                Movement
-              </span>
-              <span className="flex items-center gap-1.75 text-[11px] font-semibold text-subtle">
-                <UtensilsCrossed className="text-accent" size={18} />{" "}
-                Nutrition
-              </span>
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
+              {[{ icon: Dumbbell, label: "Training" }, { icon: Footprints, label: "Movement" }, { icon: UtensilsCrossed, label: "Nutrition" }].map(({ icon: Icon, label }) =>
+                <span key={label} className="inline-flex items-center gap-1.5"><Icon size={16} className="text-accent" />{t(label)}</span>)}
             </div>
           </div>
+          <div className="min-w-0 max-[800px]:mx-auto max-[800px]:w-full max-[800px]:max-w-xl"><JournalPreview /></div>
         </section>
         <section
           className="bg-surface py-26.25 max-[800px]:py-18.75"
@@ -316,7 +251,7 @@ export function LandingPage({
               </p>
             </div>
             <button
-              className="inline-flex items-center justify-center gap-5 rounded-full bg-action px-5.5 py-4.25 text-sm font-bold text-on-bright hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
+              className="inline-flex items-center justify-center gap-5 bg-action px-5.5 py-4.25 text-sm font-bold text-on-bright hover:brightness-[.92] focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-[3px]"
               onClick={() => onAuth("register")}
             >
               Create account

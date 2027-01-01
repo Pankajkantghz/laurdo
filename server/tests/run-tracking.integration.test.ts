@@ -112,6 +112,34 @@ it.skipIf(!databaseUrl)("saves runs and walks once, assigns the proper activity 
     expect(manualWalk.status).toBe(201);
     expect((await manualWalk.json()).data).toMatchObject({ activityType: "WALK", status: "COMPLETED" });
 
+    const trackedSport = (sport: string, body: unknown) =>
+      fetch(`${base}/runs/track/${sport}`, { method: "POST", headers: first, body: JSON.stringify(body) });
+    const ridePoints = [0, .0003].map((longitude, index) => ({ ...points[index], longitude, speedKmh: 60 }));
+    const rideInput = {
+      ...input, trackingId: randomUUID(), activityVariant: "mountain", routePoints: ridePoints,
+      distanceKm: .03335848, maxSpeedKmh: 60, elevationM: 12,
+    };
+    expect((await trackedSport("run", rideInput)).status).toBe(400);
+    const ride = await trackedSport("cycling", rideInput);
+    expect(ride.status).toBe(201);
+    const { data: rideData } = await ride.json();
+    const ridingWorkout = await (await fetch(base + "/workouts/" + rideData.id, { headers: first })).json();
+    expect(ridingWorkout.data).toMatchObject({ activityType: "CYCLING", activityVariant: "mountain", maxSpeedKmh: 60, elevationM: 12, hasRoute: true });
+    expect((await trackedSport("cycling", { ...input, trackingId: randomUUID(), activityVariant: "indoor" })).status).toBe(400);
+    const indoor = await fetch(base + "/workouts", {
+      method: "POST", headers: first,
+      body: JSON.stringify({ title: "Indoor ride", activityType: "CYCLING", activityVariant: "indoor", status: "COMPLETED",
+        scheduledAt: new Date(now).toISOString(), durationSeconds: 1800, exercises: [] }),
+    });
+    expect(indoor.status).toBe(201);
+    expect((await indoor.json()).data).toMatchObject({ activityType: "CYCLING", activityVariant: "indoor", distanceKm: null });
+    for (const [sport, variant] of [["HIKING", "trail"], ["SKATING", "inline"], ["SWIMMING", "open-water"], ["ROWING", "outdoor"]]) {
+      const response = await trackedSport(sport.toLowerCase(), { ...walkInput, plannedWorkoutId: undefined, trackingId: randomUUID(), activityVariant: variant });
+      expect(response.status).toBe(201);
+      const { data: tracked } = await response.json();
+      expect(await prisma.workout.findUnique({ where: { id: tracked.id } })).toMatchObject({ activityType: sport, activityVariant: variant });
+    }
+
     expect((await fetch(base + "/runs/" + id, { method: "DELETE", headers: first })).status).toBe(204);
   } finally {
     await prisma.user.deleteMany({ where: { email: { in: emails } } });

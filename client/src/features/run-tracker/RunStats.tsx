@@ -1,49 +1,42 @@
-import { clockText, paceText, runDistanceText } from "./gps-utils";
+import type { GpsActivityType } from "../../lib/activity-types";
+import { averageSpeedKmh, clockText, paceText, runDistanceText } from "./gps-utils";
 
-type Props = { seconds: number; distanceKm: number; elevationM: number | null; speedKmh: number | null; averageSpeedKmh: number | null; maxSpeedKmh: number | null; finished: boolean; status: string };
-
-export function RunStats({ seconds, distanceKm, elevationM, speedKmh, averageSpeedKmh, maxSpeedKmh, finished, status }: Props) {
-  if (!finished) return <div className="text-center">
-    {status !== "Run paused" && <p className="mb-3 text-sm">Run</p>}
-    <div className="grid grid-cols-3 gap-2">
-      {[
-        ["Time", clockText(seconds)],
-        ["Avg pace (/km)", paceText(seconds, distanceKm).replace(/^0(?=\d:)/, "")],
-        ["Distance km", runDistanceText(distanceKm)],
-      ].map(([label, value]) => <div key={label}>
-        <p className="text-[clamp(22px,7vw,30px)] leading-none font-bold tabular-nums">{value}</p>
-        <p className="run-muted mt-1.5 text-[10px] uppercase">{label}</p>
+export function RunStats({ activity, heading, seconds, distanceKm, status }: {
+  activity: GpsActivityType; heading: string; seconds: number; distanceKm: number; status: string;
+}) {
+  const swimming = activity === "SWIMMING";
+  const rowing = activity === "ROWING";
+  const showSpeed = activity === "CYCLING" || activity === "SKATING";
+  const average = averageSpeedKmh(distanceKm, seconds * 1000);
+  if (rowing) return <div>
+    <div className="mb-3 flex items-center justify-between gap-2">
+      <h1 className="truncate text-sm font-semibold">{heading}</h1>
+      <span className="bg-surface px-2 py-1 text-[11px] font-semibold text-accent" role="status">{status}</span>
+    </div>
+    <div className="bg-surface px-4 py-3 text-center">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Average split / 500 m</p>
+      <p className="mt-1 text-[38px] font-bold leading-none tabular-nums">{paceText(seconds, distanceKm, 0.5)}</p>
+    </div>
+    <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+      {[["Time", clockText(seconds)], ["Distance (km)", runDistanceText(distanceKm)], ["Speed (km/h)", average?.toFixed(1) ?? "—"]].map(([label, value]) => <div key={label}>
+        <p className="text-xl font-bold tabular-nums">{value}</p><p className="mt-1 text-[10px] text-muted">{label}</p>
       </div>)}
     </div>
   </div>;
   const metrics = [
-    ["Time", clockText(seconds), seconds >= 3600 ? "h:min:sec" : "min:sec"],
-    ["Avg pace", paceText(seconds, distanceKm).replace(/^0(?=\d:)/, ""), "min/km"],
+    ["Time", clockText(seconds)],
+    showSpeed ? ["Avg speed (km/h)", average?.toFixed(1) ?? "—"]
+      : [rowing ? "Avg split (/500 m)" : swimming ? "Avg pace (/100 m)" : "Avg pace (/km)", paceText(seconds, distanceKm, rowing ? 0.5 : swimming ? 0.1 : 1)],
+    swimming ? ["Distance (m)", String(Math.round(distanceKm * 1000))] : ["Distance (km)", runDistanceText(distanceKm)],
   ];
-  if (finished) metrics.push(
-    ["Average speed", averageSpeedKmh?.toFixed(1) ?? "—", "km/h"],
-    ["Max speed", maxSpeedKmh?.toFixed(1) ?? "—", "km/h"],
-  );
-  return <div className="space-y-3 text-sm">
-    <div className="run-feature px-5 py-4">
-      <p className="text-xs uppercase tracking-widest">{finished ? "Run complete · Distance" : "Distance"}</p>
-      <p className="my-1 text-[clamp(40px,13vw,58px)] leading-none font-extrabold tracking-tight tabular-nums">{runDistanceText(distanceKm)} km</p>
-      <div className="flex flex-wrap justify-between gap-x-2">
-        <p role="status">{status}</p>
-        {finished && <p>Elevation gain · {elevationM == null ? "N/A" : Math.round(elevationM) + " m"}</p>}
-      </div>
+  return <div className="text-center">
+    <h1 className="mb-3 text-sm font-semibold">{heading}</h1>
+    <div className="grid grid-cols-3 gap-2">
+      {metrics.map(([label, value]) => <div key={label}>
+        <p className="text-[clamp(22px,7vw,30px)] leading-none font-bold tabular-nums">{value}</p>
+        <p className="run-muted mt-1.5 text-[10px] uppercase">{label}</p>
+      </div>)}
     </div>
-    <div className="grid grid-cols-2 gap-3">
-      {metrics.map(([label, value, unit]) =>
-        <div key={label} className="run-metric run-rule border-b py-3">
-          <p className="run-muted text-xs uppercase tracking-wider">{label}</p>
-          <p className="my-1 text-[clamp(21px,6.8vw,28px)] leading-none font-bold tabular-nums">{value}</p>
-          <p className="text-xs">{unit}</p>
-        </div>)}
-    </div>
-    {!finished && <div className="run-metric run-rule border-b py-3">
-      <p className="run-muted text-xs uppercase tracking-wider">Current speed</p>
-      <p className="my-1 text-[clamp(21px,6.8vw,28px)] leading-none font-bold tabular-nums">{speedKmh == null ? "—" : speedKmh.toFixed(1)} <span className="text-sm font-medium">km/h</span></p>
-    </div>}
+    <p role="status" className="sr-only">{status}</p>
   </div>;
 }

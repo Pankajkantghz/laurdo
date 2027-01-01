@@ -4,7 +4,7 @@ import { ExerciseGif } from "../exercises/ExerciseGif";
 import { useLanguage } from "../../lib/language";
 import { formatMessage, formatTrainingCount } from "../../lib/format-count";
 import { useApi } from "../../lib/api-context";
-import { activityTypes, activityLabel, type ActivityType } from "../../lib/activity-types";
+import { activityTypes, activityLabel, gpsActivities, gpsVariant, isGpsActivity, type ActivityType } from "../../lib/activity-types";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { Button } from "../../components/ui/button";
 import { Dialog } from "../../components/ui/dialog";
@@ -22,7 +22,7 @@ import { defaultRestSeconds } from "./workout-duration";
 export type ExerciseOption = GuidedExercise & { id: string; category?: string; movementFocus?: string | null };
 export type WorkoutMeasurementType = "REPS" | "TIME";
 export type WorkoutSetInput = { reps: number; weight: number | null; isBodyweight?: boolean; isCompleted?: boolean };
-export type WorkoutInput = { title: string; scheduledAt: string; comments: string; activityType?: ActivityType; distanceKm?: number | null; durationSeconds?: number | null; status?: string; wasScheduled?: boolean; exercises: { exerciseId: string; isCompleted?: boolean; sets: number; reps: number; measurementType?: WorkoutMeasurementType; weight: number | null; isBodyweight?: boolean; setEntries?: WorkoutSetInput[]; restSeconds?: number; notes?: string | null }[] };
+export type WorkoutInput = { title: string; scheduledAt: string; comments: string; activityType?: ActivityType; activityVariant?: string | null; distanceKm?: number | null; durationSeconds?: number | null; status?: string; wasScheduled?: boolean; exercises: { exerciseId: string; isCompleted?: boolean; sets: number; reps: number; measurementType?: WorkoutMeasurementType; weight: number | null; isBodyweight?: boolean; setEntries?: WorkoutSetInput[]; restSeconds?: number; notes?: string | null }[] };
 type SetEntry = { key: string; reps: string; weight: string; isBodyweight: boolean; isCompleted: boolean };
 type Row = { notes?: string; noteOpen?: boolean; prefillWeight?: boolean; isCompleted: boolean; key: string; exerciseId: string; sets: string; reps: string; measurementType: WorkoutMeasurementType; weight: string; isBodyweight: boolean; restSeconds: string; setEntries: SetEntry[] };
 let rowSequence = 0;
@@ -73,6 +73,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
   const exerciseActionsName = useId();
   const [suggestions, setSuggestions] = useState<Record<string, { weight: number | string | null; isBodyweight: boolean } | null>>({});
   const [activityType, setActivityType] = useState<ActivityType>(initial?.activityType ?? "GYM");
+  const [activityVariant, setActivityVariant] = useState(initial?.activityVariant ?? null);
   const [distance, setDistance] = useState(initial?.distanceKm?.toString() ?? "");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [scheduledAt, setScheduledAt] = useState(toLocalDateTime(initial?.scheduledAt));
@@ -100,13 +101,18 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
   const allExercises = useMemo(() => [...exercises, ...customExercises], [exercises, customExercises]);
   const exercisesById = useMemo(() => new Map(allExercises.map(item => [item.id, item])), [allExercises]);
   const exerciseBuilder = (activityTypeLocked || Boolean(scheduleMode) || editLogMode) && activityType === "GYM";
+  const activityLogStyle = fullWidthActions && activityTypeLocked && activityType !== "GYM" && !templateMode && !scheduleMode && !editLogMode;
   const splitDateTime = Boolean(scheduleMode || editLogMode);
   const planning = templateMode || (Boolean(scheduleMode) && status === "PENDING");
   const durationRequired = status === "COMPLETED" && activityType !== "GYM";
+  const variantOptions = isGpsActivity(activityType) ? gpsActivities[activityType].variants : [];
+  const retainUnspecified = (editLogMode || scheduleMode === "edit") && activityVariant == null;
+  const selectedVariant = isGpsActivity(activityType) && !retainUnspecified ? gpsVariant(activityType, activityVariant) : null;
 
   useEffect(() => {
     const draft = readWorkoutDraft(draftKey);
     setActivityType(draft?.activityType ?? initial?.activityType ?? "GYM"); setDistance(draft?.distance ?? initial?.distanceKm?.toString() ?? "");
+    setActivityVariant(initial?.activityVariant ?? null);
     setTitle(draft?.title ?? initial?.title ?? "");
     setScheduledAt(draft?.scheduledAt ?? toLocalDateTime(initial?.scheduledAt));
     setDuration(draft?.duration ?? (initial?.durationSeconds ? String(Number((initial.durationSeconds / 60).toFixed(4))) : ""));
@@ -270,6 +276,7 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
     await onSubmit({
       title,
       activityType,
+      activityVariant: templateMode ? undefined : selectedVariant?.id ?? null,
       distanceKm: activityType !== "GYM" && activityType !== "YOGA" && distance ? Number(distance) : null,
       scheduledAt: new Date(scheduledAt).toISOString(),
       comments,
@@ -345,11 +352,19 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
     ? "grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_24px] max-[380px]:grid-cols-[26px_minmax(0,1fr)_minmax(0,1fr)_22px]"
     : "grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_30px_32px] max-[380px]:grid-cols-[26px_minmax(0,1fr)_minmax(0,1fr)_28px_30px]";
   if (exerciseSelectionOpen) return <ExerciseMultiSelect existingIds={rows.map(row => row.exerciseId).filter(Boolean)} exercises={allExercises} onCancel={closeExercisePicker} onCreate={addSelectedExercises} workoutStyle={fullWidthActions && !scheduleMode && !templateMode} actionLabel={scheduleMode ? "Add exercises" : programDay ? "Add to day" : templateMode ? "Add to routine" : undefined} selectionKey={draftKey ? `${draftKey}:selection` : undefined} />;
-  return <><form className={`${fullWidthActions && exerciseBuilder && canTimeSets ? "workout-live-form" : ""} ${fullWidthActions && exerciseBuilder && (editLogMode || scheduleMode) ? "workout-edit-form" : ""} flex flex-col gap-5.5 [&_.label]:text-[11px] ${fullWidthActions ? "min-h-0 flex-1 !gap-0 overflow-hidden" : ""} ${exerciseBuilder ? "gap-4.5" : ""} ${templateMode ? "gap-6 max-md:gap-5 max-md:[&_.workout-session-fields_input]:text-base max-md:[&_.input]:text-base [&_.input]:h-12 [&_.input]:mt-2 [&_.input]:border-transparent [&_.input]:bg-soft [&_.input]:text-[15px] [&_.input:focus-visible]:outline-2 [&_.input:focus-visible]:outline-offset-2 [&_.input:focus-visible]:outline-accent [&_input[type=number]]:[appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-inner-spin-button]:m-0 [&_input[type=number]::-webkit-outer-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:m-0" : ""}`} onSubmit={submit}>
+  return <><form className={`${activityLogStyle ? "activity-log-form" : ""} ${templateMode && fullWidthActions ? "routine-page-form" : ""} ${fullWidthActions && exerciseBuilder && canTimeSets ? "workout-live-form" : ""} ${fullWidthActions && exerciseBuilder && (editLogMode || scheduleMode) ? "workout-edit-form" : ""} flex flex-col gap-5.5 [&_.label]:text-[11px] ${fullWidthActions ? "min-h-0 flex-1 !gap-0 overflow-hidden" : ""} ${exerciseBuilder ? "gap-4.5" : ""} ${templateMode ? "gap-6 max-md:gap-5 max-md:[&_.workout-session-fields_input]:text-base max-md:[&_.input]:text-base [&_.input]:h-12 [&_.input]:mt-2 [&_.input]:border-transparent [&_.input]:bg-soft [&_.input]:text-[15px] [&_.input:focus-visible]:outline-2 [&_.input:focus-visible]:outline-offset-2 [&_.input:focus-visible]:outline-accent [&_input[type=number]]:[appearance:textfield] [&_input[type=number]::-webkit-inner-spin-button]:appearance-none [&_input[type=number]::-webkit-inner-spin-button]:m-0 [&_input[type=number]::-webkit-outer-spin-button]:appearance-none [&_input[type=number]::-webkit-outer-spin-button]:m-0" : ""}`} onSubmit={submit}>
     <div className={fullWidthActions ? "flex min-h-0 flex-1 flex-col gap-4.5 overflow-y-auto overscroll-contain pb-4" : "contents"}>
+    {activityLogStyle && <p className="text-sm leading-relaxed text-muted">{t("Choose your activity and record your session.")}</p>}
     <div className="flex min-w-0 flex-col gap-5.5 max-md:gap-5 max-md:[&_.field_input]:!rounded-lg max-md:[&_.field_input]:!border max-md:[&_.field_input]:!border-line max-md:[&_.field_input]:!bg-surface max-md:[&_.field_input]:!min-h-12 max-md:[&_.themed-select-trigger]:!min-h-12 max-md:[&_.themed-select-trigger]:!rounded-lg max-md:[&_.field_textarea]:!border max-md:[&_.field_textarea]:!border-line max-md:[&_.field_textarea]:!bg-surface">
-    <section className={`grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-4 max-md:grid-cols-1 [&>.field:first-of-type]:col-span-full ${exerciseBuilder ? "workout-session-fields grid-cols-1 gap-4 [&_.field>label]:!text-xs [&_.field>label]:!font-medium [&_.field_input]:!h-12 [&_.field_input]:!rounded-xl" : ""} ${templateMode ? "grid-cols-1 gap-4.5" : ""}`}><h3 className="sr-only">{t("Plan your session")}</h3>
-      {!activityTypeLocked && <SelectField label={t("Activity type")} value={activityType} onChange={value => { const next = value as ActivityType; setActivityType(next); if (!templateMode && !initial?.status) setStatus(next === "GYM" ? "PENDING" : "COMPLETED"); }} options={activityTypes.map(item => ({ value: item.id, label: item.label }))} />}
+    <section className={`grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-4 max-md:grid-cols-1 [&>.field:first-of-type]:col-span-full ${exerciseBuilder ? "workout-session-fields grid-cols-1 gap-4 [&_.field>label]:!text-xs [&_.field>label]:!font-medium [&_.field_input]:!h-12 [&_.field_input]:!rounded-xl" : ""} ${templateMode ? "grid-cols-1 gap-4.5" : ""}`}><h3 className={activityLogStyle ? "col-span-full text-base font-semibold" : "sr-only"}>{activityLogStyle ? t("Session details") : t("Plan your session")}</h3>
+      {!activityTypeLocked && <SelectField label={t("Activity type")} value={activityType} onChange={value => {
+        const next = value as ActivityType;
+        setActivityType(next);
+        setActivityVariant(isGpsActivity(next) ? gpsVariant(next).id : null);
+        if (!templateMode && !initial?.status) setStatus(next === "GYM" ? "PENDING" : "COMPLETED");
+      }} options={activityTypes.map(item => ({ value: item.id, label: item.label }))} />}
+      {!templateMode && variantOptions.length > 1 && <SelectField label={t("Variant")} value={selectedVariant?.id ?? ""} onChange={value => setActivityVariant(value || null)}
+        options={[...(retainUnspecified ? [{ value: "", label: t("Unspecified") }] : []), ...variantOptions.map(option => ({ value: option.id, label: t(option.label) }))]} />}
       <Field className={exerciseBuilder ? "[&>label]:text-[13px] [&>label]:font-semibold" : ""} label={programDay ? t("Day name") : templateMode ? t("Routine name") : activityType === "GYM" ? t("Workout name") : t("Session name")} value={title} onChange={(event) => setTitle(event.target.value)} placeholder={activityType === "GYM" ? (templateMode ? t("e.g. Push day, Upper body, Strength") : t("e.g. Monday push day")) : `e.g. Morning ${activityLabel(activityType).toLowerCase()}`} required maxLength={200} />
       {splitDateTime ? <section className="col-span-full grid min-w-0 gap-3">
         <div role="group" aria-label={t("Date and time")} className="grid min-w-0 grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-2 [&_.field]:gap-1 [&_input]:!px-2 [&_input]:!text-sm">
@@ -590,7 +605,8 @@ export const WorkoutForm = ({ exercises, initial, onSubmit, submitting, error, s
         </div>
       )}
     </section>}
-    {!templateMode && activityType !== "GYM" && activityType !== "YOGA" && <Field label={t("Distance (km)")} type="number" inputMode="decimal" min="0.01" max="9999.99" step="0.01" value={distance} onChange={(event) => setDistance(event.target.value)} required={!templateMode && status === "COMPLETED" && activityType !== "OTHER"} placeholder="e.g. 5.00" />}
+    {activityLogStyle && <h3 className="text-base font-semibold">{t("Activity metrics")}</h3>}
+    {!templateMode && activityType !== "GYM" && activityType !== "YOGA" && <Field label={t(selectedVariant?.manualOnly ? "Distance (km, optional)" : "Distance (km)")} type="number" inputMode="decimal" min="0.000001" max="9999.99" step="any" value={distance} onChange={(event) => setDistance(event.target.value)} required={status === "COMPLETED" && activityType !== "OTHER" && !selectedVariant?.manualOnly} placeholder="e.g. 5.00" />}
     {!templateMode && !scheduleMode && !editLogMode && !exerciseBuilder && <Field label={t("Workout duration (minutes)")} type="number" inputMode="decimal" min="0.1" max="1440" step="any" required={durationRequired} value={duration} onChange={(event) => setDuration(event.target.value)} placeholder="e.g. 45" hint={t(status === "PENDING" ? "Optional when scheduling. Enter actual duration after training." : activityType === "GYM" ? "Optional. Total session duration." : "Total duration of this activity.")} />}
     {!exerciseBuilder && <details className={`border-t border-line [&_.field]:pt-2 ${templateMode ? "border-0 [&_summary]:min-h-8 [&_summary]:py-1.5 [&_summary]:text-subtle" : ""}`} open={templateMode && activityType !== "GYM" ? true : !scheduleMode && initial?.comments ? true : undefined}><summary className="min-h-11 cursor-pointer py-3.5 text-xs">{t(programDay ? "Day notes" : templateMode ? "Routine notes" : "Session notes")}<span className="float-right text-[10px] text-muted">{t('Optional')}</span></summary><TextField className="[&_textarea]:min-h-28 [&_textarea]:resize-none [&_textarea]:overflow-hidden [&_textarea]:[field-sizing:content]" label={t("Notes")} value={comments} onChange={(event) => setComments(event.target.value)} placeholder={t(templateMode && activityType !== "GYM" ? "Describe your session, intervals, target distance, or duration" : "Focus, reminders, or how you’re feeling")} rows={2} maxLength={2000} /></details>}
     </div>

@@ -1,7 +1,9 @@
 import { useLanguage } from "../../lib/language";
 import { useEffect, useRef, useState } from "react";
-import { CalendarPlus, ChevronDown, Layers3, MoreVertical, Pencil, Play, Trash2 } from "lucide-react";
+import { CalendarPlus, ChevronDown, Layers3, MoreVertical, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useApi } from "../../lib/api-context";
+import { prettyDate } from "../../lib/api";
+import { useDataRevision } from "../../lib/data-sync";
 import { notify } from "../../lib/notifications";
 import { Button } from "../../components/ui/button";
 import { Dialog } from "../../components/ui/dialog";
@@ -72,6 +74,7 @@ const preparationWorkouts: { label: string; action: string; split: QuickWorkoutS
   },
 ];
 
+
 function RoutineActions({ routine, disabled, removing, onSchedule, onEdit, onRemove }: {
   routine: WorkoutTemplate;
   disabled: boolean;
@@ -106,26 +109,35 @@ function RoutineActions({ routine, disabled, removing, onSchedule, onEdit, onRem
     };
   }, [open]);
   const choose = (action: () => void) => { setOpen(false); action(); };
-  return <div ref={root} className="relative">
+  const optionClass = "flex min-h-12 w-full items-center gap-3 px-3 text-left text-sm font-semibold transition-colors hover:bg-accent-soft focus-visible:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-45";
+  return <div ref={root} className="relative shrink-0" onBlur={event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+  }}>
     <button ref={trigger} type="button" aria-label={`Options for ${routine.title}`} aria-expanded={open}
-      className="grid size-10 place-items-center rounded-xl text-muted transition-colors hover:bg-soft aria-expanded:bg-soft aria-expanded:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+      className="grid size-10 place-items-center text-muted transition-colors hover:bg-soft hover:text-ink aria-expanded:bg-accent-soft aria-expanded:text-accent focus-visible:outline-2 focus-visible:outline-accent"
       onClick={() => {
-        if (!open && trigger.current) setAbove(window.innerHeight - trigger.current.getBoundingClientRect().bottom < 230);
+        if (!open && trigger.current) {
+          const rect = trigger.current.getBoundingClientRect();
+          setAbove(window.innerHeight - rect.bottom < 220 && rect.top > window.innerHeight - rect.bottom);
+        }
         setOpen(value => !value);
       }}>
-      <MoreVertical size={18} aria-hidden="true" />
+      <MoreVertical size={19} aria-hidden="true" />
     </button>
-    {open && <div className={`absolute right-0 z-30 w-52 overflow-hidden rounded-xl border border-line bg-surface p-1.5 shadow-[0_12px_32px_#0006] ${above ? "bottom-full mb-1" : "top-full mt-1"}`}>
-      <p className="truncate px-3 pb-2 pt-1.5 text-[11px] font-medium text-muted">{routine.title}</p>
-      <button type="button" disabled={disabled || removing} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-soft disabled:opacity-50" onClick={() => choose(onSchedule)}>
-        <CalendarPlus size={17} className="shrink-0 text-muted" aria-hidden="true" />{t("Schedule")}
+    {open && <div className={`absolute right-0 z-40 w-56 bg-soft p-1.5 text-ink shadow-[0_10px_28px_#0007] ${above ? "bottom-full mb-1.5" : "top-full mt-1.5"}`}>
+      <div className="px-3 pb-2 pt-2">
+        <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">{t("Routine options")}</p>
+        <p className="mt-0.5 truncate text-sm font-semibold" title={routine.title}>{routine.title}</p>
+      </div>
+      <button type="button" disabled={disabled || removing} className={optionClass} onClick={() => choose(onSchedule)}>
+        <CalendarPlus size={18} className="shrink-0 text-accent" aria-hidden="true" />{t("Schedule")}
       </button>
-      <button type="button" disabled={disabled || removing} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-soft disabled:opacity-50" onClick={() => choose(onEdit)}>
-        <Pencil size={17} className="shrink-0 text-muted" aria-hidden="true" />Edit routine
+      <button type="button" disabled={disabled || removing} className={optionClass} onClick={() => choose(onEdit)}>
+        <Pencil size={18} className="shrink-0 text-accent" aria-hidden="true" />{t("Edit routine")}
       </button>
-      <div className="my-1 border-t border-line" />
-      <button type="button" disabled={removing} className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-red-400 hover:bg-soft disabled:opacity-50" onClick={() => choose(onRemove)}>
-        <Trash2 size={17} className="shrink-0" aria-hidden="true" />Remove routine
+      <div className="mx-3 my-1 border-t border-line" />
+      <button type="button" disabled={removing} className={`${optionClass} text-[var(--danger)]`} onClick={() => choose(onRemove)}>
+        <Trash2 size={18} className="shrink-0" aria-hidden="true" />{t("Remove routine")}
       </button>
     </div>}
   </div>;
@@ -152,10 +164,11 @@ export function resolveQuickStartExercises(split: QuickWorkoutSplit, exercises: 
   });
 }
 
-export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart, onStartRoutine, onCreateRoutine, onEditRoutine, exercises }: {
+export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onStartScheduledWorkout, onQuickStart, onStartRoutine, onCreateRoutine, onEditRoutine, exercises }: {
   onStart: () => void;
   onPrograms: () => void;
   onSchedule: (routine?: WorkoutTemplate) => void;
+  onStartScheduledWorkout: (id: string) => void;
   onQuickStart: (split: QuickWorkoutSplit | WorkoutTemplate) => void;
   onStartRoutine: (routine: WorkoutTemplate) => void;
   onCreateRoutine: () => void;
@@ -165,7 +178,19 @@ export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart,
 
   const { t } = useLanguage();
   const { api } = useApi();
+  const dataRevision = useDataRevision();
   const { templates, error, loading } = useWorkoutTemplates();
+  const [nextWorkout, setNextWorkout] = useState<{ id: string; title: string; scheduledAt: string } | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    api.request<{ data: { id: string; title: string; scheduledAt: string; activityType?: string }[] }>("/workouts?status=PENDING", { signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        setNextWorkout(data.filter(workout => (!workout.activityType || workout.activityType === "GYM") && new Date(workout.scheduledAt).getTime() >= Date.now())
+          .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))[0] ?? null);
+      }).catch(() => { if (!controller.signal.aborted) setNextWorkout(null); });
+    return () => controller.abort();
+  }, [api, dataRevision]);
   const exercisesReady = exercises.length > 0;
   const [showAllRoutines, setShowAllRoutines] = useState(false);
   const [showAllQuickStarts, setShowAllQuickStarts] = useState(false);
@@ -221,18 +246,17 @@ export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart,
 
   return (
     <div className="workout-discover grid gap-6">
-      <div className="grid grid-cols-2 gap-2.5">
-        <button type="button" onClick={onStart}
-          className="col-span-full flex min-h-[94px] items-center justify-between gap-3 bg-action px-5 py-4 text-left text-on-bright transition-colors hover:bg-action-hover">
-          <span className="min-w-0"><strong className="block text-lg leading-tight wrap-anywhere">{t("Start empty workout")}</strong><small className="mt-1 block text-xs">{t("Add exercises as you go")}</small></span>
-          <Play size={26} fill="currentColor" className="shrink-0" aria-hidden="true" />
+      <div className="grid gap-3">
+        <button type="button" onClick={() => nextWorkout ? onStartScheduledWorkout(nextWorkout.id) : onStart()}
+          className="flex min-h-28 items-center justify-between gap-3 bg-action px-5 py-4 text-left text-on-bright transition-colors hover:bg-action-hover">
+          <span className="min-w-0"><small className="block text-sm text-on-bright/80">{nextWorkout ? "Next workout" : "Ready to train"}</small><strong className="mt-1 block line-clamp-2 text-2xl leading-tight wrap-anywhere">{nextWorkout?.title ?? t("Start empty workout")}</strong><small className="mt-1 block text-xs text-on-bright/85">{nextWorkout ? prettyDate(nextWorkout.scheduledAt) : t("Add exercises as you go")}</small></span>
+          <span className="grid size-12 shrink-0 place-items-center bg-white text-action"><Play size={20} fill="currentColor" aria-hidden="true" /></span>
         </button>
-        <button type="button" onClick={() => onPrograms()} className="flex min-h-12 items-center justify-center gap-2 border border-ink px-2 text-[13px] font-medium wrap-anywhere transition-colors hover:bg-soft">
-          <Layers3 size={17} className="text-accent" aria-hidden="true" />{t("Programs")}
-        </button>
-        <button type="button" onClick={() => onSchedule()} className="flex min-h-12 items-center justify-center gap-2 border border-ink px-2 text-[13px] font-medium wrap-anywhere transition-colors hover:bg-soft">
-          <CalendarPlus size={17} className="text-accent" aria-hidden="true" />{t("Schedule")}
-        </button>
+        <div className="grid grid-cols-3 gap-2">
+          <button type="button" onClick={onStart} className="flex min-h-20 flex-col items-center justify-center gap-2 bg-surface px-1 text-center text-xs font-semibold hover:bg-soft"><Plus size={20} className="text-accent" aria-hidden="true" />Empty workout</button>
+          <button type="button" onClick={onPrograms} className="flex min-h-20 flex-col items-center justify-center gap-2 bg-surface px-1 text-center text-xs font-semibold hover:bg-soft"><Layers3 size={20} className="text-accent" aria-hidden="true" />{t("Programs")}</button>
+          <button type="button" onClick={() => onSchedule()} className="flex min-h-20 flex-col items-center justify-center gap-2 bg-surface px-1 text-center text-xs font-semibold hover:bg-soft"><CalendarPlus size={20} className="text-accent" aria-hidden="true" />{t("Schedule")}</button>
+        </div>
       </div>
 
       <section aria-labelledby="saved-routines" className="grid">
@@ -289,13 +313,13 @@ export function WorkoutDiscover({ onStart, onPrograms, onSchedule, onQuickStart,
         <ul id="quick-start-grid" className="m-0 grid list-none grid-cols-2 gap-2 p-0">
           {(showAllQuickStarts ? quickCards : quickCards.slice(0, 8)).map(card => <li key={card.id}>
             <button type="button" onClick={card.onSelect} disabled={card.disabled} aria-label={card.ariaLabel}
-              className="flex h-full min-h-20 w-full items-center justify-between gap-2 border border-line p-3 text-left transition-colors enabled:hover:border-accent enabled:hover:bg-surface disabled:opacity-50">
+              className="flex h-full min-h-20 w-full items-center justify-between gap-2 bg-surface p-3 text-left transition-colors enabled:hover:bg-soft disabled:opacity-50">
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold leading-tight">{card.title}</span>
                 <span className="mt-1 block text-[11px] leading-snug text-muted">{card.subtitle}</span>
                 <span className="mt-0.5 block whitespace-nowrap text-[11px] leading-snug tabular-nums text-muted">{card.detail}</span>
               </span>
-              <span className="grid size-8 shrink-0 place-items-center bg-canvas text-accent"><Play size={15} fill="currentColor" aria-hidden="true" /></span>
+              <span className="grid size-8 shrink-0 place-items-center bg-action text-on-bright"><Play size={15} fill="currentColor" aria-hidden="true" /></span>
             </button>
           </li>)}
         </ul>

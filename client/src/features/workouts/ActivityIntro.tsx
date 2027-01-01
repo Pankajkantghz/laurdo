@@ -4,7 +4,7 @@ import type { ActivityType } from "../../lib/activity-types";
 
 const introNames: Record<ActivityType, string> = {
   GYM: "WORKOUT", RUN: "RUN", CYCLING: "RIDE", WALK: "WALK",
-  SWIMMING: "SWIM", HIKING: "HIKE", ROWING: "ROW", YOGA: "YOGA", OTHER: "ACTIVITY",
+  SWIMMING: "SWIM", HIKING: "HIKE", SKATING: "SKATE", ROWING: "ROW", YOGA: "YOGA", OTHER: "ACTIVITY",
 };
 
 export function ActivityIntro({ activity, onComplete }: { activity: ActivityType; onComplete: () => void }) {

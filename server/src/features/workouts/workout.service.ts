@@ -1,5 +1,7 @@
 import { prisma } from "../../loaders/prisma";
 import { WorkoutError } from "./workout-error.js";
+import type { ActivityType } from "../../generated/prisma/client.js";
+import { estimateActivityCalories, isGpsSport, validateActivityVariant } from "../runs/gps-activities.js";
 
 const validateCompletionDate = (status: string | undefined, scheduledAt: Date) => {
   if (status === "COMPLETED" && scheduledAt.getTime() > Date.now()) {
@@ -8,10 +10,11 @@ const validateCompletionDate = (status: string | undefined, scheduledAt: Date) =
 };
 
 
-const validateActivity = (type: string, status: string, distance: number | null | undefined, duration: number | null | undefined) => {
+const validateActivity = (type: string, variant: string | null | undefined, status: string, distance: number | null | undefined, duration: number | null | undefined) => {
+  validateActivityVariant(type, variant);
   if (status !== "COMPLETED" || type === "GYM") return;
   if (!duration) throw new WorkoutError("Enter a duration for this activity.");
-  if (["RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING"].includes(type) && !distance) throw new WorkoutError("Enter a distance for this activity.");
+  if ((isGpsSport(type) || type === "ROWING") && variant !== "indoor" && !distance) throw new WorkoutError("Enter a distance for this activity.");
 };
 
 export interface WorkoutExerciseInput {
@@ -34,7 +37,8 @@ export interface CreateWorkoutInput {
   userId: string;
   title: string;
   scheduledAt: Date;
-  activityType?: "GYM" | "RUN" | "CYCLING" | "WALK" | "SWIMMING" | "HIKING" | "ROWING" | "YOGA" | "OTHER";
+  activityType?: ActivityType;
+  activityVariant?: string | null;
   distanceKm?: number | null;
   durationSeconds?: number | null;
   comments?: string | null;
@@ -46,7 +50,8 @@ export interface UpdateWorkoutInput {
   scheduledAt?: Date;
   status?: "PENDING" | "COMPLETED" | "CANCELLED";
   wasScheduled?: boolean;
-  activityType?: "GYM" | "RUN" | "CYCLING" | "WALK" | "SWIMMING" | "HIKING" | "ROWING" | "YOGA" | "OTHER";
+  activityType?: ActivityType;
+  activityVariant?: string | null;
   distanceKm?: number | null;
   durationSeconds?: number | null;
   comments?: string | null;
@@ -114,10 +119,12 @@ const workoutDetails = {
 
 export const createWorkout = async (input: CreateWorkoutInput) => {
   validateCompletionDate(input.status, input.scheduledAt);
-  validateActivity(input.activityType ?? "GYM", input.status ?? "PENDING", input.distanceKm, input.durationSeconds);
+  const activityType = input.activityType ?? "GYM";
+  validateActivity(activityType, input.activityVariant, input.status ?? "PENDING", input.distanceKm, input.durationSeconds);
   const exercises = await resolveWorkoutExercises(input.userId, input.exercises);
   if (!exercises) return null;
 
+  const athlete = input.status === "COMPLETED" && isGpsSport(activityType) ? await prisma.user.findUnique({ where: { id: input.userId }, select: { weightKg: true } }) : null;
   return prisma.workout.create({
     data: {
       userId: input.userId,
@@ -126,6 +133,8 @@ export const createWorkout = async (input: CreateWorkoutInput) => {
       wasScheduled: input.wasScheduled ?? false,
       scheduledAt: input.scheduledAt,
       activityType: input.activityType,
+      activityVariant: input.activityVariant,
+      estimatedCalories: estimateActivityCalories(activityType, input.activityVariant, input.durationSeconds, athlete?.weightKg),
       distanceKm: input.distanceKm,
       durationSeconds: input.durationSeconds,
       comments: input.comments,
@@ -144,7 +153,7 @@ export const getWorkoutsForUser = async (
     orderBy: { scheduledAt: "asc" },
     include: workoutDetails,
   });
-  const runIds = workouts.filter(workout => workout.activityType === "RUN" || workout.activityType === "WALK").map(workout => workout.id);
+  const runIds = workouts.filter(workout => isGpsSport(workout.activityType)).map(workout => workout.id);
   const trackedRuns = runIds.length ? await prisma.run.findMany({
     where: { userId, id: { in: runIds }, trackingId: { not: null } },
     select: { id: true },
@@ -158,9 +167,12 @@ export const getWorkoutForUser = async (userId: string, workoutId: string) => {
     where: { id: workoutId, userId },
     include: workoutDetails,
   });
-  if (!workout || !["RUN", "WALK"].includes(workout.activityType)) return workout;
-  const track = await prisma.run.findFirst({ where: { id: workoutId, userId, trackingId: { not: null } }, select: { id: true } });
-  return { ...workout, hasRoute: Boolean(track) };
+  if (!workout || !isGpsSport(workout.activityType)) return workout;
+  const track = await prisma.run.findFirst({
+    where: { id: workoutId, userId, trackingId: { not: null } },
+    select: { maxSpeedKmh: true, elevationM: true },
+  });
+  return { ...workout, hasRoute: Boolean(track), ...track };
 };
 
 export const updateWorkoutForUser = async (
@@ -177,11 +189,23 @@ export const updateWorkoutForUser = async (
   return prisma.$transaction(async (tx) => {
     const existing = await tx.workout.findFirst({
       where: { id: workoutId, userId },
-      select: { id: true, status: true, scheduledAt: true, activityType: true, distanceKm: true, durationSeconds: true },
+      select: { id: true, status: true, scheduledAt: true, activityType: true, activityVariant: true, distanceKm: true, durationSeconds: true },
     });
     if (!existing) return { kind: "not_found" as const };
-    validateCompletionDate(input.status ?? existing.status, input.scheduledAt ?? existing.scheduledAt);
-    validateActivity(input.activityType ?? existing.activityType, input.status ?? existing.status, input.distanceKm === undefined ? existing.distanceKm : input.distanceKm, input.durationSeconds === undefined ? existing.durationSeconds : input.durationSeconds);
+    const activityType = input.activityType ?? existing.activityType;
+    const activityVariant = input.activityVariant !== undefined ? input.activityVariant : activityType === existing.activityType ? existing.activityVariant : null;
+    const status = input.status ?? existing.status;
+    const durationSeconds = input.durationSeconds === undefined ? existing.durationSeconds : input.durationSeconds;
+    validateCompletionDate(status, input.scheduledAt ?? existing.scheduledAt);
+    validateActivity(activityType, activityVariant, status, input.distanceKm === undefined ? existing.distanceKm : input.distanceKm, durationSeconds);
+    const activityChanged = activityType !== existing.activityType || activityVariant !== existing.activityVariant;
+    if (activityChanged && (activityType !== existing.activityType || activityVariant === "indoor")) {
+      const track = await tx.run.findFirst({ where: { id: workoutId, userId, trackingId: { not: null } }, select: { id: true } });
+      if (track) throw new WorkoutError("A GPS recording must keep its original sport and outdoor tracking mode.");
+    }
+    const refreshEstimate = activityChanged || status !== existing.status || durationSeconds !== existing.durationSeconds;
+    const athlete = refreshEstimate && status === "COMPLETED" && isGpsSport(activityType)
+      ? await tx.user.findUnique({ where: { id: userId }, select: { weightKg: true } }) : null;
 
     const updateData = {
       title: input.title,
@@ -189,6 +213,8 @@ export const updateWorkoutForUser = async (
       status: input.status,
       wasScheduled: input.wasScheduled,
       activityType: input.activityType,
+      activityVariant,
+      estimatedCalories: refreshEstimate ? estimateActivityCalories(activityType, activityVariant, durationSeconds, athlete?.weightKg) : undefined,
       distanceKm: input.distanceKm,
       durationSeconds: input.durationSeconds,
       comments: input.comments,

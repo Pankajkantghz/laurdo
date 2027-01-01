@@ -3,6 +3,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { Dialog } from "../../components/ui/dialog";
 import { useApi } from "../../lib/api-context";
 import { localDateKey } from "../../lib/dates";
+import { gpsActivities, gpsVariant, type GpsActivityType } from "../../lib/activity-types";
 import "./run-theme.css";
 
 export const runPrograms = [
@@ -19,13 +20,14 @@ function addDays(date: Date, days: number) {
   return next;
 }
 
-export function RunPlanDialog({ activity = "RUN", choice, close, saved }: { activity?: "RUN" | "WALK"; choice: PlanChoice; close: () => void; saved: () => void }) {
+export function RunPlanDialog({ activity = "RUN", variant, choice, close, saved }: { activity?: GpsActivityType; variant?: string; choice: PlanChoice; close: () => void; saved: () => void }) {
   const { api } = useApi();
-  const walking = activity === "WALK";
-  const name = walking ? "walk" : "run";
+  const { name, distances } = gpsActivities[activity];
+  const selectedVariant = gpsVariant(activity, variant);
   const program = choice.kind === "program" ? runPrograms.find(p => p.id === choice.id) : undefined;
-  const [distance, setDistance] = useState(choice.kind === "single" ? choice.distance : 5);
-  const title = program?.title ?? `${distance}K ${name}`;
+  const [distance, setDistance] = useState(selectedVariant.manualOnly ? 0 : choice.kind === "single" ? choice.distance : 5);
+  const title = program?.title ?? (distance ? `${selectedVariant.label} · ${distance} km` : selectedVariant.label);
+  const planDistances = activity === "RUN" ? [...distances, 42.2] : activity === "WALK" ? [...distances, 10] : distances;
   const [date, setDate] = useState(() => localDateKey(addDays(new Date(), 1)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -42,14 +44,13 @@ export function RunPlanDialog({ activity = "RUN", choice, close, saved }: { acti
         distanceKm: Math.round(distance * [0.75, 0.75, 1][index] * 10) / 10,
         comments: program.note + " Warm up and cool down with an easy walk. Rest between runs.",
       }))) : [{
-        title, scheduledAt: first.toISOString(), distanceKm: distance,
-        comments: walking ? undefined : "Easy run. Warm up and cool down before and after.",
+        title, scheduledAt: first.toISOString(), distanceKm: distance || undefined,
       }];
     if (!ids.current.length) ids.current = sessions.map(() => createRequestId());
     setBusy(true); setError("");
     try {
-      await api.request(`/workouts/${name}-plans`, { method: "POST", body: JSON.stringify({
-        sessions: sessions.map((session, index) => ({ ...session, id: ids.current[index] })),
+      await api.request(`/workouts/gps-plans/${activity.toLowerCase()}`, { method: "POST", body: JSON.stringify({
+        sessions: sessions.map((session, index) => ({ ...session, id: ids.current[index], activityVariant: selectedVariant.id })),
       }) });
       saved();
     } catch (err) { setError(err instanceof Error ? err.message : "Could not add the plan. Retry to check."); }
@@ -65,13 +66,14 @@ export function RunPlanDialog({ activity = "RUN", choice, close, saved }: { acti
       {choice.kind === "single" && <label className="grid gap-2 text-sm">Distance
         <select value={distance} disabled={busy || ids.current.length > 0} onChange={event => setDistance(Number(event.target.value))}
           className="min-h-12 bg-surface px-3 text-ink">
-          {(walking ? [1, 2, 3, 5, 10] : [3, 5, 10, 21.1, 42.2]).map(km => <option key={km} value={km}>{km} km</option>)}
+          {selectedVariant.manualOnly && <option value={0}>No distance goal</option>}
+          {planDistances.map(km => <option key={km} value={km}>{km} km</option>)}
         </select>
       </label>}
       {program && <div className="run-rule grid gap-2 border-y py-3 text-sm">
         {program.distances.map((km, index) => <div key={index} className="flex justify-between"><span>Week {index + 1}</span><strong>{km} km long run</strong></div>)}
       </div>}
-      <label className="grid gap-2 text-sm"> {program ? "Start date" : walking ? "Walk date" : "Run date"}
+      <label className="grid gap-2 text-sm"> {program ? "Start date" : "Date"}
         <input type="date" required min={localDateKey(new Date())} value={date} disabled={busy || ids.current.length > 0}
           onChange={event => setDate(event.target.value)}
           className="min-h-12 bg-surface px-3 text-ink" />

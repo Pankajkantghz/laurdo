@@ -32,6 +32,17 @@ public final class RunSync extends JobService {
         return context.getSharedPreferences("run-sync", MODE_PRIVATE);
     }
 
+    static boolean hasSession(Context context) { return prefs(context).contains("session"); }
+
+    static String session(Context context) throws Exception {
+        String encrypted = prefs(context).getString("session", null);
+        return encrypted == null ? null : decrypt(encrypted);
+    }
+
+    static void signInRequired(Context context) {
+        prefs(context).edit().remove("session").putString("status", "Sign in again to resume sync.").apply();
+    }
+
     static String account(Context context) { return prefs(context).getString("account", null); }
 
     static String status(Context context) {
@@ -62,12 +73,15 @@ public final class RunSync extends JobService {
         String session = login.cookie(SESSION_COOKIE);
         if (session == null) throw new IOException("Laurdo did not return a session.");
         String encrypted = encrypt(session);
+        String previous = account(context);
+        if (previous != null && !previous.equals(account)) StepTrackerService.disable(context);
         try (RunStore store = new RunStore(context)) {
             store.assignLocalRuns(account);
         }
         prefs(context).edit().putString("account", account).putString("session", encrypted)
             .putString("status", "Signed in. Waiting to sync completed runs.").apply();
         schedule(context);
+        StepSync.schedule(context);
     }
 
     @Override public boolean onStartJob(JobParameters job) {
@@ -157,14 +171,14 @@ public final class RunSync extends JobService {
             Base64.encodeToString(cipher.doFinal(session.getBytes(StandardCharsets.UTF_8)), Base64.NO_WRAP);
     }
 
-    private static String decrypt(String value) throws Exception {
+    static String decrypt(String value) throws Exception {
         String[] parts = value.split("\\.", 2);
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(parts[0], Base64.NO_WRAP)));
         return new String(cipher.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)), StandardCharsets.UTF_8);
     }
 
-    private record Response(int code, JSONObject json, java.util.Map<String, java.util.List<String>> headers) {
+    record Response(int code, JSONObject json, java.util.Map<String, java.util.List<String>> headers) {
         String cookie(String name) {
             for (var entry : headers.entrySet()) {
                 if (!"Set-Cookie".equalsIgnoreCase(entry.getKey())) continue;
@@ -176,10 +190,11 @@ public final class RunSync extends JobService {
         }
     }
 
-    private static Response request(String path, String cookie, String csrf, JSONObject body) throws Exception {
+    static Response request(String path, String cookie, String csrf, JSONObject body) throws Exception {
         HttpURLConnection connection = (HttpURLConnection) new URL(API + path).openConnection();
         try {
             connection.setInstanceFollowRedirects(false);
+            connection.setRequestProperty("X-Time-Zone", java.util.TimeZone.getDefault().getID());
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(15000);
             if (cookie != null) connection.setRequestProperty("Cookie", cookie);

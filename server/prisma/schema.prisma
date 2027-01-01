@@ -27,6 +27,7 @@ enum ActivityType {
   WALK
   SWIMMING
   HIKING
+  SKATING
   ROWING
   YOGA
   OTHER
@@ -188,6 +189,8 @@ model Workout {
   status           WorkoutStatus     @default(PENDING)
   wasScheduled     Boolean           @default(false) @map("was_scheduled")
   activityType ActivityType @default(GYM) @map("activity_type")
+  activityVariant String? @map("activity_variant")
+  estimatedCalories Int? @map("estimated_calories")
   distanceKm Float? @map("distance_km")
   durationSeconds  Int? @map("duration_seconds")
   comments         String?
@@ -343,6 +346,7 @@ model DailyLog {
   fat      Decimal  @default(0) @db.Decimal(24, 12)
   fibre    Decimal  @default(0) @db.Decimal(24, 12)
   steps    Int      @default(0)
+  stepsSource String? @map("steps_source")
   waterMl  Int      @default(0) @map("water_ml")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

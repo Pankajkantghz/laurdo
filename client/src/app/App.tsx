@@ -1,4 +1,5 @@
 import { pathOf, resolvePath, safeReturnPath } from "../lib/routes";
+import { gpsActivities, gpsActivityTypes } from "../lib/activity-types";
 import { LaurdoMark } from "../components/common/LaurdoMark";
 import { LanguageProvider, useLanguage } from "../lib/language";
 import { LanguageSelector } from "../components/common/LanguageSelector";
@@ -48,6 +49,8 @@ import { ScheduledWorkoutPage } from "../features/workouts/ScheduledWorkoutPage"
 import { ApiProvider, useApi } from "../lib/api-context";
 
 const RunningHome = lazy(() => import("../features/run-tracker/RunningHome"));
+const ManualActivityHome = lazy(() => import("../features/workouts/ManualActivityHome"));
+const LogActivityPage = lazy(() => import("../features/workouts/LogActivityPage"));
 const RunTrackerPage = lazy(() => import("../features/run-tracker/RunTrackerPage").then(m => ({ default: m.RunTrackerPage })));
 const AdminPage = lazy(() => import("../features/admin/AdminPage"));
 const MediaCreditsPage = lazy(() => import("../features/exercises/MediaCreditsPage"));
@@ -123,8 +126,10 @@ const Shell = () => {
   }, [pathname, nutritionDashboard]);
   const routeState = location.state as { fromLog?: boolean; logChooser?: boolean } | null;
   const workoutSessionRoute = /^\/workouts\/session\/[^/]+\/?$/.test(pathname);
-  const trackedActivity = /^\/walk-tracker\/?$/.test(pathname) ? "WALK" : /^\/run-tracker\/?$/.test(pathname) ? "RUN" : null;
-  const hideWorkoutAppNav = /^\/log(?:\/|$)/.test(pathname) || workoutSessionRoute || pathname === "/running" || pathname === "/walking" || Boolean(trackedActivity) || /^\/nutrition\/planner(?:\/custom)?$/.test(pathname) || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
+  const trackedActivity = gpsActivityTypes.find(activity => gpsActivities[activity].tracker === pathname);
+  const gpsHome = gpsActivityTypes.some(activity => gpsActivities[activity].home === pathname);
+  const isHome = pathname === "/";
+  const hideWorkoutAppNav = /^\/log(?:\/|$)/.test(pathname) || workoutSessionRoute || gpsHome || Boolean(trackedActivity) || /^\/nutrition\/planner(?:\/custom)?$/.test(pathname) || pathname.startsWith("/nutrition/weight") || (pathname.startsWith("/workouts") && Boolean(routeState?.fromLog || routeState?.logChooser));
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname]);
@@ -169,9 +174,9 @@ const Shell = () => {
   };
 
   return (
-    <div className={`flex min-h-dvh flex-col bg-paper text-ink ${!nutritionRoute || nutritionDashboard ? "scientific-app" : ""} ${hideWorkoutAppNav ? "pb-0" : "pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-0"}`}>
+    <div className={`flex min-h-dvh flex-col bg-paper text-ink ${!nutritionRoute || nutritionDashboard ? "scientific-app" : ""} ${hideWorkoutAppNav ? "pb-0" : isHome ? "pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-0" : "pb-[calc(88px+env(safe-area-inset-bottom))] lg:pb-20"}`}>
       <main className="min-w-0 flex-1">
-        {!hideWorkoutAppNav && <header className="sticky top-0 z-30 border-b border-line bg-surface">
+        {!hideWorkoutAppNav && isHome && <header className="sticky top-0 z-30 border-b border-line bg-surface">
           <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-7 xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 max-[1279px]:px-5 max-lg:h-14.5 max-lg:px-6 max-md:px-4 max-[359px]:px-3 lg:grid lg:grid-cols-[1fr_auto_1fr]">
             <NavLink className="inline-flex shrink-0 items-center gap-2 text-[28px] font-[850] leading-none tracking-[-.07em] text-accent no-underline max-[800px]:text-[26px] max-[480px]:text-[22px]" to="/">
               <LaurdoMark className="size-9 max-[800px]:size-8 max-[480px]:size-6" /> laurdo
@@ -198,6 +203,7 @@ const Shell = () => {
           </div>
         </header>}
         <div className={`app-page mx-auto w-full min-w-0 max-w-7xl px-7 pt-7 pb-8 *:min-w-0 *:max-w-full xl:max-[1399px]:max-w-300 xl:max-[1399px]:px-6 xl:max-[1399px]:pt-6 max-[1279px]:px-5 max-lg:px-6 max-lg:pt-6 max-md:px-4 max-md:pt-5 max-md:pb-6 max-[359px]:px-3 ${nutritionDashboard ? "max-md:!pt-1" : ""} ${workoutSessionRoute ? "!max-w-none !p-0" : ""}`}>
+          {pathname === "/nutrition" && <header className="mx-auto mb-4 w-full max-w-[760px]"><h1 className="text-2xl font-bold tracking-tight">{t("Nutrition")}</h1></header>}
           {target === null ? <PageNotFound /> : <Routes location={searchBackground ?? foodBackground ?? recipeBackground ?? location}>
             <Route
               path="/"
@@ -212,6 +218,9 @@ const Shell = () => {
               element={<ScheduledWorkoutPage />}
             />
             <Route path="/log/:activity?" element={<WorkoutsPage key="log" />} />
+            <Route path="/log/session/new" element={<Suspense fallback={<p role="status">Loading activity…</p>}><LogActivityPage /></Suspense>} />
+            {(["YOGA", "OTHER"] as const).map(activity => <Route key={activity} path={`/log/${activity.toLowerCase()}`}
+              element={<Suspense fallback={<p role="status">Loading activity…</p>}><ManualActivityHome activity={activity} /></Suspense>} />)}
             <Route
               path="/workouts/:sport?/:view?"
               element={<WorkoutsPage />}
@@ -224,10 +233,11 @@ const Shell = () => {
                 </Suspense>
               }
             />
-            <Route path="/running" element={<Suspense fallback={<p>Loading runs…</p>}><RunningHome /></Suspense>} />
-            <Route path="/walking" element={<Suspense fallback={<p>Loading walks…</p>}><RunningHome activity="WALK" /></Suspense>} />
+            {gpsActivityTypes.map(activity => <Route key={activity} path={gpsActivities[activity].home}
+              element={<Suspense fallback={<p role="status">Loading activity…</p>}><RunningHome key={activity} activity={activity} /></Suspense>} />)}
             <Route path="/activities/:kind/:id" element={<ActivityDetailRoute />} />
             <Route path="/insights" element={<ProgressPage />} />
+            <Route path="/insights/steps" element={<Navigate to="/insights/walk" replace />} />
             <Route path="/insights/gym/statement" element={<TrainingStatementPage />} />
             <Route path="/insights/nutrition/statement" element={<NutritionStatementPage />} />
             <Route path="/insights/nutrition/:view?" element={<NutritionInsightsPage />} />
@@ -247,7 +257,7 @@ const Shell = () => {
         </div>
       </main>
       {!hideWorkoutAppNav && <Footer />}
-      {!hideWorkoutAppNav && <nav className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(78px+env(safe-area-inset-bottom))] grid-cols-5 items-center border-0 bg-surface px-1 pt-0 pb-[env(safe-area-inset-bottom)] shadow-none lg:hidden" aria-label={t("Main navigation")}>
+      {!hideWorkoutAppNav && <nav className={`section-navigation fixed inset-x-0 bottom-0 z-40 grid h-[calc(78px+env(safe-area-inset-bottom))] grid-cols-5 items-center border-0 bg-surface px-1 pt-0 pb-[env(safe-area-inset-bottom)] shadow-none ${isHome ? "lg:hidden" : "lg:flex lg:h-16 lg:justify-center lg:gap-5"}`} aria-label={t("Main navigation")}>
         {navigation.map(({ id, label, icon: Icon }) =>
           id === "activity" ? (
             <button

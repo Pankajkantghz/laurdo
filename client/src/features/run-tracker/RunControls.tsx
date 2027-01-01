@@ -1,7 +1,7 @@
 import type { TrackerState } from "./types";
 import { Play, Square } from "lucide-react";
 export function RunControls({ activity = "run", state, onStart, onPause, onFinish, onSave, saving }: {
-  activity?: "run" | "walk";
+  activity?: string;
   state: TrackerState; onStart: () => void; onPause: () => void; onFinish: () => void; onSave: () => void; saving: boolean;
 }) {
   const button = "min-h-[58px] flex-1 px-4 font-semibold disabled:opacity-50 ";

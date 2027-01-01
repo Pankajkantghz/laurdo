@@ -1,7 +1,8 @@
 import { createRequestId } from "../../lib/uuid";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { averageSpeedKmh, classifyPoint, currentSpeedKmh, haversineMeters, peakSpeedKmh, routeStats, type SpeedSample } from "./gps-utils";
-import type { RoutePoint, RunDraft, TrackerState } from "./types";
+import { gpsActivities, type GpsActivityType } from "../../lib/activity-types";
+import type { RoutePoint, RunDraft, TrackerPlan, TrackerState } from "./types";
 
 function readDraft(key: string): RunDraft | null {
   try {
@@ -14,17 +15,21 @@ function readDraft(key: string): RunDraft | null {
   } catch { return null; }
 }
 
-export function useRunTracker(userId: string, plan?: { plannedWorkoutId?: string; goalKm?: number; planTitle?: string }, activity: "run" | "walk" = "run") {
-  const key = `laurdo.${activity}-draft.${userId}`;
+export function useRunTracker(userId: string, plan?: TrackerPlan, activity: GpsActivityType = "RUN") {
+  const { name, maxMetersPerSecond } = gpsActivities[activity];
+  const key = `laurdo.${name}-draft.${userId}`;
   const [initial] = useState(() => readDraft(key));
-  const planRef = useRef(initial ? { plannedWorkoutId: initial.plannedWorkoutId, goalKm: initial.goalKm, planTitle: initial.planTitle } : plan);
+  const planRef = useRef(initial ? {
+    plannedWorkoutId: initial.plannedWorkoutId, goalKm: initial.goalKm, planTitle: initial.planTitle,
+    activityVariant: initial.activityVariant,
+  } : plan);
   const [state, setState] = useState<TrackerState>(initial?.state ?? "ready");
   const stateRef = useRef(state);
   const [points, setPoints] = useState<RoutePoint[]>(initial?.points ?? []);
   const pointsRef = useRef(points);
   const [position, setPosition] = useState<RoutePoint | null>(null);
   const [speedKmh, setSpeedKmh] = useState<number | null>(null);
-  const maxSpeedKmh = useRef(peakSpeedKmh(null, initial?.maxSpeedKmh ?? null));
+  const maxSpeedKmh = useRef(peakSpeedKmh(null, initial?.maxSpeedKmh ?? null, maxMetersPerSecond));
   const speedSamples = useRef<SpeedSample[]>([]);
   const lastSpeedFix = useRef(0);
   const [seconds, setSeconds] = useState(Math.floor((initial?.activeMs ?? 0) / 1000));
@@ -81,36 +86,36 @@ export function useRunTracker(userId: string, plan?: { plannedWorkoutId?: string
       const speedAnchor = speedSamples.current.at(-1);
       const speedDelta = speedAnchor ? (p.timestamp - speedAnchor.timestamp) / 1000 : 0;
       const plausibleSpeedFix = !speedAnchor || speedDelta > 6 ||
-        (speedDelta > 0 && haversineMeters(speedAnchor, p) / speedDelta <= 12);
+        (speedDelta > 0 && haversineMeters(speedAnchor, p) / speedDelta <= maxMetersPerSecond);
       if (plausibleSpeedFix && classifyPoint(undefined, p) === "accept" &&
           (!speedSamples.current.length || p.timestamp > speedSamples.current[speedSamples.current.length - 1].timestamp)) {
         const sample: SpeedSample = { ...p, speed: fix.coords.speed };
         speedSamples.current = [...speedSamples.current.filter(s => p.timestamp - s.timestamp <= 6000), sample];
         lastSpeedFix.current = Date.now();
-        const speed = currentSpeedKmh(speedSamples.current);
-        maxSpeedKmh.current = peakSpeedKmh(maxSpeedKmh.current, speed);
+        const speed = currentSpeedKmh(speedSamples.current, maxMetersPerSecond);
+        maxSpeedKmh.current = peakSpeedKmh(maxSpeedKmh.current, speed, maxMetersPerSecond);
         if (speed != null) p.speedKmh = speed;
         setSpeedKmh(speed);
       }
-      const decision = classifyPoint(previous.current, p);
+      const decision = classifyPoint(previous.current, p, maxMetersPerSecond);
       if (decision === "reject") {
         if (previous.current && classifyPoint(undefined, p) === "accept" && haversineMeters(previous.current, p) < 3) {
           setError("");
         } else setError("Waiting for a more accurate GPS signal.");
         return;
       }
-      if (pointsRef.current.length >= 10000) { setError(`Route limit reached. Finish and save this ${activity}.`); pause(); return; }
+      if (pointsRef.current.length >= 10000) { setError(`Route limit reached. Finish and save this ${name}.`); pause(); return; }
       if (decision === "new-segment") { segment.current += 1; p.segment = segment.current; }
       previous.current = p; setPosition(p); setError("");
       pointsRef.current = [...pointsRef.current, p]; setPoints(pointsRef.current);
       persist();
     }, err => {
       if (stateRef.current !== "tracking") return;
-      setError(err.code === 1 ? `Location permission was denied. Enable it in your browser to track a ${activity}.` : "GPS signal unavailable. Move to an open area and try again.");
+      setError(err.code === 1 ? `Location permission was denied. Enable it in your browser to track a ${name}.` : "GPS signal unavailable. Move to an open area and try again.");
       if (err.code === 1) pause();
     }, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
     persist();
-  }, [activity, changeState, persist, pause]);
+  }, [name, maxMetersPerSecond, changeState, persist, pause]);
   const finish = useCallback(() => {
     if (stateRef.current !== "tracking" && stateRef.current !== "paused") return;
     if (stateRef.current === "tracking") pause();

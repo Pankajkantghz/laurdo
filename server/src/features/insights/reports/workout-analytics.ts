@@ -130,7 +130,7 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
     }
   >;
 
-  const workoutHistory: { id: string; date: string; sets: number; reps: number; volume: number; durationSeconds: number | null }[] = [];
+  const workoutHistory: { id: string; date: string; sets: number; reps: number; volume: number; durationSeconds: number | null; exercises: { name: string; sets: number; reps: number; volume: number; maxWeight: number; seconds?: number }[] }[] = [];
   const muscleDays = new Map<string, Partial<Record<MuscleCategory, number>>>();
   for (const workout of workouts) {
     const before = { sets: overallWorkoutTotals.totalSets, reps: overallWorkoutTotals.totalReps, volume: overallWorkoutTotals.totalVolume };
@@ -144,12 +144,15 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
       }
     >();
     const musclesByWorkout = new Set<MuscleCategory>();
+    const exerciseDetails: (typeof workoutHistory)[number]["exercises"] = [];
     for (const item of workout.workoutExercises) {
       const setEntries = readSetEntries(item.setEntries, Array.from({ length: item.sets }, () => ({ reps: item.reps, weight: item.weight, isBodyweight: item.isBodyweight })));
       const sets = setEntries.length;
       const reps = item.measurementType === "TIME" ? 0 : setEntries.reduce((sum, set) => sum + set.reps, 0);
       const weight = item.measurementType === "TIME" ? 0 : setEntries.reduce((maximum, set) => Math.max(maximum, toNumber(set.weight)), 0);
       const volume = item.measurementType === "TIME" ? 0 : setEntries.reduce((sum, set) => sum + set.reps * toNumber(set.weight), 0);
+      exerciseDetails.push({ name: item.exerciseName || "Exercise", sets, reps, volume, maxWeight: weight,
+        ...(item.measurementType === "TIME" ? { seconds: setEntries.reduce((sum, set) => sum + set.reps, 0) } : {}) });
       overallWorkoutTotals.totalSets += sets;
       overallWorkoutTotals.totalReps += reps;
       overallWorkoutTotals.totalVolume += volume;
@@ -196,6 +199,7 @@ export const buildWorkoutAnalytics = (workouts: WorkoutRow[]) => {
       reps: overallWorkoutTotals.totalReps - before.reps,
       volume: overallWorkoutTotals.totalVolume - before.volume,
       durationSeconds: workout.durationSeconds ?? null,
+      exercises: exerciseDetails,
     });
     for (const [focus, stats] of focusByWorkout) {
       movementStats[focus].sessionsCount += 1;

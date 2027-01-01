@@ -29,10 +29,11 @@ function MapFocus({ position, focusKey, fit }: { position: Position | null; focu
   useEffect(() => { const observer = new ResizeObserver(() => map.invalidateSize()); observer.observe(map.getContainer()); return () => observer.disconnect(); }, [map]);
   return null;
 }
-export function RunMap({ points, position, focusKey = 0, history = false, preview = false, staticMap = false, plain = false, downloadedMap }: {
+export function RunMap({ points, position, focusKey = 0, history = false, preview = false, staticMap = false, plain = false, downloadedMap, routeColor }: {
   points: RoutePoint[]; position: Position | null; focusKey?: number; history?: boolean; plain?: boolean;
   preview?: boolean; staticMap?: boolean;
   downloadedMap?: OfflineMap | null;
+  routeColor?: string;
 }) {
   const [online, setOnline] = useState(() => navigator.onLine);
   const [savedMap, setSavedMap] = useState<OfflineMap | null>(null);
@@ -76,7 +77,7 @@ export function RunMap({ points, position, focusKey = 0, history = false, previe
     {!preview && <MapFocus position={position} focusKey={focusKey} fit={history} />}
     {(history || preview) && <FitRoute points={points} preview={preview} />}
     {preview && <Polyline positions={segments} pathOptions={{ color: "#202121", weight: 8, opacity: 0.85, interactive: false }} />}
-    <Polyline positions={segments} pathOptions={{ color: history && !preview ? mapAccent : "#ffffff", weight: 5, opacity: 1, interactive: false }} />
+    <Polyline positions={segments} pathOptions={{ color: routeColor ?? (history && !preview ? mapAccent : "#ffffff"), weight: 5, opacity: 1, interactive: false }} />
     {position && <Marker position={center} icon={locationIcon} />}
     {preview && start && <CircleMarker center={[start.latitude, start.longitude]} radius={4}
       pathOptions={{ color: "#202121", weight: 2, fillColor: "#fff", fillOpacity: 1, interactive: false }} />}

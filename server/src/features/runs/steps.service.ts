@@ -3,16 +3,39 @@ import { dateKeyToUtcDate } from "../../utils/date.js";
 
 export const getDailySteps = async (userId: string, dateKey: string) => {
   const [record, user] = await Promise.all([
-    prisma.dailyLog.findUnique({ where: { userId_date: { userId, date: dateKeyToUtcDate(dateKey) } }, select: { steps: true } }),
+    prisma.dailyLog.findUnique({ where: { userId_date: { userId, date: dateKeyToUtcDate(dateKey) } }, select: { steps: true, stepsSource: true } }),
     prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { dailyStepGoal: true } }),
   ]);
-  return { date: dateKey, steps: record?.steps ?? 0, goal: user.dailyStepGoal };
+  return { date: dateKey, steps: record?.steps ?? 0, source: record?.stepsSource ?? null, goal: user.dailyStepGoal };
 };
-export const updateDailySteps = async (userId: string, dateKey: string, input: { steps: number; goal?: number | null }) => {
+export const updateDailySteps = async (userId: string, dateKey: string, input: { steps?: number; goal?: number | null }) => {
   const date = dateKeyToUtcDate(dateKey);
   await prisma.$transaction(async (tx) => {
-    await tx.dailyLog.upsert({ where: { userId_date: { userId, date } }, create: { userId, date, steps: input.steps }, update: { steps: input.steps } });
+    if (input.steps !== undefined) {
+      await tx.dailyLog.upsert({ where: { userId_date: { userId, date } }, create: { userId, date, steps: input.steps, stepsSource: "manual" }, update: { steps: input.steps, stepsSource: "manual" } });
+    }
     if (input.goal !== undefined) await tx.user.update({ where: { id: userId }, data: { dailyStepGoal: input.goal } });
+  });
+  return getDailySteps(userId, dateKey);
+};
+
+// Device totals are cumulative. Repeated or delayed uploads must never add the
+// same steps twice, or overwrite a user's manual correction.
+export const syncDeviceSteps = async (userId: string, dateKey: string, steps: number) => {
+  const date = dateKeyToUtcDate(dateKey);
+  await prisma.$transaction(async tx => {
+    await tx.dailyLog.upsert({
+      where: { userId_date: { userId, date } },
+      create: { userId, date, steps, stepsSource: "device" },
+      update: {},
+    });
+    await tx.dailyLog.updateMany({
+      where: { userId, date, AND: [
+        { OR: [{ stepsSource: null }, { stepsSource: "device" }] },
+        { steps: { lte: steps } },
+      ] },
+      data: { steps, stepsSource: "device" },
+    });
   });
   return getDailySteps(userId, dateKey);
 };

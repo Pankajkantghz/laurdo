@@ -1,13 +1,25 @@
 import { describe, expect, it } from "vitest";
 import { trainingPreferencesSchema } from "../src/constants/training-preferences";
 import { recommendedPrograms, type TrainingPreferences } from "../../client/src/features/workouts/programs/program-recommendations";
-import { starterPrograms } from "../../client/src/features/workouts/programs/starter-programs";
+import { homeStrengthPrograms, starterPrograms } from "../../client/src/features/workouts/programs/starter-programs";
 import { catalogExercise } from "../src/constants/exercise-catalog";
 
 describe("training preferences", () => {
   it("uses movements in the exercise library for starter programs", () => {
-    const missing = starterPrograms.flatMap(program => program.days.flatMap(day => day.exercises.map(exercise => exercise.name))).filter(name => !catalogExercise(name));
+    const missing = [...starterPrograms, ...homeStrengthPrograms].flatMap(program => program.days.flatMap(day => day.exercises.map(exercise => exercise.name))).filter(name => !catalogExercise(name));
     expect(missing).toEqual([]);
+  });
+  it("recommends home plans using available equipment", () => {
+    const preferences = { goal: "FITNESS", experience: "BEGINNER", workoutType: "HOME" } as const;
+    for (const equipment of ["dumbbells", "kettlebells", "bands", "barbell"] as const) {
+      expect(recommendedPrograms(preferences, [equipment])[0].id).toBe(`home-${equipment}`);
+    }
+    expect(recommendedPrograms(preferences, ["bench", "pullup"])[0].id).toBe("home-foundations");
+  });
+  it("uses the selected gym equipment and training style", () => {
+    const preferences = { goal: "MUSCLE", experience: "INTERMEDIATE", workoutType: "GYM" } as const;
+    expect(recommendedPrograms(preferences, [], { equipment: "machines" })[0].id).toBe("machines-foundation");
+    expect(recommendedPrograms(preferences, [], { equipment: "full", style: "upperLower" })[0].id).toBe("ulul");
   });
   it("rejects unsupported choices and missing experience", () => {
     expect(trainingPreferencesSchema.safeParse({ goal: "MUSCLE", experience: "EXPERT", workoutType: "GYM" }).success).toBe(false);

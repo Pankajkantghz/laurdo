@@ -21,7 +21,7 @@ export function legacyWorkoutInsights(workouts: LegacyWorkout[], until: string) 
     const date = workout.scheduledAt?.slice(0, 10);
     if (workout.status !== "COMPLETED" || (workout.activityType && workout.activityType !== "GYM") ||
       !date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > until) continue;
-    const point: WorkoutHistoryPoint = { id: workout.id, date, sets: 0, reps: 0, volume: 0, durationSeconds: workout.durationSeconds ?? null };
+    const point: WorkoutHistoryPoint = { id: workout.id, date, sets: 0, reps: 0, volume: 0, durationSeconds: workout.durationSeconds ?? null, exercises: [] };
     const workoutLifts = new Map<string, number>();
     const counts = muscles.get(date) ?? {};
     for (const item of workout.workoutExercises ?? []) {
@@ -32,12 +32,15 @@ export function legacyWorkoutInsights(workouts: LegacyWorkout[], until: string) 
       counts[category] = (counts[category] ?? 0) + sets.length;
       const id = item.exerciseId ?? (item.exerciseName ? `saved:${item.exerciseName.toLowerCase().trim()}` : null);
       let maxWeight = 0;
+      let exerciseReps = 0, exerciseVolume = 0;
       const lift = id ? lifts.get(id) ?? { id, label: item.exerciseName || "Exercise", maxWeight: 0, sessionsCount: 0, progression: [], bestSet: null, estimatedOneRepMax: null } : null;
       for (const set of sets) {
         if (item.measurementType === "TIME") continue;
         const weight = Number(set.weight ?? 0);
         point.reps += set.reps;
         point.volume += set.reps * weight;
+        exerciseReps += set.reps;
+        exerciseVolume += set.reps * weight;
         maxWeight = Math.max(maxWeight, weight);
         if (lift && weight > 0 && !set.isBodyweight && Number.isInteger(set.reps) && set.reps >= 1 && set.reps <= 12) {
           const estimate = set.reps === 1 ? weight : weight * (1 + set.reps / 30);
@@ -46,6 +49,8 @@ export function legacyWorkoutInsights(workouts: LegacyWorkout[], until: string) 
           }
         }
       }
+      point.exercises!.push({ name: item.exerciseName || "Exercise", sets: sets.length, reps: exerciseReps, volume: exerciseVolume, maxWeight,
+        ...(item.measurementType === "TIME" ? { seconds: sets.reduce((sum, set) => sum + set.reps, 0) } : {}) });
       if (lift && id) {
         lift.maxWeight = Math.max(lift.maxWeight, maxWeight);
         workoutLifts.set(id, Math.max(workoutLifts.get(id) ?? 0, maxWeight));

@@ -14,28 +14,30 @@ import { kilometreSplits } from "./gps-utils";
 import type { RunActivityDetails } from "./types";
 import { downloadOfflineMap, locateMapCenter, readOfflineMap, type OfflineMap } from "./offline-map";
 import { enableOfflineTracker, readOfflineTrackerOwner } from "../../lib/offline-tracker";
+import { gpsActivities, gpsVariant, type GpsActivityType } from "../../lib/activity-types";
 import "./run-theme.css";
 
-export function RunTrackerPage({ ownerId, activity = "RUN" }: { ownerId: string; activity?: "RUN" | "WALK" }) {
+export function RunTrackerPage({ ownerId, activity = "RUN" }: { ownerId: string; activity?: GpsActivityType }) {
   const { api, user } = useApi();
   const navigate = useNavigate();
   const location = useLocation();
-  const walking = activity === "WALK";
-  const name = walking ? "walk" : "run";
-  const label = walking ? "Walk" : "Run";
+  const { name } = gpsActivities[activity];
+  const label = name[0].toUpperCase() + name.slice(1);
   const fromHome = location.state?.fromRunningHome === true;
   const autoStart = useNavigationType() !== "POP" && (fromHome || location.state?.startRun === true);
-  const returnToActivity = () => returnFrom(navigate, location.state?.returnTo, walking || fromHome ? gpsActivityHome(activity) : "/insights/runs");
+  const returnToActivity = () => returnFrom(navigate, location.state?.returnTo, activity !== "RUN" || fromHome ? gpsActivityHome(activity) : "/insights/runs");
   const run = useRunTracker(ownerId, {
     plannedWorkoutId: location.state?.plannedWorkoutId, goalKm: location.state?.goalKm, planTitle: location.state?.planTitle,
-  }, name);
+    activityVariant: location.state?.activityVariant,
+  }, activity);
+  const variant = gpsVariant(activity, run.plan?.activityVariant);
   const { state, start } = run;
   useEffect(() => {
-    if (!autoStart || state !== "ready") return;
+    if (!autoStart || state !== "ready" || variant.manualOnly) return;
     // Let React finish mounting before registering a single GPS watcher.
     const timer = window.setTimeout(start, 0);
     return () => window.clearTimeout(timer);
-  }, [autoStart, state, start]);
+  }, [autoStart, state, start, variant.manualOnly]);
   const status = state === "tracking" ? (run.error ? "Searching for GPS…" : run.position ? "GPS connected" : "Waiting for GPS…")
     : state === "paused" ? `${label} paused` : state === "finished" ? "Tracking stopped" : `Ready to ${name}`;
   const [focusKey, setFocusKey] = useState(0);
@@ -127,28 +129,31 @@ export function RunTrackerPage({ ownerId, activity = "RUN" }: { ownerId: string;
     if (run.distanceKm < 0.01 || run.seconds < 1) { setSaveError("At least 10 m of valid GPS distance and 1 second are needed to save."); return; }
     setSaving(true); setSaveError("");
     try {
-      await api.request(walking ? "/runs/walk" : "/runs", { method: "POST", body: JSON.stringify({
-        trackingId: run.trackingId, plannedWorkoutId: run.plan?.plannedWorkoutId, activityDetails,
+      await api.request(`/runs/track/${activity.toLowerCase()}`, { method: "POST", body: JSON.stringify({
+        trackingId: run.trackingId, plannedWorkoutId: run.plan?.plannedWorkoutId, activityVariant: variant.id, activityDetails,
         distanceKm: run.distanceKm, durationSeconds: run.seconds,
         activeMs: run.activeMs, maxSpeedKmh: run.maxSpeedKmh,
         elapsedSeconds: run.elapsedSeconds, elevationM: run.elevationM, routePoints: run.points,
         ranAt: new Date(run.startedAt).toISOString(),
       }) }, false);
       clearRunDetailsDraft(detailsKey); run.clear();
-      navigate(walking ? "/workouts/walk" : "/", { replace: true, state: walking ? undefined : { savedRun: true } });
+      navigate(activity === "RUN" ? "/" : `/workouts/${activity.toLowerCase()}`, { replace: true, state: activity === "RUN" ? { savedRun: true } : undefined });
     } catch (e) {
       setSaveError(!navigator.onLine ? `${label} kept on this device. Reconnect and tap Save ${name} again.` :
         e instanceof Error ? e.message : `Could not save ${name}. Your draft is still available.`);
     }
     finally { setSaving(false); }
   };
-  if (state === "finished" && !reviewed) return <RunSummaryPage activity={name} points={run.points}
+  if (variant.manualOnly) return <section className="mx-auto grid max-w-md gap-4 p-5">
+    <BackButton onClick={returnToActivity} /><p>Log indoor cycling manually.</p>
+  </section>;
+  if (state === "finished" && !reviewed) return <RunSummaryPage activity={activity} points={run.points}
     distanceKm={run.distanceKm} seconds={run.seconds} elevationM={run.elevationM}
-    average={run.averageSpeedKmh} peak={run.maxSpeedKmh} splits={kilometreSplits(run.points)}
+    average={run.averageSpeedKmh} peak={run.maxSpeedKmh} splits={activity === "SWIMMING" ? [] : kilometreSplits(run.points)}
     onContinue={() => setReviewed(true)} onLeave={returnToActivity}
     onDiscard={() => { clearRunDetailsDraft(detailsKey); run.clear(); returnToActivity(); }} />;
   if (state === "finished") return <RunSavePage activity={name} points={run.points}
-    draftKey={detailsKey} initialTitle={run.plan?.planTitle} saving={saving} error={saveError}
+    draftKey={detailsKey} initialTitle={run.plan?.planTitle ?? (activity === "ROWING" ? "Rowing" : activity === "RUN" && variant.id === "outdoor" ? "Run" : variant.label)} saving={saving} error={saveError}
     onSave={details => void save(details)} onBack={() => setReviewed(false)} />;
   return <section className="run-theme fixed inset-0 z-50 flex flex-col" aria-label={`Live ${name} tracker`}>
     <div className="relative isolate min-h-0 flex-1 overflow-hidden">
@@ -171,7 +176,7 @@ export function RunTrackerPage({ ownerId, activity = "RUN" }: { ownerId: string;
     <div className="relative z-10 max-h-[65dvh] w-full overflow-y-auto border-t border-line bg-canvas">
       {state === "paused" && <div className="bg-ink py-2 text-center text-base font-semibold text-on-bright" role="status">Stopped</div>}
       <div className="mx-auto w-full max-w-[480px] px-5 pt-4 pb-[max(24px,env(safe-area-inset-bottom))]">
-      <RunStats seconds={run.seconds} distanceKm={run.distanceKm} elevationM={run.elevationM} speedKmh={run.speedKmh} averageSpeedKmh={run.averageSpeedKmh} maxSpeedKmh={run.maxSpeedKmh} finished={false} status={status} />
+      <RunStats activity={activity} heading={run.plan?.planTitle ?? variant.label} seconds={run.seconds} distanceKm={run.distanceKm} status={status} />
       {run.plan?.goalKm && run.plan.goalKm > 0 ? <div className="run-muted mt-3 text-sm">
         <div className="mb-1 flex justify-between"><span>Distance goal</span><span>{run.distanceKm.toFixed(2)} / {run.plan.goalKm} km</span></div>
         <div role="progressbar" aria-label="Distance goal" aria-valuenow={Math.min(run.distanceKm, run.plan.goalKm)} aria-valuemax={run.plan.goalKm} className="h-1.5 bg-line"><div className="h-full bg-action" style={{ width: Math.min(100, run.distanceKm / run.plan.goalKm * 100) + "%" }} /></div>

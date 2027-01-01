@@ -1,3 +1,4 @@
+import { NutritionHabitTracker } from "./NutritionHabitTracker";
 import { BackButton } from "../../components/common/BackButton";
 import { useEffect, useState } from "react";
 import { returnFrom } from "../../lib/routes";
@@ -448,6 +449,7 @@ export const NutritionInsightsPage = () => {
         <p className="text-xs text-muted">The total includes manually entered amounts.</p>}
       {view === "macros" && <section className="grid gap-1.5"><h2 className="text-sm font-bold">Explore {macroItem.label.toLowerCase()} foods</h2>{recommendations[macro].map(item => <SuggestedFoodRow key={`${macro}-${item}`} name={item} nutrient={macro} date={date} categories={categories} preferredCategory={mealFilter} onAdded={() => setRefresh(n => n + 1)} />)}</section>}
     </>)}
+    {view === "insights" && !loading && !error && <NutritionHabitTracker until={date} />}
     {view === "insights" && !loading && !error && <div className="grid grid-cols-2 gap-2">
       <Link to={nutritionStatementLink(exportSelection)} className="inline-flex min-h-11 items-center justify-center bg-soft px-2 text-sm font-semibold">Export statement</Link>
       <button type="button" onClick={() => { setReportMonth([date.slice(0, 7), todayKey().slice(0, 7)].sort()[0]); setReportOpen(true); }}

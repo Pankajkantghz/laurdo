@@ -28,9 +28,9 @@ test("average speed uses active milliseconds and excludes pause time", () => {
 });
 
 test("peak survives a pause and draft recovery, ignoring invalid readings", () => {
-  const maxSpeedKmh = [9, 16, 11, null].reduce(peakSpeedKmh, null);
+  const maxSpeedKmh = [9, 16, 11, null].reduce((peak, reading) => peakSpeedKmh(peak, reading), null);
   const draft = JSON.parse(JSON.stringify({ maxSpeedKmh }));
-  assert.equal([10, NaN, 80, null].reduce(peakSpeedKmh, draft.maxSpeedKmh), 16);
+  assert.equal([10, NaN, 80, null].reduce((peak, reading) => peakSpeedKmh(peak, reading), draft.maxSpeedKmh), 16);
   assert.equal(peakSpeedKmh(draft.maxSpeedKmh, 18), 18);
   assert.equal(peakSpeedKmh(null, null), null);
   assert.equal(peakSpeedKmh(null, 0), 0);

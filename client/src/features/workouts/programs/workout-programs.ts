@@ -1,5 +1,5 @@
 import type { ActivityType } from "../../../lib/activity-types";
-import { starterPrograms } from "./starter-programs";
+import { homeStrengthPrograms, starterPrograms } from "./starter-programs";
 import { additionalPrograms } from "./additional-programs";
 import { matrixPrograms } from "./matrix-programs";
 
@@ -69,4 +69,4 @@ const gymLibraryDetails: Record<string, { title: string; goal: string }> = {
 };
 export const workoutPrograms: WorkoutProgram[] = [...gymProgramCatalog
   .filter(program => Boolean(gymLibraryDetails[program.id]))
-  .map(program => ({ ...program, ...gymLibraryDetails[program.id] })), ...starterPrograms, ...additionalPrograms];
+  .map(program => ({ ...program, ...gymLibraryDetails[program.id] })), ...starterPrograms, ...homeStrengthPrograms, ...additionalPrograms];

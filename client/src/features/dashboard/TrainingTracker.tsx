@@ -13,7 +13,7 @@ import { useApi } from "../../lib/api-context";
 import { prettyDate } from "../../lib/api";
 
 export type TrainingSetEntry = { reps: number; weight?: number | string | null; isBodyweight?: boolean; isCompleted?: boolean };
-export type TrainingEntry = { recordKind?: "workout" | "run"; hasRoute?: boolean; activityType?: string; id: string; date: string; kind: "workout" | "run"; title: string; distanceKm: number; sets: number; durationSeconds?: number; exerciseCount?: number; comments?: string | null; exercises?: { exerciseId?: string | null; exerciseName: string; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight?: number | string | null; isBodyweight?: boolean; restSeconds?: number | null; notes?: string | null; setEntries?: TrainingSetEntry[] | null }[] };
+export type TrainingEntry = { recordKind?: "workout" | "run"; hasRoute?: boolean; activityType?: string; activityVariant?: string | null; estimatedCalories?: number | null; maxSpeedKmh?: number | null; elevationM?: number | null; id: string; date: string; kind: "workout" | "run"; title: string; distanceKm: number; sets: number; durationSeconds?: number; exerciseCount?: number; comments?: string | null; exercises?: { exerciseId?: string | null; exerciseName: string; sets: number; reps: number; measurementType?: "REPS" | "TIME"; weight?: number | string | null; isBodyweight?: boolean; restSeconds?: number | null; notes?: string | null; setEntries?: TrainingSetEntry[] | null }[] };
 
 export const TrainingTracker = ({ entries, navigate, selectedDate, onSelectDate, onChooseDate }: {
   entries: TrainingEntry[]; navigate: (page: "activity") => void;

@@ -72,7 +72,7 @@ export const getProgressReport = async (
     }),
     prisma.run.findMany({
       where: { userId, ranAt: { lte: selectedUtcEnd } },
-      select: { id: true, distanceKm: true, durationSeconds: true, caloriesBurned: true, ranAt: true, trackingId: true },
+      select: { id: true, distanceKm: true, durationSeconds: true, caloriesBurned: true, ranAt: true, trackingId: true, maxSpeedKmh: true, elevationM: true },
       orderBy: { ranAt: "asc" },
     }),
     prisma.habit.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
@@ -121,7 +121,20 @@ export const getProgressReport = async (
   const linkedWorkouts = runs.length ? await prisma.workout.findMany({ where: { userId, id: { in: runs.map((run) => run.id) } }, select: { id: true } }) : [];
   const linkedIds = new Set(linkedWorkouts.map((workout) => workout.id));
   const legacyRuns = runs.filter((run) => !linkedIds.has(run.id));
-  const runningRows = [...legacyRuns.map((run) => ({ ...run, source: "RUN" as const })), ...workouts.filter((workout) => workout.activityType === "RUN" && workout.distanceKm && workout.durationSeconds).map((workout) => ({ id: workout.id, ranAt: workout.scheduledAt, distanceKm: { toNumber: () => workout.distanceKm! }, durationSeconds: workout.durationSeconds!, caloriesBurned: runs.find((run) => run.id === workout.id)?.caloriesBurned ?? null, trackingId: runs.find((run) => run.id === workout.id)?.trackingId ?? null, source: "WORKOUT" as const }))].sort((a, b) => a.ranAt.getTime() - b.ranAt.getTime());
+  const tracksById = new Map(runs.map(track => [track.id, track]));
+  const runningRows = [
+    ...legacyRuns.map(run => ({ ...run, source: "RUN" as const })),
+    ...workouts.flatMap(workout => {
+      if (workout.activityType !== "RUN" || !workout.distanceKm || !workout.durationSeconds) return [];
+      const track = tracksById.get(workout.id);
+      return [{
+        id: workout.id, ranAt: workout.scheduledAt, distanceKm: { toNumber: () => workout.distanceKm! },
+        durationSeconds: workout.durationSeconds, source: "WORKOUT" as const, activityVariant: workout.activityVariant,
+        caloriesBurned: workout.estimatedCalories ?? track?.caloriesBurned ?? null, trackingId: track?.trackingId,
+        maxSpeedKmh: track?.maxSpeedKmh, elevationM: track?.elevationM,
+      }];
+    }),
+  ].sort((a, b) => a.ranAt.getTime() - b.ranAt.getTime());
   const runningAnalytics = buildRunningAnalytics(runningRows);
   const habitAnalytics = buildHabitAnalytics(
     habits,
@@ -165,11 +178,23 @@ export const getProgressReport = async (
       totalSessions: workouts.length + legacyRuns.length,
       totalDurationSeconds: workouts.reduce((sum, item) => sum + (item.durationSeconds ?? 0), 0) + legacyRuns.reduce((sum, item) => sum + item.durationSeconds, 0),
       totalDistanceKm: workouts.reduce((sum, item) => sum + (item.distanceKm ?? 0), 0) + legacyRuns.reduce((sum, item) => sum + Number(item.distanceKm), 0),
-      entries: [...workouts.map((item) => ({ date: item.scheduledAt, type: item.activityType })), ...legacyRuns.map((item) => ({ date: item.ranAt, type: "RUN" }))].sort((a, b) => a.date.getTime() - b.date.getTime()),
+      entries: [...workouts.map((item) => ({ id: item.id, date: item.scheduledAt, type: item.activityType, distanceKm: item.distanceKm, durationSeconds: item.durationSeconds })), ...legacyRuns.map((item) => ({ id: item.id, date: item.ranAt, type: "RUN", distanceKm: Number(item.distanceKm), durationSeconds: item.durationSeconds }))].sort((a, b) => a.date.getTime() - b.date.getTime()),
     },
-    otherActivitySummary: ["CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING", "YOGA", "OTHER"].map((type) => {
+    otherActivitySummary: ["CYCLING", "WALK", "SWIMMING", "HIKING", "SKATING", "ROWING", "YOGA", "OTHER"].map((type) => {
       const entries = workouts.filter((workout) => workout.activityType === type);
-      return { type, count: entries.length, distanceKm: entries.reduce((sum, item) => sum + (item.distanceKm ?? 0), 0), durationSeconds: entries.reduce((sum, item) => sum + (item.durationSeconds ?? 0), 0), entries: entries.map((item) => ({ id: item.id, date: item.scheduledAt, distanceKm: item.distanceKm, durationSeconds: item.durationSeconds })) };
+      return {
+        type, count: entries.length,
+        distanceKm: entries.reduce((sum, item) => sum + (item.distanceKm ?? 0), 0),
+        durationSeconds: entries.reduce((sum, item) => sum + (item.durationSeconds ?? 0), 0),
+        entries: entries.map(item => {
+          const track = tracksById.get(item.id);
+          return {
+            id: item.id, title: item.title, date: item.scheduledAt, distanceKm: item.distanceKm, durationSeconds: item.durationSeconds,
+            activityVariant: item.activityVariant, caloriesBurned: item.estimatedCalories,
+            hasRoute: Boolean(track?.trackingId), maxSpeedKmh: track?.maxSpeedKmh, elevationM: track?.elevationM,
+          };
+        }),
+      };
     }),
     ...habitAnalytics,
   };

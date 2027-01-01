@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { ActivityType } from "../../generated/prisma/client.js";
 import { isAuth } from "../../api/middlewares/isAuth";
 import { indexSharedExercise } from "../exercises/exercise.service.js";
 import { prisma } from "../../loaders/prisma";
@@ -9,7 +10,7 @@ import { sessionToken } from "../../api/middlewares/session";
 
 const text = z.string().trim().min(1).max(200);
 const contentSchema = z.object({
-  title: text, activityType: z.enum(["GYM", "RUN", "CYCLING", "WALK", "SWIMMING", "HIKING", "ROWING", "YOGA", "OTHER"]), level: z.enum(["Beginner", "Intermediate", "Advanced"]),
+  title: text, activityType: z.enum(ActivityType), level: z.enum(["Beginner", "Intermediate", "Advanced"]),
   goal: text, description: z.string().trim().min(1).max(1000), schedule: z.string().max(1000),
   phases: z.array(z.object({ weeks: text, focus: z.string().max(1000) })).max(30).optional(),
   sources: z.array(z.object({ title: text, url: z.url().refine(url => /^https?:\/\//.test(url), "Use an HTTP or HTTPS URL") })).max(20).optional(),

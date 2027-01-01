@@ -1,4 +1,4 @@
-import { getDailySteps, updateDailySteps, getStepHistory } from "../runs/steps.service";
+import { getDailySteps, updateDailySteps, getStepHistory, syncDeviceSteps } from "../runs/steps.service";
 import { NextFunction, Request, Response, Router } from "express";
 import { z } from "zod";
 
@@ -190,6 +190,24 @@ export default (app: Router) => {
       res.json({ data: await getDailySteps(userId, date) });
     } catch (error) { next(error); }
   });
+  route.post("/steps/sync", isAuth, async (req, res, next) => {
+    try {
+      const userId = getAuthenticatedUserId(req, res);
+      if (!userId) return;
+      const parsed = z.object({
+        accountId: z.string().min(1).max(128),
+        date: dateSchema,
+        steps: z.number().int().min(0).max(200000),
+      }).safeParse(req.body);
+      if (!parsed.success) { res.status(400).json({ message: "Invalid step sync" }); return; }
+      if (parsed.data.accountId !== userId) { res.status(403).json({ message: "Account mismatch" }); return; }
+      if (parsed.data.date > dateKeyInTimeZone(new Date(), req.get("X-Time-Zone"))) {
+        res.status(400).json({ message: "Cannot sync steps for a future date" }); return;
+      }
+      res.json({ data: await syncDeviceSteps(userId, parsed.data.date, parsed.data.steps) });
+    } catch (error) { next(error); }
+  });
+
   route.put("/steps", isAuth, async (req, res, next) => {
     try {
       const userId = getAuthenticatedUserId(req, res);
@@ -197,7 +215,7 @@ export default (app: Router) => {
       const date = getDate(req.query.date, res, req.get("X-Time-Zone"));
       if (!date) return;
       if (date > dateKeyInTimeZone(new Date(), req.get("X-Time-Zone"))) { res.status(400).json({ message: "Cannot log steps for a future date" }); return; }
-      const parsed = z.object({ steps: z.number().int().min(0).max(200000), goal: z.number().int().min(1).max(200000).nullable().optional() }).safeParse(req.body);
+      const parsed = z.object({ steps: z.number().int().min(0).max(200000).optional(), goal: z.number().int().min(1).max(200000).nullable().optional() }).refine(value => value.steps !== undefined || value.goal !== undefined, "Steps or goal required").safeParse(req.body);
       if (!parsed.success) { res.status(400).json({ message: "Validation failed", errors: z.treeifyError(parsed.error) }); return; }
       res.json({ data: await updateDailySteps(userId, date, parsed.data) });
     } catch (error) { next(error); }

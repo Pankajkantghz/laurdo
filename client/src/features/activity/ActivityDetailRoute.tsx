@@ -52,8 +52,9 @@ export const ActivityDetailRoute = () => {
           result = {
             recordKind: "workout", id: workout.id, title: workout.title,
             date: workout.scheduledAt, kind: workout.activityType === "RUN" ? "run" : "workout",
-            activityType: workout.activityType, distanceKm: Number(workout.distanceKm ?? 0),
+            activityType: workout.activityType, activityVariant: workout.activityVariant, distanceKm: Number(workout.distanceKm ?? 0),
             durationSeconds: workout.durationSeconds ?? undefined, hasRoute: workout.hasRoute,
+            estimatedCalories: workout.estimatedCalories, maxSpeedKmh: workout.maxSpeedKmh, elevationM: workout.elevationM,
             comments: workout.comments, exercises, exerciseCount: exercises.length,
             sets: exercises.reduce((sum, exercise) => sum + exercise.sets, 0),
           };

@@ -12,11 +12,11 @@ export type SpeedSample = Pick<RoutePoint, "latitude" | "longitude" | "timestamp
 
 // GPS speed is in metres per second. A short window reduces jitter in both
 // device readings and the position-based fallback.
-export function currentSpeedKmh(samples: SpeedSample[]): number | null {
+export function currentSpeedKmh(samples: SpeedSample[], maxMetersPerSecond = 12): number | null {
   const latest = samples.at(-1);
   if (!latest) return null;
   const window = samples.filter(s => s.timestamp <= latest.timestamp && latest.timestamp - s.timestamp <= 6000);
-  const speeds = window.flatMap(s => s.speed != null && Number.isFinite(s.speed) && s.speed >= 0 && s.speed <= 12 ? [s.speed] : []);
+  const speeds = window.flatMap(s => s.speed != null && Number.isFinite(s.speed) && s.speed >= 0 && s.speed <= maxMetersPerSecond ? [s.speed] : []);
   if (speeds.length) {
     speeds.sort((a, b) => a - b);
     const middle = Math.floor(speeds.length / 2);
@@ -26,19 +26,19 @@ export function currentSpeedKmh(samples: SpeedSample[]): number | null {
   if (!first) return null;
   const seconds = (latest.timestamp - first.timestamp) / 1000;
   const distance = haversineMeters(first, latest);
-  if (distance / seconds > 12) return null;
+  if (distance / seconds > maxMetersPerSecond) return null;
   return distance < 3 ? 0 : distance / seconds * 3.6;
 }
 export function averageSpeedKmh(distanceKm: number, activeMs: number) {
   return activeMs > 0 && distanceKm > 0 ? distanceKm * 3_600_000 / activeMs : null;
 }
 
-export function peakSpeedKmh(peak: number | null, reading: number | null) {
-  if (reading == null || !Number.isFinite(reading) || reading < 0 || reading > 12 * 3.6) return peak;
+export function peakSpeedKmh(peak: number | null, reading: number | null, maxMetersPerSecond = 12) {
+  if (reading == null || !Number.isFinite(reading) || reading < 0 || reading > maxMetersPerSecond * 3.6) return peak;
   return peak == null ? reading : Math.max(peak, reading);
 }
 
-export function classifyPoint(previous: RoutePoint | undefined, point: RoutePoint): "accept" | "reject" | "new-segment" {
+export function classifyPoint(previous: RoutePoint | undefined, point: RoutePoint, maxMetersPerSecond = 12): "accept" | "reject" | "new-segment" {
   if (!Number.isFinite(point.latitude) || !Number.isFinite(point.longitude) || !Number.isFinite(point.timestamp) ||
       !Number.isFinite(point.accuracy) || Math.abs(point.latitude) > 90 || Math.abs(point.longitude) > 180 ||
       point.accuracy < 0 || point.accuracy > 50) return "reject";
@@ -47,7 +47,7 @@ export function classifyPoint(previous: RoutePoint | undefined, point: RoutePoin
   if (seconds <= 0) return "reject";
   if (seconds > 60) return "new-segment";
   const distance = haversineMeters(previous, point);
-  if (distance / seconds > 12 || distance < 3) return "reject";
+  if (distance / seconds > maxMetersPerSecond || distance < 3) return "reject";
   return "accept";
 }
 export function routeStats(points: RoutePoint[]) {
@@ -75,9 +75,9 @@ export function clockText(seconds: number) {
   const hours = Math.floor(s / 3600);
   return (hours ? String(hours) + ":" : "") + String(Math.floor(s / 60) % 60).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
 }
-export function paceText(seconds: number, km: number) {
+export function paceText(seconds: number, km: number, distanceUnitKm = 1) {
   if (seconds <= 0 || km <= 0) return "—";
-  const pace = seconds / km;
+  const pace = seconds / km * distanceUnitKm;
   return Number.isFinite(pace) ? clockText(Math.round(pace)) : "—";
 }
 
@@ -112,7 +112,7 @@ export function kilometreSplits(points: RoutePoint[]) {
 }
 
 // Keep elapsed time on the x-axis, with breaks across pauses and GPS gaps.
-export function routeSpeeds(points: RoutePoint[]) {
+export function routeSpeeds(points: RoutePoint[], maxMetersPerSecond = 12) {
   const readings: { seconds: number; kmh: number; start: boolean; estimated: boolean }[] = [];
   let samples: SpeedSample[] = [];
   let start = true;
@@ -124,8 +124,8 @@ export function routeSpeeds(points: RoutePoint[]) {
     }
     samples = samples.filter(s => point.timestamp - s.timestamp <= 6000);
     samples.push({ ...point, speed: null });
-    const kmh = point.speedKmh ?? currentSpeedKmh(samples);
-    if (kmh == null || !Number.isFinite(kmh) || kmh < 0 || kmh > 43.2) {
+    const kmh = point.speedKmh ?? currentSpeedKmh(samples, maxMetersPerSecond);
+    if (kmh == null || !Number.isFinite(kmh) || kmh < 0 || kmh > maxMetersPerSecond * 3.6) {
       start = true;
       continue;
     }
@@ -135,6 +135,6 @@ export function routeSpeeds(points: RoutePoint[]) {
   return readings;
 }
 
-export function estimateRoutePeakKmh(points: RoutePoint[]) {
-  return routeSpeeds(points).reduce<number | null>((peak, reading) => peakSpeedKmh(peak, reading.kmh), null);
+export function estimateRoutePeakKmh(points: RoutePoint[], maxMetersPerSecond = 12) {
+  return routeSpeeds(points, maxMetersPerSecond).reduce<number | null>((peak, reading) => peakSpeedKmh(peak, reading.kmh, maxMetersPerSecond), null);
 }

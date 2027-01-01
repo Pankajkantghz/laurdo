@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { RunMap } from "./RunMap";
 import type { RoutePoint } from "./types";
 
-export function RunRoutePreview({ points }: { points: RoutePoint[] }) {
+export function RunRoutePreview({ points, routeColor }: { points: RoutePoint[]; routeColor?: string }) {
   const previewPoints = useMemo(() => {
     let offset = 0;
     return points.map((point, index) => {
@@ -26,6 +26,6 @@ export function RunRoutePreview({ points }: { points: RoutePoint[] }) {
   }
 
   return <div role="region" aria-label="Recorded GPS route" className="relative isolate aspect-video overflow-hidden border border-[#3c3c3c]">
-    <RunMap points={previewPoints} position={null} preview />
+    <RunMap points={previewPoints} position={null} preview routeColor={routeColor} />
   </div>;
 }

@@ -62,7 +62,7 @@ export const LogEditor = ({ entry, onClose, onSaved }: {
           if (!active) return;
           const workout = result.data;
           if (workout.workoutExercises.some((item) => !item.exerciseId)) throw new Error("This workout contains a deleted exercise. Edit it from Workouts to replace that exercise first.");
-          setInitial({ activityType: workout.activityType, distanceKm: workout.distanceKm, durationSeconds: workout.durationSeconds, title: workout.title, scheduledAt: workout.scheduledAt, comments: workout.comments ?? "", status: workout.status, wasScheduled: workout.wasScheduled, exercises: workout.workoutExercises.map((item) => ({ ...item, exerciseId: item.exerciseId!, weight: item.weight == null ? null : Number(item.weight), isBodyweight: item.isBodyweight ?? false, restSeconds: item.restSeconds ?? undefined, setEntries: item.setEntries ?? undefined })) });
+          setInitial({ activityType: workout.activityType, activityVariant: workout.activityVariant, distanceKm: workout.distanceKm, durationSeconds: workout.durationSeconds, title: workout.title, scheduledAt: workout.scheduledAt, comments: workout.comments ?? "", status: workout.status, wasScheduled: workout.wasScheduled, exercises: workout.workoutExercises.map((item) => ({ ...item, exerciseId: item.exerciseId!, weight: item.weight == null ? null : Number(item.weight), isBodyweight: item.isBodyweight ?? false, restSeconds: item.restSeconds ?? undefined, setEntries: item.setEntries ?? undefined })) });
           setCatalog(exercises.data);
         } else {
           const result = await api.request<{ data: { runSummary: { entries: Run[] } } }>("/reports/progress");

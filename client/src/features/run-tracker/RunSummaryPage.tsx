@@ -4,15 +4,19 @@ import { RunSpeedChart } from "./RunSpeedChart";
 import { RunRoutePreview } from "./RunRoutePreview";
 import { clockText, paceText, runDistanceText } from "./gps-utils";
 import type { RoutePoint } from "./types";
+import { gpsActivities, type GpsActivityType } from "../../lib/activity-types";
 
-export function RunSummaryPage({ activity = "run", points, average, peak, splits, distanceKm, seconds, elevationM, onContinue, onLeave, onDiscard }: {
-  activity?: "run" | "walk";
+export function RunSummaryPage({ activity = "RUN", points, average, peak, splits, distanceKm, seconds, elevationM, onContinue, onLeave, onDiscard }: {
+  activity?: GpsActivityType;
   points: RoutePoint[]; average: number | null; peak: number | null; splits: number[];
   distanceKm: number; seconds: number; elevationM: number | null;
   onContinue: () => void; onLeave: () => void; onDiscard: () => void;
 }) {
   const [confirm, setConfirm] = useState(false);
-  const label = activity === "walk" ? "Walk" : "Run";
+  const { name, maxMetersPerSecond } = gpsActivities[activity];
+  const label = name[0].toUpperCase() + name.slice(1);
+  const swimming = activity === "SWIMMING";
+  const showPace = activity !== "CYCLING" && activity !== "SKATING";
   return <section className="run-theme run-summary fixed inset-0 z-50 flex flex-col" aria-label={`${label} complete`}>
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto w-full max-w-[480px] px-5 pt-4">
@@ -28,15 +32,15 @@ export function RunSummaryPage({ activity = "run", points, average, peak, splits
             <p className="run-muted text-xs">km/h</p>
           </div>)}
         </div>
-        <div className="mt-3"><RunSpeedChart points={points} average={average} initialInspect /></div>
+        <div className="mt-3"><RunSpeedChart points={points} average={average} maxMetersPerSecond={maxMetersPerSecond} initialInspect /></div>
         <section className="run-rule border-y py-3">
           <h2 className="mb-3 text-base font-semibold">{label} summary</h2>
           <div className="grid grid-cols-3 gap-y-3 text-center">
             {[
-              [runDistanceText(distanceKm) + " km", "Distance"],
-              [paceText(seconds, distanceKm), "Avg pace (/km)"],
+              [swimming ? `${Math.round(distanceKm * 1000)} m` : `${runDistanceText(distanceKm)} km`, "Distance"],
+              ...(showPace ? [[paceText(seconds, distanceKm, activity === "ROWING" ? 0.5 : swimming ? 0.1 : 1), activity === "ROWING" ? "Avg split (/500 m)" : swimming ? "Avg pace (/100 m)" : "Avg pace (/km)"]] : []),
               [clockText(seconds), "Time"],
-              [elevationM == null ? "—" : Math.round(elevationM) + " m", "Elevation gain"],
+              ...(!swimming ? [[elevationM == null ? "—" : Math.round(elevationM) + " m", "Elevation gain"]] : []),
             ].map(([value, label]) => <div key={label}>
               <p className="font-semibold tabular-nums">{value}</p>
               <p className="run-muted text-[10px] uppercase">{label}</p>
@@ -53,12 +57,12 @@ export function RunSummaryPage({ activity = "run", points, average, peak, splits
       <button type="button" onClick={onContinue} className="run-primary min-h-[52px] w-full text-sm font-semibold">Review and save</button>
     </footer>
     {confirm && <div className="fixed inset-0 z-[1100] grid place-items-center bg-black/70 p-5">
-      <div role="dialog" aria-modal="true" aria-label={`Leave ${activity}`} className="w-full max-w-sm border border-line bg-canvas p-5">
-        <h2 className="text-lg font-semibold">Leave this {activity}?</h2>
+      <div role="dialog" aria-modal="true" aria-label={`Leave ${name}`} className="w-full max-w-sm border border-line bg-canvas p-5">
+        <h2 className="text-lg font-semibold">Leave this {name}?</h2>
         <p className="run-muted my-3 text-sm">Keep the draft to save later or discard the recording.</p>
         <div className="grid gap-2">
           <button className="run-primary min-h-11" onClick={onLeave}>Keep draft and leave</button>
-          <button className="run-secondary min-h-11" onClick={onDiscard}>Discard {activity}</button>
+          <button className="run-secondary min-h-11" onClick={onDiscard}>Discard {name}</button>
           <button className="min-h-11" onClick={() => setConfirm(false)}>Cancel</button>
         </div>
       </div>

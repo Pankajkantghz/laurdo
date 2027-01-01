@@ -2,10 +2,10 @@ import { useMemo, useState, type PointerEvent } from "react";
 import { clockText, routeSpeeds } from "./gps-utils";
 import type { RoutePoint } from "./types";
 
-export function RunSpeedChart({ points, average, initialInspect = false }: { points: RoutePoint[]; average: number | null; initialInspect?: boolean }) {
+export function RunSpeedChart({ points, average, initialInspect = false, maxMetersPerSecond = 12 }: { points: RoutePoint[]; average: number | null; initialInspect?: boolean; maxMetersPerSecond?: number }) {
   const [index, setIndex] = useState<number | null>(initialInspect ? 0 : null);
   const { readings, end, ceiling, line, singletons } = useMemo(() => {
-    const readings = routeSpeeds(points);
+    const readings = routeSpeeds(points, maxMetersPerSecond);
     const end = Math.max(1, ((points.at(-1)?.timestamp ?? 0) - (points[0]?.timestamp ?? 0)) / 1000);
     const high = readings.reduce((max, r) => Math.max(max, r.kmh), average ?? 0);
     const ceiling = Math.max(4, Math.ceil(high / 4) * 4);
@@ -15,7 +15,7 @@ export function RunSpeedChart({ points, average, initialInspect = false }: { poi
       return (r.start ? "M" : "L") + (r.seconds / end * 1000).toFixed(2) + " " + (100 - r.kmh / ceiling * 100).toFixed(2);
     }).join(" ");
     return { readings, end, ceiling, line, singletons };
-  }, [points, average]);
+  }, [points, average, maxMetersPerSecond]);
 
   if (!readings.length) return <p className="mb-3 text-sm text-muted">Too few GPS readings for a speed graph.</p>;
   const selected = index == null ? null : readings[index];
