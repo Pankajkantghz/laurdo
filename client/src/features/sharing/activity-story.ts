@@ -2,6 +2,8 @@ import { activityLabel } from "../../lib/activity-types";
 
 type SetData = { reps: number; weight?: number | string | null };
 type Exercise = SetData & {
+  exerciseName?: string | null;
+  exercise?: { name?: string } | null;
   sets: number;
   measurementType?: "REPS" | "TIME";
   setEntries?: SetData[] | null;
@@ -22,11 +24,30 @@ export const storyStyles = [
   { id: "dial", name: "Dial" },
   { id: "split", name: "Split" },
   { id: "echo", name: "Echo" },
+  { id: "stack", name: "Stack" },
+  { id: "poster", name: "Poster" },
+  { id: "ticket", name: "Ticket" },
+  { id: "photo", name: "Photo" },
+  { id: "tiles", name: "Tiles" },
+  { id: "showed", name: "Showed up" },
+  { id: "list", name: "Exercise list" },
+  { id: "feed-stack", name: "Stack", orientation: "feed" },
+  { id: "feed-split", name: "Split", orientation: "feed" },
+  { id: "feed-showed", name: "Showed up", orientation: "feed" },
+  { id: "feed-list", name: "Exercise list", orientation: "feed" },
   { id: "wide-flow", name: "Wide Flow", orientation: "landscape" },
   { id: "wide-grid", name: "Wide Grid", orientation: "landscape" },
+  { id: "wide-stack", name: "Wide Stack", orientation: "landscape" },
+  { id: "wide-split", name: "Wide Split", orientation: "landscape" },
+  { id: "wide-showed", name: "Wide Showed up", orientation: "landscape" },
+  { id: "wide-bars", name: "Wide Sets", orientation: "landscape" },
+  { id: "wide-ticket", name: "Wide Ticket", orientation: "landscape" },
+  { id: "wide-photo", name: "Wide Photo", orientation: "landscape" },
 ] as const;
 export type StoryStyle = typeof storyStyles[number]["id"];
-export const isLandscapeStory = (style: StoryStyle) => style === "wide-flow" || style === "wide-grid";
+export const isLandscapeStory = (style: StoryStyle) => style.startsWith("wide-");
+export const isFeedStory = (style: StoryStyle) => style.startsWith("feed-");
+export const isPhotoStory = (style: StoryStyle) => style === "photo" || style === "wide-photo";
 
 const volume = (set: SetData) => set.reps * Number(set.weight ?? 0);
 
@@ -76,6 +97,10 @@ export function storyData(activity: ShareableActivity, locale = "en", translate:
     stats,
     primary,
     duration,
+    exercises: ("workoutExercises" in activity ? activity.workoutExercises : activity.exercises ?? []).map(exercise => ({
+      name: exercise.exerciseName ?? exercise.exercise?.name ?? "Exercise",
+      detail: `${exercise.sets} × ${exercise.reps} ${exercise.measurementType === "TIME" ? "sec" : "reps"}`,
+    })),
   };
 }
 
@@ -99,7 +124,7 @@ type StoryData = ReturnType<typeof storyData>;
 type StoryAssets = Awaited<ReturnType<typeof storyAssets>>;
 
 type Context = CanvasRenderingContext2D;
-const blue = "#7784ff";
+const blue = "#8793ff";
 const white = "#f5f6ff";
 const black = "#101114";
 const muted = "#c2c5d5";
@@ -222,13 +247,13 @@ export function drawStyleSample(canvas: HTMLCanvasElement, style: StoryStyle) {
 }
 
 export function drawStory(
-  canvas: HTMLCanvasElement, data: StoryData, assets: StoryAssets, style: StoryStyle, solid: boolean,
+  canvas: HTMLCanvasElement, data: StoryData, assets: StoryAssets, style: StoryStyle, solid: boolean, photo?: HTMLImageElement | null,
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not draw the activity image.");
   const landscape = isLandscapeStory(style);
   const width = landscape ? 1920 : 1080;
-  const height = landscape ? 1080 : 1920;
+  const height = landscape ? 1080 : isFeedStory(style) ? 1350 : 1920;
   ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
   ctx.clearRect(0, 0, width, height);
   if (solid) {
@@ -315,6 +340,258 @@ export function drawStory(
       text(label, x, y + 83, 40, 500, muted, align, width - 38);
     });
   };
+
+  const panel = (x: number, y: number, w: number, h: number, color: string) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  };
+  const polygon = (points: [number, number][], color: string) => {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  const photoBackground = () => {
+    panel(0, 0, width, height, "#20232e");
+    if (photo?.naturalWidth && photo.naturalHeight) {
+      const scale = Math.max(width / photo.naturalWidth, height / photo.naturalHeight);
+      const w = photo.naturalWidth * scale, h = photo.naturalHeight * scale;
+      ctx.drawImage(photo, (width - w) / 2, (height - h) / 2, w, h);
+    } else {
+      ctx.save();
+      ctx.strokeStyle = "#292d3a";
+      ctx.lineWidth = 42;
+      for (let x = -height; x < width + height; x += 110) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x - height, height); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    const fade = ctx.createLinearGradient(0, height * .35, 0, height);
+    fade.addColorStop(0, "rgba(16,17,20,0)");
+    fade.addColorStop(1, "rgba(16,17,20,.96)");
+    ctx.fillStyle = fade; ctx.fillRect(0, 0, width, height);
+  };
+  const statRows = (x: number, y: number, w: number, dark = false) => {
+    const step = Math.min(150, 650 / data.stats.length);
+    data.stats.forEach((stat, i) => {
+      const row = y + i * step;
+      if (i) panel(x, row - step / 2, w, 2, dark ? "#c9cbd3" : "#343641");
+      text(stat.label, x, row, 42, 500, dark ? "#555866" : muted, "left", w * .48);
+      text(stat.value, x + w, row, 78, 800, dark ? black : white, "right", w * .5);
+    });
+  };
+  const ticket = (x: number, y: number, w: number, h: number) => {
+    panel(x, y, w, h, "#f0f0f3");
+    ctx.fillStyle = "#404bc4";
+    [x, x + w].forEach(cx => {
+      ctx.beginPath(); ctx.arc(cx, y + h * .72, 24, 0, Math.PI * 2); ctx.fill();
+    });
+  };
+  const exerciseRows = (x: number, y: number, w: number, maxHeight: number, light = false) => {
+    const rows = data.exercises;
+    const step = Math.min(115, maxHeight / Math.max(1, rows.length));
+    rows.forEach((exercise, i) => {
+      const row = y + i * step;
+      if (i) panel(x, row - step * .48, w, 2, light ? "#c9cbd3" : "#343641");
+      text(exercise.name, x + 12, row - step * .12, 43, 700, light ? black : white, "left", w * .66);
+      text(exercise.detail, x + 12, row + step * .24, 29, 500, light ? "#555866" : muted, "left", w * .65);
+    });
+  };
+  if (isFeedStory(style)) {
+    if (style === "feed-split") {
+      polygon([[0, 0], [width, 0], [width, 500], [0, 600]], blue);
+      ctx.save(); ctx.scale(1, .65); split(ctx); ctx.restore();
+      text(data.day.toUpperCase(), left, 130, 36, 700, black);
+      text(data.title, left, 330, 115, 900, black, "left", 900);
+      statRows(left, 715, 920);
+      brand(left, 1250); sport(920, 1250, 60);
+    } else if (style === "feed-showed") {
+      panel(0, 0, width, 720, blue);
+      brand(left, 105);
+      text(data.day.toUpperCase(), right, 105, 32, 700, black, "right", 390);
+      text("SHOWED", left, 335, 170, 900, black);
+      text("UP.", left, 515, 170, 900, black);
+      text(data.title, left, 840, 95, 800);
+      rule(960);
+      data.stats.forEach((s, i, list) => {
+        const x = left + i * 920 / list.length;
+        text(s.value, x, 1080, 72, 800, white, "left", 920 / list.length - 20);
+        text(s.label, x, 1160, 36, 500, muted);
+      });
+    } else if (style === "feed-list") {
+      brand(left, 105);
+      text(data.day, right, 105, 32, 600, muted, "right");
+      text(data.title, left, 255, 100, 800);
+      exerciseRows(left, 410, 920, 700);
+      panel(left, 1120, 920, 160, "#404bc4");
+      data.stats.forEach((s, i, list) => {
+        const x = left + (i + .5) * 920 / list.length;
+        text(s.value, x, 1170, 55, 800, white, "center", 920 / list.length - 12);
+        text(s.label, x, 1230, 28, 500, white, "center");
+      });
+    } else {
+      brand(left, 105);
+      text(data.day, right, 105, 32, 600, muted, "right");
+      text(data.title, left, 255, 100, 800);
+      text(data.primary.label.toUpperCase(), center, 475, 44, 700, blue, "center");
+      ctx.textAlign = "center"; setType(250, 900);
+      ctx.strokeStyle = black; ctx.lineWidth = 7;
+      for (let i = 5; i >= 0; i--) {
+        ctx.fillStyle = echoColors[Math.min(4, i)];
+        ctx.strokeText(data.primary.value, center + i * 7, 690 + i * 25, 920);
+        ctx.fillText(data.primary.value, center + i * 7, 690 + i * 25, 920);
+      }
+      rule(1030);
+      summary(data.primary, 1130);
+    }
+    return;
+  }
+  if (style === "stack" || style === "wide-stack") {
+    brand(left, landscape ? 115 : 210);
+    text(data.day, right, landscape ? 115 : 215, 38, 600, muted, "right");
+    if (landscape) {
+      text(data.title, left, 280, 100, 800, white, "left", 850);
+      text(data.primary.label.toUpperCase(), 1280, 275, 36, 700, blue, "center", 600);
+    } else {
+      title(430, 110);
+      text(data.primary.label.toUpperCase(), center, 690, 52, 700, blue, "center");
+    }
+    const x = landscape ? 1280 : center, y = landscape ? 530 : 975;
+    ctx.textAlign = "center"; setType(landscape ? 230 : 340, 900);
+    ctx.strokeStyle = black; ctx.lineWidth = 8;
+    for (let i = 5; i >= 0; i--) {
+      ctx.fillStyle = echoColors[Math.min(4, i)];
+      ctx.strokeText(data.primary.value, x + i * 10, y + i * 34, landscape ? 760 : 920);
+      ctx.fillText(data.primary.value, x + i * 10, y + i * 34, landscape ? 760 : 920);
+    }
+    if (landscape) {
+      data.stats.filter(s => s !== data.primary).slice(0, 3).forEach((s, i) => {
+        text(s.value, left + i * 350, 770, 64, 800, white, "left", 320);
+        text(s.label, left + i * 350, 840, 30, 500, muted);
+      });
+    } else { rule(1450); summary(data.primary, 1560); }
+    return;
+  }
+  if (style === "wide-split") {
+    polygon([[0, 0], [1000, 0], [860, height], [0, height]], blue);
+    text(data.day.toUpperCase(), left, 170, 38, 700, black, "left", 700);
+    text(data.title, left, 430, 110, 900, black, "left", 710);
+    brand(left, 970);
+    statRows(1080, 310, 700);
+    return;
+  }
+  if (style === "showed" || style === "wide-showed") {
+    if (landscape) {
+      polygon([[0, 0], [960, 0], [850, height], [0, height]], blue);
+      text("SHOWED UP.", left, 520, 160, 900, black, "left", 710);
+      text(data.day.toUpperCase(), left, 960, 34, 700, black);
+      text(data.title, 1030, 250, 86, 800, white, "left", 760);
+      data.stats.slice(0, 3).forEach((s, i) => {
+        text(s.value, 1030 + (i % 2) * 360, 510 + Math.floor(i / 2) * 220, 82, 800, white, "left", 330);
+        text(s.label, 1030 + (i % 2) * 360, 582 + Math.floor(i / 2) * 220, 35, 500, muted);
+      });
+    } else {
+      panel(0, 0, width, 1020, blue);
+      brand(left, 170);
+      text(data.day.toUpperCase(), right, 170, 34, 700, black, "right", 390);
+      text("SHOWED", left, 500, 190, 900, black);
+      text("UP.", left, 695, 190, 900, black);
+      text(data.title, left, 1170, 94, 800);
+      rule(1350);
+      data.stats.forEach((s, i) => {
+        const x = left + i * 920 / data.stats.length;
+        text(s.value, x, 1500, 75, 800, white, "left", 920 / data.stats.length - 20);
+        text(s.label, x, 1580, 38, 500, muted);
+      });
+    }
+    return;
+  }
+  if (style === "photo" || style === "wide-photo") {
+    photoBackground();
+    brand(left, 135);
+    const y = landscape ? 735 : 1310;
+    text(data.day.toUpperCase(), left, y, 38, 700, blue);
+    text(data.title, left, y + 115, landscape ? 96 : 112, 800, white, "left", width - left * 2);
+    data.stats.slice(0, 4).forEach((s, i, list) => {
+      const x = left + i * (width - left * 2) / list.length;
+      text(s.value, x, y + 300, 72, 800, white, "left", (width - left * 2) / list.length - 15);
+      text(s.label, x, y + 370, 34, 500, muted);
+    });
+    return;
+  }
+  if (style === "ticket" || style === "wide-ticket") {
+    panel(0, 0, width, height, "#404bc4");
+    brand(left, 125);
+    const x = landscape ? 85 : 65, y = landscape ? 215 : 260;
+    const w = landscape ? 1200 : 950, h = landscape ? 770 : 1510;
+    ticket(x, y, w, h);
+    text(data.day.toUpperCase(), x + 55, y + 85, 36, 700, "#404bc4", "left", w - 110);
+    text(data.title, x + 55, y + 200, 82, 900, black, "left", w - 110);
+    const listHeight = h * .45;
+    exerciseRows(x + 50, y + 330, w - 100, listHeight, true);
+    const bottom = y + h - 135;
+    for (let i = 0; i < 80; i++) {
+      if (i % 4 !== 1) panel(x + 65 + i * (w - 130) / 80, bottom, i % 3 === 0 ? 5 : 2, 55, black);
+    }
+    text("LOGGED WITH LAURDO", x + w / 2, bottom + 85, 24, 700, black, "center", w - 100);
+    if (landscape) {
+      data.stats.slice(0, 3).forEach((s, i) => {
+        text(s.value, 1400, 340 + i * 200, 80, 800, white, "left", 440);
+        text(s.label, 1400, 415 + i * 200, 36, 500, white);
+      });
+    }
+    return;
+  }
+  if (style === "poster") {
+    split(ctx);
+    brand(left, 135);
+    text(data.day.toUpperCase(), right, 135, 34, 700, black, "right", 390);
+    text(data.title.toUpperCase(), left, 440, 170, 900, black, "left", 920);
+    data.stats.forEach((s, i) => {
+      const x = left + i * 920 / data.stats.length;
+      text(s.value, x, 1120, 78, 800, white, "left", 920 / data.stats.length - 20);
+      text(s.label, x, 1200, 38, 500, muted);
+    });
+    rule(1330);
+    text(data.exercises.map(e => e.name).join(" · "), left, 1440, 42, 600, blue);
+    text("Logged with Laurdo", left, 1740, 36, 500, muted);
+    return;
+  }
+  if (style === "tiles" || style === "wide-bars") {
+    brand(left, 135);
+    text(data.day, right, 135, 34, 600, muted, "right");
+    text(style === "tiles" ? `${data.primary.value} ${data.primary.label}.` : `${data.primary.value} ${data.primary.label}.`, left, 315, 95, 900, white, "left", width - left * 2);
+    text("All done.", left, 420, 80, 800, blue);
+    const count = Math.min(24, Math.max(1, Number(data.primary.value) || 1));
+    const columns = style === "tiles" ? 3 : count;
+    const rows = Math.ceil(count / columns);
+    const areaW = width - left * 2, areaH = style === "tiles" ? 780 : 380;
+    for (let i = 0; i < count; i++) {
+      const col = i % columns, row = Math.floor(i / columns);
+      const cw = areaW / columns, ch = areaH / rows;
+      const h = style === "wide-bars" ? ch * (.45 + .55 * (i + 1) / count) : ch - 12;
+      const x = left + col * cw, y = 560 + row * ch + ch - h;
+      panel(x + 3, y, Math.max(2, cw - 8), h, echoColors[Math.max(0, 3 - Math.floor(i * 4 / count))]);
+      if (cw > 38 && h > 50) text(String(i + 1), x + cw / 2, y + h / 2, Math.min(52, cw * .55), 700, white, "center", cw - 8);
+    }
+    const y = style === "tiles" ? 1480 : 1040;
+    text(data.title, left, y, 64, 800, white, "left", width - left * 2);
+    if (style === "tiles") summary(data.primary, 1650);
+    return;
+  }
+  if (style === "list") {
+    brand(left, 135);
+    text(data.title, left, 300, 110, 800);
+    exerciseRows(left, 470, 920, 1050);
+    panel(left, 1580, 920, 230, "#404bc4");
+    data.stats.slice(0, 4).forEach((s, i, list) => {
+      const x = left + (i + .5) * 920 / list.length;
+      text(s.value, x, 1660, 68, 800, white, "center", 920 / list.length - 20);
+      text(s.label, x, 1730, 34, 600, white, "center");
+    });
+    return;
+  }
 
   if (landscape) {
     const main = data.primary;
